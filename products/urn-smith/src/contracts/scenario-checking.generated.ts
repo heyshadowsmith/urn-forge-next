@@ -147,7 +147,7 @@ export const pureImplementationRule: rt.Rule = {
 };
 
 /**
- * The doc string of each step is a value of the type that its step needs
+ * The doc string of each step is a value of the type that its step needs, and keeps the rules of that type and of the operation
  *
  * @intent Refuses a scenario whose input or expected value the contract does not allow
  * @see urn:urn-smith:scenario-checking:rule:step-value-fits-type
@@ -173,7 +173,7 @@ export const passingScenarioRule: rt.Rule = {
 };
 
 /**
- * Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it
+ * Each feature file has a scenario, and each scenario has one When step and one Then step that fits it. Each step has the doc string that its kind needs
  *
  * @intent Refuses a scenario that cannot run or that expects what its When step cannot give
  * @see urn:urn-smith:scenario-checking:rule:scenario-shape
@@ -186,7 +186,7 @@ export const scenarioShapeRule: rt.Rule = {
 };
 
 /**
- * Each small change to the implementation makes a scenario fail
+ * Each small change to a changed part of the implementation makes a scenario fail, or has a waiver. A part is an operation or a helper, and it is changed when it is different from its copy at the base commit
  *
  * @intent Refuses scenarios that pass on a wrong implementation
  * @see urn:urn-smith:scenario-checking:rule:killed-mutant
@@ -238,7 +238,7 @@ export const coveredConditionRule: rt.Rule = {
 };
 
 /**
- * Each output, with or without a value, of each operation has a filled scenario
+ * Each output, with or without a value, of each operation has a filled scenario. A condition or the check of a rule needs none, because covered-condition or covered-rule asks for its scenarios
  *
  * @intent Makes each output show an input that gives it, and its value if it has one, in a scenario
  * @see urn:urn-smith:scenario-checking:rule:covered-output
@@ -290,7 +290,7 @@ export const filledScenarioRule: rt.Rule = {
 };
 
 /**
- * Each step is one of the eight steps, and names a part of the domain or of a contract it uses
+ * The first line is a Feature line, and each step is one of the eight steps and names a part of the domain or of a contract it uses. The steps are: When I run "<operation URN>" with: | When I check a "<definition URN>" with: | Then the output is "<output>": | Then the output is "<output>" | Then the input is refused by "<rule URN>" | Then the value is refused by "<rule URN>" | Then the run fails | Then the run fails with the reason "<reason>"
  *
  * @intent Refuses a step that the test cannot run
  * @see urn:urn-smith:scenario-checking:rule:known-step
@@ -636,22 +636,6 @@ export type Feature = FeatureFields & v.Brand<"urn:urn-smith:scenario-checking:d
 export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Feature>("urn:urn-smith:scenario-checking:definition:feature", rt.object({ name: TextSchema, scenarios: ScenariosSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["name", "scenarios"] }));
 
 /**
- * The text of each file of a domain folder, by its file name
- *
- * @intent Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once
- * @see urn:urn-smith:scenario-checking:definition:domain-folder
- */
-export type DomainFolder = { [key: string]: string } & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-folder">;
-
-/**
- * The text of each file of a domain folder, by its file name
- *
- * @intent Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once
- * @see urn:urn-smith:scenario-checking:definition:domain-folder
- */
-export const DomainFolderSchema: v.GenericSchema<unknown, DomainFolder> = rt.define<DomainFolder>("urn:urn-smith:scenario-checking:definition:domain-folder", rt.map(rt.string(), rt.string()));
-
-/**
  * A scenario to check
  *
  * @intent Types the input of the checks of the rules that a scenario shows
@@ -676,32 +660,6 @@ export type ScenarioCheckInput = ScenarioCheckInputFields & v.Brand<"urn:urn-smi
  * @see urn:urn-smith:scenario-checking:definition:scenario-check-input
  */
 export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInput> = rt.define<ScenarioCheckInput>("urn:urn-smith:scenario-checking:definition:scenario-check-input", rt.object({ value: ScenarioSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
-
-/**
- * A domain folder to check
- *
- * @intent Types the input of the check of each rule that needs the implementation or the whole folder
- * @see urn:urn-smith:scenario-checking:definition:folder-check-input
- */
-export type FolderCheckInputFields = {
-  value: DomainFolder;
-};
-
-/**
- * A domain folder to check
- *
- * @intent Types the input of the check of each rule that needs the implementation or the whole folder
- * @see urn:urn-smith:scenario-checking:definition:folder-check-input
- */
-export type FolderCheckInput = FolderCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:folder-check-input">;
-
-/**
- * A domain folder to check
- *
- * @intent Types the input of the check of each rule that needs the implementation or the whole folder
- * @see urn:urn-smith:scenario-checking:definition:folder-check-input
- */
-export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> = rt.define<FolderCheckInput>("urn:urn-smith:scenario-checking:definition:folder-check-input", rt.object({ value: DomainFolderSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * A list of texts, in order
@@ -1172,96 +1130,12 @@ export const WaiversCheckInputSchema: v.GenericSchema<unknown, WaiversCheckInput
 
 export interface ScenarioCheckingImplementation {
   /**
-   * True when no file of the folder breaks the rule output-keeps-rules
-   *
-   * @intent Checks the rule output-keeps-rules
-   * @see urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
-   */
-  outputKeepsRulesCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule built-files-present
-   *
-   * @intent Checks the rule built-files-present
-   * @see urn:urn-smith:scenario-checking:operation:built-files-present-check
-   */
-  builtFilesPresentCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule built-files-load
-   *
-   * @intent Checks the rule built-files-load
-   * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
-   */
-  builtFilesLoadCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule implementation-present
-   *
-   * @intent Checks the rule implementation-present
-   * @see urn:urn-smith:scenario-checking:operation:implementation-present-check
-   */
-  implementationPresentCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule implementation-returns
-   *
-   * @intent Checks the rule implementation-returns
-   * @see urn:urn-smith:scenario-checking:operation:implementation-returns-check
-   */
-  implementationReturnsCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule same-output
-   *
-   * @intent Checks the rule same-output
-   * @see urn:urn-smith:scenario-checking:operation:same-output-check
-   */
-  sameOutputCheck(input: FolderCheckInputFields): boolean;
-  /**
    * True when the feature files and their scenarios do not break the rule plain-number
    *
    * @intent Checks the rule plain-number
    * @see urn:urn-smith:scenario-checking:operation:plain-number-check
    */
   plainNumberCheck(input: FeatureCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule generated-inputs-pass
-   *
-   * @intent Checks the rule generated-inputs-pass
-   * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
-   */
-  generatedInputsPassCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule enough-generated-inputs
-   *
-   * @intent Checks the rule enough-generated-inputs
-   * @see urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
-   */
-  enoughGeneratedInputsCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule inputs-in-time
-   *
-   * @intent Checks the rule inputs-in-time
-   * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
-   */
-  inputsInTimeCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule pure-implementation
-   *
-   * @intent Checks the rule pure-implementation
-   * @see urn:urn-smith:scenario-checking:operation:pure-implementation-check
-   */
-  pureImplementationCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule step-value-fits-type
-   *
-   * @intent Checks the rule step-value-fits-type
-   * @see urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
-   */
-  stepValueFitsTypeCheck(input: FolderCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule passing-scenario
-   *
-   * @intent Checks the rule passing-scenario
-   * @see urn:urn-smith:scenario-checking:operation:passing-scenario-check
-   */
-  passingScenarioCheck(input: FolderCheckInputFields): boolean;
   /**
    * True when each step has the doc string that its kind needs, and the Then step fits the When step
    *
@@ -1270,26 +1144,12 @@ export interface ScenarioCheckingImplementation {
    */
   scenarioShapeCheck(input: ScenarioCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule killed-mutant
-   *
-   * @intent Checks the rule killed-mutant
-   * @see urn:urn-smith:scenario-checking:operation:killed-mutant-check
-   */
-  killedMutantCheck(input: FolderCheckInputFields): boolean;
-  /**
    * True when each entry of the waivers file has the correct form
    *
    * @intent Checks the rule well-formed-waiver
    * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
    */
   wellFormedWaiverCheck(input: WaiversCheckInputFields): boolean;
-  /**
-   * True when no file of the folder breaks the rule needed-waiver
-   *
-   * @intent Checks the rule needed-waiver
-   * @see urn:urn-smith:scenario-checking:operation:needed-waiver-check
-   */
-  neededWaiverCheck(input: FolderCheckInputFields): boolean;
   /**
    * True when the feature files and their scenarios do not break the rule covered-condition
    *
@@ -1347,126 +1207,12 @@ export interface ScenarioCheckingImplementation {
    */
   waiversInFile(input: WaiversCheckInputFields): WaiversRead;
   /**
-   * The feature that a file holds. Each step has its line, its name and its doc string without the indent of the step
+   * The feature that a file holds. Each step has its line, its name and its doc string. Each line of a doc string loses the indent of the opening line of the doc string, or all its indent when it has less
    *
    * @intent Reads each feature file the same way for the run, the coverage rules and the mutation gate
    * @see urn:urn-smith:scenario-checking:operation:feature-in-text
    */
   featureInText(input: FeatureTextInputFields): FeatureRead;
-}
-
-/**
- * True when no file of the folder breaks the rule output-keeps-rules
- *
- * @intent Checks the rule output-keeps-rules
- * @see urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
- */
-export function outputKeepsRulesCheck(input: FolderCheckInputFields): boolean {
-  return outputKeepsRulesCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
- */
-export function outputKeepsRulesCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.outputKeepsRulesCheck(input), "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check");
-}
-
-/**
- * True when no file of the folder breaks the rule built-files-present
- *
- * @intent Checks the rule built-files-present
- * @see urn:urn-smith:scenario-checking:operation:built-files-present-check
- */
-export function builtFilesPresentCheck(input: FolderCheckInputFields): boolean {
-  return builtFilesPresentCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:built-files-present-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:built-files-present-check
- */
-export function builtFilesPresentCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.builtFilesPresentCheck(input), "urn:urn-smith:scenario-checking:operation:built-files-present-check");
-}
-
-/**
- * True when no file of the folder breaks the rule built-files-load
- *
- * @intent Checks the rule built-files-load
- * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
- */
-export function builtFilesLoadCheck(input: FolderCheckInputFields): boolean {
-  return builtFilesLoadCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:built-files-load-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
- */
-export function builtFilesLoadCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.builtFilesLoadCheck(input), "urn:urn-smith:scenario-checking:operation:built-files-load-check");
-}
-
-/**
- * True when no file of the folder breaks the rule implementation-present
- *
- * @intent Checks the rule implementation-present
- * @see urn:urn-smith:scenario-checking:operation:implementation-present-check
- */
-export function implementationPresentCheck(input: FolderCheckInputFields): boolean {
-  return implementationPresentCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:implementation-present-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:implementation-present-check
- */
-export function implementationPresentCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.implementationPresentCheck(input), "urn:urn-smith:scenario-checking:operation:implementation-present-check");
-}
-
-/**
- * True when no file of the folder breaks the rule implementation-returns
- *
- * @intent Checks the rule implementation-returns
- * @see urn:urn-smith:scenario-checking:operation:implementation-returns-check
- */
-export function implementationReturnsCheck(input: FolderCheckInputFields): boolean {
-  return implementationReturnsCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:implementation-returns-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:implementation-returns-check
- */
-export function implementationReturnsCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.implementationReturnsCheck(input), "urn:urn-smith:scenario-checking:operation:implementation-returns-check");
-}
-
-/**
- * True when no file of the folder breaks the rule same-output
- *
- * @intent Checks the rule same-output
- * @see urn:urn-smith:scenario-checking:operation:same-output-check
- */
-export function sameOutputCheck(input: FolderCheckInputFields): boolean {
-  return sameOutputCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:same-output-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:same-output-check
- */
-export function sameOutputCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.sameOutputCheck(input), "urn:urn-smith:scenario-checking:operation:same-output-check");
 }
 
 /**
@@ -1489,120 +1235,6 @@ export function plainNumberCheck$(input: FeatureCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the folder breaks the rule generated-inputs-pass
- *
- * @intent Checks the rule generated-inputs-pass
- * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
- */
-export function generatedInputsPassCheck(input: FolderCheckInputFields): boolean {
-  return generatedInputsPassCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
- */
-export function generatedInputsPassCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.generatedInputsPassCheck(input), "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check");
-}
-
-/**
- * True when no file of the folder breaks the rule enough-generated-inputs
- *
- * @intent Checks the rule enough-generated-inputs
- * @see urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
- */
-export function enoughGeneratedInputsCheck(input: FolderCheckInputFields): boolean {
-  return enoughGeneratedInputsCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
- */
-export function enoughGeneratedInputsCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.enoughGeneratedInputsCheck(input), "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check");
-}
-
-/**
- * True when no file of the folder breaks the rule inputs-in-time
- *
- * @intent Checks the rule inputs-in-time
- * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
- */
-export function inputsInTimeCheck(input: FolderCheckInputFields): boolean {
-  return inputsInTimeCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:inputs-in-time-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
- */
-export function inputsInTimeCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.inputsInTimeCheck(input), "urn:urn-smith:scenario-checking:operation:inputs-in-time-check");
-}
-
-/**
- * True when no file of the folder breaks the rule pure-implementation
- *
- * @intent Checks the rule pure-implementation
- * @see urn:urn-smith:scenario-checking:operation:pure-implementation-check
- */
-export function pureImplementationCheck(input: FolderCheckInputFields): boolean {
-  return pureImplementationCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:pure-implementation-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:pure-implementation-check
- */
-export function pureImplementationCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.pureImplementationCheck(input), "urn:urn-smith:scenario-checking:operation:pure-implementation-check");
-}
-
-/**
- * True when no file of the folder breaks the rule step-value-fits-type
- *
- * @intent Checks the rule step-value-fits-type
- * @see urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
- */
-export function stepValueFitsTypeCheck(input: FolderCheckInputFields): boolean {
-  return stepValueFitsTypeCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
- */
-export function stepValueFitsTypeCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.stepValueFitsTypeCheck(input), "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check");
-}
-
-/**
- * True when no file of the folder breaks the rule passing-scenario
- *
- * @intent Checks the rule passing-scenario
- * @see urn:urn-smith:scenario-checking:operation:passing-scenario-check
- */
-export function passingScenarioCheck(input: FolderCheckInputFields): boolean {
-  return passingScenarioCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:passing-scenario-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:passing-scenario-check
- */
-export function passingScenarioCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.passingScenarioCheck(input), "urn:urn-smith:scenario-checking:operation:passing-scenario-check");
-}
-
-/**
  * True when each step has the doc string that its kind needs, and the Then step fits the When step
  *
  * @intent Checks the rule scenario-shape
@@ -1622,25 +1254,6 @@ export function scenarioShapeCheck$(input: ScenarioCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the folder breaks the rule killed-mutant
- *
- * @intent Checks the rule killed-mutant
- * @see urn:urn-smith:scenario-checking:operation:killed-mutant-check
- */
-export function killedMutantCheck(input: FolderCheckInputFields): boolean {
-  return killedMutantCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:killed-mutant-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:killed-mutant-check
- */
-export function killedMutantCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.killedMutantCheck(input), "urn:urn-smith:scenario-checking:operation:killed-mutant-check");
-}
-
-/**
  * True when each entry of the waivers file has the correct form
  *
  * @intent Checks the rule well-formed-waiver
@@ -1657,25 +1270,6 @@ export function wellFormedWaiverCheck(input: WaiversCheckInputFields): boolean {
  */
 export function wellFormedWaiverCheck$(input: WaiversCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.wellFormedWaiverCheck(input), "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check");
-}
-
-/**
- * True when no file of the folder breaks the rule needed-waiver
- *
- * @intent Checks the rule needed-waiver
- * @see urn:urn-smith:scenario-checking:operation:needed-waiver-check
- */
-export function neededWaiverCheck(input: FolderCheckInputFields): boolean {
-  return neededWaiverCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:needed-waiver-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:scenario-checking:operation:needed-waiver-check
- */
-export function neededWaiverCheck$(input: FolderCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.neededWaiverCheck(input), "urn:urn-smith:scenario-checking:operation:needed-waiver-check");
 }
 
 /**
@@ -1815,7 +1409,7 @@ export function waiversInFile(input: WaiversCheckInputFields): WaiversRead {
 }
 
 /**
- * The feature that a file holds. Each step has its line, its name and its doc string without the indent of the step
+ * The feature that a file holds. Each step has its line, its name and its doc string. Each line of a doc string loses the indent of the opening line of the doc string, or all its indent when it has less
  *
  * @intent Reads each feature file the same way for the run, the coverage rules and the mutation gate
  * @see urn:urn-smith:scenario-checking:operation:feature-in-text

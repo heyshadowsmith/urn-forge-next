@@ -3,19 +3,20 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { checkContractFile } from "../contract/check-set.ts";
+import { stepTold } from "../scenarios/told.ts";
 
 const FILE = "scenario-checking.contract.yaml";
 const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
 const VALUE_RULES = ["scenario-shape", "filled-input", "filled-scenario"];
-const RUN_RULES = [
+const TEXT_RULES = ["plain-number", "well-formed-waiver", "covered-condition", "covered-output", "covered-rule", "known-step"];
+const FOLDER_RULES = [
   "built-files-present",
   "built-files-load",
   "output-keeps-rules",
   "implementation-present",
   "implementation-returns",
   "same-output",
-  "plain-number",
   "generated-inputs-pass",
   "enough-generated-inputs",
   "inputs-in-time",
@@ -23,12 +24,7 @@ const RUN_RULES = [
   "step-value-fits-type",
   "passing-scenario",
   "killed-mutant",
-  "well-formed-waiver",
   "needed-waiver",
-  "covered-condition",
-  "covered-output",
-  "covered-rule",
-  "known-step",
 ];
 
 test("the scenario-checking contract passes the check with no problem and no warning", () => {
@@ -42,14 +38,27 @@ test("the scenario-checking contract is urn:urn-smith:scenario-checking at 0.1.0
 
 test("the contract declares each problem of the scenario check as a rule, and no other rule", () => {
   const rules = (parse(TEXT) as { rules: Record<string, unknown> }).rules;
-  assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...RUN_RULES].sort());
+  assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...TEXT_RULES, ...FOLDER_RULES].sort());
+});
+
+test("each rule that needs a run has no check and no places, because the test command enforces it", () => {
+  const rules = (parse(TEXT) as { rules: Record<string, Record<string, unknown>> }).rules;
+  const unchecked = Object.keys(rules).filter((name) => rules[name]?.["check"] === "none" && rules[name]["applies-to"] === "none");
+  assert.deepEqual(unchecked.sort(), [...FOLDER_RULES].sort());
+});
+
+test("known-step lists the eight steps that the commands allow", () => {
+  const description = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules["known-step"]?.["description"] ?? "";
+  const allowed = stepTold("Given 2 lines").allowed?.split(" | ") ?? [];
+  assert.equal(allowed.length, 8);
+  assert.deepEqual(allowed.filter((step) => !description.includes(step)), []);
 });
 
 const READERS = ["feature-in-text", "problems-of-features", "waivers-in-file"];
 
-test("the operations of the contract are the checks of its rules, and three that give what the checks read", () => {
-  const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, unknown> };
-  assert.deepEqual(Object.keys(operations).sort(), [...Object.values(rules).map(({ check }) => check.split(":").at(-1)), ...READERS].sort());
+test("the operations of the contract are the checks of its other rules, and three that give what the checks read", () => {
+  const { operations } = parse(TEXT) as { operations: Record<string, unknown> };
+  assert.deepEqual(Object.keys(operations).sort(), [...[...VALUE_RULES, ...TEXT_RULES].map((name) => `${name}-check`), ...READERS].sort());
 });
 
 test("implementation-present asks for each operation that is not written yet, not only for the implementation file", () => {
@@ -66,7 +75,7 @@ test("pure-implementation names the pure subset and tells what to use instead", 
     "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state",
     "Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls",
     "error",
-    ["map"],
+    "none",
   ]);
 });
 

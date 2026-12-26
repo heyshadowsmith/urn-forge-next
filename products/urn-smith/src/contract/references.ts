@@ -17,7 +17,7 @@ const SECTIONS = new Map([
   ["rule", "rules"],
   ["operation", "operations"],
 ]);
-const CORE_CONTRACT = "urn:urn-smith:core";
+const HOLD_UNCHECKED_RULES = ["urn:urn-smith:core", "urn:urn-smith:scenario-checking"];
 
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 
@@ -136,7 +136,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
     ...entries(contract.parts.get("rules")).flatMap(([name, rule]) => {
       const check = valueOf(rule, "check");
       if (check !== NONE && valueOf(rule, "applies-to") !== NONE) return resolvePart(contract, String(check), "operation", `/rules/${name}/check`).problems;
-      return own === CORE_CONTRACT ? [] : [problem(`/rules/${name}`, "parse-rule-in-core", "Must have a check and places, since only the core holds rules that the parse enforces")];
+      return HOLD_UNCHECKED_RULES.includes(own) ? [] : [problem(`/rules/${name}`, "parse-rule-in-core", "Must have a check and places, since only the core holds rules that the parse enforces")];
     }),
     ...entries(contract.parts.get("operations")).flatMap(([name, operation]) => {
       const path = `/operations/${name}`;

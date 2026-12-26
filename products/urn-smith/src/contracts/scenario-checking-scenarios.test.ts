@@ -8,7 +8,6 @@ import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines 
 import { featuresIn } from "../shell/feature-files.ts";
 import { scenarioModel } from "../shell/own-contracts.ts";
 import { scenarioRunLines } from "../shell/run.ts";
-import { implementationPresentRule } from "./scenario-checking.generated.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: FOLDER, encoding: "utf8" }).trim();
@@ -32,7 +31,7 @@ test("no output that a written operation gives is without a scenario", () => {
   assert.deepEqual(uncovered, []);
 });
 
-test("the scenario checker passes its scenarios, the property run and the mutation gate, and only its unwritten operations give a problem", async () => {
+test("the scenario checker passes its scenarios, the property run and the mutation gate", async () => {
   const lines = await scenarioRunLines([scenarioDomain()], true, BRANCH_BASE);
-  assert.deepEqual(lines.filter((line) => line.includes("error: breaks")), [`${join(FOLDER, "scenario-checking.implementation.ts")} error: breaks ${implementationPresentRule.urn}`], lines.join("\n"));
+  assert.deepEqual(lines.filter((line) => line.includes("error: breaks")), [], lines.join("\n"));
 });

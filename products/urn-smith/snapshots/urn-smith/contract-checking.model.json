@@ -3461,14 +3461,14 @@
       ],
       "check": "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check",
       "deprecated": false,
-      "description": "Only the core holds a rule with no check and no places",
+      "description": "Only the core and scenario-checking contracts of URN Smith hold a rule with no check and no places",
       "failureMessage": [
         "Must have a check and places, since only the core holds rules that the parse enforces"
       ],
       "fix": [
         "Name the operation that checks the rule and the places where it applies"
       ],
-      "intent": "Keeps the rules that the parse enforces in the core, so each other rule has a check that a scenario can grade",
+      "intent": "Keeps the rules that the parse or the test command enforces in the contracts of URN Smith, so each other rule has a check that a scenario can grade",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:parse-rule-in-core"

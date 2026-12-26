@@ -1,6 +1,6 @@
 # 0103: Decide the rules of feature files from facts
 
-Status: accepted
+Status: amended by 0104
 
 Date: 2026-12-24
 

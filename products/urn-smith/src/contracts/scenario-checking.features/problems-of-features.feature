@@ -178,7 +178,7 @@ Feature: problems-of-features
           - '    """'
       """
 
-  Scenario: An empty file has no problem of its own, and covers nothing
+  Scenario: An empty file has no Feature line and no scenario
     When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
       """
       value:
@@ -207,33 +207,23 @@ Feature: problems-of-features
       """
     Then the output is "result":
       """
-      - place: shop.contract.yaml#/operations/price/outputs/0
-        rule: urn:urn-smith:scenario-checking:rule:covered-output
-        message: Must have a filled scenario that expects the output cost
-        fix: Add the scenario to shop.features/price.feature, with a value in place of each <...>
+      - place: shop.features/price.feature:1
+        rule: urn:urn-smith:scenario-checking:rule:scenario-shape
+        message: Must have a Feature line and a scenario
+        fix: Write a Feature line with the name of the operation, then a scenario, in the form of the example
         example:
-          - 'Scenario: price gives cost'
-          - '  When I run "urn:acme:shop:operation:price" with:'
-          - '    """'
-          - '    amount: <amount>'
-          - '    member: <boolean>'
-          - '    """'
-          - '  Then the output is "cost":'
-          - '    """'
-          - '    <the value that the contract says>'
-          - '    """'
-      - place: shop.contract.yaml#/operations/price/outputs/1
-        rule: urn:urn-smith:scenario-checking:rule:covered-output
-        message: Must have a filled scenario that expects the output free
-        fix: Add the scenario to shop.features/price.feature, with a value in place of each <...>
-        example:
-          - 'Scenario: price gives free'
-          - '  When I run "urn:acme:shop:operation:price" with:'
-          - '    """'
-          - '    amount: <amount>'
-          - '    member: <boolean>'
-          - '    """'
-          - '  Then the output is "free"'
+          - 'Feature: <operation name>'
+          - ''
+          - '  Scenario: <what this scenario shows>'
+          - '    When I run "urn:acme:shop:operation:price" with:'
+          - '      """'
+          - '      amount: <amount>'
+          - '      member: <boolean>'
+          - '      """'
+          - '    Then the output is "cost":'
+          - '      """'
+          - '      <the value that the contract says>'
+          - '      """'
       """
 
   Scenario: Text between the Feature line and the first scenario is a description

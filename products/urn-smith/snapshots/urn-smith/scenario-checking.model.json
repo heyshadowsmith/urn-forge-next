@@ -206,21 +206,6 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:domain-features"
     },
-    "domain-folder": {
-      "deprecated": false,
-      "description": "The text of each file of a domain folder, by its file name",
-      "intent": "Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once",
-      "keys": {
-        "kind": "string"
-      },
-      "kind": "map",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:definition:domain-folder",
-      "values": {
-        "kind": "string"
-      }
-    },
     "fails-step": {
       "deprecated": false,
       "description": "A Then step that expects the run to fail: its line, and the reason when the step names one",
@@ -405,37 +390,6 @@
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:texts"
       }
-    },
-    "folder-check-input": {
-      "deprecated": false,
-      "description": "A domain folder to check",
-      "intent": "Types the input of the check of each rule that needs the implementation or the whole folder",
-      "kind": "object",
-      "properties": {
-        "value": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:scenario-checking:definition:domain-folder"
-          }
-        }
-      },
-      "rules": [
-        {
-          "arguments": {
-            "properties": {
-              "list": [
-                {
-                  "string": "value"
-                }
-              ]
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:required-properties"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:definition:folder-check-input"
     },
     "found-problem": {
       "deprecated": false,
@@ -1334,50 +1288,6 @@
     }
   },
   "operations": {
-    "built-files-load-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule built-files-load",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule built-files-load",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:built-files-load-check"
-    },
-    "built-files-present-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule built-files-present",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule built-files-present",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:built-files-present-check"
-    },
     "covered-condition-check": {
       "deprecated": false,
       "description": "True when the feature files and their scenarios do not break the rule covered-condition",
@@ -1444,31 +1354,9 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:covered-rule-check"
     },
-    "enough-generated-inputs-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule enough-generated-inputs",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule enough-generated-inputs",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check"
-    },
     "feature-in-text": {
       "deprecated": false,
-      "description": "The feature that a file holds. Each step has its line, its name and its doc string without the indent of the step",
+      "description": "The feature that a file holds. Each step has its line, its name and its doc string. Each line of a doc string loses the indent of the opening line of the doc string, or all its indent when it has less",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:feature-text-input"
@@ -1533,116 +1421,6 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:filled-scenario-check"
     },
-    "generated-inputs-pass-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule generated-inputs-pass",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule generated-inputs-pass",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check"
-    },
-    "implementation-present-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule implementation-present",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule implementation-present",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:implementation-present-check"
-    },
-    "implementation-returns-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule implementation-returns",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule implementation-returns",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:implementation-returns-check"
-    },
-    "inputs-in-time-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule inputs-in-time",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule inputs-in-time",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:inputs-in-time-check"
-    },
-    "killed-mutant-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule killed-mutant",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule killed-mutant",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:killed-mutant-check"
-    },
     "known-step-check": {
       "deprecated": false,
       "description": "True when the feature files and their scenarios do not break the rule known-step",
@@ -1664,72 +1442,6 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:known-step-check"
-    },
-    "needed-waiver-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule needed-waiver",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule needed-waiver",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:needed-waiver-check"
-    },
-    "output-keeps-rules-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule output-keeps-rules",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule output-keeps-rules",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check"
-    },
-    "passing-scenario-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule passing-scenario",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule passing-scenario",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:passing-scenario-check"
     },
     "plain-number-check": {
       "deprecated": false,
@@ -1776,50 +1488,6 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:problems-of-features"
     },
-    "pure-implementation-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule pure-implementation",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule pure-implementation",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:pure-implementation-check"
-    },
-    "same-output-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule same-output",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule same-output",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:same-output-check"
-    },
     "scenario-shape-check": {
       "deprecated": false,
       "description": "True when each step has the doc string that its kind needs, and the Then step fits the When step",
@@ -1841,28 +1509,6 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:scenario-shape-check"
-    },
-    "step-value-fits-type-check": {
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule step-value-fits-type",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule step-value-fits-type",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"
     },
     "waivers-in-file": {
       "deprecated": false,
@@ -1912,10 +1558,8 @@
   },
   "rules": {
     "built-files-load": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:built-files-load-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "Each file that build writes for a domain with features loads",
       "failureMessage": [
@@ -1930,10 +1574,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:built-files-load"
     },
     "built-files-present": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:built-files-present-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The folder of a domain with features holds the files that build writes for the domain",
       "failureMessage": [
@@ -1971,7 +1613,7 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:covered-output-check",
       "deprecated": false,
-      "description": "Each output, with or without a value, of each operation has a filled scenario",
+      "description": "Each output, with or without a value, of each operation has a filled scenario. A condition or the check of a rule needs none, because covered-condition or covered-rule asks for its scenarios",
       "failureMessage": [
         "Must have a filled scenario that expects the output"
       ],
@@ -2002,10 +1644,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:covered-rule"
     },
     "enough-generated-inputs": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The implementation runs on enough different inputs, unless the input type has only a few",
       "failureMessage": [
@@ -2056,10 +1696,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:filled-scenario"
     },
     "generated-inputs-pass": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The implementation gives an output that passes its rules for each generated input",
       "failureMessage": [
@@ -2074,10 +1712,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:generated-inputs-pass"
     },
     "implementation-present": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:implementation-present-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs",
       "failureMessage": [
@@ -2092,10 +1728,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:implementation-present"
     },
     "implementation-returns": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:implementation-returns-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The implementation gives an output for each scenario and does not throw",
       "failureMessage": [
@@ -2110,10 +1744,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:implementation-returns"
     },
     "inputs-in-time": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:inputs-in-time-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The generator makes the inputs of each operation within its time budget",
       "failureMessage": [
@@ -2128,12 +1760,10 @@
       "urn": "urn:urn-smith:scenario-checking:rule:inputs-in-time"
     },
     "killed-mutant": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:killed-mutant-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
-      "description": "Each small change to the implementation makes a scenario fail",
+      "description": "Each small change to a changed part of the implementation makes a scenario fail, or has a waiver. A part is an operation or a helper, and it is changed when it is different from its copy at the base commit",
       "failureMessage": [
         "Must make a scenario fail when this line of the implementation changes"
       ],
@@ -2151,7 +1781,7 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:known-step-check",
       "deprecated": false,
-      "description": "Each step is one of the eight steps, and names a part of the domain or of a contract it uses",
+      "description": "The first line is a Feature line, and each step is one of the eight steps and names a part of the domain or of a contract it uses. The steps are: When I run \"<operation URN>\" with: | When I check a \"<definition URN>\" with: | Then the output is \"<output>\": | Then the output is \"<output>\" | Then the input is refused by \"<rule URN>\" | Then the value is refused by \"<rule URN>\" | Then the run fails | Then the run fails with the reason \"<reason>\"",
       "failureMessage": [
         "Must be one of the eight steps and name a known part by its URN"
       ],
@@ -2164,10 +1794,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:known-step"
     },
     "needed-waiver": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:needed-waiver-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "Each waiver names a change to the implementation that no scenario catches",
       "failureMessage": [
@@ -2182,10 +1810,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:needed-waiver"
     },
     "output-keeps-rules": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The implementation gives an output that passes the rules of the output",
       "failureMessage": [
@@ -2200,10 +1826,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:output-keeps-rules"
     },
     "passing-scenario": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:passing-scenario-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The implementation gives the output and the value that each scenario expects",
       "failureMessage": [
@@ -2236,10 +1860,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:plain-number"
     },
     "pure-implementation": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:pure-implementation-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The implementation and each relative module that it imports use only the pure subset of TypeScript",
       "failureMessage": [
@@ -2254,10 +1876,8 @@
       "urn": "urn:urn-smith:scenario-checking:rule:pure-implementation"
     },
     "same-output": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:same-output-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
       "description": "The implementation gives the same output for the same input, also when it is called again",
       "failureMessage": [
@@ -2277,7 +1897,7 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:scenario-shape-check",
       "deprecated": false,
-      "description": "Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it",
+      "description": "Each feature file has a scenario, and each scenario has one When step and one Then step that fits it. Each step has the doc string that its kind needs",
       "failureMessage": [
         "Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value"
       ],
@@ -2290,12 +1910,10 @@
       "urn": "urn:urn-smith:scenario-checking:rule:scenario-shape"
     },
     "step-value-fits-type": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check",
+      "appliesTo": [],
+      "check": "none",
       "deprecated": false,
-      "description": "The doc string of each step is a value of the type that its step needs",
+      "description": "The doc string of each step is a value of the type that its step needs, and keeps the rules of that type and of the operation",
       "failureMessage": [
         "Must be a value of the type that the step needs"
       ],

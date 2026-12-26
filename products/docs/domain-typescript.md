@@ -346,8 +346,8 @@ The contract-checking contract belongs to URN Smith itself, so the `build` comma
 The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `scenario-checking.generated.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
 `scenario-checking.implementation.ts` holds the implementation of each check.
-So far, the check of each folder rule fails with `is not written yet`.
-The other checks and operations are written, and URN Smith grades them with its own scenarios and its own mutation gate.
+A folder rule has no check, because the `test` command enforces it.
+URN Smith grades the checks and the other operations with its own scenarios and its own mutation gate.
 The scenario-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 
 ## Pinned data

@@ -1,6 +1,6 @@
 # 0052: Name each shape problem by a rule of the core
 
-Status: amended by 0073
+Status: amended by 0104
 
 Date: 2026-12-15
 
