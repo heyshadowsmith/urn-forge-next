@@ -13,5 +13,5 @@ This directory contains the source code of the URN Smith product.
 - [`shell/`](shell/README.md) holds all code with effects, such as the command, the files, Git and the clock, and everything outside it takes values and gives values.
 - [`index.ts`](index.ts) is the entry point of the product, and exports its name.
 - [`paint.ts`](paint.ts) adds color to each line that the `urn-smith` command prints to a terminal.
-- [`command.ts`](command.ts) reads the arguments of the `urn-smith` command, and holds its usage text.
+- [`command.ts`](command.ts) reads the arguments of the `urn-smith` command, gives its exit code, and holds its usage text.
 - [`paths.ts`](paths.ts) joins a folder with a path, and leaves an absolute path as it is.

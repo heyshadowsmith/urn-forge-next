@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { mkdirSync } from "node:fs";
-import { type Command, commandOf, USAGE } from "../command.ts";
+import { type Command, commandOf, exitCodeOf, helpAsked, USAGE } from "../command.ts";
 import { checkContractFiles } from "../contract/check-set.ts";
 import { problemLines, problemPlace } from "../contract/problem-lines.ts";
 import { paint, usesColor } from "../paint.ts";
@@ -16,26 +16,27 @@ const print = (line: string): void => {
   process.stdout.write(`${color ? paint(line) : line}\n`);
 };
 
-const check = async ({ strict, paths, test, base }: Extract<Command, { kind: "check" }>): Promise<boolean> => {
-  const { files, errors, warnings } = contractsIn(paths);
+type Found = { errors: boolean; warnings: boolean };
+
+const check = async (command: Exclude<Command, { kind: "build" }>): Promise<Found> => {
+  const { files, errors, warnings } = contractsIn(command.paths);
   const lines = [...errors, ...warnings];
-  let failed = errors.length > 0 || (strict && warnings.length > 0);
+  const severities = new Set<string>();
   for (const [name, problems] of Object.entries(checkContractFiles(files))) {
     for (const problem of problems) {
       lines.push(...problemLines(problemPlace(name, problem), problem));
-      if (problem.severity === "error" || strict) failed = true;
+      severities.add(problem.severity);
     }
   }
   const domains = readDomains(files);
-  const ran = await scenarioRun(domains, test, base);
+  const ran = await scenarioRun(domains, command.kind === "test", command.kind === "test" ? command.base : "HEAD");
   const features = [...featureProblemLines(domains), ...ran.lines, ...coverageLines(domains)];
-  if (features.length > 0 || (strict && ran.warnings.length > 0)) failed = true;
   lines.push(...features, ...ran.warnings, ...ran.notes);
   for (const line of lines) print(line);
-  return failed;
+  return { errors: errors.length > 0 || severities.has("error") || features.length > 0, warnings: warnings.length > 0 || severities.has("warning") || ran.warnings.length > 0 };
 };
 
-const build = async ({ strict, paths, out }: Extract<Command, { kind: "build" }>): Promise<boolean> => {
+const build = async ({ strict, paths, out }: Extract<Command, { kind: "build" }>): Promise<Found> => {
   mkdirSync(out, { recursive: true });
   const { files, errors, warnings } = contractsIn(paths);
   const stopped = errors.length > 0 || (strict && warnings.length > 0);
@@ -43,15 +44,26 @@ const build = async ({ strict, paths, out }: Extract<Command, { kind: "build" }>
   const stubs = result.failed ? { written: [], lines: [] } : await writeScenarioStubs(files, out);
   for (const path of [...result.written, ...stubs.written]) print(`wrote ${path}`);
   for (const line of [...result.lines, ...warnings, ...stubs.lines]) print(line);
-  return result.failed;
+  return { errors: result.failed, warnings: warnings.length > 0 };
 };
 
-const command = commandOf(process.argv.slice(2));
-if (command === undefined) {
-  process.stderr.write(USAGE);
-  process.exit(2);
-}
-const failed = await (command.kind === "build" ? build(command) : check(command));
-process.stdout.write("", () => {
-  process.exit(failed ? 1 : 0);
-});
+const run = async (words: string[]): Promise<0 | 1 | 2> => {
+  if (helpAsked(words)) {
+    process.stdout.write(USAGE);
+    return exitCodeOf({ understood: true, strict: false, errors: false, warnings: false });
+  }
+  const command = commandOf(words);
+  if (command === undefined) {
+    process.stderr.write(USAGE);
+    return exitCodeOf({ understood: false, strict: false, errors: false, warnings: false });
+  }
+  return exitCodeOf({ understood: true, strict: command.strict, ...(await (command.kind === "build" ? build(command) : check(command))) });
+};
+
+const end = (clause: string, code: 0 | 1 | 2): void => {
+  process.stdout.write("", () => {
+    process.exit(code);
+  });
+};
+
+end("urn:urn-smith:command-line:operation:exit-code", await run(process.argv.slice(2)));

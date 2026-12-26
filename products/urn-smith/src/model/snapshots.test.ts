@@ -12,10 +12,10 @@ test("each snapshot file is named for the model that it holds", () => {
   assert.match(modelSnapshotFile("urn-smith/core").pathname, /\/snapshots\/urn-smith\/core\.model\.json$/u);
 });
 
-test("the core, contract-checking, scenario-checking and the examples have a model snapshot, and each model matches its snapshot", () => {
+test("the core, contract-checking, scenario-checking, command-line and the examples have a model snapshot, and each model matches its snapshot", () => {
   assert.deepEqual(
     snapshotModels().map(({ name }) => name),
-    ["urn-smith/core", "urn-smith/contract-checking", "urn-smith/scenario-checking", "examples/account-management", "examples/invoice-management", "examples/shipment-management"],
+    ["urn-smith/core", "urn-smith/contract-checking", "urn-smith/scenario-checking", "urn-smith/command-line", "examples/account-management", "examples/invoice-management", "examples/shipment-management"],
   );
   assert.deepEqual(changedSnapshotSections(snapshotModels()), []);
 });

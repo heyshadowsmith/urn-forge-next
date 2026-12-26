@@ -7,7 +7,7 @@ Each tool builds its domain contract with the public command, and a check fails 
 The tools in `tools/` are not part of URN Smith.
 Each tool keeps its domain contract in the folder of its code.
 The code of the tool does its work through the code built from that contract.
-Apart from the core contract, the contract-checking contract and the scenario-checking contract, URN Smith builds no domain contract for its own source.
+Apart from the core contract, the contract-checking contract, the scenario-checking contract and the command-line contract, URN Smith builds no domain contract for its own source.
 
 [Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
 [Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.

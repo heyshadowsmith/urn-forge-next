@@ -29,17 +29,18 @@ const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SCRATCH = fileURLToPath(new URL("../../generated/", import.meta.url));
 const FILES = ["core.generated.ts", "core.implementation.ts", "case-folding.generated.ts", "i-regexp.ts", "runtime.ts", "time-zone-data.generated.ts", "tz-version.ts"];
 
-test("core.generated.ts, core-contract.generated.ts, contract-checking.generated.ts and scenario-checking.generated.ts are what the build writes for the own contracts", () => {
+test("core.generated.ts, core-contract.generated.ts, contract-checking.generated.ts, scenario-checking.generated.ts and command-line.generated.ts are what the build writes for the own contracts", () => {
   assert.deepEqual(differenceErrors(), []);
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.generated.ts", "core-contract.generated.ts", "contract-checking.generated.ts", "scenario-checking.generated.ts"]) writeFileSync(join(directory, name), "export {};\n");
+    for (const name of ["core.generated.ts", "core-contract.generated.ts", "contract-checking.generated.ts", "scenario-checking.generated.ts", "command-line.generated.ts"]) writeFileSync(join(directory, name), "export {};\n");
     assert.deepEqual(differenceErrors(directory), [
       `${join(directory, "core.generated.ts")} differs from what the build writes`,
       `${join(directory, "core-contract.generated.ts")} differs from what the build writes`,
       `${join(directory, "contract-checking.generated.ts")} differs from what the build writes`,
       `${join(directory, "scenario-checking.generated.ts")} differs from what the build writes`,
+      `${join(directory, "command-line.generated.ts")} differs from what the build writes`,
     ]);
   } finally {
     rmSync(directory, { recursive: true, force: true });

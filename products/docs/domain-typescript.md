@@ -34,6 +34,7 @@ It prints each problem in the format of [the check command](domain-contracts.md#
 When a problem is an error, the command writes nothing and exits with 1.
 A warning does not stop the build, unless `--strict` comes first, as in `build --strict --out generated`.
 With `--strict`, a warning also stops the build, and the command writes nothing and exits with 1.
+When an option is unknown or not in its place, the command prints the usage, writes nothing and exits with 2.
 
 The command writes these files into the out folder:
 
