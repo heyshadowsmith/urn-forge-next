@@ -952,8 +952,8 @@ rules:
     fix: Remove the other file of the contract
     severity: error
   parse-rule-in-core:
-    description: Only the core holds a rule with no check and no places
-    intent: Keeps the rules that the parse enforces in the core, so each other rule has a check that a scenario can grade
+    description: Only the core and scenario-checking contracts of URN Smith hold a rule with no check and no places
+    intent: Keeps the rules that the parse or the test command enforces in the contracts of URN Smith, so each other rule has a check that a scenario can grade
     applies-to:
       - map
     check: urn:urn-smith:contract-checking:operation:parse-rule-in-core-check

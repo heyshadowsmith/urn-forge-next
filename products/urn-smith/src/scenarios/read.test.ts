@@ -103,6 +103,13 @@ test("a file without a Feature line, or a Feature without a scenario, is refused
   assert.deepEqual(found(lines("Feature: double", "  Two times n.")), ["1 scenario-shape"]);
 });
 
+test("a file with no text is refused at its first line, with a whole file as the example", () => {
+  assert.deepEqual([found(""), found("\n  \n")], [["1 scenario-shape"], ["1 scenario-shape"]]);
+  const [problem] = readFeature("", PARTS).problems;
+  assert.deepEqual([problem?.message, problem?.fix], ["Must have a Feature line and a scenario", "Write a Feature line with the name of the operation, then a scenario, in the form of the example"]);
+  assert.match(problem?.example ?? "", /^Feature: <operation name>\n\n {2}Scenario: /u);
+});
+
 test("a doc string that never closes is refused at its first line", () => {
   assert.deepEqual(found(feature(...run(['      """', "      n: 2"]))), ["6 scenario-shape"]);
 });

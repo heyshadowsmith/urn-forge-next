@@ -166,3 +166,32 @@ Feature: parse-rule-in-core-check
       """
       true
       """
+
+  Scenario: A rule of scenario-checking with no check keeps parse-rule-in-core
+    When I run "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check" with:
+      """
+      value:
+        scenario-checking.contract.yaml: |
+          contract:
+            namespace: urn-smith
+            domain: scenario-checking
+            version: 0.1.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions: none
+          rules:
+            kept:
+              description: The value keeps the rule of the lab
+              intent: Gives the scenario a rule
+              applies-to: none
+              check: none
+              failure-message: Must keep the rule
+              fix: Change the value
+              severity: error
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """

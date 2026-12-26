@@ -137,7 +137,7 @@ The commands report each of these problems at a line of the feature file:
 - A `Then the output is` step with a colon breaks `scenario-shape` when the contract gives the output no value.
 - A `Then the output is` step with no colon breaks `scenario-shape` when it has a doc string, or when the contract gives the output a value.
 - The `Scenario:` line of a scenario that has fewer than two steps breaks `scenario-shape`.
-- Line 1 of a feature file without a scenario breaks `scenario-shape`.
+- Line 1 of a feature file without a scenario breaks `scenario-shape`, also when the file is empty.
 - The opening line of a doc string that has no closing `"""` line breaks `scenario-shape`.
 
 After one of these problems, the commands ignore the other lines of that scenario.

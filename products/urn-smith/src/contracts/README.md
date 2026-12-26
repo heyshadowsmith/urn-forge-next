@@ -9,14 +9,14 @@ This directory contains the own contracts of URN Smith, with their feature files
 - [`scenario-checking.contract.yaml`](scenario-checking.contract.yaml) is the scenario-checking contract, `urn:urn-smith:scenario-checking`, with each definition of a parsed feature file and each rule that a scenario or an implementation can break.
 - [`core.features/`](core.features/README.md) holds the scenarios of each operation in `core.implementation.ts`.
 - [`contract-checking.features/`](contract-checking.features/README.md) holds the scenarios of each rule of the contract-checking contract, and of the messages that `check` gives.
-- [`scenario-checking.features/`](scenario-checking.features/README.md) holds the scenarios of each written operation of the scenario-checking contract.
+- [`scenario-checking.features/`](scenario-checking.features/README.md) holds the scenarios of the operations of the scenario-checking contract.
 - [`core.generated.ts`](core.generated.ts) is the file that the emitter writes from the core contract.
 - [`core-contract.generated.ts`](core-contract.generated.ts) holds the core contract as a value, with each number as a `Decimal`, so that the check parses no YAML when it loads.
 - [`core.implementation.ts`](core.implementation.ts) holds the implementation of the operations of the core contract, such as `sha256`, `case-fold` and the zone operations, and the check of each standard rule.
 - [`contract-checking.generated.ts`](contract-checking.generated.ts) is the file that the emitter writes from the contract-checking contract, whose parse checks the shape of each contract file.
 - [`contract-checking.implementation.ts`](contract-checking.implementation.ts) holds the check of each rule of the contract-checking contract and `problems-of-set`, which gives each problem of a set: a rule of one value reads that value, and a set rule fails only on a problem of that rule.
 - [`scenario-checking.generated.ts`](scenario-checking.generated.ts) is the file that the emitter writes from the scenario-checking contract, whose parse checks each scenario of a feature file.
-- [`scenario-checking.implementation.ts`](scenario-checking.implementation.ts) holds the checks of the scenario rules, the feature rules and the waiver rule, the three operations that give what they read, and a stub for each folder rule.
+- [`scenario-checking.implementation.ts`](scenario-checking.implementation.ts) holds the checks of the scenario rules, the feature rules and the waiver rule, and the three operations that give what they read.
 - [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse`, `parseOrFail`, `checkOrFail`, `frozen`, `json` and the schema helpers.
 - [`i-regexp.ts`](i-regexp.ts) reads an I-Regexp ([RFC 9485](https://www.rfc-editor.org/rfc/rfc9485)), and matches a text in a time that grows only in line with its length.
 - [`tz-version.ts`](tz-version.ts) holds `TZ_VERSION`, the pinned tz database version.

@@ -420,9 +420,9 @@ export const oneFilePerContractRule: rt.Rule = {
 };
 
 /**
- * Only the core holds a rule with no check and no places
+ * Only the core and scenario-checking contracts of URN Smith hold a rule with no check and no places
  *
- * @intent Keeps the rules that the parse enforces in the core, so each other rule has a check that a scenario can grade
+ * @intent Keeps the rules that the parse or the test command enforces in the contracts of URN Smith, so each other rule has a check that a scenario can grade
  * @see urn:urn-smith:contract-checking:rule:parse-rule-in-core
  */
 export const parseRuleInCoreRule: rt.Rule = {

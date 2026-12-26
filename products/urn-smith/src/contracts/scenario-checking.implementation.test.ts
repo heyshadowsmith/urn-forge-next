@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { implementation } from "./scenario-checking.implementation.ts";
 import { FeatureSchema } from "./scenario-checking.generated.ts";
-import { Decimal, Failure, parse } from "./runtime.ts";
+import { Decimal, parse } from "./runtime.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule";
 const line = (n: number): Decimal => Decimal.of(String(n));
@@ -43,20 +42,4 @@ test("an empty doc string in a When step breaks filled-input, and in an output s
   assert.deepEqual(rulesOf(feature(run(""), output("4"))), [`${RULE}:filled-input /scenarios/0`]);
   assert.deepEqual(rulesOf(feature({ ...check, value: "" }, valueRefused)), [`${RULE}:filled-input /scenarios/0`]);
   assert.deepEqual(rulesOf(feature(run("n: 2"), output(""))), [`${RULE}:filled-scenario /scenarios/0`]);
-});
-
-const NOT_WRITTEN = ["builtFilesLoad", "builtFilesPresent", "enoughGeneratedInputs", "generatedInputsPass", "implementationPresent", "implementationReturns", "inputsInTime", "killedMutant", "neededWaiver", "outputKeepsRules", "passingScenario", "pureImplementation", "sameOutput", "stepValueFitsType"].map((name) => `${name}Check`);
-
-test("each check that needs a run or the type checker is a stub until its own step writes it", () => {
-  const isStub = (check: (input: never) => unknown): boolean => {
-    try {
-      check({ value: {} } as never);
-    } catch (error) {
-      return error instanceof Failure && error.message.includes("is not written yet");
-    }
-    return false;
-  };
-  const written = new Set(["scenarioShapeCheck", "filledInputCheck", "filledScenarioCheck"]);
-  const stubs = Object.entries(implementation).flatMap(([name, check]) => (!written.has(name) && isStub(check) ? [name] : []));
-  assert.deepEqual(stubs.sort(), NOT_WRITTEN);
 });

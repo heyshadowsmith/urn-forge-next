@@ -1,6 +1,6 @@
 # Scenario Checking Features
 
-This directory contains the scenarios of each written operation of `urn:urn-smith:scenario-checking`, and `scenario-checking-scenarios.test.ts` runs them with the property run and the mutation gate.
+This directory contains the scenarios of the operations of `urn:urn-smith:scenario-checking`, and `scenario-checking-scenarios.test.ts` runs them with the property run and the mutation gate.
 
 ## Contents
 

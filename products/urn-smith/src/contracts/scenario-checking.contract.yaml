@@ -182,14 +182,6 @@ definitions:
           properties:
             - name
             - scenarios
-  domain-folder:
-    description: The text of each file of a domain folder, by its file name
-    intent: Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once
-    type: map
-    type-parameters: none
-    keys: string
-    values: string
-    rules: none
   scenario-check-input:
     description: A scenario to check
     intent: Types the input of the checks of the rules that a scenario shows
@@ -197,17 +189,6 @@ definitions:
     type-parameters: none
     properties:
       value: urn:urn-smith:scenario-checking:definition:scenario
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - value
-  folder-check-input:
-    description: A domain folder to check
-    intent: Types the input of the check of each rule that needs the implementation or the whole folder
-    type: object
-    type-parameters: none
-    properties:
-      value: urn:urn-smith:scenario-checking:definition:domain-folder
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -453,54 +434,48 @@ rules:
   output-keeps-rules:
     description: The implementation gives an output that passes the rules of the output
     intent: Refuses an implementation that breaks the promise of its contract
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
+    applies-to: none
+    check: none
     failure-message: Must give an output that passes the rules of the output
     fix: Change the implementation so that the output passes its rules
     severity: error
   built-files-present:
     description: The folder of a domain with features holds the files that build writes for the domain
     intent: Refuses to run scenarios against files that build has not written
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:built-files-present-check
+    applies-to: none
+    check: none
     failure-message: Must have the files that build writes beside the contract
     fix: Run urn-smith build with --out set to the folder of the contract
     severity: error
   built-files-load:
     description: Each file that build writes for a domain with features loads
     intent: Refuses to skip the scenarios in silence when their files are broken
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:built-files-load-check
+    applies-to: none
+    check: none
     failure-message: Must load, so that the scenarios can run
     fix: Correct the cause below, then run urn-smith build again
     severity: error
   implementation-present:
     description: The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs
     intent: Refuses to grade an implementation that is not there or not written yet
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:implementation-present-check
+    applies-to: none
+    check: none
     failure-message: Must have an implementation that writes each operation
     fix: Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation
     severity: error
   implementation-returns:
     description: The implementation gives an output for each scenario and does not throw
     intent: Shows the scenario at which the implementation stops
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:implementation-returns-check
+    applies-to: none
+    check: none
     failure-message: Must give an output, not throw
     fix: Write the operation in the implementation, or fix the error that it throws
     severity: error
   same-output:
     description: The implementation gives the same output for the same input, also when it is called again
     intent: Refuses an implementation that keeps a value from one call to the next
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:same-output-check
+    applies-to: none
+    check: none
     failure-message: Must give the same output each time for the same input
     fix: Keep no value between calls, and put a value that the next call needs in the output
     severity: error
@@ -516,59 +491,53 @@ rules:
   generated-inputs-pass:
     description: The implementation gives an output that passes its rules for each generated input
     intent: Finds a wrong implementation that the scenarios miss
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
+    applies-to: none
+    check: none
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
     fix: Add a scenario for the input below, then fix the implementation
     severity: error
   enough-generated-inputs:
     description: The implementation runs on enough different inputs, unless the input type has only a few
     intent: Shows an operation that the generated inputs hardly test, because its rules refuse most of them
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
+    applies-to: none
+    check: none
     failure-message: Must run on at least 20 different inputs
     fix: Add scenarios with different inputs, because the generator changes them into more inputs
     severity: warning
   inputs-in-time:
     description: The generator makes the inputs of each operation within its time budget
     intent: Shows an operation whose inputs take too long, in place of a command that stalls
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:inputs-in-time-check
+    applies-to: none
+    check: none
     failure-message: Must have an input type whose values can be made within the time budget
     fix: Make the counts or the pattern of the input type smaller
     severity: error
   pure-implementation:
     description: The implementation and each relative module that it imports use only the pure subset of TypeScript
     intent: Refuses an implementation that can read the clock, randomness, files or the network, reach Function, or keep state between calls
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:pure-implementation-check
+    applies-to: none
+    check: none
     failure-message: "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state"
     fix: Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls
     severity: error
   step-value-fits-type:
-    description: The doc string of each step is a value of the type that its step needs
+    description: The doc string of each step is a value of the type that its step needs, and keeps the rules of that type and of the operation
     intent: Refuses a scenario whose input or expected value the contract does not allow
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
+    applies-to: none
+    check: none
     failure-message: Must be a value of the type that the step needs
     fix: Change the doc string to a value of that type, or name the output that the operation gives for the input
     severity: error
   passing-scenario:
     description: The implementation gives the output and the value that each scenario expects
     intent: Grades the implementation on each case of its operation
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:passing-scenario-check
+    applies-to: none
+    check: none
     failure-message: Must give the output and the value that the scenario expects
     fix: Change the implementation so that it gives what the scenario expects
     severity: error
   scenario-shape:
-    description: Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it
+    description: Each feature file has a scenario, and each scenario has one When step and one Then step that fits it. Each step has the doc string that its kind needs
     intent: Refuses a scenario that cannot run or that expects what its When step cannot give
     applies-to:
       - object
@@ -577,11 +546,10 @@ rules:
     fix: Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step
     severity: error
   killed-mutant:
-    description: Each small change to the implementation makes a scenario fail
+    description: Each small change to a changed part of the implementation makes a scenario fail, or has a waiver. A part is an operation or a helper, and it is changed when it is different from its copy at the base commit
     intent: Refuses scenarios that pass on a wrong implementation
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:killed-mutant-check
+    applies-to: none
+    check: none
     failure-message: Must make a scenario fail when this line of the implementation changes
     fix: Add a scenario that the changed line gives a wrong answer to
     severity: error
@@ -597,9 +565,8 @@ rules:
   needed-waiver:
     description: Each waiver names a change to the implementation that no scenario catches
     intent: Refuses a waiver that outlives its reason
-    applies-to:
-      - map
-    check: urn:urn-smith:scenario-checking:operation:needed-waiver-check
+    applies-to: none
+    check: none
     failure-message: Must name one change to the implementation that no scenario catches and no other waiver names
     fix: Remove the waiver when a scenario catches the change, or correct its function, file, from, to or occurrence
     severity: error
@@ -613,7 +580,7 @@ rules:
     fix: Add a scenario for the missing answer to the feature file of the operation
     severity: error
   covered-output:
-    description: Each output, with or without a value, of each operation has a filled scenario
+    description: Each output, with or without a value, of each operation has a filled scenario. A condition or the check of a rule needs none, because covered-condition or covered-rule asks for its scenarios
     intent: Makes each output show an input that gives it, and its value if it has one, in a scenario
     applies-to:
       - object
@@ -649,7 +616,7 @@ rules:
     fix: Write the value that the contract says the operation gives, as YAML in the doc string
     severity: error
   known-step:
-    description: Each step is one of the eight steps, and names a part of the domain or of a contract it uses
+    description: 'The first line is a Feature line, and each step is one of the eight steps and names a part of the domain or of a contract it uses. The steps are: When I run "<operation URN>" with: | When I check a "<definition URN>" with: | Then the output is "<output>": | Then the output is "<output>" | Then the input is refused by "<rule URN>" | Then the value is refused by "<rule URN>" | Then the run fails | Then the run fails with the reason "<reason>"'
     intent: Refuses a step that the test cannot run
     applies-to:
       - object
@@ -658,143 +625,11 @@ rules:
     fix: Write the step as one of the eight steps, with the full URN of a known part
     severity: error
 operations:
-  output-keeps-rules-check:
-    description: True when no file of the folder breaks the rule output-keeps-rules
-    intent: Checks the rule output-keeps-rules
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  built-files-present-check:
-    description: True when no file of the folder breaks the rule built-files-present
-    intent: Checks the rule built-files-present
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  built-files-load-check:
-    description: True when no file of the folder breaks the rule built-files-load
-    intent: Checks the rule built-files-load
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  implementation-present-check:
-    description: True when no file of the folder breaks the rule implementation-present
-    intent: Checks the rule implementation-present
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  implementation-returns-check:
-    description: True when no file of the folder breaks the rule implementation-returns
-    intent: Checks the rule implementation-returns
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  same-output-check:
-    description: True when no file of the folder breaks the rule same-output
-    intent: Checks the rule same-output
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
   plain-number-check:
     description: True when the feature files and their scenarios do not break the rule plain-number
     intent: Checks the rule plain-number
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:feature-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  generated-inputs-pass-check:
-    description: True when no file of the folder breaks the rule generated-inputs-pass
-    intent: Checks the rule generated-inputs-pass
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  enough-generated-inputs-check:
-    description: True when no file of the folder breaks the rule enough-generated-inputs
-    intent: Checks the rule enough-generated-inputs
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  inputs-in-time-check:
-    description: True when no file of the folder breaks the rule inputs-in-time
-    intent: Checks the rule inputs-in-time
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  pure-implementation-check:
-    description: True when no file of the folder breaks the rule pure-implementation
-    intent: Checks the rule pure-implementation
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  step-value-fits-type-check:
-    description: True when no file of the folder breaks the rule step-value-fits-type
-    intent: Checks the rule step-value-fits-type
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  passing-scenario-check:
-    description: True when no file of the folder breaks the rule passing-scenario
-    intent: Checks the rule passing-scenario
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:
       - result:
           value: boolean
@@ -812,33 +647,11 @@ operations:
           rules: none
           when: always
     rules: none
-  killed-mutant-check:
-    description: True when no file of the folder breaks the rule killed-mutant
-    intent: Checks the rule killed-mutant
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
   well-formed-waiver-check:
     description: True when each entry of the waivers file has the correct form
     intent: Checks the rule well-formed-waiver
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:waivers-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  needed-waiver-check:
-    description: True when no file of the folder breaks the rule needed-waiver
-    intent: Checks the rule needed-waiver
-    type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:
       - result:
           value: boolean
@@ -934,7 +747,7 @@ operations:
           when: always
     rules: none
   feature-in-text:
-    description: The feature that a file holds. Each step has its line, its name and its doc string without the indent of the step
+    description: The feature that a file holds. Each step has its line, its name and its doc string. Each line of a doc string loses the indent of the opening line of the doc string, or all its indent when it has less
     intent: Reads each feature file the same way for the run, the coverage rules and the mutation gate
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:feature-text-input

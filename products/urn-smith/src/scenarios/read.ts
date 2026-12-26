@@ -172,7 +172,10 @@ export const readFeature = (source: string, facts: DomainFacts): ReadFeature => 
     }
     current.steps.push(found);
   }
-  if (feature === undefined) return { problems };
+  if (feature === undefined) {
+    const example = `Feature: <operation name>\n\n${exampleHere(undefined).replace(/^/gmu, "  ")}`;
+    return { problems: [{ ...problem(1, scenarioShapeRule), message: "Must have a Feature line and a scenario", fix: "Write a Feature line with the name of the operation, then a scenario, in the form of the example", example }] };
+  }
   if (scenarios.length === 0) return { problems: [{ ...problem(1, scenarioShapeRule), message: "Must have a scenario", fix: "Add a scenario to the file, in the form of the example", example: exampleHere(undefined) }] };
   const read: ScenarioValue[] = [];
   for (const scenario of scenarios.filter((each) => !broken.has(each))) {
