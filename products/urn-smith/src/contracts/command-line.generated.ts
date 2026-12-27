@@ -11,6 +11,9 @@ import { implementation } from "./command-line.implementation.ts";
  */
 export type Words = string[] & v.Brand<"urn:urn-smith:command-line:definition:words">;
 
+/** The words after urn-smith on the command line, in their order, before URN Smith checks it */
+export type UncheckedWords = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:words">>;
+
 /**
  * The words after urn-smith on the command line, in their order
  *
@@ -37,6 +40,11 @@ export type WordsInputFields = {
  */
 export type WordsInput = WordsInputFields & v.Brand<"urn:urn-smith:command-line:definition:words-input">;
 
+/** The words of one command line, before URN Smith checks it */
+export type UncheckedWordsInput = {
+  words: UncheckedWords;
+};
+
 /**
  * The words of one command line
  *
@@ -52,6 +60,9 @@ export const WordsInputSchema: v.GenericSchema<unknown, WordsInput> = rt.define<
  * @see urn:urn-smith:command-line:definition:paths
  */
 export type Paths = string[] & v.Brand<"urn:urn-smith:command-line:definition:paths">;
+
+/** The files and the folders of a command, with at least one, before URN Smith checks it */
+export type UncheckedPaths = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:paths">>;
 
 /**
  * The files and the folders of a command, with at least one
@@ -81,6 +92,13 @@ export type BuildCommandFields = {
  */
 export type BuildCommand = BuildCommandFields & v.Brand<"urn:urn-smith:command-line:definition:build-command">;
 
+/** A build command, written as build [--strict] --out <contract folder> <file or folder>..., before URN Smith checks it */
+export type UncheckedBuildCommand = {
+  strict: boolean;
+  out: string;
+  paths: UncheckedPaths;
+};
+
 /**
  * A build command, written as build [--strict] --out <contract folder> <file or folder>...
  *
@@ -107,6 +125,12 @@ export type CheckCommandFields = {
  * @see urn:urn-smith:command-line:definition:check-command
  */
 export type CheckCommand = CheckCommandFields & v.Brand<"urn:urn-smith:command-line:definition:check-command">;
+
+/** A check command, written as check [--strict] <file or folder>..., before URN Smith checks it */
+export type UncheckedCheckCommand = {
+  strict: boolean;
+  paths: UncheckedPaths;
+};
 
 /**
  * A check command, written as check [--strict] <file or folder>...
@@ -136,6 +160,13 @@ export type TestCommandFields = {
  */
 export type TestCommand = TestCommandFields & v.Brand<"urn:urn-smith:command-line:definition:test-command">;
 
+/** A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD, before URN Smith checks it */
+export type UncheckedTestCommand = {
+  strict: boolean;
+  base: string;
+  paths: UncheckedPaths;
+};
+
 /**
  * A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
  *
@@ -151,6 +182,9 @@ export const TestCommandSchema: v.GenericSchema<unknown, TestCommand> = rt.defin
  * @see urn:urn-smith:command-line:definition:command
  */
 export type Command = (({ kind: "build" } & BuildCommand) | ({ kind: "check" } & CheckCommand) | ({ kind: "test" } & TestCommand)) & v.Brand<"urn:urn-smith:command-line:definition:command">;
+
+/** One of the three commands, with its options and its paths, before URN Smith checks it */
+export type UncheckedCommand = (({ kind: "build" } & UncheckedBuildCommand) | ({ kind: "check" } & UncheckedCheckCommand) | ({ kind: "test" } & UncheckedTestCommand));
 
 /**
  * One of the three commands, with its options and its paths
@@ -181,6 +215,14 @@ export type RunResultFields = {
  */
 export type RunResult = RunResultFields & v.Brand<"urn:urn-smith:command-line:definition:run-result">;
 
+/** What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings, before URN Smith checks it */
+export type UncheckedRunResult = {
+  understood: boolean;
+  strict: boolean;
+  errors: boolean;
+  warnings: boolean;
+};
+
 /**
  * What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings
  *
@@ -196,6 +238,9 @@ export const RunResultSchema: v.GenericSchema<unknown, RunResult> = rt.define<Ru
  * @see urn:urn-smith:command-line:definition:printed-severity
  */
 export type PrintedSeverity = string & v.Brand<"urn:urn-smith:command-line:definition:printed-severity">;
+
+/** An error, which always fails a command, or a warning, which fails it only with --strict, before URN Smith checks it */
+export type UncheckedPrintedSeverity = string & Partial<v.Brand<"urn:urn-smith:command-line:definition:printed-severity">>;
 
 /**
  * An error, which always fails a command, or a warning, which fails it only with --strict
@@ -230,6 +275,18 @@ export type PrintedProblemFields = {
  */
 export type PrintedProblem = PrintedProblemFields & v.Brand<"urn:urn-smith:command-line:definition:printed-problem">;
 
+/** A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines, before URN Smith checks it */
+export type UncheckedPrintedProblem = {
+  place: string;
+  severity: UncheckedPrintedSeverity;
+  rule: string;
+  message: string;
+  found?: string;
+  allowed?: string;
+  fix: string;
+  example?: string;
+};
+
 /**
  * A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines
  *
@@ -245,6 +302,9 @@ export const PrintedProblemSchema: v.GenericSchema<unknown, PrintedProblem> = rt
  * @see urn:urn-smith:command-line:definition:printed-lines
  */
 export type PrintedLines = string[] & v.Brand<"urn:urn-smith:command-line:definition:printed-lines">;
+
+/** The lines that a command prints for one problem, without color, before URN Smith checks it */
+export type UncheckedPrintedLines = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:printed-lines">>;
 
 /**
  * The lines that a command prints for one problem, without color
@@ -277,7 +337,7 @@ export interface CommandLineImplementation {
    */
   readCommand: {
     help(input: WordsInputFields): string;
-    command(input: WordsInputFields): Command;
+    command(input: WordsInputFields): UncheckedCommand;
     wrongUsage(input: WordsInputFields): string;
   };
   /**
@@ -293,7 +353,7 @@ export interface CommandLineImplementation {
    * @intent Prints each problem of each command in one form
    * @see urn:urn-smith:command-line:operation:problem-lines
    */
-  problemLines(input: PrintedProblemFields): PrintedLines;
+  problemLines(input: PrintedProblemFields): UncheckedPrintedLines;
 }
 
 /**

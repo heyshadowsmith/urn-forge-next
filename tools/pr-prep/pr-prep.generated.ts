@@ -11,6 +11,9 @@ import { implementation } from "./pr-prep.implementation.ts";
  */
 export type Subject = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:subject">;
 
+/** The subject line of a commit, before URN Smith checks it */
+export type UncheckedSubject = string & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:subject">>;
+
 /**
  * The subject line of a commit
  *
@@ -26,6 +29,9 @@ export const SubjectSchema: v.GenericSchema<unknown, Subject> = rt.define<Subjec
  * @see urn:urn-smith-tools:pr-prep:definition:path
  */
 export type Path = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:path">;
+
+/** The path of one file, from the root of the repository, before URN Smith checks it */
+export type UncheckedPath = string & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:path">>;
 
 /**
  * The path of one file, from the root of the repository
@@ -43,6 +49,9 @@ export const PathSchema: v.GenericSchema<unknown, Path> = rt.define<Path>("urn:u
  */
 export type Paths = Path[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:paths">;
 
+/** The paths of the files that a change touches, before URN Smith checks it */
+export type UncheckedPaths = UncheckedPath[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:paths">>;
+
 /**
  * The paths of the files that a change touches
  *
@@ -59,6 +68,9 @@ export const PathsSchema: v.GenericSchema<unknown, Paths> = rt.define<Paths>("ur
  */
 export type ToolName = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:tool-name">;
 
+/** The name of the tool that the agent calls, such as Bash or an MCP tool, before URN Smith checks it */
+export type UncheckedToolName = string & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:tool-name">>;
+
 /**
  * The name of the tool that the agent calls, such as Bash or an MCP tool
  *
@@ -74,6 +86,9 @@ export const ToolNameSchema: v.GenericSchema<unknown, ToolName> = rt.define<Tool
  * @see urn:urn-smith-tools:pr-prep:definition:command
  */
 export type Command = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:command">;
+
+/** The shell command of a call, or an empty text for a call with no command, before URN Smith checks it */
+export type UncheckedCommand = string & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:command">>;
 
 /**
  * The shell command of a call, or an empty text for a call with no command
@@ -101,6 +116,11 @@ export type SubjectTextFields = {
  */
 export type SubjectText = SubjectTextFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:subject-text">;
 
+/** One subject to read, before URN Smith checks it */
+export type UncheckedSubjectText = {
+  subject: UncheckedSubject;
+};
+
 /**
  * One subject to read
  *
@@ -127,6 +147,11 @@ export type ChangedFilesFields = {
  */
 export type ChangedFiles = ChangedFilesFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:changed-files">;
 
+/** The paths of the files that a change touches, before URN Smith checks it */
+export type UncheckedChangedFiles = {
+  paths: UncheckedPaths;
+};
+
 /**
  * The paths of the files that a change touches
  *
@@ -143,6 +168,9 @@ export const ChangedFilesSchema: v.GenericSchema<unknown, ChangedFiles> = rt.def
  */
 export type Script = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:script">;
 
+/** The name of one script in package.json, before URN Smith checks it */
+export type UncheckedScript = string & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:script">>;
+
 /**
  * The name of one script in package.json
  *
@@ -158,6 +186,9 @@ export const ScriptSchema: v.GenericSchema<unknown, Script> = rt.define<Script>(
  * @see urn:urn-smith-tools:pr-prep:definition:scripts
  */
 export type Scripts = Script[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:scripts">;
+
+/** The names of the scripts in package.json that check-commits runs, in their order, before URN Smith checks it */
+export type UncheckedScripts = UncheckedScript[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:scripts">>;
 
 /**
  * The names of the scripts in package.json that check-commits runs, in their order
@@ -186,6 +217,12 @@ export type ToolCallFields = {
  */
 export type ToolCall = ToolCallFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:tool-call">;
 
+/** The name of the tool and the command of one call, before URN Smith checks it */
+export type UncheckedToolCall = {
+  "tool-name": UncheckedToolName;
+  command: UncheckedCommand;
+};
+
 /**
  * The name of the tool and the command of one call
  *
@@ -213,6 +250,12 @@ export type NewPullRequestFields = {
  */
 export type NewPullRequest = NewPullRequestFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:new-pull-request">;
 
+/** The command of a call that creates a pull request, and the body that an MCP tool gets, or an empty text for each one that the call lacks, before URN Smith checks it */
+export type UncheckedNewPullRequest = {
+  command: UncheckedCommand;
+  body: string;
+};
+
 /**
  * The command of a call that creates a pull request, and the body that an MCP tool gets, or an empty text for each one that the call lacks
  *
@@ -239,6 +282,11 @@ export type CommandTextFields = {
  */
 export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:command-text">;
 
+/** One command to read, before URN Smith checks it */
+export type UncheckedCommandText = {
+  command: UncheckedCommand;
+};
+
 /**
  * One command to read
  *
@@ -254,6 +302,9 @@ export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.defin
  * @see urn:urn-smith-tools:pr-prep:definition:pull-number
  */
 export type PullNumber = rt.Decimal & v.Brand<"urn:urn-smith-tools:pr-prep:definition:pull-number">;
+
+/** The number of a pull request or a stack on GitHub, before URN Smith checks it */
+export type UncheckedPullNumber = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:pull-number">>;
 
 /**
  * The number of a pull request or a stack on GitHub
@@ -282,6 +333,12 @@ export type StackPullFields = {
  */
 export type StackPull = StackPullFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pull">;
 
+/** One pull request of a stack, with its state, before URN Smith checks it */
+export type UncheckedStackPull = {
+  number: UncheckedPullNumber;
+  state: string;
+};
+
 /**
  * One pull request of a stack, with its state
  *
@@ -297,6 +354,9 @@ export const StackPullSchema: v.GenericSchema<unknown, StackPull> = rt.define<St
  * @see urn:urn-smith-tools:pr-prep:definition:stack-pulls
  */
 export type StackPulls = StackPull[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pulls">;
+
+/** The pull requests of a stack, from the bottom to the top, before URN Smith checks it */
+export type UncheckedStackPulls = UncheckedStackPull[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pulls">>;
 
 /**
  * The pull requests of a stack, from the bottom to the top
@@ -326,6 +386,13 @@ export type StackFields = {
  */
 export type Stack = StackFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack">;
 
+/** One GitHub stack, with its pull requests and whether it is open, before URN Smith checks it */
+export type UncheckedStack = {
+  number: UncheckedPullNumber;
+  open: boolean;
+  pulls: UncheckedStackPulls;
+};
+
 /**
  * One GitHub stack, with its pull requests and whether it is open
  *
@@ -341,6 +408,9 @@ export const StackSchema: v.GenericSchema<unknown, Stack> = rt.define<Stack>("ur
  * @see urn:urn-smith-tools:pr-prep:definition:stacks
  */
 export type Stacks = Stack[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stacks">;
+
+/** The stacks of the repository, before URN Smith checks it */
+export type UncheckedStacks = UncheckedStack[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:stacks">>;
 
 /**
  * The stacks of the repository
@@ -375,6 +445,18 @@ export type PullRequestFactsFields = {
  */
 export type PullRequestFacts = PullRequestFactsFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:pull-request-facts">;
 
+/** The branch and the head commit of a new pull request, the commit that was prepared and the verdict of the risk report of the head commit when they exist, its base branch, the open pull request with that branch as its head when one exists, the stacks, and the error when GitHub did not give them, before URN Smith checks it */
+export type UncheckedPullRequestFacts = {
+  branch: string;
+  "head-commit": string;
+  "prepared-commit"?: string;
+  verdict?: string;
+  base: string;
+  "base-pull"?: UncheckedPullNumber;
+  stacks: UncheckedStacks;
+  "stacks-error"?: string;
+};
+
 /**
  * The branch and the head commit of a new pull request, the commit that was prepared and the verdict of the risk report of the head commit when they exist, its base branch, the open pull request with that branch as its head when one exists, the stacks, and the error when GitHub did not give them
  *
@@ -406,7 +488,7 @@ export interface PrPrepImplementation {
    * @intent Runs the test suite only for a change that can alter what the tests check
    * @see urn:urn-smith-tools:pr-prep:operation:checks-of-files
    */
-  checksOfFiles(input: ChangedFilesFields): Scripts;
+  checksOfFiles(input: ChangedFilesFields): UncheckedScripts;
   /**
    * True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
    *

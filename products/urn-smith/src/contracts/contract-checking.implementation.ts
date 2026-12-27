@@ -1,5 +1,5 @@
 import { checkContractFiles, type Problem } from "../contract/check-set.ts";
-import type { ContractCheckingImplementation, Definition, FoundProblems, OutputEntry, RuleUse, RuleUses, SetCheckInputFields } from "./contract-checking.generated.ts";
+import type { ContractCheckingImplementation, Definition, OutputEntry, RuleUse, RuleUses, SetCheckInputFields } from "./contract-checking.generated.ts";
 import { Decimal, valueOf } from "./runtime.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule:";
@@ -95,5 +95,5 @@ export const implementation: ContractCheckingImplementation = {
   typeWithStructureCheck: holds("type-with-structure"),
   validYamlCheck: holds("valid-yaml"),
   uniqueDomainCheck: holds("unique-domain"),
-  problemsOfSet: (input) => Object.entries(problemsOf(input)).flatMap(([file, problems]) => problems.map(({ line, ...problem }) => ({ file, ...problem, line: Decimal.of(String(line)) }))) as FoundProblems,
+  problemsOfSet: (input) => Object.entries(problemsOf(input)).flatMap(([file, problems]) => problems.map(({ line, ...problem }) => ({ file, ...problem, line: Decimal.of(String(line)) }))),
 };

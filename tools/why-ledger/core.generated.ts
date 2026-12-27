@@ -257,6 +257,9 @@ export const knownKeyRule: rt.Rule = {
  */
 export interface ListOf<T> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:list-of"> {}
 
+/** A list whose items are values of t, before URN Smith checks it */
+export interface UncheckedListOf<T> extends Array<T>, Partial<v.Brand<"urn:urn-smith:core:definition:list-of">> {}
+
 /**
  * A list whose items are values of t
  *
@@ -273,6 +276,9 @@ export const listOfSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema
  * @see urn:urn-smith:core:definition:map-of
  */
 export interface MapOf<T> extends v.Brand<"urn:urn-smith:core:definition:map-of"> { [key: string]: T }
+
+/** A map from strings to values of t, before URN Smith checks it */
+export interface UncheckedMapOf<T> { [key: string]: T }
 
 /**
  * A map from strings to values of t
@@ -291,6 +297,9 @@ export const mapOfSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<
  */
 export type Regex = string & v.Brand<"urn:urn-smith:core:definition:regex">;
 
+/** An I-Regexp (RFC 9485) that a whole string must match. It is always a literal of the contract, before URN Smith checks it */
+export type UncheckedRegex = string & Partial<v.Brand<"urn:urn-smith:core:definition:regex">>;
+
 /**
  * An I-Regexp (RFC 9485) that a whole string must match. It is always a literal of the contract
  *
@@ -306,6 +315,9 @@ export const RegexSchema: v.GenericSchema<unknown, Regex> = rt.define<Regex>("ur
  * @see urn:urn-smith:core:definition:format-name
  */
 export type FormatName = string & v.Brand<"urn:urn-smith:core:definition:format-name">;
+
+/** The name of a standard text format, before URN Smith checks it */
+export type UncheckedFormatName = string & Partial<v.Brand<"urn:urn-smith:core:definition:format-name">>;
 
 /**
  * The name of a standard text format
@@ -333,6 +345,11 @@ export type TextInputFields = {
  */
 export type TextInput = TextInputFields & v.Brand<"urn:urn-smith:core:definition:text-input">;
 
+/** One text, before URN Smith checks it */
+export type UncheckedTextInput = {
+  text: string;
+};
+
 /**
  * One text
  *
@@ -348,6 +365,9 @@ export const TextInputSchema: v.GenericSchema<unknown, TextInput> = rt.define<Te
  * @see urn:urn-smith:core:definition:timestamp-seconds
  */
 export type TimestampSeconds = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:timestamp-seconds">;
+
+/** The seconds of a timestamp, to the nanosecond, before URN Smith checks it */
+export type UncheckedTimestampSeconds = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:timestamp-seconds">>;
 
 /**
  * The seconds of a timestamp, to the nanosecond
@@ -375,6 +395,11 @@ export type TimestampFields = {
  */
 export type Timestamp = TimestampFields & v.Brand<"urn:urn-smith:core:definition:timestamp">;
 
+/** An instant, as exact seconds since 1970-01-01T00:00:00Z, from year 1 to year 9999, before URN Smith checks it */
+export type UncheckedTimestamp = {
+  seconds: UncheckedTimestampSeconds;
+};
+
 /**
  * An instant, as exact seconds since 1970-01-01T00:00:00Z, from year 1 to year 9999
  *
@@ -390,6 +415,9 @@ export const TimestampSchema: v.GenericSchema<unknown, Timestamp> = rt.define<Ti
  * @see urn:urn-smith:core:definition:duration-seconds
  */
 export type DurationSeconds = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:duration-seconds">;
+
+/** The seconds of a duration, to the nanosecond, before URN Smith checks it */
+export type UncheckedDurationSeconds = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:duration-seconds">>;
 
 /**
  * The seconds of a duration, to the nanosecond
@@ -417,6 +445,11 @@ export type DurationFields = {
  */
 export type Duration = DurationFields & v.Brand<"urn:urn-smith:core:definition:duration">;
 
+/** A length of time, as exact seconds, at most about 10000 years either way, before URN Smith checks it */
+export type UncheckedDuration = {
+  seconds: UncheckedDurationSeconds;
+};
+
 /**
  * A length of time, as exact seconds, at most about 10000 years either way
  *
@@ -432,6 +465,9 @@ export const DurationSchema: v.GenericSchema<unknown, Duration> = rt.define<Dura
  * @see urn:urn-smith:core:definition:zone
  */
 export type Zone = string & v.Brand<"urn:urn-smith:core:definition:zone">;
+
+/** An IANA time zone name, such as Europe/Paris, or a fixed offset, such as +02:00, before URN Smith checks it */
+export type UncheckedZone = string & Partial<v.Brand<"urn:urn-smith:core:definition:zone">>;
 
 /**
  * An IANA time zone name, such as Europe/Paris, or a fixed offset, such as +02:00
@@ -460,6 +496,12 @@ export type DateInputFields = {
  */
 export type DateInput = DateInputFields & v.Brand<"urn:urn-smith:core:definition:date-input">;
 
+/** A date text and the zone whose day it is, before URN Smith checks it */
+export type UncheckedDateInput = {
+  text: string;
+  zone: UncheckedZone;
+};
+
 /**
  * A date text and the zone whose day it is
  *
@@ -487,6 +529,12 @@ export type ZonedTimeFields = {
  */
 export type ZonedTime = ZonedTimeFields & v.Brand<"urn:urn-smith:core:definition:zoned-time">;
 
+/** A timestamp and the zone to read it in, before URN Smith checks it */
+export type UncheckedZonedTime = {
+  at: UncheckedTimestamp;
+  zone: UncheckedZone;
+};
+
 /**
  * A timestamp and the zone to read it in
  *
@@ -502,6 +550,9 @@ export const ZonedTimeSchema: v.GenericSchema<unknown, ZonedTime> = rt.define<Zo
  * @see urn:urn-smith:core:definition:year
  */
 export type Year = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:year">;
+
+/** A year from 1 to 9999, before URN Smith checks it */
+export type UncheckedYear = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:year">>;
 
 /**
  * A year from 1 to 9999
@@ -519,6 +570,9 @@ export const YearSchema: v.GenericSchema<unknown, Year> = rt.define<Year>("urn:u
  */
 export type Month = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:month">;
 
+/** A month from 1 for January to 12 for December, before URN Smith checks it */
+export type UncheckedMonth = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:month">>;
+
 /**
  * A month from 1 for January to 12 for December
  *
@@ -534,6 +588,9 @@ export const MonthSchema: v.GenericSchema<unknown, Month> = rt.define<Month>("ur
  * @see urn:urn-smith:core:definition:day
  */
 export type Day = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:day">;
+
+/** A day of the month from 1 to 31, before URN Smith checks it */
+export type UncheckedDay = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:day">>;
 
 /**
  * A day of the month from 1 to 31
@@ -551,6 +608,9 @@ export const DaySchema: v.GenericSchema<unknown, Day> = rt.define<Day>("urn:urn-
  */
 export type Hour = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:hour">;
 
+/** An hour from 0 to 23, before URN Smith checks it */
+export type UncheckedHour = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:hour">>;
+
 /**
  * An hour from 0 to 23
  *
@@ -566,6 +626,9 @@ export const HourSchema: v.GenericSchema<unknown, Hour> = rt.define<Hour>("urn:u
  * @see urn:urn-smith:core:definition:minute
  */
 export type Minute = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:minute">;
+
+/** A minute from 0 to 59, before URN Smith checks it */
+export type UncheckedMinute = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:minute">>;
 
 /**
  * A minute from 0 to 59
@@ -583,6 +646,9 @@ export const MinuteSchema: v.GenericSchema<unknown, Minute> = rt.define<Minute>(
  */
 export type Second = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:second">;
 
+/** A second from 0 to less than 60, to the nanosecond, before URN Smith checks it */
+export type UncheckedSecond = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:second">>;
+
 /**
  * A second from 0 to less than 60, to the nanosecond
  *
@@ -599,6 +665,9 @@ export const SecondSchema: v.GenericSchema<unknown, Second> = rt.define<Second>(
  */
 export type Weekday = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:weekday">;
 
+/** A day of the week from 1 for Monday to 7 for Sunday, before URN Smith checks it */
+export type UncheckedWeekday = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:weekday">>;
+
 /**
  * A day of the week from 1 for Monday to 7 for Sunday
  *
@@ -614,6 +683,9 @@ export const WeekdaySchema: v.GenericSchema<unknown, Weekday> = rt.define<Weekda
  * @see urn:urn-smith:core:definition:day-of-year
  */
 export type DayOfYear = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:day-of-year">;
+
+/** A day of the year from 1 to 366, before URN Smith checks it */
+export type UncheckedDayOfYear = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:day-of-year">>;
 
 /**
  * A day of the year from 1 to 366
@@ -648,6 +720,18 @@ export type TimePartsFields = {
  */
 export type TimeParts = TimePartsFields & v.Brand<"urn:urn-smith:core:definition:time-parts">;
 
+/** The calendar date and clock time of an instant in a zone, before URN Smith checks it */
+export type UncheckedTimeParts = {
+  year: UncheckedYear;
+  month: UncheckedMonth;
+  day: UncheckedDay;
+  hour: UncheckedHour;
+  minute: UncheckedMinute;
+  second: UncheckedSecond;
+  weekday: UncheckedWeekday;
+  "day-of-year": UncheckedDayOfYear;
+};
+
 /**
  * The calendar date and clock time of an instant in a zone
  *
@@ -675,6 +759,12 @@ export type FromPartsInputFields = {
  */
 export type FromPartsInput = FromPartsInputFields & v.Brand<"urn:urn-smith:core:definition:from-parts-input">;
 
+/** The calendar date and clock time of an instant, and the zone they are in, before URN Smith checks it */
+export type UncheckedFromPartsInput = {
+  parts: UncheckedTimeParts;
+  zone: UncheckedZone;
+};
+
 /**
  * The calendar date and clock time of an instant, and the zone they are in
  *
@@ -690,6 +780,9 @@ export const FromPartsInputSchema: v.GenericSchema<unknown, FromPartsInput> = rt
  * @see urn:urn-smith:core:definition:disambiguation
  */
 export type Disambiguation = string & v.Brand<"urn:urn-smith:core:definition:disambiguation">;
+
+/** The choice of an instant for a local time that a clock change skips or repeats. earlier and later name one of its two instants, compatible gives the later one of a skipped time and the earlier one of a repeated time, and reject fails, before URN Smith checks it */
+export type UncheckedDisambiguation = string & Partial<v.Brand<"urn:urn-smith:core:definition:disambiguation">>;
 
 /**
  * The choice of an instant for a local time that a clock change skips or repeats. earlier and later name one of its two instants, compatible gives the later one of a skipped time and the earlier one of a repeated time, and reject fails
@@ -719,6 +812,13 @@ export type ResolveTimeInputFields = {
  */
 export type ResolveTimeInput = ResolveTimeInputFields & v.Brand<"urn:urn-smith:core:definition:resolve-time-input">;
 
+/** The calendar date and clock time of an instant, the zone they are in, and the choice for a time that a clock change skips or repeats, before URN Smith checks it */
+export type UncheckedResolveTimeInput = {
+  parts: UncheckedTimeParts;
+  zone: UncheckedZone;
+  disambiguation: UncheckedDisambiguation;
+};
+
 /**
  * The calendar date and clock time of an instant, the zone they are in, and the choice for a time that a clock change skips or repeats
  *
@@ -734,6 +834,9 @@ export const ResolveTimeInputSchema: v.GenericSchema<unknown, ResolveTimeInput> 
  * @see urn:urn-smith:core:definition:local-time-status
  */
 export type LocalTimeStatus = string & v.Brand<"urn:urn-smith:core:definition:local-time-status">;
+
+/** How many times a local time occurs in its zone. A normal time occurs once, a skipped time never and a repeated time twice, before URN Smith checks it */
+export type UncheckedLocalTimeStatus = string & Partial<v.Brand<"urn:urn-smith:core:definition:local-time-status">>;
 
 /**
  * How many times a local time occurs in its zone. A normal time occurs once, a skipped time never and a repeated time twice
@@ -762,6 +865,12 @@ export type ResolvedTimeFields = {
  */
 export type ResolvedTime = ResolvedTimeFields & v.Brand<"urn:urn-smith:core:definition:resolved-time">;
 
+/** The instant of a local time, and whether the local time is normal, skipped or repeated, before URN Smith checks it */
+export type UncheckedResolvedTime = {
+  at: UncheckedTimestamp;
+  status: UncheckedLocalTimeStatus;
+};
+
 /**
  * The instant of a local time, and whether the local time is normal, skipped or repeated
  *
@@ -777,6 +886,9 @@ export const ResolvedTimeSchema: v.GenericSchema<unknown, ResolvedTime> = rt.def
  * @see urn:urn-smith:core:definition:bound
  */
 export type Bound = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:bound">;
+
+/** A number that a value is compared with, before URN Smith checks it */
+export type UncheckedBound = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:bound">>;
 
 /**
  * A number that a value is compared with
@@ -794,6 +906,9 @@ export const BoundSchema: v.GenericSchema<unknown, Bound> = rt.define<Bound>("ur
  */
 export type Count = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:count">;
 
+/** A number of characters, items or entries, 0 or more, before URN Smith checks it */
+export type UncheckedCount = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:count">>;
+
 /**
  * A number of characters, items or entries, 0 or more
  *
@@ -809,6 +924,9 @@ export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("ur
  * @see urn:urn-smith:core:definition:digits
  */
 export type Digits = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:digits">;
+
+/** A number of digits after the point, 0 or more, before URN Smith checks it */
+export type UncheckedDigits = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:digits">>;
 
 /**
  * A number of digits after the point, 0 or more
@@ -826,6 +944,9 @@ export const DigitsSchema: v.GenericSchema<unknown, Digits> = rt.define<Digits>(
  */
 export type Factor = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:factor">;
 
+/** A number that a value is a multiple of, more than 0, before URN Smith checks it */
+export type UncheckedFactor = rt.Decimal & Partial<v.Brand<"urn:urn-smith:core:definition:factor">>;
+
 /**
  * A number that a value is a multiple of, more than 0
  *
@@ -841,6 +962,9 @@ export const FactorSchema: v.GenericSchema<unknown, Factor> = rt.define<Factor>(
  * @see urn:urn-smith:core:definition:choices
  */
 export interface Choices<T extends boolean | rt.Decimal | string> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:choices"> {}
+
+/** The values that are allowed, each once, before URN Smith checks it */
+export interface UncheckedChoices<T extends boolean | rt.Decimal | string> extends Array<T>, Partial<v.Brand<"urn:urn-smith:core:definition:choices">> {}
 
 /**
  * The values that are allowed, each once
@@ -858,6 +982,9 @@ export const choicesSchema = <T extends boolean | rt.Decimal | string>(t: v.Gene
  * @see urn:urn-smith:core:definition:property-names
  */
 export type PropertyNames = string[] & v.Brand<"urn:urn-smith:core:definition:property-names">;
+
+/** The names of properties of an object, each once, before URN Smith checks it */
+export type UncheckedPropertyNames = string[] & Partial<v.Brand<"urn:urn-smith:core:definition:property-names">>;
 
 /**
  * The names of properties of an object, each once
@@ -885,6 +1012,12 @@ export type EnumInputFields<T extends boolean | rt.Decimal | string> = {
  * @see urn:urn-smith:core:definition:enum-input
  */
 export interface EnumInput<T extends boolean | rt.Decimal | string> extends EnumInputFields<T>, v.Brand<"urn:urn-smith:core:definition:enum-input"> {}
+
+/** A value and the choices it must be one of, before URN Smith checks it */
+export interface UncheckedEnumInput<T extends boolean | rt.Decimal | string> {
+  value: T;
+  choices: UncheckedChoices<T>;
+}
 
 /**
  * A value and the choices it must be one of
@@ -914,6 +1047,12 @@ export type BoundInputFields = {
  */
 export type BoundInput = BoundInputFields & v.Brand<"urn:urn-smith:core:definition:bound-input">;
 
+/** A decimal and the bound it is compared with, before URN Smith checks it */
+export type UncheckedBoundInput = {
+  value: rt.Decimal;
+  bound: UncheckedBound;
+};
+
 /**
  * A decimal and the bound it is compared with
  *
@@ -940,6 +1079,12 @@ export type ScaleInputFields = {
  * @see urn:urn-smith:core:definition:scale-input
  */
 export type ScaleInput = ScaleInputFields & v.Brand<"urn:urn-smith:core:definition:scale-input">;
+
+/** A decimal and the most digits it may have after the point, before URN Smith checks it */
+export type UncheckedScaleInput = {
+  value: rt.Decimal;
+  digits: UncheckedDigits;
+};
 
 /**
  * A decimal and the most digits it may have after the point
@@ -968,6 +1113,12 @@ export type MultipleInputFields = {
  */
 export type MultipleInput = MultipleInputFields & v.Brand<"urn:urn-smith:core:definition:multiple-input">;
 
+/** A decimal and the factor it must be a multiple of, before URN Smith checks it */
+export type UncheckedMultipleInput = {
+  value: rt.Decimal;
+  factor: UncheckedFactor;
+};
+
 /**
  * A decimal and the factor it must be a multiple of
  *
@@ -994,6 +1145,12 @@ export type LengthInputFields = {
  * @see urn:urn-smith:core:definition:length-input
  */
 export type LengthInput = LengthInputFields & v.Brand<"urn:urn-smith:core:definition:length-input">;
+
+/** A text and a count of code points, before URN Smith checks it */
+export type UncheckedLengthInput = {
+  value: string;
+  count: UncheckedCount;
+};
 
 /**
  * A text and a count of code points
@@ -1022,6 +1179,12 @@ export type PatternInputFields = {
  */
 export type PatternInput = PatternInputFields & v.Brand<"urn:urn-smith:core:definition:pattern-input">;
 
+/** A text and the regular expression that the whole text must match, before URN Smith checks it */
+export type UncheckedPatternInput = {
+  value: string;
+  pattern: UncheckedRegex;
+};
+
 /**
  * A text and the regular expression that the whole text must match
  *
@@ -1048,6 +1211,12 @@ export type FormatInputFields = {
  * @see urn:urn-smith:core:definition:format-input
  */
 export type FormatInput = FormatInputFields & v.Brand<"urn:urn-smith:core:definition:format-input">;
+
+/** A text and the format it must have, before URN Smith checks it */
+export type UncheckedFormatInput = {
+  value: string;
+  format: UncheckedFormatName;
+};
 
 /**
  * A text and the format it must have
@@ -1076,6 +1245,12 @@ export type ItemsInputFields<T> = {
  */
 export interface ItemsInput<T> extends ItemsInputFields<T>, v.Brand<"urn:urn-smith:core:definition:items-input"> {}
 
+/** A list and a count of items, before URN Smith checks it */
+export interface UncheckedItemsInput<T> {
+  value: UncheckedListOf<T>;
+  count: UncheckedCount;
+}
+
 /**
  * A list and a count of items
  *
@@ -1102,6 +1277,11 @@ export type UniqueInputFields<T> = {
  * @see urn:urn-smith:core:definition:unique-input
  */
 export interface UniqueInput<T> extends UniqueInputFields<T>, v.Brand<"urn:urn-smith:core:definition:unique-input"> {}
+
+/** A list whose items must differ, before URN Smith checks it */
+export interface UncheckedUniqueInput<T> {
+  value: UncheckedListOf<T>;
+}
 
 /**
  * A list whose items must differ
@@ -1131,6 +1311,12 @@ export type EntriesInputFields<T> = {
  */
 export interface EntriesInput<T> extends EntriesInputFields<T>, v.Brand<"urn:urn-smith:core:definition:entries-input"> {}
 
+/** A map and a count of entries, before URN Smith checks it */
+export interface UncheckedEntriesInput<T> {
+  value: UncheckedMapOf<T>;
+  count: UncheckedCount;
+}
+
 /**
  * A map and a count of entries
  *
@@ -1158,6 +1344,12 @@ export type RequiredInputFields<T extends object> = {
  * @see urn:urn-smith:core:definition:required-input
  */
 export interface RequiredInput<T extends object> extends RequiredInputFields<T>, v.Brand<"urn:urn-smith:core:definition:required-input"> {}
+
+/** An object and the names of the properties it must have, before URN Smith checks it */
+export interface UncheckedRequiredInput<T extends object> {
+  value: T;
+  properties: UncheckedPropertyNames;
+}
 
 /**
  * An object and the names of the properties it must have
@@ -1189,49 +1381,49 @@ export interface CoreImplementation {
    * @intent Reads instants from data, whatever their offset
    * @see urn:urn-smith:core:operation:timestamp-of
    */
-  timestampOf(input: TextInputFields): Timestamp;
+  timestampOf(input: TextInputFields): UncheckedTimestamp;
   /**
    * The duration that a text such as 1h30m, -90s or 1.5h names, with the units h, m, s, ms, us and ns. Any other text fails
    *
    * @intent Writes lengths of time as people read them
    * @see urn:urn-smith:core:operation:duration-of
    */
-  durationOf(input: TextInputFields): Duration;
+  durationOf(input: TextInputFields): UncheckedDuration;
   /**
    * The timestamp of the start of the day that a date text names, in the zone
    *
    * @intent Turns a date into the instant its day starts where it is lived
    * @see urn:urn-smith:core:operation:date
    */
-  date(input: DateInputFields): Timestamp;
+  date(input: DateInputFields): UncheckedTimestamp;
   /**
    * The calendar date and clock time of the timestamp in the zone, by the tz database URN Smith pins
    *
    * @intent Reads months, weekdays and hours where the time is lived
    * @see urn:urn-smith:core:operation:parts
    */
-  parts(input: ZonedTimeFields): TimeParts;
+  parts(input: ZonedTimeFields): UncheckedTimeParts;
   /**
    * The timestamp of a calendar date and clock time in the zone. A time that does not exist or that happens twice in the zone fails
    *
    * @intent Builds instants such as one month later or the next Monday
    * @see urn:urn-smith:core:operation:from-parts
    */
-  fromParts(input: FromPartsInputFields): Timestamp;
+  fromParts(input: FromPartsInputFields): UncheckedTimestamp;
   /**
    * The timestamp of a calendar date and clock time in the zone, also of a time that a clock change skips or repeats
    *
    * @intent Builds the instant of a booking, a reminder or a departure at a clock change, where from-parts fails
    * @see urn:urn-smith:core:operation:resolve-time
    */
-  resolveTime(input: ResolveTimeInputFields): ResolvedTime;
+  resolveTime(input: ResolveTimeInputFields): UncheckedResolvedTime;
   /**
    * The offset of the zone from UTC at the timestamp, above zero to the east, by the tz database URN Smith pins
    *
    * @intent Tells how far a local clock is from UTC at an instant
    * @see urn:urn-smith:core:operation:offset-at
    */
-  offsetAt(input: ZonedTimeFields): Duration;
+  offsetAt(input: ZonedTimeFields): UncheckedDuration;
   /**
    * The RFC 3339 text of the timestamp in the zone, with its offset and only the fraction digits it needs
    *

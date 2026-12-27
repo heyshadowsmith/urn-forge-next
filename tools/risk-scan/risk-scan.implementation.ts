@@ -1,4 +1,4 @@
-import { EffectsSchema, SettingsSourceSchema, type ReasonFields, CountSchema, PrStatusSchema, StructureResultSchema, SplitPlanSchema, MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type RiskScanImplementation, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./risk-scan.generated.ts";
+import { EffectsSchema, SettingsSourceSchema, type UncheckedReason, type UncheckedProblem, CountSchema, PrStatusSchema, StructureResultSchema, SplitPlanSchema, MixResultSchema, CheckFailuresSchema, type UncheckedCheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type RiskScanImplementation, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./risk-scan.generated.ts";
 import { parseOrFail, Decimal, valueOf } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:risk-scan:operation:";
@@ -53,9 +53,9 @@ const allowedEffects = (type: string | undefined, breaking: boolean): readonly s
   return [...ALLOWED].flatMap(([known, effects]) => (known === type ? effects : []));
 };
 
-const problem = (rule: string, message: string): Problem => ({ rule, message }) as Problem;
+const problem = (rule: string, message: string): UncheckedProblem => ({ rule, message });
 
-const effectProblems = (message: Message): Problem[] => {
+const effectProblems = (message: Message): UncheckedProblem[] => {
   const effects = valuesOf(message, "Effect");
   const [effect = ""] = effects;
   if (effects.length !== 1) return [problem("trailer-effect-required", `needs exactly one Effect: trailer, found ${String(effects.length)}`)];
@@ -124,9 +124,9 @@ const posixNormal = (path: string): string => {
 
 const kindOf = (value: unknown): string => String(JSON.stringify(value)).charAt(0);
 
-const isRecord = (value: unknown): value is object => kindOf(value) === "{";
+const isRecord = (value: unknown): boolean => kindOf(value) === "{";
 
-const recordOf = (value: unknown): Map<string, unknown> => new Map(isRecord(value) ? Object.entries(value) : []);
+const recordOf = (value: unknown): Map<string, unknown> => new Map(isRecord(value) ? Object.entries<unknown>(Object(value)) : []);
 
 const parsed = (text: string | undefined): unknown => {
   try {
@@ -192,9 +192,9 @@ const severity = ({ surface, tier, reversible }: UnitFactsFields): [number, stri
   return reversible ? [s, [why]] : [Math.min(5, s + 1), [why, "S: +1, not reversible"]];
 };
 
-type Row = [number, ReasonFields];
+type Row = [number, UncheckedReason];
 
-const named = (name: string, rest: object = {}): ReasonFields => ({ name, ...rest }) as ReasonFields;
+const named = (name: string, rest: Partial<UncheckedReason> = {}): UncheckedReason => ({ name, ...rest });
 
 const sizeRows = ({ effect, verification, logic, complexity, thresholds, "dependency-occurrence": dependency, "lockfile-alone": lockfileAlone }: UnitFactsFields): Row[] => {
   const { "logic-o3-max": logicO3, "logic-o4-max": logicO4, "complexity-o3-max": complexityO3, "complexity-o4-max": complexityO4 } = thresholds;
@@ -288,7 +288,7 @@ interface Details {
   pattern: string;
 }
 
-const detailsOf = ({ surface, effect, count, pattern }: ReasonFields): Details => ({ surface: String(surface), effect: String(effect), count: String(count), pattern: String(pattern) });
+const detailsOf = ({ surface, effect, count, pattern }: UncheckedReason): Details => ({ surface: String(surface), effect: String(effect), count: String(count), pattern: String(pattern) });
 
 const logicWords = ({ effect, count }: Details): string => `${String(EFFECT_VERBS.get(effect))} ${plural(count, "logic line", "logic lines")}`;
 
@@ -330,7 +330,7 @@ const REASONS = new Map<string, { text: (details: Details) => string; words: (de
   ["coverage-with-control", { text: ({ count }) => `coverage ${count}% with rollout control`, words: ({ count }) => `has ${count}% test coverage, behind a rollout control` }],
 ]);
 
-const textOf = (reason: ReasonFields): string => String(REASONS.get(reason.name)?.text(detailsOf(reason)));
+const textOf = (reason: UncheckedReason): string => String(REASONS.get(reason.name)?.text(detailsOf(reason)));
 
 const ranked = (band: string): number => BANDS.indexOf(band);
 
@@ -341,16 +341,16 @@ const bandOf = (bands: { auto: readonly Decimal[]; review: readonly Decimal[]; e
   return name;
 };
 
-const listed = (problems: Problem[], operation: string): Problems => parseOrFail(ProblemsSchema, problems, `${OPERATION}${operation}`);
+const listed = (problems: UncheckedProblem[], operation: string): Problems => parseOrFail(ProblemsSchema, problems, `${OPERATION}${operation}`);
 
 const RUNTIME = ["code", "config", "deps", "schema", "contract"];
 const CALL = /from\s+["']([^"']+)["']|require\(\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']/;
 
-const failure = (check: string, rule: string, message: string): CheckFailure => ({ check, rule, message }) as CheckFailure;
+const failure = (check: string, rule: string, message: string): UncheckedCheckFailure => ({ check, rule, message });
 
-const failed = (failures: CheckFailure[], operation: string) => parseOrFail(CheckFailuresSchema, failures, `${OPERATION}${operation}`);
+const failed = (failures: UncheckedCheckFailure[], operation: string) => parseOrFail(CheckFailuresSchema, failures, `${OPERATION}${operation}`);
 
-const strongest = (effects: readonly string[]): string => EFFECTS[Math.max(0, ...effects.map((effect) => EFFECTS.indexOf(effect)))] as string;
+const strongest = (effects: readonly string[]): string => String(EFFECTS[Math.max(0, ...effects.map((effect) => EFFECTS.indexOf(effect)))]);
 
 const removalSignals = ({ surface, deleted, "exports-unreadable": unreadable, "gone-exports": gone, "removed-flags": flags, destructive, "removed-dependencies": dependencies }: VerifyFactsFields): string[] => [
   ...(deleted ? ["file deleted"] : []),
@@ -360,7 +360,7 @@ const removalSignals = ({ surface, deleted, "exports-unreadable": unreadable, "g
   ...(surface === "deps" && dependencies.length > 0 ? [`removed dependencies: ${dependencies.join(", ")}`] : []),
 ];
 
-const proof = ({ surface, effect, "tests-touched": testsTouched, suite, coverage, "d2-min-coverage": minimum, "additive-problems": problems }: VerifyFactsFields): [string | undefined, boolean, CheckFailure[]] => {
+const proof = ({ surface, effect, "tests-touched": testsTouched, suite, coverage, "d2-min-coverage": minimum, "additive-problems": problems }: VerifyFactsFields): [string | undefined, boolean, UncheckedCheckFailure[]] => {
   const runtime = RUNTIME.includes(surface);
   if (effect === "none") {
     const tested = !testsTouched && suite === "passed" && coverage !== undefined && whole(coverage) >= whole(minimum);
@@ -401,7 +401,7 @@ const grouped = (units: readonly Scored[], bands: Ranges): { risk: number; band:
     ["S4_D5_blocked", "blocked", units.some((unit) => whole(unit.s) >= 4 && whole(unit.d) === 5)],
   ];
   const applied = overrides.filter(([, , applies]) => applies);
-  const band = BANDS[Math.max(ranked(bandOf(bands, Math.max(risk, 1))), ...applied.map(([, floor]) => ranked(floor)))] as string;
+  const band = String(BANDS[Math.max(ranked(bandOf(bands, Math.max(risk, 1))), ...applied.map(([, floor]) => ranked(floor)))]);
   return { risk, band, overrides: applied.map(([name]) => name) };
 };
 
@@ -418,7 +418,7 @@ const stepOf = ({ effect, surface, path }: Placed, flips: string | undefined): s
   return path === flips ? "flip" : "modify";
 };
 
-const baseName = (path: string): string => path.replace(/\.[^/]*$/, "").split("/").at(-1) as string;
+const baseName = (path: string): string => String(path.replace(/\.[^/]*$/, "").split("/").at(-1));
 
 const homeOf = (parts: readonly Part[], { path, surface, text }: Placed): Part | undefined => {
   if (surface === "test") {
@@ -489,7 +489,7 @@ const imports = (specifiers: readonly string[], from: string, target: string): b
 
 const keeps = (base: unknown, head: unknown): boolean => {
   if (kindOf(base) !== kindOf(head)) return false;
-  if (Array.isArray(base)) return base.every((value: unknown, index) => keeps(value, (head as unknown[])[index]));
+  if (Array.isArray(base)) return base.every((value: unknown, index) => keeps(value, Object.values<unknown>(Object(head))[index]));
   if (isRecord(base)) return [...recordOf(base)].every(([key, value]) => keeps(value, recordOf(head).get(key)));
   return base === head;
 };
@@ -716,7 +716,7 @@ export const implementation: RiskScanImplementation = {
     const value = known ?? (executable && report ? decimal(0) : undefined);
     return parseOrFail(CoverageValueSchema, { known: value !== undefined, value: value ?? decimal(0) }, `${OPERATION}coverage-value`);
   },
-  bandOf: ({ bands, rpn }) => bandOf(bands, whole(rpn)) as never,
+  bandOf: ({ bands, rpn }) => bandOf(bands, whole(rpn)),
   scoreGroup: ({ units, bands }) => {
     const { risk, band, overrides } = grouped(units, bands);
     return parseOrFail(GroupScoreSchema, { risk: decimal(risk), band, overrides }, `${OPERATION}score-group`);

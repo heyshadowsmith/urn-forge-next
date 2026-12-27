@@ -147,6 +147,32 @@ export const pureImplementationRule: rt.Rule = {
 };
 
 /**
+ * The implementation and each relative module that it imports fit the types that build writes from the contract
+ *
+ * @intent Finds a wrong type at its line, before any scenario runs
+ * @see urn:urn-smith:scenario-checking:rule:implementation-fits-types
+ */
+export const implementationFitsTypesRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:implementation-fits-types",
+  severity: "error",
+  message: ["Must fit the types that build writes from the contract"],
+  fix: ["Change this line so that the value has the type that it needs"],
+};
+
+/**
+ * The implementation and each relative module that it imports force no type, with no cast, no any, no comment that hides a type problem and no function that promises a type
+ *
+ * @intent Keeps each type mistake in sight, because a forced type hides it
+ * @see urn:urn-smith:scenario-checking:rule:unforced-types
+ */
+export const unforcedTypesRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:unforced-types",
+  severity: "error",
+  message: ["Must not force a type, because then nothing finds a value that does not fit"],
+  fix: ["Return the plain value without the cast, because URN Smith checks it for you"],
+};
+
+/**
  * The doc string of each step is a value of the type that its step needs, and keeps the rules of that type and of the operation
  *
  * @intent Refuses a scenario whose input or expected value the contract does not allow
@@ -310,6 +336,9 @@ export const knownStepRule: rt.Rule = {
  */
 export type Text = string & v.Brand<"urn:urn-smith:scenario-checking:definition:text">;
 
+/** One line of text that is not blank, before URN Smith checks it */
+export type UncheckedText = string & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:text">>;
+
 /**
  * One line of text that is not blank
  *
@@ -325,6 +354,9 @@ export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:u
  * @see urn:urn-smith:scenario-checking:definition:part-urn
  */
 export type PartUrn = string & v.Brand<"urn:urn-smith:scenario-checking:definition:part-urn">;
+
+/** The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double, before URN Smith checks it */
+export type UncheckedPartUrn = string & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:part-urn">>;
 
 /**
  * The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double
@@ -342,6 +374,9 @@ export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUr
  */
 export type LineNumber = rt.Decimal & v.Brand<"urn:urn-smith:scenario-checking:definition:line-number">;
 
+/** The number of a line of a feature file, from 1, before URN Smith checks it */
+export type UncheckedLineNumber = rt.Decimal & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:line-number">>;
+
 /**
  * The number of a line of a feature file, from 1
  *
@@ -357,6 +392,9 @@ export const LineNumberSchema: v.GenericSchema<unknown, LineNumber> = rt.define<
  * @see urn:urn-smith:scenario-checking:definition:doc-string
  */
 export type DocString = string & v.Brand<"urn:urn-smith:scenario-checking:definition:doc-string">;
+
+/** The YAML text between the two lines of three quotes after a step, which is empty when it is a hole, before URN Smith checks it */
+export type UncheckedDocString = string & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:doc-string">>;
 
 /**
  * The YAML text between the two lines of three quotes after a step, which is empty when it is a hole
@@ -386,6 +424,13 @@ export type RunStepFields = {
  */
 export type RunStep = RunStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:run-step">;
 
+/** A When step that runs an operation: its line, the operation and the input, before URN Smith checks it */
+export type UncheckedRunStep = {
+  line: UncheckedLineNumber;
+  operation: UncheckedPartUrn;
+  input?: UncheckedDocString;
+};
+
 /**
  * A When step that runs an operation: its line, the operation and the input
  *
@@ -414,6 +459,13 @@ export type CheckStepFields = {
  */
 export type CheckStep = CheckStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:check-step">;
 
+/** A When step that checks a value: its line, the definition and the value, before URN Smith checks it */
+export type UncheckedCheckStep = {
+  line: UncheckedLineNumber;
+  definition: UncheckedPartUrn;
+  value?: UncheckedDocString;
+};
+
 /**
  * A When step that checks a value: its line, the definition and the value
  *
@@ -429,6 +481,9 @@ export const CheckStepSchema: v.GenericSchema<unknown, CheckStep> = rt.define<Ch
  * @see urn:urn-smith:scenario-checking:definition:when-step
  */
 export type WhenStep = (({ kind: "run" } & RunStep) | ({ kind: "check" } & CheckStep)) & v.Brand<"urn:urn-smith:scenario-checking:definition:when-step">;
+
+/** The When step of a scenario, which runs an operation or checks a value, before URN Smith checks it */
+export type UncheckedWhenStep = (({ kind: "run" } & UncheckedRunStep) | ({ kind: "check" } & UncheckedCheckStep));
 
 /**
  * The When step of a scenario, which runs an operation or checks a value
@@ -458,6 +513,13 @@ export type OutputStepFields = {
  */
 export type OutputStep = OutputStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:output-step">;
 
+/** A Then step that expects an output with a value: its line, the name of the output and its value, before URN Smith checks it */
+export type UncheckedOutputStep = {
+  line: UncheckedLineNumber;
+  output: UncheckedText;
+  expected?: UncheckedDocString;
+};
+
 /**
  * A Then step that expects an output with a value: its line, the name of the output and its value
  *
@@ -484,6 +546,12 @@ export type NoValueStepFields = {
  * @see urn:urn-smith:scenario-checking:definition:no-value-step
  */
 export type NoValueStep = NoValueStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:no-value-step">;
+
+/** A Then step that expects an output with no value: its line and the name of the output, before URN Smith checks it */
+export type UncheckedNoValueStep = {
+  line: UncheckedLineNumber;
+  output: UncheckedText;
+};
 
 /**
  * A Then step that expects an output with no value: its line and the name of the output
@@ -512,6 +580,12 @@ export type RefusedStepFields = {
  */
 export type RefusedStep = RefusedStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:refused-step">;
 
+/** A Then step that expects a refusal: its line and the rule that refuses, before URN Smith checks it */
+export type UncheckedRefusedStep = {
+  line: UncheckedLineNumber;
+  rule: UncheckedPartUrn;
+};
+
 /**
  * A Then step that expects a refusal: its line and the rule that refuses
  *
@@ -539,6 +613,12 @@ export type FailsStepFields = {
  */
 export type FailsStep = FailsStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:fails-step">;
 
+/** A Then step that expects the run to fail: its line, and the reason when the step names one, before URN Smith checks it */
+export type UncheckedFailsStep = {
+  line: UncheckedLineNumber;
+  reason?: UncheckedText;
+};
+
 /**
  * A Then step that expects the run to fail: its line, and the reason when the step names one
  *
@@ -554,6 +634,9 @@ export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<Fa
  * @see urn:urn-smith:scenario-checking:definition:then-step
  */
 export type ThenStep = (({ kind: "output" } & OutputStep) | ({ kind: "no-value-output" } & NoValueStep) | ({ kind: "input-refused" } & RefusedStep) | ({ kind: "value-refused" } & RefusedStep) | ({ kind: "fails" } & FailsStep)) & v.Brand<"urn:urn-smith:scenario-checking:definition:then-step">;
+
+/** The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run, before URN Smith checks it */
+export type UncheckedThenStep = (({ kind: "output" } & UncheckedOutputStep) | ({ kind: "no-value-output" } & UncheckedNoValueStep) | ({ kind: "input-refused" } & UncheckedRefusedStep) | ({ kind: "value-refused" } & UncheckedRefusedStep) | ({ kind: "fails" } & UncheckedFailsStep));
 
 /**
  * The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run
@@ -584,6 +667,14 @@ export type ScenarioFields = {
  */
 export type Scenario = ScenarioFields & v.Brand<"urn:urn-smith:scenario-checking:definition:scenario">;
 
+/** A scenario: its title, its line, its When step and its Then step, before URN Smith checks it */
+export type UncheckedScenario = {
+  title: UncheckedText;
+  line: UncheckedLineNumber;
+  when: UncheckedWhenStep;
+  then: UncheckedThenStep;
+};
+
 /**
  * A scenario: its title, its line, its When step and its Then step
  *
@@ -599,6 +690,9 @@ export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scen
  * @see urn:urn-smith:scenario-checking:definition:scenarios
  */
 export type Scenarios = Scenario[] & v.Brand<"urn:urn-smith:scenario-checking:definition:scenarios">;
+
+/** The scenarios of a feature file, in the order of the file, before URN Smith checks it */
+export type UncheckedScenarios = UncheckedScenario[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:scenarios">>;
 
 /**
  * The scenarios of a feature file, in the order of the file
@@ -627,6 +721,12 @@ export type FeatureFields = {
  */
 export type Feature = FeatureFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature">;
 
+/** A feature file: the name of its operation and its scenarios, before URN Smith checks it */
+export type UncheckedFeature = {
+  name: UncheckedText;
+  scenarios: UncheckedScenarios;
+};
+
 /**
  * A feature file: the name of its operation and its scenarios
  *
@@ -653,6 +753,11 @@ export type ScenarioCheckInputFields = {
  */
 export type ScenarioCheckInput = ScenarioCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:scenario-check-input">;
 
+/** A scenario to check, before URN Smith checks it */
+export type UncheckedScenarioCheckInput = {
+  value: UncheckedScenario;
+};
+
 /**
  * A scenario to check
  *
@@ -668,6 +773,9 @@ export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInp
  * @see urn:urn-smith:scenario-checking:definition:texts
  */
 export type Texts = string[] & v.Brand<"urn:urn-smith:scenario-checking:definition:texts">;
+
+/** A list of texts, in order, before URN Smith checks it */
+export type UncheckedTexts = string[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:texts">>;
 
 /**
  * A list of texts, in order
@@ -696,6 +804,12 @@ export type OutputFactFields = {
  */
 export type OutputFact = OutputFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:output-fact">;
 
+/** The name of an output, and whether the output has a value, before URN Smith checks it */
+export type UncheckedOutputFact = {
+  name: string;
+  valued: boolean;
+};
+
 /**
  * The name of an output, and whether the output has a value
  *
@@ -711,6 +825,9 @@ export const OutputFactSchema: v.GenericSchema<unknown, OutputFact> = rt.define<
  * @see urn:urn-smith:scenario-checking:definition:output-facts
  */
 export type OutputFacts = OutputFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:output-facts">;
+
+/** The outputs of an operation, in the order of its contract, before URN Smith checks it */
+export type UncheckedOutputFacts = UncheckedOutputFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:output-facts">>;
 
 /**
  * The outputs of an operation, in the order of its contract
@@ -740,6 +857,13 @@ export type OperationFactFields = {
  */
 export type OperationFact = OperationFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:operation-fact">;
 
+/** The URN of an operation, the lines of an example of its input, and its outputs, before URN Smith checks it */
+export type UncheckedOperationFact = {
+  urn: string;
+  input: UncheckedTexts;
+  outputs: UncheckedOutputFacts;
+};
+
 /**
  * The URN of an operation, the lines of an example of its input, and its outputs
  *
@@ -755,6 +879,9 @@ export const OperationFactSchema: v.GenericSchema<unknown, OperationFact> = rt.d
  * @see urn:urn-smith:scenario-checking:definition:operation-facts
  */
 export type OperationFacts = OperationFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:operation-facts">;
+
+/** The operations of one or more contracts, in order, before URN Smith checks it */
+export type UncheckedOperationFacts = UncheckedOperationFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:operation-facts">>;
 
 /**
  * The operations of one or more contracts, in order
@@ -784,6 +911,13 @@ export type RuleFactFields = {
  */
 export type RuleFact = RuleFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:rule-fact">;
 
+/** The URN of a rule, the URN of its check or none, and the first definition that uses the rule, before URN Smith checks it */
+export type UncheckedRuleFact = {
+  urn: string;
+  check: string;
+  definition?: string;
+};
+
 /**
  * The URN of a rule, the URN of its check or none, and the first definition that uses the rule
  *
@@ -799,6 +933,9 @@ export const RuleFactSchema: v.GenericSchema<unknown, RuleFact> = rt.define<Rule
  * @see urn:urn-smith:scenario-checking:definition:rule-facts
  */
 export type RuleFacts = RuleFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:rule-facts">;
+
+/** The rules of a contract, in order, before URN Smith checks it */
+export type UncheckedRuleFacts = UncheckedRuleFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:rule-facts">>;
 
 /**
  * The rules of a contract, in order
@@ -833,6 +970,18 @@ export type DomainFactsFields = {
  */
 export type DomainFacts = DomainFactsFields & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-facts">;
 
+/** What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names, before URN Smith checks it */
+export type UncheckedDomainFacts = {
+  contract: string;
+  operations: UncheckedOperationFacts;
+  used: UncheckedOperationFacts;
+  definitions: UncheckedTexts;
+  rules: UncheckedRuleFacts;
+  refusals: UncheckedTexts;
+  conditions: UncheckedTexts;
+  checks: UncheckedTexts;
+};
+
 /**
  * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
  *
@@ -848,6 +997,9 @@ export const DomainFactsSchema: v.GenericSchema<unknown, DomainFacts> = rt.defin
  * @see urn:urn-smith:scenario-checking:definition:feature-texts
  */
 export type FeatureTexts = { [key: string]: Texts } & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-texts">;
+
+/** The lines of each feature file of a domain, by its path, before URN Smith checks it */
+export type UncheckedFeatureTexts = { [key: string]: UncheckedTexts };
 
 /**
  * The lines of each feature file of a domain, by its path
@@ -875,6 +1027,12 @@ export type DomainFeaturesFields = {
  * @see urn:urn-smith:scenario-checking:definition:domain-features
  */
 export type DomainFeatures = DomainFeaturesFields & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-features">;
+
+/** The facts of a domain and its feature files, before URN Smith checks it */
+export type UncheckedDomainFeatures = {
+  facts: UncheckedDomainFacts;
+  texts: UncheckedFeatureTexts;
+};
 
 /**
  * The facts of a domain and its feature files
@@ -908,6 +1066,17 @@ export type FoundProblemFields = {
  */
 export type FoundProblem = FoundProblemFields & v.Brand<"urn:urn-smith:scenario-checking:definition:found-problem">;
 
+/** A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example, before URN Smith checks it */
+export type UncheckedFoundProblem = {
+  place: string;
+  rule: string;
+  message: string;
+  fix: string;
+  found?: string;
+  allowed?: string;
+  example?: UncheckedTexts;
+};
+
 /**
  * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
  *
@@ -923,6 +1092,9 @@ export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.def
  * @see urn:urn-smith:scenario-checking:definition:found-problems
  */
 export type FoundProblems = FoundProblem[] & v.Brand<"urn:urn-smith:scenario-checking:definition:found-problems">;
+
+/** Each problem of the features of a domain, in order, before URN Smith checks it */
+export type UncheckedFoundProblems = UncheckedFoundProblem[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:found-problems">>;
 
 /**
  * Each problem of the features of a domain, in order
@@ -951,6 +1123,12 @@ export type FeatureTextInputFields = {
  */
 export type FeatureTextInput = FeatureTextInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-text-input">;
 
+/** The facts of a domain and the lines of one feature file, before URN Smith checks it */
+export type UncheckedFeatureTextInput = {
+  facts: UncheckedDomainFacts;
+  lines: UncheckedTexts;
+};
+
 /**
  * The facts of a domain and the lines of one feature file
  *
@@ -976,6 +1154,11 @@ export type FeatureReadFields = {
  * @see urn:urn-smith:scenario-checking:definition:feature-read
  */
 export type FeatureRead = FeatureReadFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-read">;
+
+/** The feature that a file holds, with only the scenarios that have the correct form. It has no feature when no scenario has the correct form, before URN Smith checks it */
+export type UncheckedFeatureRead = {
+  feature?: UncheckedFeature;
+};
 
 /**
  * The feature that a file holds, with only the scenarios that have the correct form. It has no feature when no scenario has the correct form
@@ -1009,6 +1192,17 @@ export type WaiverFields = {
  */
 export type Waiver = WaiverFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waiver">;
 
+/** One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason, before URN Smith checks it */
+export type UncheckedWaiver = {
+  line: UncheckedLineNumber;
+  function: string;
+  file?: string;
+  from: string;
+  to: string;
+  occurrence: UncheckedLineNumber;
+  reason: string;
+};
+
 /**
  * One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason
  *
@@ -1025,6 +1219,9 @@ export const WaiverSchema: v.GenericSchema<unknown, Waiver> = rt.define<Waiver>(
  */
 export type Waivers = Waiver[] & v.Brand<"urn:urn-smith:scenario-checking:definition:waivers">;
 
+/** The waivers of a file that have the correct form, in order, before URN Smith checks it */
+export type UncheckedWaivers = UncheckedWaiver[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:waivers">>;
+
 /**
  * The waivers of a file that have the correct form, in order
  *
@@ -1040,6 +1237,9 @@ export const WaiversSchema: v.GenericSchema<unknown, Waivers> = rt.define<Waiver
  * @see urn:urn-smith:scenario-checking:definition:line-numbers
  */
 export type LineNumbers = LineNumber[] & v.Brand<"urn:urn-smith:scenario-checking:definition:line-numbers">;
+
+/** The lines of the entries that do not have the correct form, before URN Smith checks it */
+export type UncheckedLineNumbers = UncheckedLineNumber[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:line-numbers">>;
 
 /**
  * The lines of the entries that do not have the correct form
@@ -1068,6 +1268,12 @@ export type WaiversReadFields = {
  */
 export type WaiversRead = WaiversReadFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waivers-read">;
 
+/** What a waivers file holds, which is its waivers and the lines of the malformed entries, before URN Smith checks it */
+export type UncheckedWaiversRead = {
+  waivers: UncheckedWaivers;
+  malformed: UncheckedLineNumbers;
+};
+
 /**
  * What a waivers file holds, which is its waivers and the lines of the malformed entries
  *
@@ -1094,6 +1300,11 @@ export type FeatureCheckInputFields = {
  */
 export type FeatureCheckInput = FeatureCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-check-input">;
 
+/** The features of a domain to check, before URN Smith checks it */
+export type UncheckedFeatureCheckInput = {
+  value: UncheckedDomainFeatures;
+};
+
 /**
  * The features of a domain to check
  *
@@ -1119,6 +1330,11 @@ export type WaiversCheckInputFields = {
  * @see urn:urn-smith:scenario-checking:definition:waivers-check-input
  */
 export type WaiversCheckInput = WaiversCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waivers-check-input">;
+
+/** The text of a waivers file to check, before URN Smith checks it */
+export type UncheckedWaiversCheckInput = {
+  value: string;
+};
 
 /**
  * The text of a waivers file to check
@@ -1198,21 +1414,21 @@ export interface ScenarioCheckingImplementation {
    * @intent Lets a scenario read what test tells an author
    * @see urn:urn-smith:scenario-checking:operation:problems-of-features
    */
-  problemsOfFeatures(input: FeatureCheckInputFields): FoundProblems;
+  problemsOfFeatures(input: FeatureCheckInputFields): UncheckedFoundProblems;
   /**
    * The waivers of a file, and the line of each entry that does not have the correct form. A file with no entry has no waivers
    *
    * @intent Reads each waiver the same way for the mutation gate
    * @see urn:urn-smith:scenario-checking:operation:waivers-in-file
    */
-  waiversInFile(input: WaiversCheckInputFields): WaiversRead;
+  waiversInFile(input: WaiversCheckInputFields): UncheckedWaiversRead;
   /**
    * The feature that a file holds. Each step has its line, its name and its doc string. Each line of a doc string loses the indent of the opening line of the doc string, or all its indent when it has less
    *
    * @intent Reads each feature file the same way for the run, the coverage rules and the mutation gate
    * @see urn:urn-smith:scenario-checking:operation:feature-in-text
    */
-  featureInText(input: FeatureTextInputFields): FeatureRead;
+  featureInText(input: FeatureTextInputFields): UncheckedFeatureRead;
 }
 
 /**

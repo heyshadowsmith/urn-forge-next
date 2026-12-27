@@ -1,5 +1,5 @@
-import { type AccountManagementImplementation, PasswordStrengthSchema } from "./account-management.generated.ts";
-import { Decimal, parseOrFail } from "./runtime.ts";
+import type { AccountManagementImplementation } from "./account-management.generated.ts";
+import { Decimal } from "./runtime.ts";
 
 const LOGIN_LIMIT = Decimal.of("5");
 
@@ -16,6 +16,6 @@ export const implementation: AccountManagementImplementation = {
     const codePoints = [...password].length;
     const classes = CLASSES.filter((pattern) => pattern.test(password)).length;
     const score = Math.min(100, 4 * codePoints + 10 * classes);
-    return parseOrFail(PasswordStrengthSchema, Decimal.of(String(score)), "urn:acme:account-management:operation:evaluate-password-strength");
+    return Decimal.of(String(score));
   },
 };

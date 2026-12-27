@@ -48,10 +48,10 @@ export const implementation: LampsImplementation = {
   size: { below: ({ n }) => n, none: ({ n }) => n, above: ({ n }) => n },
   list: ({ n }) => {
     if (n.compare(Decimal.of("9")) > 0) throw new Failure("${URN}:operation:list", "too many");
-    return [n, n.add(n)] as never;
+    return [n, n.add(n)];
   },
-  mixed: ({ n }) => ({ first: n, second: "5" }) as never,
-  lamp: ({ n }) => ({ on: true, hours: n }) as never,
+  mixed: ({ n }) => ({ first: n, second: "5" }),
+  lamp: ({ n }) => ({ on: true, hours: n }),
   sign: { negative: ({ n }) => n, positive: ({ n }) => n },
 };
 `;

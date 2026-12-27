@@ -185,8 +185,8 @@ import { Decimal } from "./runtime.ts";
 export const implementation: LampImplementation = {
   knownLampCheck: () => true,
   isWorn: (input) => input.hours.compare(Decimal.of("10")) >= 0,
-  hoursLeft: (input) => (input.status === "on" ? (JSON.parse("0.5") as Decimal) : Decimal.of("-1")) as never,
-  replace: { fresh: (input) => ({ ...input, hours: Decimal.of("0") }) as never },
+  hoursLeft: (input) => (input.status === "on" ? JSON.parse("0.5") : Decimal.of("-1")),
+  replace: { fresh: (input) => ({ ...input, hours: Decimal.of("0") }) },
   addItem: (input) => {
     if (input.key === "push") (input.list as unknown[]).push(1);
     if (input.key === "deep") Object.assign(input.list[0] as object, { a: 1 });

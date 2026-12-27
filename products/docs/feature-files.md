@@ -305,6 +305,8 @@ The `test` command reports these problems:
   The problem has a fourth line with the path and the message of the first broken rule.
 - The `Scenario:` line breaks `passing-scenario` when the value of the output is not the expected value.
 - Each line of the implementation, or of a module that it imports, that is not in the [pure subset](#a-pure-implementation) breaks `pure-implementation` at `<file>:<line>`.
+- Each line there whose type does not fit breaks `implementation-fits-types` at `<file>:<line>`, as [Types that fit](#types-that-fit) tells.
+- Each line there that [forces a type](#forced-types) breaks `unforced-types` at `<file>:<line>`.
 
 The `test` command also reports each file that [does not load](#files-that-do-not-load), as `check` does.
 
@@ -414,6 +416,47 @@ Each built-in object in the sandbox is frozen, so an implementation cannot chang
 Only a trusted file gets the other globals, and only a trusted file can import `valibot` or `yaml`.
 Each other file can import only a relative file.
 The `test` command copies each value that it gives an implementation into the sandbox.
+
+### Types that fit
+
+The `test` command compares the types of the implementation with the types that `build` writes, before it runs a scenario.
+It reads the same files as for [the pure subset](#a-pure-implementation), and it never reports a trusted file.
+For each line that does not fit, `test` reports that the line breaks `implementation-fits-types`:
+
+```text
+bill.implementation.ts:9 error: breaks urn:urn-smith:scenario-checking:rule:implementation-fits-types
+  Must be cents, not people
+  found: Type 'People' is not assignable to type 'UncheckedCents'.
+  fix: Give a value of cents, or check this one with parseOrFail(CentsSchema, value, operation)
+  cause: Property '"urn:demo:bill:definition:cents"' is missing in type '{ "urn:demo:bill:definition:people": "urn:demo:bill:definition:people"; }' but required in type '{ "urn:demo:bill:definition:cents": "u…
+```
+
+The `found:` line has the first line of the message of TypeScript, up to 200 characters.
+The `cause:` line has its last line, when the message has more than one.
+When a type does not fit, `test` runs no scenario of that contract.
+It still prints each line that breaks `pure-implementation` or `unforced-types`.
+
+The result is the same on each computer, because `test` uses its own TypeScript options and never reads your `tsconfig.json`.
+One of these options refuses code that Node.js cannot remove as a type, such as an `enum`.
+An implementation with no declared type must also fit its interface, such as `BillImplementation`.
+
+TypeScript does not always report a property that the definition does not list, and it reads the result of `JSON.parse` as `any`.
+The generated code still checks each value that the implementation gives.
+
+#### Forced types
+
+A forced type tells TypeScript to stop its check of a value.
+The `test` command reports that each of these breaks `unforced-types`:
+
+- A cast, such as `x as Cents` or `<Cents>x`.
+- The type `any`.
+- The comments `@ts-ignore`, `@ts-expect-error` and `@ts-nocheck`.
+- A function that promises a type, with `x is Cents` or `asserts x is Cents` as its result.
+
+You can still use `as const`, `satisfies`, a new name in an import, and `!`, as in `list[0]!`.
+A forced type does not stop the scenarios.
+
+To read an unknown value, use `isRecord` and `valueOf` from `runtime.ts`.
 
 ### No state between calls
 
@@ -742,7 +785,7 @@ products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: b
 ```
 
 A problem at the `<domain>.implementation.ts` path has no line number.
-The exceptions are `killed-mutant`, which has the line of the change, and `pure-implementation`, which has the line that breaks the pure subset.
+The exceptions are `killed-mutant`, which has the line of the change, and `pure-implementation`, `implementation-fits-types` and `unforced-types`, which have the line that breaks the rule.
 A `built-files-load` or `built-files-present` problem also has no line number.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
 A `generated-inputs-pass`, `enough-generated-inputs`, `inputs-in-time` or `same-output` problem of the property run has the path of the operation in the contract.

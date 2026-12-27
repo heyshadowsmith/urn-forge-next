@@ -36,7 +36,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     if (input.kind !== "object") return [];
     const properties = members(input, "properties");
     const bound: Scope = new Map();
-    const places = Object.values(valueOf(rule, "applies-to") as object);
+    const places = Object.values<unknown>(Object(valueOf(rule, "applies-to")));
     const fits = [...reserved].every(([name, type]) => properties.has(name) && matches(properties.get(name)!, type, bound));
     const misplaced = fits && kinds.every((kind) => places.includes(kind)) ? [] : [problem(at, "listed-place")];
     if (!fits) return misplaced;
@@ -77,7 +77,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       const scope = scopeOf(operation, "parameter");
       const input = typeOf(valueOf(operation, "input"), scope);
       const at = `/operations/${name}`;
-      const outputs = Object.values(valueOf(operation, "outputs") as object);
+      const outputs = Object.values<unknown>(Object(valueOf(operation, "outputs")));
       return [
         ...checkPlace({ at, kinds: ["operation"], reserved: new Map([["input", input]]), uses: valueOf(operation, "rules") }),
         ...outputs.flatMap((output, index) =>
@@ -102,7 +102,7 @@ export const checkMessageParameters = (file: Record<string, unknown>, find: Find
     const check = find(String(valueOf(rule, "check")));
     const input = typeOf(valueOf(check, "input"), scopeOf(check, "variable"));
     if (input.kind !== "object") return [];
-    const reserved = Object.values(valueOf(rule, "applies-to") as object).flatMap((place) => RESERVED.get(String(place)) ?? ["value"]);
+    const reserved = Object.values<unknown>(Object(valueOf(rule, "applies-to"))).flatMap((place) => RESERVED.get(String(place)) ?? ["value"]);
     const parameters = [...members(input, "properties").keys()].filter((parameter) => !reserved.includes(parameter));
     return ["failure-message", "fix"].flatMap((field) => {
       const named = [...String(valueOf(rule, field)).matchAll(PARAMETER)].map(([, parameter = ""]) => parameter);

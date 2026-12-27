@@ -11,6 +11,9 @@ import { implementation } from "./docs-check.implementation.ts";
  */
 export type Count = rt.Decimal & v.Brand<"urn:urn-smith-tools:docs-check:definition:count">;
 
+/** A line number, a heading level or another whole number, before URN Smith checks it */
+export type UncheckedCount = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:count">>;
+
 /**
  * A line number, a heading level or another whole number
  *
@@ -36,6 +39,11 @@ export type MarkdownTextFields = {
  * @see urn:urn-smith-tools:docs-check:definition:markdown-text
  */
 export type MarkdownText = MarkdownTextFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:markdown-text">;
+
+/** The text of one Markdown file, before URN Smith checks it */
+export type UncheckedMarkdownText = {
+  text: string;
+};
 
 /**
  * The text of one Markdown file
@@ -64,6 +72,12 @@ export type DocLineFields = {
  */
 export type DocLine = DocLineFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-line">;
 
+/** One line of a Markdown file and its number, counted from 1, before URN Smith checks it */
+export type UncheckedDocLine = {
+  number: UncheckedCount;
+  text: string;
+};
+
 /**
  * One line of a Markdown file and its number, counted from 1
  *
@@ -79,6 +93,9 @@ export const DocLineSchema: v.GenericSchema<unknown, DocLine> = rt.define<DocLin
  * @see urn:urn-smith-tools:docs-check:definition:doc-lines
  */
 export type DocLines = DocLine[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-lines">;
+
+/** Lines of a Markdown file, in their order, before URN Smith checks it */
+export type UncheckedDocLines = UncheckedDocLine[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-lines">>;
 
 /**
  * Lines of a Markdown file, in their order
@@ -107,6 +124,12 @@ export type ReferenceFields = {
  */
 export type Reference = ReferenceFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:reference">;
 
+/** A link target or a code span and the number of the line it is on, before URN Smith checks it */
+export type UncheckedReference = {
+  target: string;
+  line: UncheckedCount;
+};
+
 /**
  * A link target or a code span and the number of the line it is on
  *
@@ -122,6 +145,9 @@ export const ReferenceSchema: v.GenericSchema<unknown, Reference> = rt.define<Re
  * @see urn:urn-smith-tools:docs-check:definition:references
  */
 export type References = Reference[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:references">;
+
+/** Link targets or code spans, in the order they appear, before URN Smith checks it */
+export type UncheckedReferences = UncheckedReference[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:references">>;
 
 /**
  * Link targets or code spans, in the order they appear
@@ -153,6 +179,15 @@ export type DocFields = {
  */
 export type Doc = DocFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc">;
 
+/** A Markdown file split into its prose and its fenced lines, with its links, its code spans and whether it has frontmatter, before URN Smith checks it */
+export type UncheckedDoc = {
+  frontmatter: boolean;
+  prose: UncheckedDocLines;
+  fenced: UncheckedDocLines;
+  links: UncheckedReferences;
+  code: UncheckedReferences;
+};
+
 /**
  * A Markdown file split into its prose and its fenced lines, with its links, its code spans and whether it has frontmatter
  *
@@ -168,6 +203,9 @@ export const DocSchema: v.GenericSchema<unknown, Doc> = rt.define<Doc>("urn:urn-
  * @see urn:urn-smith-tools:docs-check:definition:block-kind
  */
 export type BlockKind = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:block-kind">;
+
+/** The kind of a block of prose, before URN Smith checks it */
+export type UncheckedBlockKind = string & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:block-kind">>;
 
 /**
  * The kind of a block of prose
@@ -198,6 +236,14 @@ export type BlockFields = {
  */
 export type Block = BlockFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:block">;
 
+/** A heading, list, paragraph, table or other block of prose, with its lines, and the level and title of a heading, before URN Smith checks it */
+export type UncheckedBlock = {
+  kind: UncheckedBlockKind;
+  level?: UncheckedCount;
+  title?: string;
+  lines: UncheckedDocLines;
+};
+
 /**
  * A heading, list, paragraph, table or other block of prose, with its lines, and the level and title of a heading
  *
@@ -213,6 +259,9 @@ export const BlockSchema: v.GenericSchema<unknown, Block> = rt.define<Block>("ur
  * @see urn:urn-smith-tools:docs-check:definition:blocks
  */
 export type Blocks = Block[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:blocks">;
+
+/** The blocks of the prose of a file, in their order, before URN Smith checks it */
+export type UncheckedBlocks = UncheckedBlock[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:blocks">>;
 
 /**
  * The blocks of the prose of a file, in their order
@@ -230,6 +279,9 @@ export const BlocksSchema: v.GenericSchema<unknown, Blocks> = rt.define<Blocks>(
  */
 export type Rule = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:rule">;
 
+/** A rule of docs-check, before URN Smith checks it */
+export type UncheckedRule = string & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:rule">>;
+
 /**
  * A rule of docs-check
  *
@@ -245,6 +297,9 @@ export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:u
  * @see urn:urn-smith-tools:docs-check:definition:mode
  */
 export type Mode = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:mode">;
+
+/** Whether docs-check only reports its problems or also fails the pull request, before URN Smith checks it */
+export type UncheckedMode = string & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:mode">>;
 
 /**
  * Whether docs-check only reports its problems or also fails the pull request
@@ -275,6 +330,14 @@ export type FailureFields = {
  */
 export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:failure">;
 
+/** A problem that a rule found, with its path, its line when it has one, and a message, before URN Smith checks it */
+export type UncheckedFailure = {
+  rule: UncheckedRule;
+  path: string;
+  line?: UncheckedCount;
+  message: string;
+};
+
 /**
  * A problem that a rule found, with its path, its line when it has one, and a message
  *
@@ -290,6 +353,9 @@ export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failur
  * @see urn:urn-smith-tools:docs-check:definition:failures
  */
 export type Failures = Failure[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:failures">;
+
+/** The problems that docs-check found, in their order, before URN Smith checks it */
+export type UncheckedFailures = UncheckedFailure[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:failures">>;
 
 /**
  * The problems that docs-check found, in their order
@@ -318,6 +384,12 @@ export type CommentFactsFields = {
  */
 export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:comment-facts">;
 
+/** The mode of docs-check and the problems it found, before URN Smith checks it */
+export type UncheckedCommentFacts = {
+  mode: UncheckedMode;
+  failures: UncheckedFailures;
+};
+
 /**
  * The mode of docs-check and the problems it found
  *
@@ -333,6 +405,9 @@ export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:values
  */
 export type Values = string[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:values">;
+
+/** Texts in their order, such as paths, record numbers or npm script names, before URN Smith checks it */
+export type UncheckedValues = string[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:values">>;
 
 /**
  * Texts in their order, such as paths, record numbers or npm script names
@@ -360,6 +435,11 @@ export type FailureSetFields = {
  */
 export type FailureSet = FailureSetFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:failure-set">;
 
+/** The problems that docs-check found, in any order, before URN Smith checks it */
+export type UncheckedFailureSet = {
+  failures: UncheckedFailures;
+};
+
 /**
  * The problems that docs-check found, in any order
  *
@@ -375,6 +455,9 @@ export const FailureSetSchema: v.GenericSchema<unknown, FailureSet> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:layer
  */
 export type Layer = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:layer">;
+
+/** The layer of a Markdown file whose shape docs-check checks, before URN Smith checks it */
+export type UncheckedLayer = string & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:layer">>;
 
 /**
  * The layer of a Markdown file whose shape docs-check checks
@@ -403,6 +486,13 @@ export type ShapeFactsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:shape-facts
  */
 export type ShapeFacts = ShapeFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:shape-facts">;
+
+/** The path, the layer and the blocks of a README, an index or a page, before URN Smith checks it */
+export type UncheckedShapeFacts = {
+  path: string;
+  layer: UncheckedLayer;
+  blocks: UncheckedBlocks;
+};
 
 /**
  * The path, the layer and the blocks of a README, an index or a page
@@ -435,6 +525,16 @@ export type CodeLinkFields = {
  */
 export type CodeLink = CodeLinkFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:code-link">;
 
+/** A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record, before URN Smith checks it */
+export type UncheckedCodeLink = {
+  target: string;
+  line: UncheckedCount;
+  resolved?: string;
+  exists: boolean;
+  "on-github": boolean;
+  "same-site": boolean;
+};
+
 /**
  * A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record
  *
@@ -450,6 +550,9 @@ export const CodeLinkSchema: v.GenericSchema<unknown, CodeLink> = rt.define<Code
  * @see urn:urn-smith-tools:docs-check:definition:code-links
  */
 export type CodeLinks = CodeLink[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:code-links">;
+
+/** The links of a decision record, in their order, before URN Smith checks it */
+export type UncheckedCodeLinks = UncheckedCodeLink[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:code-links">>;
 
 /**
  * The links of a decision record, in their order
@@ -483,6 +586,17 @@ export type DecisionFactsFields = {
  */
 export type DecisionFacts = DecisionFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:decision-facts">;
 
+/** A decision record with its prose, blocks and links, the numbers of the records in its folder, the URL of the repository, and whether it is in a docs site, before URN Smith checks it */
+export type UncheckedDecisionFacts = {
+  path: string;
+  prose: UncheckedDocLines;
+  blocks: UncheckedBlocks;
+  links: UncheckedCodeLinks;
+  numbers: UncheckedValues;
+  "repo-url"?: string;
+  "in-site": boolean;
+};
+
 /**
  * A decision record with its prose, blocks and links, the numbers of the records in its folder, the URL of the repository, and whether it is in a docs site
  *
@@ -511,6 +625,13 @@ export type ImportFactsFields = {
  */
 export type ImportFacts = ImportFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:import-facts">;
 
+/** The path and the text of a top file such as AGENTS.md, and every file of the repository, before URN Smith checks it */
+export type UncheckedImportFacts = {
+  path: string;
+  text: string;
+  files: UncheckedValues;
+};
+
 /**
  * The path and the text of a top file such as AGENTS.md, and every file of the repository
  *
@@ -538,6 +659,12 @@ export type DuplicateDocFields = {
  */
 export type DuplicateDoc = DuplicateDocFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-doc">;
 
+/** A Markdown file that docs-check compares with the others, and the lines of its prose, before URN Smith checks it */
+export type UncheckedDuplicateDoc = {
+  path: string;
+  lines: UncheckedDocLines;
+};
+
 /**
  * A Markdown file that docs-check compares with the others, and the lines of its prose
  *
@@ -553,6 +680,9 @@ export const DuplicateDocSchema: v.GenericSchema<unknown, DuplicateDoc> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-docs
  */
 export type DuplicateDocs = DuplicateDoc[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-docs">;
+
+/** The Markdown files that docs-check compares, in order of their paths, before URN Smith checks it */
+export type UncheckedDuplicateDocs = UncheckedDuplicateDoc[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-docs">>;
 
 /**
  * The Markdown files that docs-check compares, in order of their paths
@@ -581,6 +711,12 @@ export type DuplicateFactsFields = {
  */
 export type DuplicateFacts = DuplicateFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-facts">;
 
+/** The files to compare and the fewest words that a line needs to count as a sentence, before URN Smith checks it */
+export type UncheckedDuplicateFacts = {
+  docs: UncheckedDuplicateDocs;
+  "min-words": UncheckedCount;
+};
+
 /**
  * The files to compare and the fewest words that a line needs to count as a sentence
  *
@@ -608,6 +744,13 @@ export type ScriptFactsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:script-facts
  */
 export type ScriptFacts = ScriptFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:script-facts">;
+
+/** The path and the lines of a Markdown file, and the npm scripts that the package.json files define, before URN Smith checks it */
+export type UncheckedScriptFacts = {
+  path: string;
+  lines: UncheckedDocLines;
+  scripts: UncheckedValues;
+};
 
 /**
  * The path and the lines of a Markdown file, and the npm scripts that the package.json files define
@@ -638,6 +781,14 @@ export type PrCommitFields = {
  */
 export type PrCommit = PrCommitFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commit">;
 
+/** A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows, before URN Smith checks it */
+export type UncheckedPrCommit = {
+  sha: string;
+  effect?: string;
+  "docs-unchanged": boolean;
+  decisions: UncheckedValues;
+};
+
 /**
  * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
  *
@@ -653,6 +804,9 @@ export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCo
  * @see urn:urn-smith-tools:docs-check:definition:pr-commits
  */
 export type PrCommits = PrCommit[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commits">;
+
+/** The commits of a pull request, oldest first, before URN Smith checks it */
+export type UncheckedPrCommits = UncheckedPrCommit[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commits">>;
 
 /**
  * The commits of a pull request, oldest first
@@ -681,6 +835,12 @@ export type CommitPathsFields = {
  */
 export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths">;
 
+/** The paths that one commit changes and that a rule of the docs map matches, before URN Smith checks it */
+export type UncheckedCommitPaths = {
+  sha: string;
+  paths: UncheckedValues;
+};
+
 /**
  * The paths that one commit changes and that a rule of the docs map matches
  *
@@ -696,6 +856,9 @@ export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths-list
  */
 export type CommitPathsList = CommitPaths[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths-list">;
+
+/** The matching paths of each commit, oldest first, before URN Smith checks it */
+export type UncheckedCommitPathsList = UncheckedCommitPaths[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths-list">>;
 
 /**
  * The matching paths of each commit, oldest first
@@ -725,6 +888,13 @@ export type DriftRuleFields = {
  */
 export type DriftRule = DriftRuleFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rule">;
 
+/** A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit, before URN Smith checks it */
+export type UncheckedDriftRule = {
+  docs?: UncheckedValues;
+  "docs-changed": boolean;
+  matches: UncheckedCommitPathsList;
+};
+
 /**
  * A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
  *
@@ -740,6 +910,9 @@ export const DriftRuleSchema: v.GenericSchema<unknown, DriftRule> = rt.define<Dr
  * @see urn:urn-smith-tools:docs-check:definition:drift-rules
  */
 export type DriftRules = DriftRule[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rules">;
+
+/** The drift rules of the docs map, in their order, before URN Smith checks it */
+export type UncheckedDriftRules = UncheckedDriftRule[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rules">>;
 
 /**
  * The drift rules of the docs map, in their order
@@ -773,6 +946,17 @@ export type PrFactsFields = {
  */
 export type PrFacts = PrFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-facts">;
 
+/** The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record, before URN Smith checks it */
+export type UncheckedPrFacts = {
+  commits: UncheckedPrCommits;
+  drift: UncheckedDriftRules;
+  linked: UncheckedValues;
+  records: UncheckedValues;
+  "decisions-dir": string;
+  triggered: UncheckedCommitPathsList;
+  recorded: boolean;
+};
+
 /**
  * The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
  *
@@ -799,6 +983,12 @@ export type DroppedFactsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:dropped-facts
  */
 export type DroppedFacts = DroppedFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-facts">;
+
+/** The files that the docs map drops from copies from other projects, and every file in the repository, before URN Smith checks it */
+export type UncheckedDroppedFacts = {
+  dropped: UncheckedValues;
+  files: UncheckedValues;
+};
 
 /**
  * The files that the docs map drops from copies from other projects, and every file in the repository
@@ -828,6 +1018,13 @@ export type ReadmeFolderFields = {
  */
 export type ReadmeFolder = ReadmeFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folder">;
 
+/** A folder that needs no exemption, with whether it holds files other than Markdown and whether it has a README, before URN Smith checks it */
+export type UncheckedReadmeFolder = {
+  dir: string;
+  "other-files": boolean;
+  readme: boolean;
+};
+
 /**
  * A folder that needs no exemption, with whether it holds files other than Markdown and whether it has a README
  *
@@ -843,6 +1040,9 @@ export const ReadmeFolderSchema: v.GenericSchema<unknown, ReadmeFolder> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:readme-folders
  */
 export type ReadmeFolders = ReadmeFolder[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folders">;
+
+/** The folders that readme-required checks, sorted, before URN Smith checks it */
+export type UncheckedReadmeFolders = UncheckedReadmeFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folders">>;
 
 /**
  * The folders that readme-required checks, sorted
@@ -869,6 +1069,11 @@ export type FolderFactsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:folder-facts
  */
 export type FolderFacts = FolderFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:folder-facts">;
+
+/** The folders that readme-required checks, before URN Smith checks it */
+export type UncheckedFolderFacts = {
+  folders: UncheckedReadmeFolders;
+};
 
 /**
  * The folders that readme-required checks
@@ -897,6 +1102,12 @@ export type DocTargetsFields = {
  */
 export type DocTargets = DocTargetsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets">;
 
+/** A doc and the paths that its links resolve to, before URN Smith checks it */
+export type UncheckedDocTargets = {
+  doc: string;
+  targets: UncheckedValues;
+};
+
 /**
  * A doc and the paths that its links resolve to
  *
@@ -912,6 +1123,9 @@ export const DocTargetsSchema: v.GenericSchema<unknown, DocTargets> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:doc-targets-list
  */
 export type DocTargetsList = DocTargets[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets-list">;
+
+/** The docs and the paths that their links resolve to, before URN Smith checks it */
+export type UncheckedDocTargetsList = UncheckedDocTargets[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets-list">>;
 
 /**
  * The docs and the paths that their links resolve to
@@ -940,6 +1154,12 @@ export type ListedFileFields = {
  */
 export type ListedFile = ListedFileFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-file">;
 
+/** A file that a README must list, with the root of the copy from another project that holds it, when one does, before URN Smith checks it */
+export type UncheckedListedFile = {
+  path: string;
+  root?: string;
+};
+
 /**
  * A file that a README must list, with the root of the copy from another project that holds it, when one does
  *
@@ -955,6 +1175,9 @@ export const ListedFileSchema: v.GenericSchema<unknown, ListedFile> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:listed-files
  */
 export type ListedFiles = ListedFile[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-files">;
+
+/** The files that a README must list, sorted, before URN Smith checks it */
+export type UncheckedListedFiles = UncheckedListedFile[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-files">>;
 
 /**
  * The files that a README must list, sorted
@@ -985,6 +1208,15 @@ export type ChildrenFactsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:children-facts
  */
 export type ChildrenFacts = ChildrenFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:children-facts">;
+
+/** Every file, the files and the folders with a README that a README must list, the docs sites, and what each README links, before URN Smith checks it */
+export type UncheckedChildrenFacts = {
+  files: UncheckedValues;
+  entries: UncheckedListedFiles;
+  folders: UncheckedValues;
+  sites: UncheckedValues;
+  links: UncheckedDocTargetsList;
+};
 
 /**
  * Every file, the files and the folders with a README that a README must list, the docs sites, and what each README links
@@ -1017,6 +1249,16 @@ export type SiteFolderFields = {
  */
 export type SiteFolder = SiteFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folder">;
 
+/** A folder of a docs site, with its site, its pages, its child folders with an index, whether it has an index, and what that index links, before URN Smith checks it */
+export type UncheckedSiteFolder = {
+  dir: string;
+  site: string;
+  pages: UncheckedValues;
+  children: UncheckedValues;
+  "has-index": boolean;
+  targets: UncheckedValues;
+};
+
 /**
  * A folder of a docs site, with its site, its pages, its child folders with an index, whether it has an index, and what that index links
  *
@@ -1032,6 +1274,9 @@ export const SiteFolderSchema: v.GenericSchema<unknown, SiteFolder> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:site-folders
  */
 export type SiteFolders = SiteFolder[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folders">;
+
+/** The folders of the docs sites, sorted within each site, before URN Smith checks it */
+export type UncheckedSiteFolders = UncheckedSiteFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folders">>;
 
 /**
  * The folders of the docs sites, sorted within each site
@@ -1058,6 +1303,11 @@ export type IndexFactsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:index-facts
  */
 export type IndexFacts = IndexFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:index-facts">;
+
+/** The folders of the docs sites, before URN Smith checks it */
+export type UncheckedIndexFacts = {
+  folders: UncheckedSiteFolders;
+};
 
 /**
  * The folders of the docs sites
@@ -1086,6 +1336,12 @@ export type RecordFolderFields = {
  */
 export type RecordFolder = RecordFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folder">;
 
+/** A folder of decision records, with the names of its Markdown files, sorted, before URN Smith checks it */
+export type UncheckedRecordFolder = {
+  dir: string;
+  names: UncheckedValues;
+};
+
 /**
  * A folder of decision records, with the names of its Markdown files, sorted
  *
@@ -1101,6 +1357,9 @@ export const RecordFolderSchema: v.GenericSchema<unknown, RecordFolder> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:record-folders
  */
 export type RecordFolders = RecordFolder[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folders">;
+
+/** The folders of decision records, before URN Smith checks it */
+export type UncheckedRecordFolders = UncheckedRecordFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folders">>;
 
 /**
  * The folders of decision records
@@ -1127,6 +1386,11 @@ export type RecordFactsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:record-facts
  */
 export type RecordFacts = RecordFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:record-facts">;
+
+/** The folders of decision records, before URN Smith checks it */
+export type UncheckedRecordFacts = {
+  folders: UncheckedRecordFolders;
+};
 
 /**
  * The folders of decision records
@@ -1155,6 +1419,12 @@ export type DocRefFields = {
  */
 export type DocRef = DocRefFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-ref">;
 
+/** A link target or a code span of a doc, before URN Smith checks it */
+export type UncheckedDocRef = {
+  doc: string;
+  target: string;
+};
+
 /**
  * A link target or a code span of a doc
  *
@@ -1170,6 +1440,9 @@ export const DocRefSchema: v.GenericSchema<unknown, DocRef> = rt.define<DocRef>(
  * @see urn:urn-smith-tools:docs-check:definition:doc-refs
  */
 export type DocRefs = DocRef[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-refs">;
+
+/** The references of the docs, in their order, before URN Smith checks it */
+export type UncheckedDocRefs = UncheckedDocRef[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-refs">>;
 
 /**
  * The references of the docs, in their order
@@ -1196,6 +1469,11 @@ export type RefListFields = {
  * @see urn:urn-smith-tools:docs-check:definition:ref-list
  */
 export type RefList = RefListFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:ref-list">;
+
+/** The code spans of the docs, before URN Smith checks it */
+export type UncheckedRefList = {
+  refs: UncheckedDocRefs;
+};
 
 /**
  * The code spans of the docs
@@ -1226,6 +1504,14 @@ export type PathPatternFields = {
  */
 export type PathPattern = PathPatternFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-pattern">;
 
+/** A code span that may name a path, with the path it names and the globs to match it against when it is a glob, before URN Smith checks it */
+export type UncheckedPathPattern = {
+  doc: string;
+  target: string;
+  trimmed: string;
+  globs: UncheckedValues;
+};
+
 /**
  * A code span that may name a path, with the path it names and the globs to match it against when it is a glob
  *
@@ -1241,6 +1527,9 @@ export const PathPatternSchema: v.GenericSchema<unknown, PathPattern> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:path-patterns
  */
 export type PathPatterns = PathPattern[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-patterns">;
+
+/** The code spans that may name a path, in their order, before URN Smith checks it */
+export type UncheckedPathPatterns = UncheckedPathPattern[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-patterns">>;
 
 /**
  * The code spans that may name a path, in their order
@@ -1271,6 +1560,14 @@ export type PathFactFields = {
  */
 export type PathFact = PathFactFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-fact">;
 
+/** A code span of a doc, whether it names a file that a tool writes, and whether its glob matches a file or a folder, before URN Smith checks it */
+export type UncheckedPathFact = {
+  doc: string;
+  target: string;
+  output: boolean;
+  "glob-found": boolean;
+};
+
 /**
  * A code span of a doc, whether it names a file that a tool writes, and whether its glob matches a file or a folder
  *
@@ -1286,6 +1583,9 @@ export const PathFactSchema: v.GenericSchema<unknown, PathFact> = rt.define<Path
  * @see urn:urn-smith-tools:docs-check:definition:path-facts
  */
 export type PathFacts = PathFact[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-facts">;
+
+/** The code spans of the docs, with what the shell matched, before URN Smith checks it */
+export type UncheckedPathFacts = UncheckedPathFact[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-facts">>;
 
 /**
  * The code spans of the docs, with what the shell matched
@@ -1318,6 +1618,16 @@ export type ResolveFactsFields = {
  */
 export type ResolveFacts = ResolveFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolve-facts">;
 
+/** Every file and folder, the docs sites, the URL of the repository, and the links and code spans to resolve, before URN Smith checks it */
+export type UncheckedResolveFacts = {
+  files: UncheckedValues;
+  dirs: UncheckedValues;
+  sites: UncheckedValues;
+  "repo-url"?: string;
+  links: UncheckedDocRefs;
+  paths: UncheckedPathFacts;
+};
+
 /**
  * Every file and folder, the docs sites, the URL of the repository, and the links and code spans to resolve
  *
@@ -1347,6 +1657,14 @@ export type ResolvedLinkFields = {
  */
 export type ResolvedLink = ResolvedLinkFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-link">;
 
+/** A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub, before URN Smith checks it */
+export type UncheckedResolvedLink = {
+  doc: string;
+  target: string;
+  resolved?: string;
+  "on-github": boolean;
+};
+
 /**
  * A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub
  *
@@ -1362,6 +1680,9 @@ export const ResolvedLinkSchema: v.GenericSchema<unknown, ResolvedLink> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:resolved-links
  */
 export type ResolvedLinks = ResolvedLink[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-links">;
+
+/** The links of the docs, in their order, before URN Smith checks it */
+export type UncheckedResolvedLinks = UncheckedResolvedLink[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-links">>;
 
 /**
  * The links of the docs, in their order
@@ -1393,6 +1714,15 @@ export type ResolvedPathFields = {
  */
 export type ResolvedPath = ResolvedPathFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-path">;
 
+/** A code span of a doc, whether it names a path, whether that path exists, and the path it resolves to, before URN Smith checks it */
+export type UncheckedResolvedPath = {
+  doc: string;
+  target: string;
+  checked: boolean;
+  found: boolean;
+  resolved?: string;
+};
+
 /**
  * A code span of a doc, whether it names a path, whether that path exists, and the path it resolves to
  *
@@ -1408,6 +1738,9 @@ export const ResolvedPathSchema: v.GenericSchema<unknown, ResolvedPath> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:resolved-paths
  */
 export type ResolvedPaths = ResolvedPath[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-paths">;
+
+/** The code spans of the docs, in their order, before URN Smith checks it */
+export type UncheckedResolvedPaths = UncheckedResolvedPath[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-paths">>;
 
 /**
  * The code spans of the docs, in their order
@@ -1435,6 +1768,12 @@ export type ResolvedRefsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:resolved-refs
  */
 export type ResolvedRefs = ResolvedRefsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-refs">;
+
+/** Where each link leads and what each code span names, before URN Smith checks it */
+export type UncheckedResolvedRefs = {
+  links: UncheckedResolvedLinks;
+  paths: UncheckedResolvedPaths;
+};
 
 /**
  * Where each link leads and what each code span names
@@ -1465,6 +1804,14 @@ export type PathCheckFields = {
  */
 export type PathCheck = PathCheckFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-check">;
 
+/** A code span of a doc, its line, whether it names a path, and whether that path exists, before URN Smith checks it */
+export type UncheckedPathCheck = {
+  target: string;
+  line: UncheckedCount;
+  checked: boolean;
+  found: boolean;
+};
+
 /**
  * A code span of a doc, its line, whether it names a path, and whether that path exists
  *
@@ -1480,6 +1827,9 @@ export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<Pa
  * @see urn:urn-smith-tools:docs-check:definition:path-checks
  */
 export type PathChecks = PathCheck[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-checks">;
+
+/** The code spans of a doc, in their order, before URN Smith checks it */
+export type UncheckedPathChecks = UncheckedPathCheck[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-checks">>;
 
 /**
  * The code spans of a doc, in their order
@@ -1512,6 +1862,16 @@ export type LinkProblemFactsFields = {
  */
 export type LinkProblemFacts = LinkProblemFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:link-problem-facts">;
 
+/** A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository, before URN Smith checks it */
+export type UncheckedLinkProblemFacts = {
+  path: string;
+  "in-site": boolean;
+  readme: boolean;
+  "repo-url"?: string;
+  links: UncheckedCodeLinks;
+  paths: UncheckedPathChecks;
+};
+
 /**
  * A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
  *
@@ -1527,6 +1887,9 @@ export const LinkProblemFactsSchema: v.GenericSchema<unknown, LinkProblemFacts> 
  * @see urn:urn-smith-tools:docs-check:definition:map-version
  */
 export type MapVersion = rt.Decimal & v.Brand<"urn:urn-smith-tools:docs-check:definition:map-version">;
+
+/** The version of the format of docs-map.yml, before URN Smith checks it */
+export type UncheckedMapVersion = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:map-version">>;
 
 /**
  * The version of the format of docs-map.yml
@@ -1544,6 +1907,9 @@ export const MapVersionSchema: v.GenericSchema<unknown, MapVersion> = rt.define<
  */
 export type RepoUrl = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:repo-url">;
 
+/** The https address of the repository on GitHub, with no slash at its end, before URN Smith checks it */
+export type UncheckedRepoUrl = string & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:repo-url">>;
+
 /**
  * The https address of the repository on GitHub, with no slash at its end
  *
@@ -1559,6 +1925,9 @@ export const RepoUrlSchema: v.GenericSchema<unknown, RepoUrl> = rt.define<RepoUr
  * @see urn:urn-smith-tools:docs-check:definition:dropped-path
  */
 export type DroppedPath = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-path">;
+
+/** A path from the root of the repository, with a slash at its start and no wildcard, before URN Smith checks it */
+export type UncheckedDroppedPath = string & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-path">>;
 
 /**
  * A path from the root of the repository, with a slash at its start and no wildcard
@@ -1576,6 +1945,9 @@ export const DroppedPathSchema: v.GenericSchema<unknown, DroppedPath> = rt.defin
  */
 export type DroppedPaths = DroppedPath[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-paths">;
 
+/** The files that were dropped from the copies of other projects, before URN Smith checks it */
+export type UncheckedDroppedPaths = UncheckedDroppedPath[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-paths">>;
+
 /**
  * The files that were dropped from the copies of other projects
  *
@@ -1591,6 +1963,9 @@ export const DroppedPathsSchema: v.GenericSchema<unknown, DroppedPaths> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:word-count
  */
 export type WordCount = rt.Decimal & v.Brand<"urn:urn-smith-tools:docs-check:definition:word-count">;
+
+/** The fewest words of a sentence that docs-check compares, before URN Smith checks it */
+export type UncheckedWordCount = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:word-count">>;
 
 /**
  * The fewest words of a sentence that docs-check compares
@@ -1620,6 +1995,13 @@ export type DecisionSettingsFields = {
  */
 export type DecisionSettings = DecisionSettingsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:decision-settings">;
 
+/** The folder of the decision records of the repository, the folders of the records of its products, and the patterns of the files whose change needs a record, before URN Smith checks it */
+export type UncheckedDecisionSettings = {
+  dir: string;
+  dirs?: UncheckedValues;
+  triggers: UncheckedValues;
+};
+
 /**
  * The folder of the decision records of the repository, the folders of the records of its products, and the patterns of the files whose change needs a record
  *
@@ -1647,6 +2029,12 @@ export type DriftSettingFields = {
  */
 export type DriftSetting = DriftSettingFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-setting">;
 
+/** The patterns of the files of one drift rule, and the patterns of the docs that must change with them when any doc that links them is not enough, before URN Smith checks it */
+export type UncheckedDriftSetting = {
+  paths: UncheckedValues;
+  docs?: UncheckedValues;
+};
+
 /**
  * The patterns of the files of one drift rule, and the patterns of the docs that must change with them when any doc that links them is not enough
  *
@@ -1662,6 +2050,9 @@ export const DriftSettingSchema: v.GenericSchema<unknown, DriftSetting> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:drift-settings
  */
 export type DriftSettings = DriftSetting[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-settings">;
+
+/** The drift rules of the repository, before URN Smith checks it */
+export type UncheckedDriftSettings = UncheckedDriftSetting[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-settings">>;
 
 /**
  * The drift rules of the repository
@@ -1689,6 +2080,12 @@ export type DuplicateSettingsFields = {
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-settings
  */
 export type DuplicateSettings = DuplicateSettingsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-settings">;
+
+/** The fewest words of a sentence that docs-check compares, and the patterns of the docs that it leaves out, before URN Smith checks it */
+export type UncheckedDuplicateSettings = {
+  "min-words": UncheckedWordCount;
+  exempt: UncheckedValues;
+};
 
 /**
  * The fewest words of a sentence that docs-check compares, and the patterns of the docs that it leaves out
@@ -1726,6 +2123,21 @@ export type DocsMapFields = {
  */
 export type DocsMap = DocsMapFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:docs-map">;
 
+/** The settings of docs-map.yml, with a hyphen for each underscore in a name, before URN Smith checks it */
+export type UncheckedDocsMap = {
+  version: UncheckedMapVersion;
+  mode: UncheckedMode;
+  "repo-url"?: UncheckedRepoUrl;
+  sites: UncheckedValues;
+  decisions: UncheckedDecisionSettings;
+  "readme-optional": UncheckedValues;
+  unlisted: UncheckedValues;
+  vendored?: UncheckedValues;
+  "vendored-dropped"?: UncheckedDroppedPaths;
+  drift: UncheckedDriftSettings;
+  duplicates: UncheckedDuplicateSettings;
+};
+
 /**
  * The settings of docs-map.yml, with a hyphen for each underscore in a name
  *
@@ -1756,6 +2168,15 @@ export type ReportFields = {
  */
 export type Report = ReportFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:report">;
 
+/** The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name, before URN Smith checks it */
+export type UncheckedReport = {
+  "schema-version": UncheckedMapVersion;
+  mode: UncheckedMode;
+  base?: string;
+  head: string;
+  failures: UncheckedFailures;
+};
+
 /**
  * The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name
  *
@@ -1784,6 +2205,13 @@ export type StatusFactsFields = {
  */
 export type StatusFacts = StatusFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:status-facts">;
 
+/** The mode of docs-check, how many problems it found, and the labels of the pull request, before URN Smith checks it */
+export type UncheckedStatusFacts = {
+  mode: UncheckedMode;
+  problems: UncheckedCount;
+  labels: UncheckedValues;
+};
+
 /**
  * The mode of docs-check, how many problems it found, and the labels of the pull request
  *
@@ -1799,6 +2227,9 @@ export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:status-state
  */
 export type StatusState = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:status-state">;
+
+/** The state of the commit status of docs-check, before URN Smith checks it */
+export type UncheckedStatusState = string & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:status-state">>;
 
 /**
  * The state of the commit status of docs-check
@@ -1830,6 +2261,15 @@ export type PrStatusFields = {
  */
 export type PrStatus = PrStatusFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-status">;
 
+/** The docs label of a pull request with its color, its stale docs labels, and the state and description of its commit status, before URN Smith checks it */
+export type UncheckedPrStatus = {
+  label: string;
+  color: string;
+  stale: UncheckedValues;
+  state: UncheckedStatusState;
+  description: string;
+};
+
 /**
  * The docs label of a pull request with its color, its stale docs labels, and the state and description of its commit status
  *
@@ -1845,14 +2285,14 @@ export interface DocsCheckImplementation {
    * @intent Lets each docs rule read only the prose of a file
    * @see urn:urn-smith-tools:docs-check:operation:parse-doc
    */
-  parseDoc(input: MarkdownTextFields): Doc;
+  parseDoc(input: MarkdownTextFields): UncheckedDoc;
   /**
    * The headings, lists, paragraphs, tables and other blocks of the prose of a Markdown file
    *
    * @intent Lets the shape rules read a file block by block
    * @see urn:urn-smith-tools:docs-check:operation:doc-blocks
    */
-  docBlocks(input: DocFields): Blocks;
+  docBlocks(input: DocFields): UncheckedBlocks;
   /**
    * A line of Markdown without its markup, case and punctuation
    *
@@ -1873,112 +2313,112 @@ export interface DocsCheckImplementation {
    * @intent Lists the problems in the same order on every run
    * @see urn:urn-smith-tools:docs-check:operation:sort-failures
    */
-  sortFailures(input: FailureSetFields): Failures;
+  sortFailures(input: FailureSetFields): UncheckedFailures;
   /**
    * The problem in the shape of a README, an index or a page, or none
    *
    * @intent Keeps each README, index and page in the shape of its layer
    * @see urn:urn-smith-tools:docs-check:operation:doc-shape
    */
-  docShape(input: ShapeFactsFields): Failures;
+  docShape(input: ShapeFactsFields): UncheckedFailures;
   /**
    * The problems in the status, date, pull request link, sections, options and code links of a decision record
    *
    * @intent Keeps each decision record complete and its links true
    * @see urn:urn-smith-tools:docs-check:operation:decision-shape
    */
-  decisionShape(input: DecisionFactsFields): Failures;
+  decisionShape(input: DecisionFactsFields): UncheckedFailures;
   /**
    * The lines of a top file that are not imports of files that exist, and a missing import of the root README
    *
    * @intent Keeps AGENTS.md a list of the READMEs that agents load
    * @see urn:urn-smith-tools:docs-check:operation:agents-imports
    */
-  agentsImports(input: ImportFactsFields): Failures;
+  agentsImports(input: ImportFactsFields): UncheckedFailures;
   /**
    * The lines that repeat a sentence of an earlier file, once for each sentence and file
    *
    * @intent Keeps each fact of the docs in one place
    * @see urn:urn-smith-tools:docs-check:operation:duplicates
    */
-  duplicates(input: DuplicateFactsFields): Failures;
+  duplicates(input: DuplicateFactsFields): UncheckedFailures;
   /**
    * The npm scripts that a Markdown file runs and that no package.json defines
    *
    * @intent Keeps each command in the docs runnable
    * @see urn:urn-smith-tools:docs-check:operation:scripts-exist
    */
-  scriptsExist(input: ScriptFactsFields): Failures;
+  scriptsExist(input: ScriptFactsFields): UncheckedFailures;
   /**
    * The drift and decision problems of a pull request, from its commits, its changed docs and the rules of the docs map
    *
    * @intent Keeps the docs and the decision records in step with each change
    * @see urn:urn-smith-tools:docs-check:operation:pr-problems
    */
-  prProblems(input: PrFactsFields): Failures;
+  prProblems(input: PrFactsFields): UncheckedFailures;
   /**
    * The files that a copy from another project dropped and that are back in the repository
    *
    * @intent Keeps dropped files out of each copy after an update
    * @see urn:urn-smith-tools:docs-check:operation:dropped-files
    */
-  droppedFiles(input: DroppedFactsFields): Failures;
+  droppedFiles(input: DroppedFactsFields): UncheckedFailures;
   /**
    * The folders that hold files other than Markdown and have no README
    *
    * @intent Gives each folder of code a README that explains it
    * @see urn:urn-smith-tools:docs-check:operation:readme-required
    */
-  readmeRequired(input: FolderFactsFields): Failures;
+  readmeRequired(input: FolderFactsFields): UncheckedFailures;
   /**
    * The READMEs that do not link each file and each folder with a README under them
    *
    * @intent Keeps each file and folder findable from the README above it
    * @see urn:urn-smith-tools:docs-check:operation:readme-children
    */
-  readmeChildren(input: ChildrenFactsFields): Failures;
+  readmeChildren(input: ChildrenFactsFields): UncheckedFailures;
   /**
    * The folders of a docs site with no index, or with an index that does not link each page
    *
    * @intent Keeps each page of a docs site findable from an index
    * @see urn:urn-smith-tools:docs-check:operation:index-pages
    */
-  indexPages(input: IndexFactsFields): Failures;
+  indexPages(input: IndexFactsFields): UncheckedFailures;
   /**
    * The decision records that break the numbering from 0001 with no gaps, or that are not named NNNN-kebab-title.md
    *
    * @intent Keeps each decision record easy to find by its number
    * @see urn:urn-smith-tools:docs-check:operation:record-numbers
    */
-  recordNumbers(input: RecordFactsFields): Failures;
+  recordNumbers(input: RecordFactsFields): UncheckedFailures;
   /**
    * The code spans that may name a path, with the path each one names and the globs to match
    *
    * @intent Lets the shell match only what the core asks for
    * @see urn:urn-smith-tools:docs-check:operation:path-patterns
    */
-  pathPatterns(input: RefListFields): PathPatterns;
+  pathPatterns(input: RefListFields): UncheckedPathPatterns;
   /**
    * Where each link of the docs leads, and which path each code span names
    *
    * @intent Resolves each reference of the docs in one place
    * @see urn:urn-smith-tools:docs-check:operation:resolve-refs
    */
-  resolveRefs(input: ResolveFactsFields): ResolvedRefs;
+  resolveRefs(input: ResolveFactsFields): UncheckedResolvedRefs;
   /**
    * The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
    *
    * @intent Keeps each link and path of the docs working
    * @see urn:urn-smith-tools:docs-check:operation:link-problems
    */
-  linkProblems(input: LinkProblemFactsFields): Failures;
+  linkProblems(input: LinkProblemFactsFields): UncheckedFailures;
   /**
    * The label docs:ok or docs:problems with its color, each other docs label as stale, and a status that fails only when the mode is enforce and there is a problem, and that counts the problems
    *
    * @intent Applies the result of docs-check to the pull request, and to the exit code of its command
    * @see urn:urn-smith-tools:docs-check:operation:pr-status
    */
-  prStatus(input: StatusFactsFields): PrStatus;
+  prStatus(input: StatusFactsFields): UncheckedPrStatus;
 }
 
 /**

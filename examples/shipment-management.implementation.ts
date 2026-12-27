@@ -1,5 +1,5 @@
-import { Decimal, parseOrFail } from "./runtime.ts";
-import { type PostalCode, type ShipmentManagementImplementation, TransitDaysSchema } from "./shipment-management.generated.ts";
+import { Decimal } from "./runtime.ts";
+import type { PostalCode, ShipmentManagementImplementation } from "./shipment-management.generated.ts";
 
 const HEAVY_KG = Decimal.of("30");
 
@@ -10,7 +10,7 @@ export const implementation: ShipmentManagementImplementation = {
   calculateEstimatedTransitDays: ({ "origin-postal-code": origin, "destination-postal-code": destination, "weight-kg": weight }) => {
     const regions = Math.abs(regionOf(origin) - regionOf(destination));
     const extra = weight.compare(HEAVY_KG) > 0 ? 1 : 0;
-    return parseOrFail(TransitDaysSchema, Decimal.of(String(1 + regions + extra)), "urn:acme:shipment-management:operation:calculate-estimated-transit-days");
+    return Decimal.of(String(1 + regions + extra));
   },
   cannotDispatchShipment: ({ "shipping-status": status, "weight-kg": weight, "origin-postal-code": origin, "destination-postal-code": destination }) =>
     status !== "manifested" || weight === undefined || origin === undefined || destination === undefined,

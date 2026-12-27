@@ -273,7 +273,7 @@ A type and a function can have the same name, because TypeScript keeps types and
 
 A type parameter cannot give the name of a type in the file.
 For example, a contract with a definition `line` gives the type `Line`, so none of its type parameters can have the name `line`.
-This also applies to a [second name](domain-typescript.md#names) that is a type, such as `LineFields`.
+This also applies to a [second name](domain-typescript.md#names) that is a type, such as `LineFields` or `UncheckedLine`.
 In TypeScript, the type parameter would hide the type.
 
 A generated file imports each contract in `uses` under the name of its domain.

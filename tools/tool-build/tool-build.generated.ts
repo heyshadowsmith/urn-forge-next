@@ -11,6 +11,9 @@ import { implementation } from "./tool-build.implementation.ts";
  */
 export type Values = string[] & v.Brand<"urn:urn-smith-tools:tool-build:definition:values">;
 
+/** Paths, file names or lines of output, in their order, before URN Smith checks it */
+export type UncheckedValues = string[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:values">>;
+
 /**
  * Paths, file names or lines of output, in their order
  *
@@ -38,6 +41,12 @@ export type FolderFilesFields = {
  */
 export type FolderFiles = FolderFilesFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-files">;
 
+/** A folder and the names of the files in it, before URN Smith checks it */
+export type UncheckedFolderFiles = {
+  path: string;
+  files: UncheckedValues;
+};
+
 /**
  * A folder and the names of the files in it
  *
@@ -53,6 +62,9 @@ export const FolderFilesSchema: v.GenericSchema<unknown, FolderFiles> = rt.defin
  * @see urn:urn-smith-tools:tool-build:definition:folder-list
  */
 export type FolderList = FolderFiles[] & v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-list">;
+
+/** Folders and the names of their files, before URN Smith checks it */
+export type UncheckedFolderList = UncheckedFolderFiles[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-list">>;
 
 /**
  * Folders and the names of their files
@@ -79,6 +91,11 @@ export type ToolCandidatesFields = {
  * @see urn:urn-smith-tools:tool-build:definition:tool-candidates
  */
 export type ToolCandidates = ToolCandidatesFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:tool-candidates">;
+
+/** The folders right under the tools folder, with the names of their files, before URN Smith checks it */
+export type UncheckedToolCandidates = {
+  folders: UncheckedFolderList;
+};
 
 /**
  * The folders right under the tools folder, with the names of their files
@@ -108,6 +125,13 @@ export type BuildOutputFields = {
  */
 export type BuildOutput = BuildOutputFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:build-output">;
 
+/** A tool folder and what the build command printed to stdout and stderr when it failed, before URN Smith checks it */
+export type UncheckedBuildOutput = {
+  folder: string;
+  stdout: string;
+  stderr: string;
+};
+
 /**
  * A tool folder and what the build command printed to stdout and stderr when it failed
  *
@@ -136,6 +160,13 @@ export type WrittenFileFields = {
  */
 export type WrittenFile = WrittenFileFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-file">;
 
+/** A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes, before URN Smith checks it */
+export type UncheckedWrittenFile = {
+  file: string;
+  present: boolean;
+  same: boolean;
+};
+
 /**
  * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
  *
@@ -151,6 +182,9 @@ export const WrittenFileSchema: v.GenericSchema<unknown, WrittenFile> = rt.defin
  * @see urn:urn-smith-tools:tool-build:definition:written-files
  */
 export type WrittenFiles = WrittenFile[] & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">;
+
+/** The files that the build writes, with their facts, before URN Smith checks it */
+export type UncheckedWrittenFiles = UncheckedWrittenFile[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">>;
 
 /**
  * The files that the build writes, with their facts
@@ -180,6 +214,13 @@ export type DifferenceFactsFields = {
  */
 export type DifferenceFacts = DifferenceFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:difference-facts">;
 
+/** A tool folder, the files that the build writes into it, and the names of the files it holds, before URN Smith checks it */
+export type UncheckedDifferenceFacts = {
+  folder: string;
+  written: UncheckedWrittenFiles;
+  files: UncheckedValues;
+};
+
 /**
  * A tool folder, the files that the build writes into it, and the names of the files it holds
  *
@@ -208,6 +249,13 @@ export type TypeErrorFactsFields = {
  */
 export type TypeErrorFacts = TypeErrorFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:type-error-facts">;
 
+/** A tool folder, the scratch copy that the type check ran in, and the type errors it found, before URN Smith checks it */
+export type UncheckedTypeErrorFacts = {
+  folder: string;
+  copy: string;
+  errors: UncheckedValues;
+};
+
 /**
  * A tool folder, the scratch copy that the type check ran in, and the type errors it found
  *
@@ -223,35 +271,35 @@ export interface ToolBuildImplementation {
    * @intent Finds each tool that the build must match
    * @see urn:urn-smith-tools:tool-build:operation:tool-folders
    */
-  toolFolders(input: ToolCandidatesFields): Values;
+  toolFolders(input: ToolCandidatesFields): UncheckedValues;
   /**
    * The lines of stdout that are not wrote lines, or one line with what the build printed to stderr
    *
    * @intent Tells the author why the build of a tool failed
    * @see urn:urn-smith-tools:tool-build:operation:build-failure
    */
-  buildFailure(input: BuildOutputFields): Values;
+  buildFailure(input: BuildOutputFields): UncheckedValues;
   /**
    * Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
    *
    * @intent Names each file of a tool that differs from what the build writes
    * @see urn:urn-smith-tools:tool-build:operation:build-differences
    */
-  buildDifferences(input: DifferenceFactsFields): Values;
+  buildDifferences(input: DifferenceFactsFields): UncheckedValues;
   /**
    * The path of each TypeScript file of a folder
    *
    * @intent Lists the files that the type check starts from
    * @see urn:urn-smith-tools:tool-build:operation:type-roots
    */
-  typeRoots(input: FolderFilesFields): Values;
+  typeRoots(input: FolderFilesFields): UncheckedValues;
   /**
    * The type errors, with each path in the scratch copy moved to the tool folder
    *
    * @intent Points each type error at the file in the tool folder
    * @see urn:urn-smith-tools:tool-build:operation:rebase-errors
    */
-  rebaseErrors(input: TypeErrorFactsFields): Values;
+  rebaseErrors(input: TypeErrorFactsFields): UncheckedValues;
 }
 
 /**

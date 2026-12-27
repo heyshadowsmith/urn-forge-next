@@ -1,4 +1,4 @@
-import { Decimal } from "../contracts/runtime.ts";
+export { isRecord } from "../contracts/runtime.ts";
 
 export interface ProblemWithoutSeverity {
   path: string;
@@ -12,5 +12,3 @@ export interface ProblemWithoutSeverity {
 
 export const CONTRACT_CHECKING_URN = "urn:urn-smith:contract-checking";
 export const NONE = "none";
-
-export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Decimal);

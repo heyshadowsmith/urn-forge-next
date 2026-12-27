@@ -42,6 +42,8 @@ export const escaped = (name: string): string => (RESERVED.has(name) ? `${name}_
 
 export const fieldsName = (definition: string): string => `${pascal(definition)}Fields`;
 
+export const uncheckedName = (definition: string): string => `Unchecked${pascal(definition)}`;
+
 export const schemaName = (definition: string, generic: boolean): string => `${(generic ? camel : pascal)(definition)}Schema`;
 
 export const ruleName = (rule: string): string => `${camel(rule)}Rule`;
@@ -77,6 +79,7 @@ export const generatedNames = (parts: NamedParts): GeneratedName[] => {
       const at = { kind: "definition", part: name } as const;
       return [
         { ...at, text: pascal(name), space: "type", own: true },
+        { ...at, text: uncheckedName(name), space: "type" },
         ...(object ? [{ ...at, text: fieldsName(name), space: "type" } as const] : []),
         { ...at, text: schemaName(name, generic), space: "value" },
       ];

@@ -2,7 +2,7 @@ import * as checking from "../contracts/contract-checking.generated.ts";
 import { CORE_CONTRACT } from "../contracts/core-contract.generated.ts";
 import { DomainContractSchema } from "../contracts/contract-checking.generated.ts";
 import * as standard from "../contracts/core.generated.ts";
-import { parse, type Rule, valueOf } from "../contracts/runtime.ts";
+import { parse, valueOf } from "../contracts/runtime.ts";
 import { advised, type Known, type Section, withoutFollowOns } from "./advice.ts";
 import { explained } from "./explain.ts";
 import { checkGeneratedNames } from "./generated-names.ts";
@@ -19,9 +19,11 @@ export interface Problem extends ProblemWithoutSeverity {
   line: number;
 }
 
-const isRule = (value: unknown): value is Rule => isRecord(value) && typeof valueOf(value, "urn") === "string" && Array.isArray(valueOf(value, "fix"));
 const FIXES = new Map(
-  [...Object.values(checking), ...Object.values(standard)].filter(isRule).map((rule) => [rule.urn, rule.fix.map((part) => (typeof part === "string" ? part : part.parameter)).join("")]),
+  [...Object.values<unknown>(checking), ...Object.values<unknown>(standard)].flatMap((rule): [string, string][] => {
+    const fix = valueOf(rule, "fix");
+    return Array.isArray(fix) ? [[String(valueOf(rule, "urn")), fix.flatMap((part) => Object.values<unknown>(Object(part))).join("")]] : [];
+  }),
 );
 
 export const fixOf = (rule: string): string => FIXES.get(rule) ?? "";
@@ -75,7 +77,7 @@ const readContract = ({ name, text }: ContractFile): ContractRead => {
   const misnamed = typeof domain === "string" && domain !== stem;
   const shaped = problems.length === 0 && !misnamed;
   if (misnamed) problems.push({ ...problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`), fix: `Write ${stem} in place of ${domain}, or rename the file to ${domain}${SUFFIX}` });
-  return { problems, value, lineOf, ...(shaped ? { contract: value as Record<string, unknown> } : {}), urn, version };
+  return { problems, value, lineOf, ...(shaped ? { contract: Object(value) } : {}), urn, version };
 };
 
 const CORE_READ: ContractRead = { problems: [], contract: CORE_CONTRACT, ...identityOf(CORE_CONTRACT) };
@@ -149,7 +151,8 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
       const told = advised(found, known);
       return { ...told, fix: told.fix ?? fixOf(told.rule), line: found.line ?? read.lineOf?.(found.path.split("/").slice(1)) ?? 1 };
     });
-    const [warnings, errors] = [true, false].map((isWarning) => located.filter(({ rule }) => WARNINGS.includes(rule) === isWarning)) as [typeof located, typeof located];
+    const errors = located.filter(({ rule }) => !WARNINGS.includes(rule));
+    const warnings = located.filter(({ rule }) => WARNINGS.includes(rule));
     const graded = [
       ...withoutFollowOns(errors, ({ path }) => `/rules/${path.split(":").at(-1)!}/check`).map((found): Problem => ({ ...found, severity: "error" })),
       ...warnings.map((found): Problem => ({ ...found, severity: "warning" })),
