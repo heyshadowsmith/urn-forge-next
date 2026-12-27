@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { ContractFile } from "../contract/check-set.ts";
 import { buildModels } from "./normalize.ts";
@@ -195,4 +196,40 @@ test("a set with a warning still builds, and a set with an error gives its probl
 
 test("the model of each given file is built, and the core contract gets none", () => {
   assert.deepEqual(Object.keys(models).sort(), ["billing.contract.yaml", "money.contract.yaml"]);
+});
+
+const fixture = (name: string): ContractFile => ({ name, text: readFileSync(new URL(`../../fixtures/messages/${name}`, import.meta.url), "utf8") });
+
+test("the model of a lifecycle holds its subject, the states of its property and each transition in order", () => {
+  const shop = buildModels([fixture("shop.contract.yaml"), fixture("people.contract.yaml")]).models?.["shop.contract.yaml"];
+  assert.deepEqual(shop?.lifecycles, {
+    order: {
+      urn: "urn:acme:shop:lifecycle:order",
+      description: "The states of an order",
+      intent: "Shows each way that an order can change",
+      subject: "urn:acme:shop:definition:order",
+      stateProperty: "status",
+      states: ["open", "paid", "sent"],
+      initial: ["open"],
+      final: ["sent"],
+      transitions: [
+        { operation: "urn:acme:shop:operation:pay", from: ["open"], to: ["paid"] },
+        { operation: "urn:acme:shop:operation:pack", from: ["paid"], to: ["sent"] },
+      ],
+    },
+  });
+});
+
+test("a contract with no lifecycle, or with lifecycles none, gives the same model with no lifecycles in it", () => {
+  const none = { ...MONEY, text: `${MONEY.text}lifecycles: none\n` };
+  assert.ok(!("lifecycles" in models["money.contract.yaml"]!));
+  assert.deepEqual(buildModels([none]).models?.["money.contract.yaml"], models["money.contract.yaml"]);
+});
+
+test("a lifecycle with final none has no final states in its model", () => {
+  const shop = fixture("shop.contract.yaml");
+  const again = "      - urn:acme:shop:operation:reopen:\n          from:\n            - sent\n          to:\n            - open\n";
+  const operation = "  reopen:\n    description: Opens an order again\n    intent: Moves the order from sent to open\n    type-parameters: none\n    input: urn:acme:shop:definition:order\n    outputs:\n      - done:\n          value: urn:acme:shop:definition:order\n          rules: none\n          when: always\n    rules: none\n";
+  const text = `${shop.text.replace("    final:\n      - sent\n", "    final: none\n").replace("lifecycles:\n", `${operation}lifecycles:\n`)}${again}`;
+  assert.deepEqual(buildModels([{ ...shop, text }, fixture("people.contract.yaml")]).models?.["shop.contract.yaml"]?.lifecycles?.["order"]?.final, []);
 });

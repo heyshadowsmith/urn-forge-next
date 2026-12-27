@@ -333,3 +333,31 @@ operations:
           rules: none
           when: always
     rules: none
+lifecycles:
+  invoice:
+    description: The states of an invoice, from draft to paid or voided
+    intent: Shows in one place each way that an invoice can change, and that a paid or voided invoice stays as it is
+    subject: urn:acme:invoice-management:definition:invoice
+    state-property: status
+    initial:
+      - draft
+    final:
+      - paid
+      - voided
+    transitions:
+      - urn:acme:invoice-management:operation:issue-invoice:
+          from:
+            - draft
+          to:
+            - issued
+      - urn:acme:invoice-management:operation:settle-invoice:
+          from:
+            - issued
+          to:
+            - paid
+      - urn:acme:invoice-management:operation:void-invoice:
+          from:
+            - draft
+            - issued
+          to:
+            - voided

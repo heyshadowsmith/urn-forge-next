@@ -24,3 +24,8 @@ test("a model with no snapshot fails the snapshot comparison once, and a snapsho
   const big = canonicalJson({ operations: { bound: 12345678901234567890n } });
   assert.deepEqual(changedSnapshotSections([{ name: "acme", current: canonicalJson({ operations: { bound: 12345678901234567891n } }), snapshot: big }]), ["acme: the section operations differs from its snapshot"]);
 });
+
+test("a section that the snapshot holds and the model has lost differs from it", () => {
+  const snapshot = canonicalJson({ contract: { domain: "billing" }, lifecycles: { order: {} }, operations: { total: 1 } });
+  assert.deepEqual(changedSnapshotSections([{ name: "acme", current: saved, snapshot }]), ["acme: the section lifecycles differs from its snapshot"]);
+});

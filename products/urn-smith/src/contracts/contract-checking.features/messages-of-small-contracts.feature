@@ -4235,7 +4235,7 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: ''
         rule: urn:urn-smith:core:rule:value-fits-type
-        message: Must be a map of the five sections contract, uses, definitions, rules and operations
+        message: Must be a map of the sections contract, uses, definitions, rules and operations, and lifecycles when the contract has one
         fix: Write it in the form of the example
         severity: error
         line: 1

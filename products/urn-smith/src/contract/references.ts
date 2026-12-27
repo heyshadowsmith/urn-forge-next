@@ -4,6 +4,7 @@ import { checkConditions, checkRuleAnswers } from "./conditions.ts";
 import { checkCycles } from "./cycles.ts";
 import { listed } from "./explain.ts";
 import { checkIdentity } from "./identity.ts";
+import { checkLifecycles } from "./lifecycles.ts";
 import { checkMessageParameters, checkRuleArguments } from "./rule-arguments.ts";
 import { checkSatisfiable } from "./satisfiable.ts";
 import { createTypes, type FindPart, type Scope, scopeOf } from "./types.ts";
@@ -113,7 +114,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
   const header = valueOf(file, "contract");
   const own = `urn:${String(valueOf(header, "namespace"))}:${String(valueOf(header, "domain"))}`;
     const identified = entries(valueOf(file, "definitions")).map(([, definition]) => valueOf(definition, "identifies"));
-  const named = new Set([...urnsIn([valueOf(file, "definitions"), valueOf(file, "rules"), valueOf(file, "operations")]).map((urn) => split(urn).contract), ...identified]);
+  const named = new Set([...urnsIn([valueOf(file, "definitions"), valueOf(file, "rules"), valueOf(file, "operations"), valueOf(file, "lifecycles")]).map((urn) => split(urn).contract), ...identified]);
   const contractOf = (urn: string): Record<string, unknown> | undefined => (urn === own ? file : findContract(urn));
   const find = (urn: string): unknown => {
     const found = split(urn);
@@ -159,6 +160,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
     ...checkRuleAnswers(own, valueOf(file, "operations"), valueOf(file, "rules"), find),
     ...checkMessageParameters(file, find),
     ...checkIdentity(file, find, contractOf),
+    ...checkLifecycles(own, file, find, (urn, section, path) => resolvePart(contract, urn, section, path)),
     ...checkConditions(own, valueOf(file, "operations"), find, (urn, section, path) => resolvePart(contract, urn, section, path)),
   ];
 };

@@ -435,7 +435,7 @@
     },
     "domain-contract": {
       "deprecated": false,
-      "description": "A domain contract: its header, the contracts it uses, and its definitions, rules and operations",
+      "description": "A domain contract: its header, the contracts it uses, its definitions, rules and operations, and the lifecycles that it may have",
       "intent": "Gives one file the whole description of one domain",
       "kind": "object",
       "properties": {
@@ -451,6 +451,13 @@
           "type": {
             "arguments": {},
             "ref": "urn:urn-smith:contract-checking:definition:definitions"
+          }
+        },
+        "lifecycles": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:lifecycles"
           }
         },
         "operations": {
@@ -503,6 +510,23 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:domain-contract"
+    },
+    "final-states": {
+      "deprecated": false,
+      "description": "The states that no transition leaves, each at most once, and none for a lifecycle that never ends",
+      "intent": "Lists the states in which a value stays for good",
+      "items": {
+        "kind": "string"
+      },
+      "kind": "array",
+      "rules": [
+        {
+          "arguments": {},
+          "rule": "urn:urn-smith:core:rule:distinct-items"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:final-states"
     },
     "flag-argument": {
       "deprecated": false,
@@ -733,6 +757,114 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:kinds"
+    },
+    "lifecycle": {
+      "deprecated": false,
+      "description": "A lifecycle: the states of a definition, and the operations that lead from one state to another",
+      "intent": "Shows in one place each way that a value of the domain can change",
+      "kind": "object",
+      "properties": {
+        "description": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:text"
+          }
+        },
+        "final": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:final-states"
+          }
+        },
+        "initial": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:states"
+          }
+        },
+        "intent": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:text"
+          }
+        },
+        "state-property": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:name"
+          }
+        },
+        "subject": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:part-urn"
+          }
+        },
+        "transitions": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:transitions"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "description"
+                },
+                {
+                  "string": "intent"
+                },
+                {
+                  "string": "subject"
+                },
+                {
+                  "string": "state-property"
+                },
+                {
+                  "string": "initial"
+                },
+                {
+                  "string": "final"
+                },
+                {
+                  "string": "transitions"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:lifecycle"
+    },
+    "lifecycles": {
+      "deprecated": false,
+      "description": "The lifecycles of a contract by name",
+      "intent": "Holds each lifecycle that the contract declares",
+      "keys": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:part-name"
+      },
+      "kind": "map",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:lifecycles",
+      "values": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:lifecycle"
+      }
     },
     "list-argument": {
       "deprecated": false,
@@ -1699,6 +1831,31 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:severity"
     },
+    "states": {
+      "deprecated": false,
+      "description": "One or more states, each at most once",
+      "intent": "Lists the states that a value can start in, or that a transition leads from or to",
+      "items": {
+        "kind": "string"
+      },
+      "kind": "array",
+      "rules": [
+        {
+          "arguments": {
+            "count": {
+              "decimal": "1"
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:at-least-items"
+        },
+        {
+          "arguments": {},
+          "rule": "urn:urn-smith:core:rule:distinct-items"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:states"
+    },
     "text": {
       "deprecated": false,
       "description": "One line of text that is not blank",
@@ -1746,6 +1903,91 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:text-argument"
+    },
+    "transition": {
+      "deprecated": false,
+      "description": "A transition: the states in which its operation can run, and the states that it can lead to",
+      "intent": "Says what an operation may do to the state",
+      "kind": "object",
+      "properties": {
+        "from": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:states"
+          }
+        },
+        "to": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:states"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "from"
+                },
+                {
+                  "string": "to"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:transition"
+    },
+    "transition-entry": {
+      "deprecated": false,
+      "description": "One transition, by the URN of its operation",
+      "intent": "Names the operation that makes the transition",
+      "keys": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:part-urn"
+      },
+      "kind": "map",
+      "rules": [
+        {
+          "arguments": {},
+          "rule": "urn:urn-smith:contract-checking:rule:one-entry"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:transition-entry",
+      "values": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:transition"
+      }
+    },
+    "transitions": {
+      "deprecated": false,
+      "description": "The transitions of a lifecycle, in order",
+      "intent": "Lists each operation that can change the state",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:transition-entry"
+      },
+      "kind": "array",
+      "rules": [
+        {
+          "arguments": {
+            "count": {
+              "decimal": "1"
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:at-least-items"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:transitions"
     },
     "type-application": {
       "deprecated": false,
@@ -2326,6 +2568,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:known-property-check"
     },
+    "known-state-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule known-state",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule known-state across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:known-state-check"
+    },
     "listed-contract-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule listed-contract",
@@ -2436,6 +2700,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:named-contract-check"
     },
+    "no-transition-from-final-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule no-transition-from-final",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule no-transition-from-final across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:no-transition-from-final-check"
+    },
     "not-reserved-check": {
       "deprecated": false,
       "description": "True when the part name is not a kind or a reserved word",
@@ -2508,6 +2794,28 @@
       },
       "urn": "urn:urn-smith:contract-checking:operation:one-entry-check"
     },
+    "one-entry-per-from-state-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule one-entry-per-from-state",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule one-entry-per-from-state across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check"
+    },
     "one-file-per-contract-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule one-file-per-contract",
@@ -2530,6 +2838,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:one-file-per-contract-check"
     },
+    "operation-in-transitions-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule operation-in-transitions",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule operation-in-transitions across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:operation-in-transitions-check"
+    },
     "parse-rule-in-core-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule parse-rule-in-core",
@@ -2551,6 +2881,28 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check"
+    },
+    "path-to-final-state-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule path-to-final-state",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule path-to-final-state across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:path-to-final-state-check"
     },
     "pinned-version-check": {
       "deprecated": false,
@@ -2618,6 +2970,28 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:problems-of-set"
+    },
+    "reachable-state-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule reachable-state",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule reachable-state across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:reachable-state-check"
     },
     "readable-path-check": {
       "deprecated": false,
@@ -2729,6 +3103,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:satisfiable-definition-check"
     },
+    "state-property-with-choices-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule state-property-with-choices",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule state-property-with-choices across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:state-property-with-choices-check"
+    },
     "string-keys-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule string-keys",
@@ -2838,6 +3234,28 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:structure-of-an-object-check"
+    },
+    "subject-in-and-out-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule subject-in-and-out",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule subject-in-and-out across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:subject-in-and-out-check"
     },
     "tagged-variants-check": {
       "deprecated": false,
@@ -3293,6 +3711,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:known-property"
     },
+    "known-state": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:known-state-check",
+      "deprecated": false,
+      "description": "Each state that a lifecycle names is one of the choices of its state property",
+      "failureMessage": [
+        "Must be one of the choices of the state property"
+      ],
+      "fix": [
+        "Write one of the choices of the state property"
+      ],
+      "intent": "Refuses a state that no value can have",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:known-state"
+    },
     "listed-contract": {
       "appliesTo": [
         "map"
@@ -3383,6 +3819,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:named-contract"
     },
+    "no-transition-from-final": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:no-transition-from-final-check",
+      "deprecated": false,
+      "description": "No transition leads from a final state",
+      "failureMessage": [
+        "Must not be a final state"
+      ],
+      "fix": [
+        "Remove the state from this list, or from final"
+      ],
+      "intent": "Keeps a value in a final state for good",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:no-transition-from-final"
+    },
     "not-reserved": {
       "appliesTo": [
         "string"
@@ -3437,6 +3891,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:one-entry"
     },
+    "one-entry-per-from-state": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check",
+      "deprecated": false,
+      "description": "No operation has two entries in one lifecycle that lead from the same state",
+      "failureMessage": [
+        "Must not name a state that an earlier entry of the same operation has"
+      ],
+      "fix": [
+        "Remove the state here, and write each next state in the earlier entry"
+      ],
+      "intent": "Gives each operation one list of next states for each state",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:one-entry-per-from-state"
+    },
     "one-file-per-contract": {
       "appliesTo": [
         "map"
@@ -3455,6 +3927,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:one-file-per-contract"
     },
+    "operation-in-transitions": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:operation-in-transitions-check",
+      "deprecated": false,
+      "description": "Each operation that takes the subject of a lifecycle and gives it back is in the transitions of a lifecycle of that subject",
+      "failureMessage": [
+        "Must have each operation that takes the subject and gives it back"
+      ],
+      "fix": [
+        "Add the operation to transitions, with the states that it leads from and to"
+      ],
+      "intent": "Keeps an operation from changing a state while no lifecycle tells about it",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:operation-in-transitions"
+    },
     "parse-rule-in-core": {
       "appliesTo": [
         "map"
@@ -3472,6 +3962,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:parse-rule-in-core"
+    },
+    "path-to-final-state": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:path-to-final-state-check",
+      "deprecated": false,
+      "description": "Transitions lead from each state to a final state, and a transition leaves each state when final is none",
+      "failureMessage": [
+        "Must have transitions that lead from each state to a final state"
+      ],
+      "fix": [
+        "Add a transition from the state, or add the state to final"
+      ],
+      "intent": "Refuses a state that a value can never leave, when the contract does not say so",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:path-to-final-state"
     },
     "pinned-version": {
       "appliesTo": [
@@ -3508,6 +4016,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:plain-decimal"
+    },
+    "reachable-state": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:reachable-state-check",
+      "deprecated": false,
+      "description": "Transitions lead from an initial state to each choice of the state property",
+      "failureMessage": [
+        "Must have transitions that lead from an initial state to each state"
+      ],
+      "fix": [
+        "Add the state to the to list of a transition, or to initial"
+      ],
+      "intent": "Refuses a state that no value can get to",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:reachable-state"
     },
     "readable-path": {
       "appliesTo": [
@@ -3612,6 +4138,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:satisfiable-definition"
     },
+    "state-property-with-choices": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:state-property-with-choices-check",
+      "deprecated": false,
+      "description": "The state property of each lifecycle is a required property of its subject, and its type has the rule one-of-choices",
+      "failureMessage": [
+        "Must be a required property of the subject whose type has the rule one-of-choices"
+      ],
+      "fix": [
+        "Name a required property of the subject whose type has the rule one-of-choices"
+      ],
+      "intent": "Gives each lifecycle a fixed list of states, which the contract writes only once",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:state-property-with-choices"
+    },
     "string-keys": {
       "appliesTo": [
         "map"
@@ -3701,6 +4245,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:structure-of-an-object"
+    },
+    "subject-in-and-out": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:subject-in-and-out-check",
+      "deprecated": false,
+      "description": "The operation of each transition takes the subject of the lifecycle and gives it back",
+      "failureMessage": [
+        "Must take the subject of the lifecycle and give it back"
+      ],
+      "fix": [
+        "Give the operation the subject as its input and as the value of an output"
+      ],
+      "intent": "Lets a check compare the state before the operation with the state after it",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:subject-in-and-out"
     },
     "tagged-variants": {
       "appliesTo": [

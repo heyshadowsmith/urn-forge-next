@@ -711,3 +711,81 @@
   edits:
     - find: "digits: 2"
       write: "digits:"
+- name: lifecycle-no-choices
+  edits:
+    - find: "state-property: status"
+      write: "state-property: number"
+- name: lifecycle-state-typo
+  edits:
+    - after: "lifecycles:"
+      find: "- paid"
+      write: "- pait"
+- name: lifecycle-state-unknown
+  edits:
+    - after: "lifecycles:"
+      find: "- open"
+      write: "- shipped"
+- name: lifecycle-state-unreached
+  edits:
+    - after: "  status:"
+      find: "            - sent"
+      write: "            - sent\n            - lost"
+- name: lifecycle-leaves-final
+  edits:
+    - after: "operation:pay:"
+      find: "            - open"
+      write: "            - open\n            - sent"
+- name: lifecycle-stuck
+  edits:
+    - after: "lifecycles:"
+      find: "    final:\n      - sent"
+      write: "    final: none"
+- name: lifecycle-gives-nothing
+  edits:
+    - after: "  pack:"
+      find: "value: urn:acme:shop:definition:order"
+      write: "value: none"
+- name: lifecycle-twice
+  edits:
+    - after: "operation:pay:"
+      find: "            - paid\n"
+      write: "            - paid\n      - urn:acme:shop:operation:pay:\n          from:\n            - open\n          to:\n            - paid\n"
+- name: lifecycle-operation-missing
+  edits:
+    - after: "lifecycles:"
+      find: "      - urn:acme:shop:operation:pack:\n          from:\n            - paid\n          to:\n            - sent\n"
+      write: ""
+- name: lifecycle-operation-typo
+  edits:
+    - after: "lifecycles:"
+      find: "operation:pack:"
+      write: "operation:pak:"
+- name: lifecycle-subject-typo
+  edits:
+    - after: "lifecycles:"
+      find: "definition:order"
+      write: "definition:ordr"
+- name: lifecycle-key-moves
+  edits:
+    - after: "lifecycles:"
+      find: "    transitions:"
+      write: "    moves:"
+- name: lifecycle-key-status
+  edits:
+    - find: "    state-property: status"
+      write: "    status: status"
+- name: lifecycle-no-final
+  edits:
+    - after: "lifecycles:"
+      find: "    final:\n      - sent\n"
+      write: ""
+- name: lifecycle-initial-text
+  edits:
+    - after: "lifecycles:"
+      find: "initial:\n      - open"
+      write: "initial: open"
+- name: lifecycle-transitions-none
+  edits:
+    - after: "lifecycles:"
+      find: "    transitions:\n      - urn:acme:shop:operation:pay:\n          from:\n            - open\n          to:\n            - paid\n      - urn:acme:shop:operation:pack:\n          from:\n            - paid\n          to:\n            - sent"
+      write: "    transitions: none"

@@ -25,6 +25,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`identifier-property-check.feature`](identifier-property-check.feature) runs `identifier-property-check` on identifiers that are not a required string or decimal property, and on files that keep the rule.
 - [`known-property-check.feature`](known-property-check.feature) runs `known-property-check` on required properties that an object has, and on ones that it does not have.
 - [`known-part-check.feature`](known-part-check.feature) runs `known-part-check` on types, conditions, rule uses, checks, outputs and type arguments that name no part, on a function type, and on references that name a part.
+- [`known-state-check.feature`](known-state-check.feature) runs `known-state-check` on an initial state and a next state that are not choices, and on a lifecycle that keeps the rule.
 - [`listed-contract-check.feature`](listed-contract-check.feature) runs `listed-contract-check` on URNs of contracts that the `uses` section does not list, and on URNs of contracts that it lists.
 - [`listed-place-check.feature`](listed-place-check.feature) runs `listed-place-check` on rules at places that their `applies-to` does not list, and on rules at places that it lists.
 - [`loaded-contract-check.feature`](loaded-contract-check.feature) runs `loaded-contract-check` on a contract in the `uses` section with no file, and on files that do not break the rule.
@@ -32,18 +33,26 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`messages-of-problems.feature`](messages-of-problems.feature) runs `problems-of-set` on the mistakes of [`fixtures/messages`](../../../fixtures/messages/README.md), and reads what each message found, allows, tells to change and shows.
 - [`messages-of-small-contracts.feature`](messages-of-small-contracts.feature) runs `problems-of-set` on small contracts with one or two mistakes, one for each part of a message that no other scenario needs.
 - [`named-contract-check.feature`](named-contract-check.feature) runs `named-contract-check` on a `uses` section that lists this contract or a contract that no part names, and on files that keep the rule.
+- [`no-transition-from-final-check.feature`](no-transition-from-final-check.feature) runs `no-transition-from-final-check` on a transition that leaves a final state, and on a lifecycle that keeps the rule.
+- [`one-entry-per-from-state-check.feature`](one-entry-per-from-state-check.feature) runs `one-entry-per-from-state-check` on two entries of an operation that lead from the same state, and on two that lead from different states.
 - [`one-file-per-contract-check.feature`](one-file-per-contract-check.feature) runs `one-file-per-contract-check` on two files of one contract, and on files that do not break the rule.
+- [`operation-in-transitions-check.feature`](operation-in-transitions-check.feature) runs `operation-in-transitions-check` on an operation that changes the subject and is not in the transitions, and on one that does not change it.
 - [`parse-rule-in-core-check.feature`](parse-rule-in-core-check.feature) runs `parse-rule-in-core-check` on a rule with no check outside the core, and on a rule with a check.
+- [`path-to-final-state-check.feature`](path-to-final-state-check.feature) runs `path-to-final-state-check` on a state with no way to a final state and one that nothing leaves, and on a lifecycle that keeps the rule.
 - [`pinned-version-check.feature`](pinned-version-check.feature) runs `pinned-version-check` on a `uses` version that the file of its contract does not have, and on files that do not break the rule.
 - [`plain-decimal-check.feature`](plain-decimal-check.feature) runs `plain-decimal-check` on versions and bounds in forms other than the shortest plain digits, and on files that keep the rule.
+- [`problems-of-lifecycles.feature`](problems-of-lifecycles.feature) runs `problems-of-set` on a small contract with one lifecycle, with one mistake or none in each scenario.
 - [`problems-of-set.feature`](problems-of-set.feature) runs `problems-of-set` on sets with different problems, and reads each message and fix that `check contract` gives.
+- [`reachable-state-check.feature`](reachable-state-check.feature) runs `reachable-state-check` on a state that no transition leads to, and on a lifecycle that keeps the rule.
 - [`readable-path-check.feature`](readable-path-check.feature) runs `readable-path-check` on a read that has an error and on a read that has no error.
 - [`right-section-check.feature`](right-section-check.feature) runs `right-section-check` on types, rule uses, checks and conditions that name a part of the wrong section, and on correct ones.
 - [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on rule uses with a missing, an extra or a wrong-type argument or one that breaks a rule of its type, and on rule uses with correct arguments.
 - [`rule-check-gives-boolean-check.feature`](rule-check-gives-boolean-check.feature) runs `rule-check-gives-boolean-check` on rules whose check gives a decimal, one of two booleans or one boolean.
 - [`satisfiable-definition-check.feature`](satisfiable-definition-check.feature) runs `satisfiable-definition-check` on standard rules that refuse each value together, and on rules that leave at least one value.
 - [`i-regexp-pattern-check.feature`](i-regexp-pattern-check.feature) runs `i-regexp-pattern-check` on patterns that are not an I-Regexp or are too large, and on a correct pattern.
+- [`state-property-with-choices-check.feature`](state-property-with-choices-check.feature) runs `state-property-with-choices-check` on a state property with no choices and one that is not required, and on one that keeps the rule.
 - [`string-keys-check.feature`](string-keys-check.feature) runs `string-keys-check` on maps whose keys are a decimal or a string, or a definition of one.
+- [`subject-in-and-out-check.feature`](subject-in-and-out-check.feature) runs `subject-in-and-out-check` on operations that do not take the subject or do not give it back, and on ones that do.
 - [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the property `kind` or are not objects, and on files that keep the rule.
 - [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a missing, an extra or an incorrect type argument, and on correct ones.
 - [`type-with-structure-check.feature`](type-with-structure-check.feature) runs `type-with-structure-check` on a property and on items of a kind with no structure, and on a definition of a kind.

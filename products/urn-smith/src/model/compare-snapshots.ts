@@ -2,7 +2,7 @@ import { parse } from "yaml";
 import { canonicalJson } from "./json.ts";
 import type { DomainModel } from "./model.ts";
 
-export const MODEL_SECTIONS = ["contract", "uses", "definitions", "rules", "operations"] as const;
+export const MODEL_SECTIONS = ["contract", "uses", "definitions", "rules", "operations", "lifecycles"] as const;
 
 export const modelSnapshotOf = (model: DomainModel): string => canonicalJson(Object.fromEntries(MODEL_SECTIONS.map((section) => [section, model[section]])));
 
@@ -16,7 +16,7 @@ const sections = (text: string): Record<string, unknown> => parse(text, { intAsB
 
 const changedSections = (current: string, snapshot: string): string[] => {
   const [now, saved] = [sections(current), sections(snapshot)];
-  return Object.keys(now).filter((name) => !(name in saved) || canonicalJson(now[name]) !== canonicalJson(saved[name]));
+  return [...new Set([...Object.keys(now), ...Object.keys(saved)])].filter((name) => !(name in saved) || !(name in now) || canonicalJson(now[name]) !== canonicalJson(saved[name]));
 };
 
 export const changedSnapshotSections = (models: Sections[]): string[] =>

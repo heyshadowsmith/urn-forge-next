@@ -4,8 +4,8 @@ import { modelSnapshotFile, snapshotModels } from "../shell/snapshots.ts";
 import { changedSnapshotSections, MODEL_SECTIONS, modelSnapshotOf } from "./compare-snapshots.ts";
 import { coreModel } from "./normalize.ts";
 
-test("the snapshot sections of a model are all five sections of its contract", () => {
-  assert.deepEqual(MODEL_SECTIONS, ["contract", "uses", "definitions", "rules", "operations"]);
+test("the snapshot sections of a model are all six sections that its contract can have", () => {
+  assert.deepEqual(MODEL_SECTIONS, ["contract", "uses", "definitions", "rules", "operations", "lifecycles"]);
 });
 
 test("each snapshot file is named for the model that it holds", () => {

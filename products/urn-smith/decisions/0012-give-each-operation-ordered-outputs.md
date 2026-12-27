@@ -1,6 +1,6 @@
 # 0012: Give each operation ordered outputs
 
-Status: amended by 0084
+Status: amended by 0111
 
 Date: 2026-12-08
 

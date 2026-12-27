@@ -260,6 +260,77 @@
       "urn": "urn:acme:account-management:definition:password-strength"
     }
   },
+  "lifecycles": {
+    "account": {
+      "description": "The states of an account, from sign-up to closing",
+      "final": [
+        "deactivated"
+      ],
+      "initial": [
+        "pending-verification"
+      ],
+      "intent": "Shows in one place each way that an account can change, and that a closed account never opens again",
+      "stateProperty": "account-status",
+      "states": [
+        "pending-verification",
+        "active",
+        "suspended",
+        "deactivated"
+      ],
+      "subject": "urn:acme:account-management:definition:account",
+      "transitions": [
+        {
+          "from": [
+            "pending-verification"
+          ],
+          "operation": "urn:acme:account-management:operation:verify-email",
+          "to": [
+            "active"
+          ]
+        },
+        {
+          "from": [
+            "active"
+          ],
+          "operation": "urn:acme:account-management:operation:record-failed-login",
+          "to": [
+            "active",
+            "suspended"
+          ]
+        },
+        {
+          "from": [
+            "active"
+          ],
+          "operation": "urn:acme:account-management:operation:suspend-account",
+          "to": [
+            "suspended"
+          ]
+        },
+        {
+          "from": [
+            "suspended"
+          ],
+          "operation": "urn:acme:account-management:operation:restore-account",
+          "to": [
+            "active"
+          ]
+        },
+        {
+          "from": [
+            "pending-verification",
+            "active",
+            "suspended"
+          ],
+          "operation": "urn:acme:account-management:operation:deactivate-account",
+          "to": [
+            "deactivated"
+          ]
+        }
+      ],
+      "urn": "urn:acme:account-management:lifecycle:account"
+    }
+  },
   "operations": {
     "active-under-limit-check": {
       "deprecated": false,

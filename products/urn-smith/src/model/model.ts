@@ -80,6 +80,24 @@ export interface OperationModel {
   deprecated: boolean;
 }
 
+export interface TransitionModel {
+  operation: string;
+  from: string[];
+  to: string[];
+}
+
+export interface LifecycleModel {
+  urn: string;
+  description: string;
+  intent: string;
+  subject: string;
+  stateProperty: string;
+  states: string[];
+  initial: string[];
+  final: string[];
+  transitions: TransitionModel[];
+}
+
 export interface ContractModel {
   urn: string;
   namespace: string;
@@ -95,4 +113,5 @@ export interface DomainModel {
   definitions: Record<string, DefinitionModel>;
   rules: Record<string, RuleModel>;
   operations: Record<string, OperationModel>;
+  lifecycles?: Record<string, LifecycleModel>;
 }

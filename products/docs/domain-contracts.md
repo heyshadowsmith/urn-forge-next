@@ -98,7 +98,7 @@ The `check contract` command reads no feature file and no code.
 
 ## Sections
 
-The file holds five sections, each always present:
+The file holds these five sections, each always present:
 
 - `contract`: the header.
 - `uses`: the version of each other contract whose parts this contract names.
@@ -106,9 +106,11 @@ The file holds five sections, each always present:
 - `rules`: the rules that values and operations keep.
 - `operations`: the requests that the domain answers.
 
-The check refuses a missing section and a section that is not in this list.
+A file may also have a sixth section, [`lifecycles`](#lifecycles): the states of a value, and the operations that change them.
+
+The check refuses a missing section of the five, and a section with any other name.
 It checks the shape of what each section holds.
-It resolves each reference in a type, in a rule use, in the `check` of a rule and in a guard.
+It resolves each reference in a type, in a rule use, in the `check` of a rule, in a guard and in a lifecycle.
 
 ## Style
 
@@ -117,7 +119,8 @@ Each map and each list is in block style, with one entry on each line.
 An empty map or list is the word `none`, such as `uses: none`.
 A contract writes `none` only in these places:
 
-- each of the `uses`, `definitions`, `rules` and `operations` sections.
+- each of the `uses`, `definitions`, `rules`, `operations` and `lifecycles` sections.
+- the `final` of a lifecycle.
 - the `type-parameters` of a definition or an operation.
 - the `rules` of a definition, an operation or an output.
 - the arguments of a rule use, and each argument whose parameter is a list or a map.
@@ -695,6 +698,65 @@ The check refuses each other operation under `urn:urn-smith:contract-checking:ru
 
 A guard cannot hold logic, and the check refuses a guard that holds a map or a list under `urn:urn-smith:core:rule:value-fits-type`.
 Write the logic in the condition, and give each condition [a scenario for each answer](feature-files.md#coverage).
+
+## Lifecycles
+
+The `lifecycles` section maps the name of each lifecycle to the lifecycle.
+A lifecycle tells which states a value can have, and which operations lead from one state to another.
+Leave out the section when no value of the domain has states.
+
+This lifecycle tells that nothing leaves the state `paid`:
+
+```yaml
+lifecycles:
+  order:
+    description: The states of an order
+    intent: Shows each way that an order can change
+    subject: urn:acme:shop:definition:order
+    state-property: status
+    initial:
+      - open
+    final:
+      - paid
+    transitions:
+      - urn:acme:shop:operation:pay:
+          from:
+            - open
+          to:
+            - paid
+```
+
+Each lifecycle has these fields:
+
+- `description` and `intent` are as in each other part.
+- `subject` is the URN of the object definition whose values have the states.
+- `state-property` is the required property of the subject that holds the state.
+  Its type has the rule `one-of-choices`, and those choices are the states.
+- `initial` lists the states that a new value can have.
+- `final` lists the states that no transition leaves, and is `none` when there is no such state.
+- `transitions` lists the operations that change the state, each with the states that it can start `from` and can lead `to`.
+
+An entry with more than one state in `from` and in `to` permits each pair of them.
+When only some pairs are correct, give the operation one entry for each `from` state.
+
+The operation of a transition takes the subject and gives it back.
+Its input is the subject, or an object with exactly one property of that type, which must be required.
+The subject is the value of one or more of its outputs.
+An operation that gives the subject back but does not take it makes a new value, so it has no transition.
+
+The check refuses a lifecycle that breaks one of these rules, each under `urn:urn-smith:contract-checking:rule:`:
+
+- `state-property-with-choices`: the state property is required, and its type has the rule `one-of-choices`.
+- `known-state`: each state is one of those choices.
+- `reachable-state`: transitions lead from an initial state to each choice.
+- `no-transition-from-final`: no transition leaves a final state.
+- `path-to-final-state`: transitions lead from each state to a final state.
+  When `final` is `none`, a transition to another state leaves each state.
+- `subject-in-and-out`: the operation of each transition takes the subject and gives it back.
+- `one-entry-per-from-state`: no operation has two entries with the same `from` state.
+- `operation-in-transitions`: each operation that takes the subject and gives it back is in the transitions.
+
+When a definition or an operation has a problem, the check reports that problem first, and the problems of these rules after you fix it.
 
 ## Cycles and finite values
 

@@ -39,7 +39,7 @@ test("a file whose name does not end in .contract.yaml is refused at its root, w
 });
 
 test("a file that is not a mapping is refused at its root, with the message of its type", () => {
-  assert.deepEqual(found("- one\n"), [` ${CORE_RULE}:value-fits-type: Must be a map of the five sections contract, uses, definitions, rules and operations`]);
+  assert.deepEqual(found("- one\n"), [` ${CORE_RULE}:value-fits-type: Must be a map of the sections contract, uses, definitions, rules and operations, and lifecycles when the contract has one`]);
 });
 
 test("each missing section is a problem of required at its path, with its message", () => {
