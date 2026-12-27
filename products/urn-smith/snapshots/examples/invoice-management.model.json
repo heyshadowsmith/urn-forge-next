@@ -623,7 +623,7 @@
     },
     "issue-invoice": {
       "deprecated": false,
-      "description": "Makes a draft with line items and a tax rate an issued invoice. The caller sets the status to issued",
+      "description": "Makes a draft with line items and a tax rate an issued invoice. Gives the invoice issued",
       "input": {
         "arguments": {},
         "ref": "urn:acme:invoice-management:definition:invoice"
@@ -640,6 +640,10 @@
         {
           "name": "done",
           "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:invoice-management:definition:invoice"
+          },
           "when": "otherwise"
         }
       ],
@@ -649,7 +653,7 @@
     },
     "settle-invoice": {
       "deprecated": false,
-      "description": "Marks an issued invoice as paid once the payment clears. The caller sets the status to paid",
+      "description": "Marks an issued invoice as paid once the payment clears. Gives the invoice paid",
       "input": {
         "arguments": {},
         "ref": "urn:acme:invoice-management:definition:invoice"
@@ -666,6 +670,10 @@
         {
           "name": "done",
           "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:invoice-management:definition:invoice"
+          },
           "when": "otherwise"
         }
       ],
@@ -719,7 +727,7 @@
     },
     "void-invoice": {
       "deprecated": false,
-      "description": "Cancels a draft or an issued invoice. The caller sets the status to voided",
+      "description": "Cancels a draft or an issued invoice. Gives the invoice voided",
       "input": {
         "arguments": {},
         "ref": "urn:acme:invoice-management:definition:invoice"
@@ -736,6 +744,10 @@
         {
           "name": "done",
           "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:invoice-management:definition:invoice"
+          },
           "when": "otherwise"
         }
       ],

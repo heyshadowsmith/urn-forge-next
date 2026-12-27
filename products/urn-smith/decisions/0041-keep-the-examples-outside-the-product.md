@@ -1,6 +1,6 @@
 # 0041: Keep the examples outside the product
 
-Status: accepted
+Status: amended by 0110
 
 Date: 2026-12-12
 

@@ -417,7 +417,7 @@
     },
     "confirm-delivery": {
       "deprecated": false,
-      "description": "Records that the recipient has the shipment. The caller sets the status to delivered",
+      "description": "Records that the recipient has the shipment. Gives the shipment delivered",
       "input": {
         "arguments": {},
         "ref": "urn:acme:shipment-management:definition:shipment"
@@ -434,6 +434,10 @@
         {
           "name": "done",
           "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:shipment"
+          },
           "when": "otherwise"
         }
       ],
@@ -443,7 +447,7 @@
     },
     "dispatch-shipment": {
       "deprecated": false,
-      "description": "Hands a manifested shipment with a weight and both postal codes to the carrier. The caller sets the status to in-transit",
+      "description": "Hands a manifested shipment with a weight and both postal codes to the carrier. Gives the shipment in-transit",
       "input": {
         "arguments": {},
         "ref": "urn:acme:shipment-management:definition:shipment"
@@ -460,6 +464,10 @@
         {
           "name": "done",
           "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:shipment"
+          },
           "when": "otherwise"
         }
       ],
@@ -469,7 +477,7 @@
     },
     "report-exception": {
       "deprecated": false,
-      "description": "Flags a problem with a shipment in transit or out for delivery, such as a failed attempt or damage. The caller sets the status to exception",
+      "description": "Flags a problem with a shipment in transit or out for delivery, such as a failed attempt or damage. Gives the shipment with the status exception",
       "input": {
         "arguments": {},
         "ref": "urn:acme:shipment-management:definition:shipment"
@@ -486,6 +494,10 @@
         {
           "name": "done",
           "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:shipment"
+          },
           "when": "otherwise"
         }
       ],
@@ -495,7 +507,7 @@
     },
     "resolve-exception": {
       "deprecated": false,
-      "description": "Returns a shipment to transit once its problem is resolved. The caller sets the status to in-transit",
+      "description": "Returns a shipment to transit once its problem is resolved. Gives the shipment in-transit",
       "input": {
         "arguments": {},
         "ref": "urn:acme:shipment-management:definition:shipment"
@@ -512,6 +524,10 @@
         {
           "name": "done",
           "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:shipment"
+          },
           "when": "otherwise"
         }
       ],
@@ -521,7 +537,7 @@
     },
     "start-local-delivery": {
       "deprecated": false,
-      "description": "Gives a shipment in transit to the local courier. The caller sets the status to out-for-delivery",
+      "description": "Gives a shipment in transit to the local courier. Gives the shipment out-for-delivery",
       "input": {
         "arguments": {},
         "ref": "urn:acme:shipment-management:definition:shipment"
@@ -538,6 +554,10 @@
         {
           "name": "done",
           "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:shipment"
+          },
           "when": "otherwise"
         }
       ],

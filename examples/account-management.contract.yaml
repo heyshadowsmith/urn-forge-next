@@ -104,7 +104,7 @@ rules:
       - object
     check: urn:acme:account-management:operation:active-under-limit-check
     failure-message: An active account must have fewer than 5 failed login attempts
-    fix: Call suspend-account on the fifth failed login
+    fix: Call record-failed-login on each failed login, which suspends the account on the fifth
     severity: error
   active-verified:
     description: An active account has a verified email address
@@ -139,7 +139,7 @@ operations:
           when: always
     rules: none
   verify-email:
-    description: Makes a pending account active once the holder proves they own the email address. The caller sets the status to active and email-verified to true
+    description: Makes a pending account active once the holder proves they own the email address. Gives the account active, with email-verified true and failed-login-attempts 0
     intent: Grants a session only to an address that someone can reach
     type-parameters: none
     input: urn:acme:account-management:definition:account
@@ -149,7 +149,7 @@ operations:
           rules: none
           when: urn:acme:account-management:operation:cannot-verify-email
       - done:
-          value: none
+          value: urn:acme:account-management:definition:account
           rules: none
           when: otherwise
     rules: none
@@ -164,9 +164,35 @@ operations:
           rules: none
           when: always
     rules: none
+  record-failed-login:
+    description: Adds a failed login to an active account. Gives the account with failed-login-attempts 1 higher, and suspended when that makes 5
+    intent: Stops a brute-force attack on the fifth failed login, with no caller that has to count
+    type-parameters: none
+    input: urn:acme:account-management:definition:account
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when: urn:acme:account-management:operation:cannot-record-failed-login
+      - done:
+          value: urn:acme:account-management:definition:account
+          rules: none
+          when: otherwise
+    rules: none
+  cannot-record-failed-login:
+    description: True when the account is not active
+    intent: Tells a caller why record-failed-login refuses an account
+    type-parameters: none
+    input: urn:acme:account-management:definition:account
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
   suspend-account:
-    description: Locks an active account at any count of failed logins. The caller sets the status to suspended
-    intent: Revokes access on an administrative decision, a security signal or the fifth failed login
+    description: Locks an active account at any count of failed logins. Gives the account suspended
+    intent: Revokes access on an administrative decision or a security signal
     type-parameters: none
     input: urn:acme:account-management:definition:account
     outputs:
@@ -175,7 +201,7 @@ operations:
           rules: none
           when: urn:acme:account-management:operation:cannot-suspend-account
       - done:
-          value: none
+          value: urn:acme:account-management:definition:account
           rules: none
           when: otherwise
     rules: none
@@ -191,7 +217,7 @@ operations:
           when: always
     rules: none
   restore-account:
-    description: Makes a suspended account active again after a review. The caller sets the status to active and failed-login-attempts to 0
+    description: Makes a suspended account active again after a review. Gives the account active, with failed-login-attempts 0
     intent: Gives a locked account a controlled way back, which keeps the rule active-under-limit
     type-parameters: none
     input: urn:acme:account-management:definition:account
@@ -201,12 +227,12 @@ operations:
           rules: none
           when: urn:acme:account-management:operation:cannot-restore-account
       - done:
-          value: none
+          value: urn:acme:account-management:definition:account
           rules: none
           when: otherwise
     rules: none
   cannot-restore-account:
-    description: True when the account is not suspended
+    description: True when the account is not suspended, or its email address is not verified
     intent: Tells a caller why restore-account refuses an account
     type-parameters: none
     input: urn:acme:account-management:definition:account
@@ -217,7 +243,7 @@ operations:
           when: always
     rules: none
   deactivate-account:
-    description: Closes an account for good. The caller sets the status to deactivated
+    description: Closes an account for good. Gives the account deactivated
     intent: Honors a request to close an account, which never becomes active again
     type-parameters: none
     input: urn:acme:account-management:definition:account
@@ -227,7 +253,7 @@ operations:
           rules: none
           when: urn:acme:account-management:operation:cannot-deactivate-account
       - done:
-          value: none
+          value: urn:acme:account-management:definition:account
           rules: none
           when: otherwise
     rules: none

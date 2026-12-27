@@ -256,7 +256,7 @@ operations:
           when: always
     rules: none
   issue-invoice:
-    description: Makes a draft with line items and a tax rate an issued invoice. The caller sets the status to issued
+    description: Makes a draft with line items and a tax rate an issued invoice. Gives the invoice issued
     intent: Turns an editable draft into a binding receivable
     type-parameters: none
     input: urn:acme:invoice-management:definition:invoice
@@ -266,7 +266,7 @@ operations:
           rules: none
           when: urn:acme:invoice-management:operation:cannot-issue-invoice
       - done:
-          value: none
+          value: urn:acme:invoice-management:definition:invoice
           rules: none
           when: otherwise
     rules: none
@@ -282,7 +282,7 @@ operations:
           when: always
     rules: none
   settle-invoice:
-    description: Marks an issued invoice as paid once the payment clears. The caller sets the status to paid
+    description: Marks an issued invoice as paid once the payment clears. Gives the invoice paid
     intent: Closes the receivable once the money arrives
     type-parameters: none
     input: urn:acme:invoice-management:definition:invoice
@@ -292,7 +292,7 @@ operations:
           rules: none
           when: urn:acme:invoice-management:operation:cannot-settle-invoice
       - done:
-          value: none
+          value: urn:acme:invoice-management:definition:invoice
           rules: none
           when: otherwise
     rules: none
@@ -308,7 +308,7 @@ operations:
           when: always
     rules: none
   void-invoice:
-    description: Cancels a draft or an issued invoice. The caller sets the status to voided
+    description: Cancels a draft or an issued invoice. Gives the invoice voided
     intent: Cancels a billing error and keeps the record for the audit trail
     type-parameters: none
     input: urn:acme:invoice-management:definition:invoice
@@ -318,7 +318,7 @@ operations:
           rules: none
           when: urn:acme:invoice-management:operation:cannot-void-invoice
       - done:
-          value: none
+          value: urn:acme:invoice-management:definition:invoice
           rules: none
           when: otherwise
     rules: none
