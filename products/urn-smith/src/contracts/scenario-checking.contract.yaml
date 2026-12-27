@@ -503,6 +503,14 @@ rules:
     failure-message: Must give the same output each time for the same input
     fix: Keep no value between calls, and put a value that the next call needs in the output
     severity: error
+  listed-transition:
+    description: The implementation changes a state only as a lifecycle of the contract lists
+    intent: Refuses an implementation that changes a state in a way that the contract does not allow
+    applies-to: none
+    check: none
+    failure-message: Must make only a transition that the lifecycle lists
+    fix: Change the implementation so that it refuses the state or gives one that the lifecycle lists
+    severity: error
   plain-number:
     description: Each number in a doc string of a feature file is a plain decimal, so that a command reads it exactly
     intent: Refuses a number that a command would read as a binary float, which can lose digits

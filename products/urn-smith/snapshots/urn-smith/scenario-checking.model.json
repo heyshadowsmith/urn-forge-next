@@ -1841,6 +1841,22 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:known-step"
     },
+    "listed-transition": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "The implementation changes a state only as a lifecycle of the contract lists",
+      "failureMessage": [
+        "Must make only a transition that the lifecycle lists"
+      ],
+      "fix": [
+        "Change the implementation so that it refuses the state or gives one that the lifecycle lists"
+      ],
+      "intent": "Refuses an implementation that changes a state in a way that the contract does not allow",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:listed-transition"
+    },
     "needed-waiver": {
       "appliesTo": [],
       "check": "none",

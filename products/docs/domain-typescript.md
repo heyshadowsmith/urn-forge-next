@@ -270,6 +270,22 @@ For an operation with two or more outputs or with its own rules, the file also h
 It parses the input, checks the rules of the operation, and then gives the name of the output whose guard holds.
 It calls the implementation only for the conditions of the operation.
 
+### The states of an output
+
+When the contract has a [lifecycle](domain-contracts.md#lifecycles), a function that gives the subject back also checks its state.
+It does this after it parses the value of the output:
+
+- When the input holds the subject, the function compares the state before with the state after.
+  The two must be in one entry of the operation in `transitions`.
+- When no entry names the operation, the state must stay the same.
+- When the input holds no subject, the value is new, so its state must be in `initial`.
+
+An operation that takes the subject in another way, such as in a list, can give back a value in any state.
+The function cannot tell which of the values came before.
+
+A state that the lifecycle does not list makes the function throw a `Failure`, in your app as well as in the commands.
+Its issue has the rule `urn:urn-smith:scenario-checking:rule:listed-transition`, and its `fix` names the function of the implementation to change.
+
 ## The implementation
 
 An operation that has an output with a value needs an implementation.

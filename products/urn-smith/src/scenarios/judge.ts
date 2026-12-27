@@ -4,7 +4,7 @@ import { choiceTold, type Told } from "./told.ts";
 import { problemLines } from "../contract/problem-lines.ts";
 import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 import type * as Runtime from "../contracts/runtime.ts";
-import { enoughGeneratedInputsRule, generatedInputsPassRule, implementationReturnsRule, inputsInTimeRule, outputKeepsRulesRule, passingScenarioRule, plainNumberRule, sameOutputRule, stepValueFitsTypeRule } from "../contracts/scenario-checking.generated.ts";
+import { enoughGeneratedInputsRule, generatedInputsPassRule, implementationReturnsRule, inputsInTimeRule, listedTransitionRule, outputKeepsRulesRule, passingScenarioRule, plainNumberRule, sameOutputRule, stepValueFitsTypeRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { type TimeLimit, within } from "../value-generator/budget.ts";
@@ -201,8 +201,11 @@ const refusedIn = (run: Run, error: Runtime.Failure): boolean => {
 const failedAs = (run: Run, error: unknown, operation: string): boolean =>
   error instanceof run.rt.Failure && error.issues.length === 0 && error.reason !== NOT_WRITTEN && (error.operation === operation || refusedIn(run, error));
 
+const transitionIn = (run: Run, error: unknown): Pick<Runtime.RuleIssue, "message" | "fix"> | undefined => refusalsOf(run, error).find(({ rule }) => rule === listedTransitionRule.urn);
+
 const brokenBy = (run: Run, error: unknown): Rule => {
   if (error instanceof OutputChanged) return sameOutputRule;
+  if (transitionIn(run, error) !== undefined) return listedTransitionRule;
   return error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule;
 };
 
@@ -335,6 +338,7 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
       called += 1;
       let passed: boolean;
       let broken: Rule = generatedInputsPassRule;
+      let told: Told = {};
       try {
         const result = call(given.value);
         const [only] = operation.outputs;
@@ -348,10 +352,12 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
         }
         passed = failedAs(run, error, operation.urn);
         if (error instanceof OutputChanged) broken = sameOutputRule;
+        const transition = transitionIn(run, error);
+        if (transition !== undefined) [broken, told] = [listedTransitionRule, { message: transition.message, fix: transition.fix }];
       }
       if (passed) continue;
       failed.push(operation.urn);
-      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, broken)), `  input: ${written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal)))}`);
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, broken), ...told }), `  input: ${written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal)))}`);
       break;
     }
     if (!failed.includes(operation.urn) && own + called < ENOUGH_INPUTS && refused + inputs.length - called >= ENOUGH_INPUTS) {
@@ -397,6 +403,11 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
   };
   const reportThrown = (place: string, error: unknown): void => {
     const rule = brokenBy(run, error);
+    const transition = transitionIn(run, error);
+    if (transition !== undefined) {
+      report(place, rule, [], { message: transition.message, fix: transition.fix });
+      return;
+    }
     const [refusal] = refusalsOf(run, error);
     report(place, rule, rule === sameOutputRule ? [] : [causeLine(refusal === undefined ? error : causeOf([refusal]))], rule === implementationReturnsRule && refusal === undefined ? thrownTold(run, domain, error) : {});
   };

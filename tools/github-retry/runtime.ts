@@ -18,6 +18,7 @@ export class Failure extends Error {
 
 const FITS = "urn:urn-smith:core:rule:value-fits-type";
 const RETURNS = "urn:urn-smith:scenario-checking:rule:implementation-returns";
+export const LISTED_TRANSITION = "urn:urn-smith:scenario-checking:rule:listed-transition";
 
 const PLAIN = /^-?\d+(?:\.\d+)?$/;
 const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
@@ -584,6 +585,40 @@ export const frozen = <T>(value: T): T => {
 export const checkOrFail = <T>(value: T, operation: string, ...checks: v.GenericValidation[]): T => {
   parseOrFail(checked(v.unknown(), ...(checks as unknown as Check<unknown>[])), value, operation);
   return value;
+};
+
+export interface StateRule {
+  operation: string;
+  lifecycle: string;
+  property: string;
+}
+
+const lastName = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
+
+const refuseState = ({ operation, property }: StateRule, message: string, fix: string): never => {
+  throw new Failure(operation, message, [{ rule: LISTED_TRANSITION, path: [property], message, fix }]);
+};
+
+export const firstStateOrFail = <T>(value: T, rule: StateRule & { initial: string[]; change: string }): T => {
+  const state = String(valueOf(value, rule.property));
+  if (rule.initial.includes(state)) return value;
+  const states = listed(rule.initial, "or");
+  return refuseState(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}`, `Change ${rule.change} in the implementation so that it gives ${states}, or add ${state} to initial in the lifecycle when the contract must allow it`);
+};
+
+export const nextStateOrFail = <T>(value: T, before: unknown, rule: StateRule & { transitions: { from: string[]; to: string[] }[]; change: string; refuse: string[] }): T => {
+  const { transitions, change, refuse } = rule;
+  const from = String(valueOf(before, rule.property));
+  const to = String(valueOf(value, rule.property));
+  const next = transitions.find((transition) => transition.from.includes(from))?.to;
+  if (transitions.length === 0 ? from === to : next?.includes(to) === true) return value;
+  const [lifecycle, operation] = [lastName(rule.lifecycle), lastName(rule.operation)];
+  const start = `Must not lead from ${from} to ${to}, because the lifecycle ${lifecycle} lists`;
+  if (transitions.length === 0) return refuseState(rule, `${start} no transition of ${operation}`, `Change ${change} in the implementation so that it keeps ${from}, or add ${operation} to transitions in the lifecycle when the contract must allow it`);
+  const message = `${start} only ${transitions.map((each) => `${listed(each.from, "or")} to ${listed(each.to, "or")}`).join(", and ")}`;
+  if (next !== undefined) return refuseState(rule, message, `Change ${change} in the implementation so that it gives ${listed(next, "or")}, or add ${to} to the to list of ${operation} when the contract must allow it`);
+  const refusal = refuse.length === 0 ? `Give ${operation} an output for ${from} that does not give the value back` : `Change ${listed(refuse, "or")} in the implementation so that ${operation} refuses ${from}`;
+  return refuseState(rule, message, `${refusal}, or add ${from} to a from list of ${operation} when the contract must allow it`);
 };
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => jsonType(value) === "object";
