@@ -6,7 +6,9 @@ const DEFINITION = ["description", "intent", "type", "type-parameters", "propert
 const RULE = ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity", "deprecated"];
 const OPERATION = ["description", "intent", "type-parameters", "input", "outputs", "rules", "deprecated"];
 const OUTPUT = ["value", "rules", "when"];
-const FILE = ["contract", "uses", "definitions", "rules", "operations"];
+const FILE = ["contract", "uses", "definitions", "rules", "operations", "lifecycles"];
+const LIFECYCLE = ["description", "intent", "subject", "state-property", "initial", "final", "transitions"];
+const TRANSITION = ["from", "to"];
 
 export interface Section {
   name: string;
@@ -18,6 +20,7 @@ export const sectionAt = ([section, , , , output]: string[]): Section => {
   if (section === "contract") return { name: "the header of a contract", keys: HEADER };
   if (section === "definitions") return { name: "a definition", keys: DEFINITION };
   if (section === "rules") return { name: "a rule", keys: RULE };
+  if (section === "lifecycles") return output === undefined ? { name: "a lifecycle", keys: LIFECYCLE } : { name: "a transition", keys: TRANSITION };
   if (output !== undefined) return { name: "an output", keys: OUTPUT };
   return { name: "an operation", keys: OPERATION };
 };
@@ -59,6 +62,14 @@ export const KEY_WORDS = words({
   uses: "imports dependencies requires",
   definitions: "types schemas models",
   operations: "functions methods actions",
+  lifecycles: "statemachines states workflows machines",
+  subject: "record entity aggregate type definition",
+  "state-property": "state status statefield property field",
+  initial: "start starts initialstate initialstates",
+  final: "end ends terminal finalstate finalstates",
+  transitions: "moves edges events",
+  from: "before source sources",
+  to: "after target targets",
 });
 
 export const TYPE_WORDS = words({

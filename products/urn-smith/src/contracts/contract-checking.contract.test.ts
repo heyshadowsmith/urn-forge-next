@@ -44,6 +44,14 @@ const SET_RULES = [
   "type-with-structure",
   "unique-domain",
   "valid-yaml",
+  "state-property-with-choices",
+  "known-state",
+  "reachable-state",
+  "no-transition-from-final",
+  "path-to-final-state",
+  "subject-in-and-out",
+  "one-entry-per-from-state",
+  "operation-in-transitions",
 ];
 
 test("the contract-checking contract passes the check with no problem and no warning", () => {

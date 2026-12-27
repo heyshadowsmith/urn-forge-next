@@ -91,6 +91,7 @@ export const taggedContract = (contract: unknown): TaggedContract => {
     definitions: noneOrMap(object({ type, "type-parameters": typeParameters, properties: types, items: type, keys: type, values: type, variants: types, rules: ruleUses })),
     rules: noneOrMap(object({ "applies-to": noneOrList(asWritten) })),
     operations: noneOrMap(object({ "type-parameters": typeParameters, input: type, outputs: listOf(mapOf(object({ value: type, rules: ruleUses }))), rules: ruleUses })),
+    lifecycles: noneOrMap(object({ final: noneOrList(asWritten) })),
   });
   const value = file(contract, []);
 

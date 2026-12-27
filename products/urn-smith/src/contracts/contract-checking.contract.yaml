@@ -8,7 +8,7 @@ uses:
   urn:urn-smith:core: 0.1.0
 definitions:
   domain-contract:
-    description: 'A domain contract: its header, the contracts it uses, and its definitions, rules and operations'
+    description: 'A domain contract: its header, the contracts it uses, its definitions, rules and operations, and the lifecycles that it may have'
     intent: Gives one file the whole description of one domain
     type: object
     type-parameters: none
@@ -18,6 +18,7 @@ definitions:
       definitions: urn:urn-smith:contract-checking:definition:definitions
       rules: urn:urn-smith:contract-checking:definition:rule-declarations
       operations: urn:urn-smith:contract-checking:definition:operations
+      lifecycles: urn:urn-smith:contract-checking:definition:lifecycles
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -428,6 +429,86 @@ definitions:
     rules:
       - urn:urn-smith:core:rule:matches-pattern:
           pattern: always|otherwise|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
+  lifecycles:
+    description: The lifecycles of a contract by name
+    intent: Holds each lifecycle that the contract declares
+    type: map
+    type-parameters: none
+    keys: urn:urn-smith:contract-checking:definition:part-name
+    values: urn:urn-smith:contract-checking:definition:lifecycle
+    rules: none
+  lifecycle:
+    description: 'A lifecycle: the states of a definition, and the operations that lead from one state to another'
+    intent: Shows in one place each way that a value of the domain can change
+    type: object
+    type-parameters: none
+    properties:
+      description: urn:urn-smith:contract-checking:definition:text
+      intent: urn:urn-smith:contract-checking:definition:text
+      subject: urn:urn-smith:contract-checking:definition:part-urn
+      state-property: urn:urn-smith:contract-checking:definition:name
+      initial: urn:urn-smith:contract-checking:definition:states
+      final: urn:urn-smith:contract-checking:definition:final-states
+      transitions: urn:urn-smith:contract-checking:definition:transitions
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - description
+            - intent
+            - subject
+            - state-property
+            - initial
+            - final
+            - transitions
+  states:
+    description: One or more states, each at most once
+    intent: Lists the states that a value can start in, or that a transition leads from or to
+    type: array
+    type-parameters: none
+    items: string
+    rules:
+      - urn:urn-smith:core:rule:at-least-items:
+          count: 1
+      - urn:urn-smith:core:rule:distinct-items: none
+  final-states:
+    description: The states that no transition leaves, each at most once, and none for a lifecycle that never ends
+    intent: Lists the states in which a value stays for good
+    type: array
+    type-parameters: none
+    items: string
+    rules:
+      - urn:urn-smith:core:rule:distinct-items: none
+  transitions:
+    description: The transitions of a lifecycle, in order
+    intent: Lists each operation that can change the state
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:contract-checking:definition:transition-entry
+    rules:
+      - urn:urn-smith:core:rule:at-least-items:
+          count: 1
+  transition-entry:
+    description: One transition, by the URN of its operation
+    intent: Names the operation that makes the transition
+    type: map
+    type-parameters: none
+    keys: urn:urn-smith:contract-checking:definition:part-urn
+    values: urn:urn-smith:contract-checking:definition:transition
+    rules:
+      - urn:urn-smith:contract-checking:rule:one-entry: none
+  transition:
+    description: 'A transition: the states in which its operation can run, and the states that it can lead to'
+    intent: Says what an operation may do to the state
+    type: object
+    type-parameters: none
+    properties:
+      from: urn:urn-smith:contract-checking:definition:states
+      to: urn:urn-smith:contract-checking:definition:states
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - from
+            - to
   rule-uses:
     description: The rules that a place uses, each with its arguments
     intent: Constrains a definition, an operation or an output
@@ -1077,6 +1158,78 @@ rules:
     failure-message: Must be a domain that no other contract of the set has
     fix: Rename the domain of one of the two contracts
     severity: error
+  state-property-with-choices:
+    description: The state property of each lifecycle is a required property of its subject, and its type has the rule one-of-choices
+    intent: Gives each lifecycle a fixed list of states, which the contract writes only once
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:state-property-with-choices-check
+    failure-message: Must be a required property of the subject whose type has the rule one-of-choices
+    fix: Name a required property of the subject whose type has the rule one-of-choices
+    severity: error
+  known-state:
+    description: Each state that a lifecycle names is one of the choices of its state property
+    intent: Refuses a state that no value can have
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:known-state-check
+    failure-message: Must be one of the choices of the state property
+    fix: Write one of the choices of the state property
+    severity: error
+  reachable-state:
+    description: Transitions lead from an initial state to each choice of the state property
+    intent: Refuses a state that no value can get to
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:reachable-state-check
+    failure-message: Must have transitions that lead from an initial state to each state
+    fix: Add the state to the to list of a transition, or to initial
+    severity: error
+  no-transition-from-final:
+    description: No transition leads from a final state
+    intent: Keeps a value in a final state for good
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:no-transition-from-final-check
+    failure-message: Must not be a final state
+    fix: Remove the state from this list, or from final
+    severity: error
+  path-to-final-state:
+    description: Transitions lead from each state to a final state, and a transition leaves each state when final is none
+    intent: Refuses a state that a value can never leave, when the contract does not say so
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:path-to-final-state-check
+    failure-message: Must have transitions that lead from each state to a final state
+    fix: Add a transition from the state, or add the state to final
+    severity: error
+  subject-in-and-out:
+    description: The operation of each transition takes the subject of the lifecycle and gives it back
+    intent: Lets a check compare the state before the operation with the state after it
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:subject-in-and-out-check
+    failure-message: Must take the subject of the lifecycle and give it back
+    fix: Give the operation the subject as its input and as the value of an output
+    severity: error
+  one-entry-per-from-state:
+    description: No operation has two entries in one lifecycle that lead from the same state
+    intent: Gives each operation one list of next states for each state
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check
+    failure-message: Must not name a state that an earlier entry of the same operation has
+    fix: Remove the state here, and write each next state in the earlier entry
+    severity: error
+  operation-in-transitions:
+    description: Each operation that takes the subject of a lifecycle and gives it back is in the transitions of a lifecycle of that subject
+    intent: Keeps an operation from changing a state while no lifecycle tells about it
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:operation-in-transitions-check
+    failure-message: Must have each operation that takes the subject and gives it back
+    fix: Add the operation to transitions, with the states that it leads from and to
+    severity: error
 operations:
   not-reserved-check:
     description: True when the part name is not a kind or a reserved word
@@ -1216,6 +1369,94 @@ operations:
   known-property-check:
     description: True when no file of the set breaks the rule known-property
     intent: Checks the rule known-property across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  state-property-with-choices-check:
+    description: True when no file of the set breaks the rule state-property-with-choices
+    intent: Checks the rule state-property-with-choices across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  known-state-check:
+    description: True when no file of the set breaks the rule known-state
+    intent: Checks the rule known-state across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  reachable-state-check:
+    description: True when no file of the set breaks the rule reachable-state
+    intent: Checks the rule reachable-state across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  no-transition-from-final-check:
+    description: True when no file of the set breaks the rule no-transition-from-final
+    intent: Checks the rule no-transition-from-final across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  path-to-final-state-check:
+    description: True when no file of the set breaks the rule path-to-final-state
+    intent: Checks the rule path-to-final-state across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  subject-in-and-out-check:
+    description: True when no file of the set breaks the rule subject-in-and-out
+    intent: Checks the rule subject-in-and-out across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  one-entry-per-from-state-check:
+    description: True when no file of the set breaks the rule one-entry-per-from-state
+    intent: Checks the rule one-entry-per-from-state across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  operation-in-transitions-check:
+    description: True when no file of the set breaks the rule operation-in-transitions
+    intent: Checks the rule operation-in-transitions across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

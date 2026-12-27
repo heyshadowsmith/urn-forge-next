@@ -486,6 +486,58 @@
       "urn": "urn:acme:invoice-management:definition:total-input"
     }
   },
+  "lifecycles": {
+    "invoice": {
+      "description": "The states of an invoice, from draft to paid or voided",
+      "final": [
+        "paid",
+        "voided"
+      ],
+      "initial": [
+        "draft"
+      ],
+      "intent": "Shows in one place each way that an invoice can change, and that a paid or voided invoice stays as it is",
+      "stateProperty": "status",
+      "states": [
+        "draft",
+        "issued",
+        "paid",
+        "voided"
+      ],
+      "subject": "urn:acme:invoice-management:definition:invoice",
+      "transitions": [
+        {
+          "from": [
+            "draft"
+          ],
+          "operation": "urn:acme:invoice-management:operation:issue-invoice",
+          "to": [
+            "issued"
+          ]
+        },
+        {
+          "from": [
+            "issued"
+          ],
+          "operation": "urn:acme:invoice-management:operation:settle-invoice",
+          "to": [
+            "paid"
+          ]
+        },
+        {
+          "from": [
+            "draft",
+            "issued"
+          ],
+          "operation": "urn:acme:invoice-management:operation:void-invoice",
+          "to": [
+            "voided"
+          ]
+        }
+      ],
+      "urn": "urn:acme:invoice-management:lifecycle:invoice"
+    }
+  },
   "operations": {
     "billed-past-draft-check": {
       "deprecated": false,

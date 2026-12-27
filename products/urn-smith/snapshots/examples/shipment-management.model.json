@@ -281,6 +281,76 @@
       "urn": "urn:acme:shipment-management:definition:weight-kg"
     }
   },
+  "lifecycles": {
+    "shipment": {
+      "description": "The states of a shipment, from manifested to delivered",
+      "final": [
+        "delivered"
+      ],
+      "initial": [
+        "manifested"
+      ],
+      "intent": "Shows in one place each step of a shipment, with the way back from an exception",
+      "stateProperty": "shipping-status",
+      "states": [
+        "manifested",
+        "in-transit",
+        "out-for-delivery",
+        "delivered",
+        "exception"
+      ],
+      "subject": "urn:acme:shipment-management:definition:shipment",
+      "transitions": [
+        {
+          "from": [
+            "manifested"
+          ],
+          "operation": "urn:acme:shipment-management:operation:dispatch-shipment",
+          "to": [
+            "in-transit"
+          ]
+        },
+        {
+          "from": [
+            "in-transit"
+          ],
+          "operation": "urn:acme:shipment-management:operation:start-local-delivery",
+          "to": [
+            "out-for-delivery"
+          ]
+        },
+        {
+          "from": [
+            "out-for-delivery"
+          ],
+          "operation": "urn:acme:shipment-management:operation:confirm-delivery",
+          "to": [
+            "delivered"
+          ]
+        },
+        {
+          "from": [
+            "in-transit",
+            "out-for-delivery"
+          ],
+          "operation": "urn:acme:shipment-management:operation:report-exception",
+          "to": [
+            "exception"
+          ]
+        },
+        {
+          "from": [
+            "exception"
+          ],
+          "operation": "urn:acme:shipment-management:operation:resolve-exception",
+          "to": [
+            "in-transit"
+          ]
+        }
+      ],
+      "urn": "urn:acme:shipment-management:lifecycle:shipment"
+    }
+  },
   "operations": {
     "calculate-estimated-transit-days": {
       "deprecated": false,

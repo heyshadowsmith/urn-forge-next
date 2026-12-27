@@ -602,6 +602,110 @@ export const uniqueDomainRule: rt.Rule = {
 };
 
 /**
+ * The state property of each lifecycle is a required property of its subject, and its type has the rule one-of-choices
+ *
+ * @intent Gives each lifecycle a fixed list of states, which the contract writes only once
+ * @see urn:urn-smith:contract-checking:rule:state-property-with-choices
+ */
+export const statePropertyWithChoicesRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:state-property-with-choices",
+  severity: "error",
+  message: ["Must be a required property of the subject whose type has the rule one-of-choices"],
+  fix: ["Name a required property of the subject whose type has the rule one-of-choices"],
+};
+
+/**
+ * Each state that a lifecycle names is one of the choices of its state property
+ *
+ * @intent Refuses a state that no value can have
+ * @see urn:urn-smith:contract-checking:rule:known-state
+ */
+export const knownStateRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:known-state",
+  severity: "error",
+  message: ["Must be one of the choices of the state property"],
+  fix: ["Write one of the choices of the state property"],
+};
+
+/**
+ * Transitions lead from an initial state to each choice of the state property
+ *
+ * @intent Refuses a state that no value can get to
+ * @see urn:urn-smith:contract-checking:rule:reachable-state
+ */
+export const reachableStateRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:reachable-state",
+  severity: "error",
+  message: ["Must have transitions that lead from an initial state to each state"],
+  fix: ["Add the state to the to list of a transition, or to initial"],
+};
+
+/**
+ * No transition leads from a final state
+ *
+ * @intent Keeps a value in a final state for good
+ * @see urn:urn-smith:contract-checking:rule:no-transition-from-final
+ */
+export const noTransitionFromFinalRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:no-transition-from-final",
+  severity: "error",
+  message: ["Must not be a final state"],
+  fix: ["Remove the state from this list, or from final"],
+};
+
+/**
+ * Transitions lead from each state to a final state, and a transition leaves each state when final is none
+ *
+ * @intent Refuses a state that a value can never leave, when the contract does not say so
+ * @see urn:urn-smith:contract-checking:rule:path-to-final-state
+ */
+export const pathToFinalStateRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:path-to-final-state",
+  severity: "error",
+  message: ["Must have transitions that lead from each state to a final state"],
+  fix: ["Add a transition from the state, or add the state to final"],
+};
+
+/**
+ * The operation of each transition takes the subject of the lifecycle and gives it back
+ *
+ * @intent Lets a check compare the state before the operation with the state after it
+ * @see urn:urn-smith:contract-checking:rule:subject-in-and-out
+ */
+export const subjectInAndOutRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:subject-in-and-out",
+  severity: "error",
+  message: ["Must take the subject of the lifecycle and give it back"],
+  fix: ["Give the operation the subject as its input and as the value of an output"],
+};
+
+/**
+ * No operation has two entries in one lifecycle that lead from the same state
+ *
+ * @intent Gives each operation one list of next states for each state
+ * @see urn:urn-smith:contract-checking:rule:one-entry-per-from-state
+ */
+export const oneEntryPerFromStateRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:one-entry-per-from-state",
+  severity: "error",
+  message: ["Must not name a state that an earlier entry of the same operation has"],
+  fix: ["Remove the state here, and write each next state in the earlier entry"],
+};
+
+/**
+ * Each operation that takes the subject of a lifecycle and gives it back is in the transitions of a lifecycle of that subject
+ *
+ * @intent Keeps an operation from changing a state while no lifecycle tells about it
+ * @see urn:urn-smith:contract-checking:rule:operation-in-transitions
+ */
+export const operationInTransitionsRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:operation-in-transitions",
+  severity: "error",
+  message: ["Must have each operation that takes the subject and gives it back"],
+  fix: ["Add the operation to transitions, with the states that it leads from and to"],
+};
+
+/**
  * The owner of a contract, such as acme
  *
  * @intent Keeps the URNs of two owners apart
@@ -1682,7 +1786,178 @@ export type UncheckedOperations = { [key: string]: UncheckedOperation };
 export const OperationsSchema: v.GenericSchema<unknown, Operations> = rt.define<Operations>("urn:urn-smith:contract-checking:definition:operations", rt.map(OperationNameSchema, OperationSchema));
 
 /**
- * A domain contract: its header, the contracts it uses, and its definitions, rules and operations
+ * One or more states, each at most once
+ *
+ * @intent Lists the states that a value can start in, or that a transition leads from or to
+ * @see urn:urn-smith:contract-checking:definition:states
+ */
+export type States = string[] & v.Brand<"urn:urn-smith:contract-checking:definition:states">;
+
+/** One or more states, each at most once, before URN Smith checks it */
+export type UncheckedStates = string[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:states">>;
+
+/**
+ * One or more states, each at most once
+ *
+ * @intent Lists the states that a value can start in, or that a transition leads from or to
+ * @see urn:urn-smith:contract-checking:definition:states
+ */
+export const StatesSchema: v.GenericSchema<unknown, States> = rt.define<States>("urn:urn-smith:contract-checking:definition:states", rt.list(rt.string()), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck$, {}));
+
+/**
+ * The states that no transition leaves, each at most once, and none for a lifecycle that never ends
+ *
+ * @intent Lists the states in which a value stays for good
+ * @see urn:urn-smith:contract-checking:definition:final-states
+ */
+export type FinalStates = string[] & v.Brand<"urn:urn-smith:contract-checking:definition:final-states">;
+
+/** The states that no transition leaves, each at most once, and none for a lifecycle that never ends, before URN Smith checks it */
+export type UncheckedFinalStates = string[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:final-states">>;
+
+/**
+ * The states that no transition leaves, each at most once, and none for a lifecycle that never ends
+ *
+ * @intent Lists the states in which a value stays for good
+ * @see urn:urn-smith:contract-checking:definition:final-states
+ */
+export const FinalStatesSchema: v.GenericSchema<unknown, FinalStates> = rt.define<FinalStates>("urn:urn-smith:contract-checking:definition:final-states", rt.list(rt.string()), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck$, {}));
+
+/**
+ * A transition: the states in which its operation can run, and the states that it can lead to
+ *
+ * @intent Says what an operation may do to the state
+ * @see urn:urn-smith:contract-checking:definition:transition
+ */
+export type TransitionFields = {
+  from: States;
+  to: States;
+};
+
+/**
+ * A transition: the states in which its operation can run, and the states that it can lead to
+ *
+ * @intent Says what an operation may do to the state
+ * @see urn:urn-smith:contract-checking:definition:transition
+ */
+export type Transition = TransitionFields & v.Brand<"urn:urn-smith:contract-checking:definition:transition">;
+
+/** A transition: the states in which its operation can run, and the states that it can lead to, before URN Smith checks it */
+export type UncheckedTransition = {
+  from: UncheckedStates;
+  to: UncheckedStates;
+};
+
+/**
+ * A transition: the states in which its operation can run, and the states that it can lead to
+ *
+ * @intent Says what an operation may do to the state
+ * @see urn:urn-smith:contract-checking:definition:transition
+ */
+export const TransitionSchema: v.GenericSchema<unknown, Transition> = rt.define<Transition>("urn:urn-smith:contract-checking:definition:transition", rt.object({ from: StatesSchema, to: StatesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["from", "to"] }));
+
+/**
+ * One transition, by the URN of its operation
+ *
+ * @intent Names the operation that makes the transition
+ * @see urn:urn-smith:contract-checking:definition:transition-entry
+ */
+export type TransitionEntry = { [key: string]: Transition } & v.Brand<"urn:urn-smith:contract-checking:definition:transition-entry">;
+
+/** One transition, by the URN of its operation, before URN Smith checks it */
+export type UncheckedTransitionEntry = { [key: string]: UncheckedTransition };
+
+/**
+ * One transition, by the URN of its operation
+ *
+ * @intent Names the operation that makes the transition
+ * @see urn:urn-smith:contract-checking:definition:transition-entry
+ */
+export const TransitionEntrySchema: v.GenericSchema<unknown, TransitionEntry> = rt.define<TransitionEntry>("urn:urn-smith:contract-checking:definition:transition-entry", rt.map(PartUrnSchema, TransitionSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck$, {}));
+
+/**
+ * The transitions of a lifecycle, in order
+ *
+ * @intent Lists each operation that can change the state
+ * @see urn:urn-smith:contract-checking:definition:transitions
+ */
+export type Transitions = TransitionEntry[] & v.Brand<"urn:urn-smith:contract-checking:definition:transitions">;
+
+/** The transitions of a lifecycle, in order, before URN Smith checks it */
+export type UncheckedTransitions = UncheckedTransitionEntry[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:transitions">>;
+
+/**
+ * The transitions of a lifecycle, in order
+ *
+ * @intent Lists each operation that can change the state
+ * @see urn:urn-smith:contract-checking:definition:transitions
+ */
+export const TransitionsSchema: v.GenericSchema<unknown, Transitions> = rt.define<Transitions>("urn:urn-smith:contract-checking:definition:transitions", rt.list(TransitionEntrySchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }));
+
+/**
+ * A lifecycle: the states of a definition, and the operations that lead from one state to another
+ *
+ * @intent Shows in one place each way that a value of the domain can change
+ * @see urn:urn-smith:contract-checking:definition:lifecycle
+ */
+export type LifecycleFields = {
+  description: Text;
+  intent: Text;
+  subject: PartUrn;
+  "state-property": Name;
+  initial: States;
+  final: FinalStates;
+  transitions: Transitions;
+};
+
+/**
+ * A lifecycle: the states of a definition, and the operations that lead from one state to another
+ *
+ * @intent Shows in one place each way that a value of the domain can change
+ * @see urn:urn-smith:contract-checking:definition:lifecycle
+ */
+export type Lifecycle = LifecycleFields & v.Brand<"urn:urn-smith:contract-checking:definition:lifecycle">;
+
+/** A lifecycle: the states of a definition, and the operations that lead from one state to another, before URN Smith checks it */
+export type UncheckedLifecycle = {
+  description: UncheckedText;
+  intent: UncheckedText;
+  subject: UncheckedPartUrn;
+  "state-property": UncheckedName;
+  initial: UncheckedStates;
+  final: UncheckedFinalStates;
+  transitions: UncheckedTransitions;
+};
+
+/**
+ * A lifecycle: the states of a definition, and the operations that lead from one state to another
+ *
+ * @intent Shows in one place each way that a value of the domain can change
+ * @see urn:urn-smith:contract-checking:definition:lifecycle
+ */
+export const LifecycleSchema: v.GenericSchema<unknown, Lifecycle> = rt.define<Lifecycle>("urn:urn-smith:contract-checking:definition:lifecycle", rt.object({ description: TextSchema, intent: TextSchema, subject: PartUrnSchema, "state-property": NameSchema, initial: StatesSchema, final: FinalStatesSchema, transitions: TransitionsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "subject", "state-property", "initial", "final", "transitions"] }));
+
+/**
+ * The lifecycles of a contract by name
+ *
+ * @intent Holds each lifecycle that the contract declares
+ * @see urn:urn-smith:contract-checking:definition:lifecycles
+ */
+export type Lifecycles = { [key: string]: Lifecycle } & v.Brand<"urn:urn-smith:contract-checking:definition:lifecycles">;
+
+/** The lifecycles of a contract by name, before URN Smith checks it */
+export type UncheckedLifecycles = { [key: string]: UncheckedLifecycle };
+
+/**
+ * The lifecycles of a contract by name
+ *
+ * @intent Holds each lifecycle that the contract declares
+ * @see urn:urn-smith:contract-checking:definition:lifecycles
+ */
+export const LifecyclesSchema: v.GenericSchema<unknown, Lifecycles> = rt.define<Lifecycles>("urn:urn-smith:contract-checking:definition:lifecycles", rt.map(PartNameSchema, LifecycleSchema));
+
+/**
+ * A domain contract: its header, the contracts it uses, its definitions, rules and operations, and the lifecycles that it may have
  *
  * @intent Gives one file the whole description of one domain
  * @see urn:urn-smith:contract-checking:definition:domain-contract
@@ -1693,32 +1968,34 @@ export type DomainContractFields = {
   definitions: Definitions;
   rules: RuleDeclarations;
   operations: Operations;
+  lifecycles?: Lifecycles;
 };
 
 /**
- * A domain contract: its header, the contracts it uses, and its definitions, rules and operations
+ * A domain contract: its header, the contracts it uses, its definitions, rules and operations, and the lifecycles that it may have
  *
  * @intent Gives one file the whole description of one domain
  * @see urn:urn-smith:contract-checking:definition:domain-contract
  */
 export type DomainContract = DomainContractFields & v.Brand<"urn:urn-smith:contract-checking:definition:domain-contract">;
 
-/** A domain contract: its header, the contracts it uses, and its definitions, rules and operations, before URN Smith checks it */
+/** A domain contract: its header, the contracts it uses, its definitions, rules and operations, and the lifecycles that it may have, before URN Smith checks it */
 export type UncheckedDomainContract = {
   contract: UncheckedContractHeader;
   uses: UncheckedUses;
   definitions: UncheckedDefinitions;
   rules: UncheckedRuleDeclarations;
   operations: UncheckedOperations;
+  lifecycles?: UncheckedLifecycles;
 };
 
 /**
- * A domain contract: its header, the contracts it uses, and its definitions, rules and operations
+ * A domain contract: its header, the contracts it uses, its definitions, rules and operations, and the lifecycles that it may have
  *
  * @intent Gives one file the whole description of one domain
  * @see urn:urn-smith:contract-checking:definition:domain-contract
  */
-export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt.define<DomainContract>("urn:urn-smith:contract-checking:definition:domain-contract", rt.object({ contract: ContractHeaderSchema, uses: UsesSchema, definitions: DefinitionsSchema, rules: RuleDeclarationsSchema, operations: OperationsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["contract", "uses", "definitions", "rules", "operations"] }));
+export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt.define<DomainContract>("urn:urn-smith:contract-checking:definition:domain-contract", rt.object({ contract: ContractHeaderSchema, uses: UsesSchema, definitions: DefinitionsSchema, rules: RuleDeclarationsSchema, operations: OperationsSchema, lifecycles: LifecyclesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["contract", "uses", "definitions", "rules", "operations"] }));
 
 /**
  * The text of each contract file of a set, by its file name
@@ -2150,6 +2427,62 @@ export interface ContractCheckingImplementation {
    * @see urn:urn-smith:contract-checking:operation:known-property-check
    */
   knownPropertyCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule state-property-with-choices
+   *
+   * @intent Checks the rule state-property-with-choices across the whole set
+   * @see urn:urn-smith:contract-checking:operation:state-property-with-choices-check
+   */
+  statePropertyWithChoicesCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule known-state
+   *
+   * @intent Checks the rule known-state across the whole set
+   * @see urn:urn-smith:contract-checking:operation:known-state-check
+   */
+  knownStateCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule reachable-state
+   *
+   * @intent Checks the rule reachable-state across the whole set
+   * @see urn:urn-smith:contract-checking:operation:reachable-state-check
+   */
+  reachableStateCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule no-transition-from-final
+   *
+   * @intent Checks the rule no-transition-from-final across the whole set
+   * @see urn:urn-smith:contract-checking:operation:no-transition-from-final-check
+   */
+  noTransitionFromFinalCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule path-to-final-state
+   *
+   * @intent Checks the rule path-to-final-state across the whole set
+   * @see urn:urn-smith:contract-checking:operation:path-to-final-state-check
+   */
+  pathToFinalStateCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule subject-in-and-out
+   *
+   * @intent Checks the rule subject-in-and-out across the whole set
+   * @see urn:urn-smith:contract-checking:operation:subject-in-and-out-check
+   */
+  subjectInAndOutCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule one-entry-per-from-state
+   *
+   * @intent Checks the rule one-entry-per-from-state across the whole set
+   * @see urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check
+   */
+  oneEntryPerFromStateCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule operation-in-transitions
+   *
+   * @intent Checks the rule operation-in-transitions across the whole set
+   * @see urn:urn-smith:contract-checking:operation:operation-in-transitions-check
+   */
+  operationInTransitionsCheck(input: SetCheckInputFields): boolean;
   /**
    * True when no file of the set breaks the rule rule-check-gives-boolean
    *
@@ -2637,6 +2970,158 @@ export function knownPropertyCheck(input: SetCheckInputFields): boolean {
  */
 export function knownPropertyCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.knownPropertyCheck(input), "urn:urn-smith:contract-checking:operation:known-property-check");
+}
+
+/**
+ * True when no file of the set breaks the rule state-property-with-choices
+ *
+ * @intent Checks the rule state-property-with-choices across the whole set
+ * @see urn:urn-smith:contract-checking:operation:state-property-with-choices-check
+ */
+export function statePropertyWithChoicesCheck(input: SetCheckInputFields): boolean {
+  return statePropertyWithChoicesCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:state-property-with-choices-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:state-property-with-choices-check
+ */
+export function statePropertyWithChoicesCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.statePropertyWithChoicesCheck(input), "urn:urn-smith:contract-checking:operation:state-property-with-choices-check");
+}
+
+/**
+ * True when no file of the set breaks the rule known-state
+ *
+ * @intent Checks the rule known-state across the whole set
+ * @see urn:urn-smith:contract-checking:operation:known-state-check
+ */
+export function knownStateCheck(input: SetCheckInputFields): boolean {
+  return knownStateCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-state-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:known-state-check
+ */
+export function knownStateCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.knownStateCheck(input), "urn:urn-smith:contract-checking:operation:known-state-check");
+}
+
+/**
+ * True when no file of the set breaks the rule reachable-state
+ *
+ * @intent Checks the rule reachable-state across the whole set
+ * @see urn:urn-smith:contract-checking:operation:reachable-state-check
+ */
+export function reachableStateCheck(input: SetCheckInputFields): boolean {
+  return reachableStateCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:reachable-state-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:reachable-state-check
+ */
+export function reachableStateCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.reachableStateCheck(input), "urn:urn-smith:contract-checking:operation:reachable-state-check");
+}
+
+/**
+ * True when no file of the set breaks the rule no-transition-from-final
+ *
+ * @intent Checks the rule no-transition-from-final across the whole set
+ * @see urn:urn-smith:contract-checking:operation:no-transition-from-final-check
+ */
+export function noTransitionFromFinalCheck(input: SetCheckInputFields): boolean {
+  return noTransitionFromFinalCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:no-transition-from-final-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:no-transition-from-final-check
+ */
+export function noTransitionFromFinalCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.noTransitionFromFinalCheck(input), "urn:urn-smith:contract-checking:operation:no-transition-from-final-check");
+}
+
+/**
+ * True when no file of the set breaks the rule path-to-final-state
+ *
+ * @intent Checks the rule path-to-final-state across the whole set
+ * @see urn:urn-smith:contract-checking:operation:path-to-final-state-check
+ */
+export function pathToFinalStateCheck(input: SetCheckInputFields): boolean {
+  return pathToFinalStateCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:path-to-final-state-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:path-to-final-state-check
+ */
+export function pathToFinalStateCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.pathToFinalStateCheck(input), "urn:urn-smith:contract-checking:operation:path-to-final-state-check");
+}
+
+/**
+ * True when no file of the set breaks the rule subject-in-and-out
+ *
+ * @intent Checks the rule subject-in-and-out across the whole set
+ * @see urn:urn-smith:contract-checking:operation:subject-in-and-out-check
+ */
+export function subjectInAndOutCheck(input: SetCheckInputFields): boolean {
+  return subjectInAndOutCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:subject-in-and-out-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:subject-in-and-out-check
+ */
+export function subjectInAndOutCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.subjectInAndOutCheck(input), "urn:urn-smith:contract-checking:operation:subject-in-and-out-check");
+}
+
+/**
+ * True when no file of the set breaks the rule one-entry-per-from-state
+ *
+ * @intent Checks the rule one-entry-per-from-state across the whole set
+ * @see urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check
+ */
+export function oneEntryPerFromStateCheck(input: SetCheckInputFields): boolean {
+  return oneEntryPerFromStateCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check
+ */
+export function oneEntryPerFromStateCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.oneEntryPerFromStateCheck(input), "urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check");
+}
+
+/**
+ * True when no file of the set breaks the rule operation-in-transitions
+ *
+ * @intent Checks the rule operation-in-transitions across the whole set
+ * @see urn:urn-smith:contract-checking:operation:operation-in-transitions-check
+ */
+export function operationInTransitionsCheck(input: SetCheckInputFields): boolean {
+  return operationInTransitionsCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:operation-in-transitions-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:operation-in-transitions-check
+ */
+export function operationInTransitionsCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.operationInTransitionsCheck(input), "urn:urn-smith:contract-checking:operation:operation-in-transitions-check");
 }
 
 /**

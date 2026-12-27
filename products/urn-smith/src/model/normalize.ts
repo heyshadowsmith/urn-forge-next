@@ -1,7 +1,8 @@
 import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
-import { type DefinitionModel, type DomainModel, KINDS, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel, type VariantModel } from "./model.ts";
+import { type DefinitionModel, type DomainModel, KINDS, type LifecycleModel, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel, type VariantModel } from "./model.ts";
+import { statesOf, transitionsOf } from "../contract/lifecycles.ts";
 import { requiredNames } from "./required.ts";
 
 const PRIMS = ["boolean", "decimal", "string"] as const;
@@ -178,11 +179,28 @@ const operationModel = (urn: string, part: Part, ruleUses: RuleUses): OperationM
   };
 };
 
+const lifecycleModel = (urn: string, part: Part, find: FindPart): LifecycleModel => {
+  const [subject, stateProperty] = [text(part["subject"]), text(part["state-property"])];
+  const states = (field: string): string[] => (Array.isArray(part[field]) ? part[field].map(String) : []);
+  return {
+    urn,
+    description: text(part["description"]),
+    intent: text(part["intent"]),
+    subject,
+    stateProperty,
+    states: statesOf(find, subject, stateProperty),
+    initial: states("initial"),
+    final: states("final"),
+    transitions: transitionsOf(part),
+  };
+};
+
 const modelOf = (contract: Part, find: FindPart): DomainModel => {
   const header = isRecord(contract["contract"]) ? contract["contract"] : {};
   const urn = `urn:${text(header["namespace"])}:${text(header["domain"])}`;
   const kindOf = createKinds(find);
   const ruleUses = createRuleUses(find, kindOf);
+  const lifecycles = entries(contract["lifecycles"]).map(([name, part]): [string, LifecycleModel] => [name, lifecycleModel(`${urn}:lifecycle:${name}`, isRecord(part) ? part : {}, find)]);
   return {
     contract: {
       urn,
@@ -196,6 +214,7 @@ const modelOf = (contract: Part, find: FindPart): DomainModel => {
     definitions: Object.fromEntries(entries(contract["definitions"]).map(([name, part]) => [name, definitionModel(`${urn}:definition:${name}`, isRecord(part) ? part : {}, kindOf, ruleUses)])),
     rules: Object.fromEntries(entries(contract["rules"]).map(([name, part]) => [name, ruleModel(`${urn}:rule:${name}`, isRecord(part) ? part : {}, find, ruleUses)])),
     operations: Object.fromEntries(entries(contract["operations"]).map(([name, part]) => [name, operationModel(`${urn}:operation:${name}`, isRecord(part) ? part : {}, ruleUses)])),
+    ...(lifecycles.length === 0 ? {} : { lifecycles: Object.fromEntries(lifecycles) }),
   };
 };
 

@@ -3,6 +3,7 @@ import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { closest } from "./closest.ts";
 import { listed, nameFor } from "./explain.ts";
 import { exampleFor, FIELD_EXAMPLES, formAt, LIST_OF, MAP_OF, ruleExample, usesExample, written } from "./forms.ts";
+import { LIFECYCLE_RULES } from "./lifecycles.ts";
 import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
 import { DEFINED_KINDS, KEY_WORDS, PLAIN_KINDS, RULE_WORDS, sectionAt, STRUCTURES, TEXT_FORMATS, TYPE_WORDS, VALUE_WORDS, wordFor } from "./vocabulary.ts";
 
@@ -153,6 +154,7 @@ const structuredAdvice = ({ value }: Place): Advice => kindAdvice(urnOfType(valu
 
 const referenceAdvice = (place: Place): Advice => {
   const { known, keys, last, field, value } = place;
+  if (keys[0] === "lifecycles") return lifecycleAdvice(place);
   const given = isRuleUse(keys) ? last : String(value);
   const name = nameFor(nameOf(given)) ?? "order-line";
   if (name !== nameOf(given) && known.partOf(given) !== undefined) return { message: `Must end with lowercase words joined by hyphens, such as ${name}`, fix: inPlaceOf(`${given.slice(0, -nameOf(given).length)}${name}`, given) };
@@ -160,11 +162,21 @@ const referenceAdvice = (place: Place): Advice => {
   return field === "check" || field === "when" ? operationAdvice(place) : typeAdvice(place);
 };
 
+const lifecycleAdvice = ({ known, last, value }: Place): Advice => {
+  const [given, section] = last === "subject" ? [String(value), "definition" as const] : [last, "operation" as const];
+  const urns = known.partsOf(section).filter((urn) => urn.startsWith(`${known.own}:`));
+  const message = section === "definition" ? "Must be the URN of a definition that exists" : "Must be the URN of an operation of this contract";
+  const wanted = nearestPart(given, urns);
+  if (wanted !== undefined) return { message, found: given, fix: inPlaceOf(wanted, given) };
+  if (urns.length === 0) return { message, found: given, fix: `Declare the ${section} under ${section}s, and write its URN here` };
+  return { message, found: given, allowed: allowedOf(urns), fix: `Write the URN of one of the allowed ${section}s in place of ${given}` };
+};
+
 const REFERENCES = ["check", "when", "input", "items", "keys", "values", "value", "type"];
 
 const patternAdvice = (place: Place): Advice => {
   const { keys, last, field, message, known } = place;
-  const isReference = isRuleUse(keys) || REFERENCES.includes(last) || ["properties", "variants"].includes(keys.at(-2)!);
+  const isReference = keys[0] === "lifecycles" || isRuleUse(keys) || REFERENCES.includes(last) || ["properties", "variants"].includes(keys.at(-2)!);
   if (isReference) return referenceAdvice(place);
   if (message.startsWith("Key ")) return { message: "Must be the URN of a contract", found: last, fix: "Write urn, the namespace and the domain of the contract, joined by colons", example: usesExample(CORE, known.versionOf(CORE)) };
   if (known.versionOf(last) !== undefined) return versionAdvice(place);
@@ -267,7 +279,7 @@ const formAdvice = (place: Place): Advice => {
   const told = { message: `Must be ${form.form}`, found: shown(value), fix: "Write it in the form of the example", example: exampleFor(form, keys, value) };
   if (field === "properties") return { ...told, fix: `Write each property as the example does, or use ${CORE}:definition:map-of for a value whose keys are not known` };
   if (keys.at(-2) === "rules") return { ...told, ...ruleUseAdvice(place) };
-  if (known.partOf(last) === undefined) return told;
+  if (keys[0] === "lifecycles" || known.partOf(last) === undefined) return told;
   const parameters = parametersOf(known, last);
   if (parameters.length === 0) return { ...told, fix: "Write none, because the rule takes no parameters", example: ruleExample(last, []) };
   return { ...told, fix: `Give a value for ${listed(parameters)}`, example: ruleExample(last, parameters, value) };
@@ -399,7 +411,7 @@ const patternFix = ({ value }: Place): Advice => {
   return { message: "Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \\d or \\w", fix: `Write "${pattern}"` };
 };
 
-const CAN_BE_NONE = ["uses", "definitions", "rules", "operations", "type-parameters"];
+const CAN_BE_NONE = ["uses", "definitions", "rules", "operations", "lifecycles", "final", "type-parameters"];
 
 const argumentsAdvice = ({ known, keys, last, value }: Place): Advice => {
   const urn = URN.test(last) ? last : String(value);
@@ -541,6 +553,7 @@ export const withoutFollowOns = <Found extends AdvisedProblem & { fix: string }>
   const [unchecked, misgiven] = [pathsOf(own("parse-rule-in-core")), [...pathsOf(own("rule-arguments"))]];
   const [misnamed, keyed] = [pathsOf(own("domain-matches-file")), new Set(problems.flatMap(({ path, message }) => (message.startsWith("Must be the URN of a contract") ? [path] : [])))];
   const unclear = problems.some(({ rule }) => !["named-contract", "loaded-contract", "listed-contract"].some((name) => rule === own(name)));
+  const unsettled = problems.some(({ path }) => /^\/(?:definitions|operations)\//u.test(path));
   const broken = new Set(problems.map(({ path }) => /^\/operations\/([^/]+)\/(?:input|outputs\/0\/[^/]+\/value)(?:\/|$)/u.exec(path)?.[1]));
   const told = new Set<string>();
   return problems.flatMap((problem, index) => {
@@ -557,6 +570,7 @@ export const withoutFollowOns = <Found extends AdvisedProblem & { fix: string }>
       (keyed.has(path) && !message.startsWith("Must be the URN of a contract")) ||
       (rule === own("satisfiable-definition") && misgiven.some((given) => given.startsWith(`${path}/`))) ||
       (rule === own("named-contract") && unclear) ||
+      (LIFECYCLE_RULES.some((name) => rule === own(name)) && unsettled) ||
       (["rule-check-gives-boolean", "condition-fits-operation"].some((name) => rule === own(name)) && [nameOf(String(found.found)), path.split("/")[2]!].some((name) => broken.has(name))) ||
       (rule === own("listed-contract") && told.has(message)) ||
       (rule.startsWith(own("structure-of-")) && told.has(key));

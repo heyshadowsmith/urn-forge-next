@@ -198,3 +198,46 @@ operations:
           rules: none
           when: always
     rules: none
+  pay:
+    description: Marks an order as paid
+    intent: Moves the order from open to paid
+    type-parameters: none
+    input: urn:acme:shop:definition:order
+    outputs:
+      - done:
+          value: urn:acme:shop:definition:order
+          rules: none
+          when: always
+    rules: none
+  pack:
+    description: Marks an order as sent
+    intent: Moves the order from paid to sent
+    type-parameters: none
+    input: urn:acme:shop:definition:order
+    outputs:
+      - done:
+          value: urn:acme:shop:definition:order
+          rules: none
+          when: always
+    rules: none
+lifecycles:
+  order:
+    description: The states of an order
+    intent: Shows each way that an order can change
+    subject: urn:acme:shop:definition:order
+    state-property: status
+    initial:
+      - open
+    final:
+      - sent
+    transitions:
+      - urn:acme:shop:operation:pay:
+          from:
+            - open
+          to:
+            - paid
+      - urn:acme:shop:operation:pack:
+          from:
+            - paid
+          to:
+            - sent

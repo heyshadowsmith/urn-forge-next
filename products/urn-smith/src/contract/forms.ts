@@ -25,8 +25,22 @@ const RULE = lines(
   "  severity: error",
 );
 
+const TRANSITIONS = lines("transitions:", "  - urn:acme:shop:operation:pay:", "      from:", "        - open", "      to:", "        - paid");
+const LIFECYCLE = lines(
+  "order:",
+  "  description: The states of an order",
+  "  intent: Shows each way that an order can change",
+  "  subject: urn:acme:shop:definition:order",
+  "  state-property: status",
+  "  initial:",
+  "    - open",
+  "  final:",
+  "    - paid",
+  ...TRANSITIONS.split("\n").map((line) => `  ${line}`),
+);
+
 const FORMS: [string, Form][] = [
-  ["", { form: "a map of the five sections contract, uses, definitions, rules and operations", example: lines("contract:", "  namespace: acme", "  domain: shop", "  version: 1.0.0", "  description: The orders of a shop", "  intent: Prices each order in the same way", "uses: none", "definitions: none", "rules: none", "operations: none") }],
+  ["", { form: "a map of the sections contract, uses, definitions, rules and operations, and lifecycles when the contract has one", example: lines("contract:", "  namespace: acme", "  domain: shop", "  version: 1.0.0", "  description: The orders of a shop", "  intent: Prices each order in the same way", "uses: none", "definitions: none", "rules: none", "operations: none") }],
   ["contract", { form: "a map of the five fields of the header", example: lines("contract:", "  namespace: acme", "  domain: shop", "  version: 1.0.0", "  description: The orders of a shop", "  intent: Prices each order in the same way") }],
   ["uses", { form: "none, or a map from the URN of each contract to its version", example: lines("uses:", "  urn:urn-smith:core: 0.1.0") }],
   ["definitions", { form: "none, or a map from the name of each definition to its fields", example: lines("definitions:", ...DEFINITION.split("\n").map((line) => `  ${line}`)) }],
@@ -41,6 +55,15 @@ const FORMS: [string, Form][] = [
   ["operations * outputs", { form: "a list of outputs, each with a dash and its name", example: OUTPUTS }],
   ["operations * outputs *", { form: "one output: its name, with a map of value, rules and when", example: OUTPUTS }],
   ["operations * outputs * *", { form: "a map of value, rules and when", example: OUTPUTS }],
+  ["lifecycles", { form: "none, or a map from the name of each lifecycle to its fields", example: lines("lifecycles:", ...LIFECYCLE.split("\n").map((line) => `  ${line}`)) }],
+  ["lifecycles *", { form: "a map of the fields of a lifecycle", example: LIFECYCLE }],
+  ["lifecycles * initial", { form: "a list of states, each with a dash", example: lines("initial:", "  - open") }],
+  ["lifecycles * final", { form: "none, or a list of states, each with a dash", example: lines("final:", "  - paid") }],
+  ["lifecycles * transitions", { form: "a list of transitions, each with a dash and the URN of its operation", example: TRANSITIONS }],
+  ["lifecycles * transitions *", { form: "one transition: the URN of an operation, with a map of from and to", example: TRANSITIONS }],
+  ["lifecycles * transitions * *", { form: "a map of from and to", example: TRANSITIONS }],
+  ["lifecycles * transitions * * from", { form: "a list of states, each with a dash", example: lines("from:", "  - open") }],
+  ["lifecycles * transitions * * to", { form: "a list of states, each with a dash", example: lines("to:", "  - paid") }],
   ["* * type-parameters", { form: "none, or a map from the name of each type parameter to any or to a list of kinds", example: lines("type-parameters:", "  t: any") }],
   ["* * type-parameters *", { form: "any, or a list of kinds", example: lines("type-parameters:", "  t: any") }],
   ["** rules", { form: "none, or a list of rule uses, each with a dash", example: RULES }],
@@ -87,6 +110,13 @@ export const FIELD_EXAMPLES = new Map([
   ["keys", "keys: string"],
   ["values", "values: decimal"],
   ["variants", lines("variants:", "  card: urn:acme:shop:definition:card-payment", "  cash: urn:acme:shop:definition:cash-payment")],
+  ["subject", "subject: urn:acme:shop:definition:order"],
+  ["state-property", "state-property: status"],
+  ["initial", lines("initial:", "  - open")],
+  ["final", lines("final:", "  - paid")],
+  ["transitions", TRANSITIONS],
+  ["from", lines("from:", "  - open")],
+  ["to", lines("to:", "  - paid")],
 ]);
 
 export const LIST_OF = lines("lines:", "  urn:urn-smith:core:definition:list-of:", "    t: string");

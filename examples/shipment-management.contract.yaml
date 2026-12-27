@@ -263,3 +263,40 @@ operations:
           rules: none
           when: always
     rules: none
+lifecycles:
+  shipment:
+    description: The states of a shipment, from manifested to delivered
+    intent: Shows in one place each step of a shipment, with the way back from an exception
+    subject: urn:acme:shipment-management:definition:shipment
+    state-property: shipping-status
+    initial:
+      - manifested
+    final:
+      - delivered
+    transitions:
+      - urn:acme:shipment-management:operation:dispatch-shipment:
+          from:
+            - manifested
+          to:
+            - in-transit
+      - urn:acme:shipment-management:operation:start-local-delivery:
+          from:
+            - in-transit
+          to:
+            - out-for-delivery
+      - urn:acme:shipment-management:operation:confirm-delivery:
+          from:
+            - out-for-delivery
+          to:
+            - delivered
+      - urn:acme:shipment-management:operation:report-exception:
+          from:
+            - in-transit
+            - out-for-delivery
+          to:
+            - exception
+      - urn:acme:shipment-management:operation:resolve-exception:
+          from:
+            - exception
+          to:
+            - in-transit

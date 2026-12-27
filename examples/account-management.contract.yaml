@@ -279,3 +279,42 @@ operations:
           rules: none
           when: always
     rules: none
+lifecycles:
+  account:
+    description: The states of an account, from sign-up to closing
+    intent: Shows in one place each way that an account can change, and that a closed account never opens again
+    subject: urn:acme:account-management:definition:account
+    state-property: account-status
+    initial:
+      - pending-verification
+    final:
+      - deactivated
+    transitions:
+      - urn:acme:account-management:operation:verify-email:
+          from:
+            - pending-verification
+          to:
+            - active
+      - urn:acme:account-management:operation:record-failed-login:
+          from:
+            - active
+          to:
+            - active
+            - suspended
+      - urn:acme:account-management:operation:suspend-account:
+          from:
+            - active
+          to:
+            - suspended
+      - urn:acme:account-management:operation:restore-account:
+          from:
+            - suspended
+          to:
+            - active
+      - urn:acme:account-management:operation:deactivate-account:
+          from:
+            - pending-verification
+            - active
+            - suspended
+          to:
+            - deactivated

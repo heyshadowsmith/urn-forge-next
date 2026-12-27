@@ -24,6 +24,8 @@ A model has the same sections as its contract.
 - `definitions` maps the name of each definition to its model.
 - `rules` maps the name of each rule to its model.
 - `operations` maps the name of each operation to its model.
+- `lifecycles` maps the name of each lifecycle to its model.
+  The model has this section only when the contract has a lifecycle.
 
 ## Types
 
@@ -94,3 +96,15 @@ It also holds these fields:
   An output with no value has no `value`.
 
 The `when` of an output is `always`, `otherwise`, or an object with the URN of its condition, such as `{"operation": "urn:acme:billing:operation:is-overpaid"}`.
+
+## Lifecycles
+
+`lifecycles` maps the name of each [lifecycle](domain-contracts.md#lifecycles) to its model.
+The model of a lifecycle holds its `urn`, its `description` and its `intent`.
+It also holds these fields:
+
+- `subject` is the URN of the definition whose values have the states.
+- `stateProperty` is the property that holds the state.
+- `states` lists each choice of that property.
+- `initial` and `final` list states, and `final` is `[]` when the contract writes `none`.
+- `transitions` lists the transitions in order, each with the URN of its `operation` and its `from` and `to` states.
