@@ -10,11 +10,13 @@ import { CLI, toolBuildErrors, toolFolders, toolTypeErrors } from "./check.ts";
 const MATH = fileURLToPath(new URL("../../products/urn-smith/fixtures/test-contract-set/math.contract.yaml", import.meta.url));
 const scratch = (): string => mkdtempSync(join(tmpdir(), "tool-build-"));
 const buildInto = (tool: string): void => {
-  const built = spawnSync(process.execPath, [CLI, "build", "--strict", "--out", tool, tool], { encoding: "utf8" });
-  assert.equal(built.status, 0, built.stdout);
+  for (const kind of ["implementation-stub", "code"]) {
+    const built = spawnSync(process.execPath, [CLI, "generate", kind, "--out", tool, tool], { encoding: "utf8" });
+    assert.equal(built.status, 0, built.stdout);
+  }
 };
 
-test("a tool built by the public build command passes, and the check names each file that differs or is missing", () => {
+test("a tool built by the public commands passes, and the check names each file that differs or is missing", () => {
   const tool = scratch();
   try {
     cpSync(MATH, join(tool, "math.contract.yaml"));
@@ -24,20 +26,20 @@ test("a tool built by the public build command passes, and the check names each 
     assert.deepEqual(toolBuildErrors([tool]), []);
     writeFileSync(join(tool, "math.generated.ts"), "export {};\n");
     rmSync(join(tool, "runtime.ts"));
-    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.generated.ts")} differs from what the build writes`, `${join(tool, "runtime.ts")} is missing`]);
+    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.generated.ts")} differs from what URN Smith writes`, `${join(tool, "runtime.ts")} is missing`]);
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }
 });
 
-test("the check names a generated file the build no longer writes, and a hand file that is missing", () => {
+test("the check names a generated file URN Smith no longer writes, and a hand file that is missing", () => {
   const tool = scratch();
   try {
     cpSync(MATH, join(tool, "math.contract.yaml"));
     buildInto(tool);
     writeFileSync(join(tool, "old.generated.ts"), "export {};\n");
     rmSync(join(tool, "math.implementation.ts"));
-    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.implementation.ts")} is missing`, `${join(tool, "old.generated.ts")} is not written by the build`]);
+    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.implementation.ts")} is missing`, `${join(tool, "old.generated.ts")} is not written by URN Smith`]);
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }
@@ -54,7 +56,7 @@ test("the check leaves the tool folder as it was", () => {
   }
 });
 
-test("the check type-checks the hand file of the tool with the files that the build writes", () => {
+test("the check type-checks the hand file of the tool with the files that URN Smith writes", () => {
   const tool = scratch();
   try {
     cpSync(MATH, join(tool, "math.contract.yaml"));
@@ -67,22 +69,22 @@ test("the check type-checks the hand file of the tool with the files that the bu
   }
 });
 
-test("the check prints what the build command wrote to stderr when it fails with nothing on stdout", () => {
+test("the check prints what URN Smith wrote to stderr when it fails with nothing on stdout", () => {
   const tool = scratch();
   try {
     const crash = join(tool, "crash.ts");
     writeFileSync(crash, 'process.stderr.write("it broke\\n");\nprocess.exit(2);\n');
-    assert.deepEqual(toolBuildErrors([tool], crash), [`${tool}: the build command failed: it broke`]);
+    assert.deepEqual(toolBuildErrors([tool], crash), [`${tool}: URN Smith failed: it broke`]);
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }
 });
 
-test("the check names each type error in what the build command writes", () => {
+test("the check names each type error in what URN Smith writes", () => {
   const tool = scratch();
   try {
     const fake = join(tool, "fake.ts");
-    writeFileSync(fake, 'import { writeFileSync } from "node:fs";\nconst out = process.argv[process.argv.indexOf("--out") + 1];\nwriteFileSync(`${out}/bad.generated.ts`, "export const n: number = \\"text\\";\\n");\nprocess.stdout.write(`wrote ${out}/bad.generated.ts\\n`);\n');
+    writeFileSync(fake, 'import { writeFileSync } from "node:fs";\nif (process.argv.includes("check")) process.exit(0);\nconst out = process.argv[process.argv.indexOf("--out") + 1];\nwriteFileSync(`${out}/bad.generated.ts`, "export const n: number = \\"text\\";\\n");\nprocess.stdout.write(`wrote ${out}/bad.generated.ts\\n`);\n');
     writeFileSync(join(tool, "bad.generated.ts"), 'export const n: number = "text";\n');
     const errors = toolBuildErrors([tool], fake);
     assert.equal(errors.length, 1, errors.join("\n"));
@@ -92,7 +94,7 @@ test("the check names each type error in what the build command writes", () => {
   }
 });
 
-test("the check prints each problem of a tool contract the way the build command does", () => {
+test("the check prints each problem of a tool contract the way check contract does", () => {
   const tool = scratch();
   try {
     writeFileSync(join(tool, "billing.contract.yaml"), ["contract:", "  namespace: acme", "  domain: billing", "  version: 1.0.0", "  description: A domain of the test", "  intent: Gives the test a contract", "uses:", "  urn:acme:catalog: 1.0.0", "definitions: none", "rules: none", "operations: none", ""].join("\n"));

@@ -1593,7 +1593,7 @@ Feature: problems-of-set
       - file: core.contract.yaml
         path: /contract/domain
         rule: urn:urn-smith:contract-checking:rule:free-domain-name
-        message: Must not be the name of a file that build ships, such as core
+        message: Must not be the name of a file that URN Smith ships, such as core
         fix: Write acme-core in place of core, and rename the file to acme-core.contract.yaml
         severity: error
         line: 3
@@ -1627,7 +1627,7 @@ Feature: problems-of-set
       - file: case-folding.contract.yaml
         path: /contract/domain
         rule: urn:urn-smith:contract-checking:rule:free-domain-name
-        message: Must not be the name of a file that build ships, such as case-folding
+        message: Must not be the name of a file that URN Smith ships, such as case-folding
         fix: Write acme-case-folding in place of case-folding, and rename the file to acme-case-folding.contract.yaml
         severity: error
         line: 3

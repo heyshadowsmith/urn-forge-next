@@ -73,129 +73,191 @@ export type UncheckedPaths = string[] & Partial<v.Brand<"urn:urn-smith:command-l
 export const PathsSchema: v.GenericSchema<unknown, Paths> = rt.define<Paths>("urn:urn-smith:command-line:definition:paths", rt.list(rt.string()), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }));
 
 /**
- * A build command, written as build [--strict] --out <contract folder> <file or folder>...
+ * A command that can also fail for a warning, written as its name, then [--strict] <file or folder>...
  *
- * @intent Writes the files of each contract into the contract folder
- * @see urn:urn-smith:command-line:definition:build-command
+ * @intent Types the commands that can print a warning
+ * @see urn:urn-smith:command-line:definition:strict-command
  */
-export type BuildCommandFields = {
-  strict: boolean;
-  out: string;
-  paths: Paths;
-};
-
-/**
- * A build command, written as build [--strict] --out <contract folder> <file or folder>...
- *
- * @intent Writes the files of each contract into the contract folder
- * @see urn:urn-smith:command-line:definition:build-command
- */
-export type BuildCommand = BuildCommandFields & v.Brand<"urn:urn-smith:command-line:definition:build-command">;
-
-/** A build command, written as build [--strict] --out <contract folder> <file or folder>..., before URN Smith checks it */
-export type UncheckedBuildCommand = {
-  strict: boolean;
-  out: string;
-  paths: UncheckedPaths;
-};
-
-/**
- * A build command, written as build [--strict] --out <contract folder> <file or folder>...
- *
- * @intent Writes the files of each contract into the contract folder
- * @see urn:urn-smith:command-line:definition:build-command
- */
-export const BuildCommandSchema: v.GenericSchema<unknown, BuildCommand> = rt.define<BuildCommand>("urn:urn-smith:command-line:definition:build-command", rt.object({ strict: rt.boolean(), out: rt.string(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["strict", "out", "paths"] }));
-
-/**
- * A check command, written as check [--strict] <file or folder>...
- *
- * @intent Finds each problem that needs no run
- * @see urn:urn-smith:command-line:definition:check-command
- */
-export type CheckCommandFields = {
+export type StrictCommandFields = {
   strict: boolean;
   paths: Paths;
 };
 
 /**
- * A check command, written as check [--strict] <file or folder>...
+ * A command that can also fail for a warning, written as its name, then [--strict] <file or folder>...
  *
- * @intent Finds each problem that needs no run
- * @see urn:urn-smith:command-line:definition:check-command
+ * @intent Types the commands that can print a warning
+ * @see urn:urn-smith:command-line:definition:strict-command
  */
-export type CheckCommand = CheckCommandFields & v.Brand<"urn:urn-smith:command-line:definition:check-command">;
+export type StrictCommand = StrictCommandFields & v.Brand<"urn:urn-smith:command-line:definition:strict-command">;
 
-/** A check command, written as check [--strict] <file or folder>..., before URN Smith checks it */
-export type UncheckedCheckCommand = {
+/** A command that can also fail for a warning, written as its name, then [--strict] <file or folder>..., before URN Smith checks it */
+export type UncheckedStrictCommand = {
   strict: boolean;
   paths: UncheckedPaths;
 };
 
 /**
- * A check command, written as check [--strict] <file or folder>...
+ * A command that can also fail for a warning, written as its name, then [--strict] <file or folder>...
  *
- * @intent Finds each problem that needs no run
- * @see urn:urn-smith:command-line:definition:check-command
+ * @intent Types the commands that can print a warning
+ * @see urn:urn-smith:command-line:definition:strict-command
  */
-export const CheckCommandSchema: v.GenericSchema<unknown, CheckCommand> = rt.define<CheckCommand>("urn:urn-smith:command-line:definition:check-command", rt.object({ strict: rt.boolean(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["strict", "paths"] }));
+export const StrictCommandSchema: v.GenericSchema<unknown, StrictCommand> = rt.define<StrictCommand>("urn:urn-smith:command-line:definition:strict-command", rt.object({ strict: rt.boolean(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["strict", "paths"] }));
 
 /**
- * A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ * A command that writes files, written as its name, then --out <contract folder> <file or folder>...
  *
- * @intent Finds what check finds, and grades each implementation
- * @see urn:urn-smith:command-line:definition:test-command
+ * @intent Types the commands that write the files of a contract into a folder
+ * @see urn:urn-smith:command-line:definition:out-command
  */
-export type TestCommandFields = {
+export type OutCommandFields = {
+  out: string;
+  paths: Paths;
+};
+
+/**
+ * A command that writes files, written as its name, then --out <contract folder> <file or folder>...
+ *
+ * @intent Types the commands that write the files of a contract into a folder
+ * @see urn:urn-smith:command-line:definition:out-command
+ */
+export type OutCommand = OutCommandFields & v.Brand<"urn:urn-smith:command-line:definition:out-command">;
+
+/** A command that writes files, written as its name, then --out <contract folder> <file or folder>..., before URN Smith checks it */
+export type UncheckedOutCommand = {
+  out: string;
+  paths: UncheckedPaths;
+};
+
+/**
+ * A command that writes files, written as its name, then --out <contract folder> <file or folder>...
+ *
+ * @intent Types the commands that write the files of a contract into a folder
+ * @see urn:urn-smith:command-line:definition:out-command
+ */
+export const OutCommandSchema: v.GenericSchema<unknown, OutCommand> = rt.define<OutCommand>("urn:urn-smith:command-line:definition:out-command", rt.object({ out: rt.string(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["out", "paths"] }));
+
+/**
+ * A command with no option, written as its name, then <file or folder>...
+ *
+ * @intent Types the commands that need only the contracts
+ * @see urn:urn-smith:command-line:definition:paths-command
+ */
+export type PathsCommandFields = {
+  paths: Paths;
+};
+
+/**
+ * A command with no option, written as its name, then <file or folder>...
+ *
+ * @intent Types the commands that need only the contracts
+ * @see urn:urn-smith:command-line:definition:paths-command
+ */
+export type PathsCommand = PathsCommandFields & v.Brand<"urn:urn-smith:command-line:definition:paths-command">;
+
+/** A command with no option, written as its name, then <file or folder>..., before URN Smith checks it */
+export type UncheckedPathsCommand = {
+  paths: UncheckedPaths;
+};
+
+/**
+ * A command with no option, written as its name, then <file or folder>...
+ *
+ * @intent Types the commands that need only the contracts
+ * @see urn:urn-smith:command-line:definition:paths-command
+ */
+export const PathsCommandSchema: v.GenericSchema<unknown, PathsCommand> = rt.define<PathsCommand>("urn:urn-smith:command-line:definition:paths-command", rt.object({ paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["paths"] }));
+
+/**
+ * A command that looks at what changed, written as its name, then [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ *
+ * @intent Types the command that changes only the code that is new since a Git ref
+ * @see urn:urn-smith:command-line:definition:base-command
+ */
+export type BaseCommandFields = {
+  base: string;
+  paths: Paths;
+};
+
+/**
+ * A command that looks at what changed, written as its name, then [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ *
+ * @intent Types the command that changes only the code that is new since a Git ref
+ * @see urn:urn-smith:command-line:definition:base-command
+ */
+export type BaseCommand = BaseCommandFields & v.Brand<"urn:urn-smith:command-line:definition:base-command">;
+
+/** A command that looks at what changed, written as its name, then [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD, before URN Smith checks it */
+export type UncheckedBaseCommand = {
+  base: string;
+  paths: UncheckedPaths;
+};
+
+/**
+ * A command that looks at what changed, written as its name, then [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ *
+ * @intent Types the command that changes only the code that is new since a Git ref
+ * @see urn:urn-smith:command-line:definition:base-command
+ */
+export const BaseCommandSchema: v.GenericSchema<unknown, BaseCommand> = rt.define<BaseCommand>("urn:urn-smith:command-line:definition:base-command", rt.object({ base: rt.string(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["base", "paths"] }));
+
+/**
+ * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ *
+ * @intent Types the command that runs each check, each test and the challenge in their order
+ * @see urn:urn-smith:command-line:definition:verify-command
+ */
+export type VerifyCommandFields = {
   strict: boolean;
   base: string;
   paths: Paths;
 };
 
 /**
- * A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
  *
- * @intent Finds what check finds, and grades each implementation
- * @see urn:urn-smith:command-line:definition:test-command
+ * @intent Types the command that runs each check, each test and the challenge in their order
+ * @see urn:urn-smith:command-line:definition:verify-command
  */
-export type TestCommand = TestCommandFields & v.Brand<"urn:urn-smith:command-line:definition:test-command">;
+export type VerifyCommand = VerifyCommandFields & v.Brand<"urn:urn-smith:command-line:definition:verify-command">;
 
-/** A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD, before URN Smith checks it */
-export type UncheckedTestCommand = {
+/** The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD, before URN Smith checks it */
+export type UncheckedVerifyCommand = {
   strict: boolean;
   base: string;
   paths: UncheckedPaths;
 };
 
 /**
- * A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
  *
- * @intent Finds what check finds, and grades each implementation
- * @see urn:urn-smith:command-line:definition:test-command
+ * @intent Types the command that runs each check, each test and the challenge in their order
+ * @see urn:urn-smith:command-line:definition:verify-command
  */
-export const TestCommandSchema: v.GenericSchema<unknown, TestCommand> = rt.define<TestCommand>("urn:urn-smith:command-line:definition:test-command", rt.object({ strict: rt.boolean(), base: rt.string(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["strict", "base", "paths"] }));
+export const VerifyCommandSchema: v.GenericSchema<unknown, VerifyCommand> = rt.define<VerifyCommand>("urn:urn-smith:command-line:definition:verify-command", rt.object({ strict: rt.boolean(), base: rt.string(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["strict", "base", "paths"] }));
 
 /**
- * One of the three commands, with its options and its paths
- *
- * @intent Tells the program what to do
- * @see urn:urn-smith:command-line:definition:command
- */
-export type Command = (({ kind: "build" } & BuildCommand) | ({ kind: "check" } & CheckCommand) | ({ kind: "test" } & TestCommand)) & v.Brand<"urn:urn-smith:command-line:definition:command">;
-
-/** One of the three commands, with its options and its paths, before URN Smith checks it */
-export type UncheckedCommand = (({ kind: "build" } & UncheckedBuildCommand) | ({ kind: "check" } & UncheckedCheckCommand) | ({ kind: "test" } & UncheckedTestCommand));
-
-/**
- * One of the three commands, with its options and its paths
+ * One of the twelve commands that each do one job, or verify, with its options and its paths
  *
  * @intent Tells the program what to do
  * @see urn:urn-smith:command-line:definition:command
  */
-export const CommandSchema: v.GenericSchema<unknown, Command> = rt.define<Command>("urn:urn-smith:command-line:definition:command", rt.unionByTag("kind", { build: BuildCommandSchema, check: CheckCommandSchema, test: TestCommandSchema }));
+export type Command = (({ kind: "check-contract" } & StrictCommand) | ({ kind: "generate-code" } & OutCommand) | ({ kind: "generate-implementation-stub" } & OutCommand) | ({ kind: "generate-scenario-stubs" } & OutCommand) | ({ kind: "check-scenarios" } & PathsCommand) | ({ kind: "check-coverage" } & PathsCommand) | ({ kind: "check-types" } & PathsCommand) | ({ kind: "check-purity" } & PathsCommand) | ({ kind: "check-waivers" } & PathsCommand) | ({ kind: "test-scenarios" } & PathsCommand) | ({ kind: "test-inputs" } & StrictCommand) | ({ kind: "challenge-scenarios" } & BaseCommand) | ({ kind: "verify" } & VerifyCommand)) & v.Brand<"urn:urn-smith:command-line:definition:command">;
+
+/** One of the twelve commands that each do one job, or verify, with its options and its paths, before URN Smith checks it */
+export type UncheckedCommand = (({ kind: "check-contract" } & UncheckedStrictCommand) | ({ kind: "generate-code" } & UncheckedOutCommand) | ({ kind: "generate-implementation-stub" } & UncheckedOutCommand) | ({ kind: "generate-scenario-stubs" } & UncheckedOutCommand) | ({ kind: "check-scenarios" } & UncheckedPathsCommand) | ({ kind: "check-coverage" } & UncheckedPathsCommand) | ({ kind: "check-types" } & UncheckedPathsCommand) | ({ kind: "check-purity" } & UncheckedPathsCommand) | ({ kind: "check-waivers" } & UncheckedPathsCommand) | ({ kind: "test-scenarios" } & UncheckedPathsCommand) | ({ kind: "test-inputs" } & UncheckedStrictCommand) | ({ kind: "challenge-scenarios" } & UncheckedBaseCommand) | ({ kind: "verify" } & UncheckedVerifyCommand));
 
 /**
- * What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings
+ * One of the twelve commands that each do one job, or verify, with its options and its paths
+ *
+ * @intent Tells the program what to do
+ * @see urn:urn-smith:command-line:definition:command
+ */
+export const CommandSchema: v.GenericSchema<unknown, Command> = rt.define<Command>("urn:urn-smith:command-line:definition:command", rt.unionByTag("kind", { "check-contract": StrictCommandSchema, "generate-code": OutCommandSchema, "generate-implementation-stub": OutCommandSchema, "generate-scenario-stubs": OutCommandSchema, "check-scenarios": PathsCommandSchema, "check-coverage": PathsCommandSchema, "check-types": PathsCommandSchema, "check-purity": PathsCommandSchema, "check-waivers": PathsCommandSchema, "test-scenarios": PathsCommandSchema, "test-inputs": StrictCommandSchema, "challenge-scenarios": BaseCommandSchema, verify: VerifyCommandSchema }));
+
+/**
+ * What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them.
  *
  * @intent Gives the exit code all that it depends on
  * @see urn:urn-smith:command-line:definition:run-result
@@ -208,14 +270,14 @@ export type RunResultFields = {
 };
 
 /**
- * What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings
+ * What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them.
  *
  * @intent Gives the exit code all that it depends on
  * @see urn:urn-smith:command-line:definition:run-result
  */
 export type RunResult = RunResultFields & v.Brand<"urn:urn-smith:command-line:definition:run-result">;
 
-/** What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings, before URN Smith checks it */
+/** What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them., before URN Smith checks it */
 export type UncheckedRunResult = {
   understood: boolean;
   strict: boolean;
@@ -224,7 +286,7 @@ export type UncheckedRunResult = {
 };
 
 /**
- * What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings
+ * What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them.
  *
  * @intent Gives the exit code all that it depends on
  * @see urn:urn-smith:command-line:definition:run-result
@@ -316,7 +378,7 @@ export const PrintedLinesSchema: v.GenericSchema<unknown, PrintedLines> = rt.def
 
 export interface CommandLineImplementation {
   /**
-   * True when --help is the first word, or the word after build, check or test
+   * True when --help is the first word, or comes right after a command or the first word of one, such as check --help and check types --help
    *
    * @intent Lets a person or an agent ask how to use the commands
    * @see urn:urn-smith:command-line:operation:asks-for-help
@@ -330,7 +392,7 @@ export interface CommandLineImplementation {
    */
   isCommand(input: WordsInputFields): boolean;
   /**
-   * What the words ask for. help and wrong-usage give the usage text. The text goes to the standard output for help, and to the standard error for wrong usage
+   * What the words ask for. help and wrong-usage give the usage of each command that starts with the same words, or of all commands. The text goes to the standard output for help, and to the standard error for wrong usage
    *
    * @intent Reads each command line the same way
    * @see urn:urn-smith:command-line:operation:read-command
@@ -357,7 +419,7 @@ export interface CommandLineImplementation {
 }
 
 /**
- * True when --help is the first word, or the word after build, check or test
+ * True when --help is the first word, or comes right after a command or the first word of one, such as check --help and check types --help
  *
  * @intent Lets a person or an agent ask how to use the commands
  * @see urn:urn-smith:command-line:operation:asks-for-help
@@ -395,7 +457,7 @@ export function isCommand$(input: WordsInputFields): boolean {
 }
 
 /**
- * What the words ask for. help and wrong-usage give the usage text. The text goes to the standard output for help, and to the standard error for wrong usage
+ * What the words ask for. help and wrong-usage give the usage of each command that starts with the same words, or of all commands. The text goes to the standard output for help, and to the standard error for wrong usage
  *
  * @intent Reads each command line the same way
  * @see urn:urn-smith:command-line:operation:read-command
@@ -403,7 +465,7 @@ export function isCommand$(input: WordsInputFields): boolean {
 export type ReadCommandResult = { output: "help"; value: string } | { output: "command"; value: Command } | { output: "wrong-usage"; value: string };
 
 /**
- * What the words ask for. help and wrong-usage give the usage text. The text goes to the standard output for help, and to the standard error for wrong usage
+ * What the words ask for. help and wrong-usage give the usage of each command that starts with the same words, or of all commands. The text goes to the standard output for help, and to the standard error for wrong usage
  *
  * @intent Reads each command line the same way
  * @see urn:urn-smith:command-line:operation:read-command

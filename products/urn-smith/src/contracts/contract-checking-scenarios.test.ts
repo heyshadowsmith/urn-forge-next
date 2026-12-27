@@ -9,7 +9,7 @@ import { coreModel } from "../model/normalize.ts";
 import { checkingModel } from "../shell/own-contracts.ts";
 import { type ContractWithFeatures, featureProblemLines, factsOf } from "../scenarios/domains.ts";
 import { featuresIn } from "../shell/feature-files.ts";
-import { scenarioRunLines } from "../shell/run.ts";
+import { judgeDomains } from "../shell/commands.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
@@ -37,7 +37,7 @@ test("each feature file of the checker reads with no problems", () => {
 });
 
 test("the checker passes its scenarios, the property run and the mutation gate", async () => {
-  assert.deepEqual(await scenarioRunLines([checkerDomain()], true, BRANCH_BASE), []);
+  assert.deepEqual((await judgeDomains([checkerDomain()], { base: BRANCH_BASE })).errors, []);
 });
 
 test("the check of each set rule has a scenario of a set that breaks the rule and one of a set that keeps it", () => {

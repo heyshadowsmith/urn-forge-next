@@ -1,6 +1,6 @@
 # 0107: Check the types of an implementation, and refuse forced ones
 
-Status: accepted
+Status: amended by 0109
 
 Date: 2026-12-27
 

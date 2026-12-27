@@ -59,7 +59,12 @@ export const toolTypeErrors = (root: string = TOOLS): string[] => typeErrors(typ
 
 const read = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, "utf8") : undefined);
 
-const run = (cli: string, out: string, folder: string) => spawnSync(process.execPath, [cli, "build", "--strict", "--out", out, folder], { encoding: "utf8" });
+const run = (cli: string, ...words: string[]) => spawnSync(process.execPath, [cli, ...words], { encoding: "utf8" });
+
+const generated = (cli: string, out: string, folder: string): ReturnType<typeof run> => {
+  const stub = run(cli, "generate", "implementation-stub", "--out", out, folder);
+  return stub.status === 0 ? run(cli, "generate", "code", "--out", out, folder) : stub;
+};
 
 const failure = (folder: string, built: ReturnType<typeof run>): string[] => [...buildFailure(v.parse(BuildOutputSchema, { folder, stdout: built.stdout, stderr: built.stderr }))];
 
@@ -68,10 +73,12 @@ export const toolBuildErrors = (folders: string[], cli: string = CLI): string[] 
     const fresh = scratch();
     const copy = scratch();
     try {
-      const built = run(cli, fresh, folder);
+      const checked = run(cli, "check", "contract", "--strict", folder);
+      if (checked.status !== 0) return failure(folder, checked);
+      const built = generated(cli, fresh, folder);
       if (built.status !== 0) return failure(folder, built);
       cpSync(folder, copy, { recursive: true });
-      const rebuilt = run(cli, copy, folder);
+      const rebuilt = generated(cli, copy, folder);
       if (rebuilt.status !== 0) return failure(folder, rebuilt);
       const names = readdirSync(fresh, { withFileTypes: true })
         .filter((entry) => entry.isFile())

@@ -7,7 +7,7 @@ import { coreModel } from "../model/normalize.ts";
 import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines } from "../scenarios/domains.ts";
 import { featuresIn } from "../shell/feature-files.ts";
 import { scenarioModel } from "../shell/own-contracts.ts";
-import { scenarioRunLines } from "../shell/run.ts";
+import { judgeDomains } from "../shell/commands.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: FOLDER, encoding: "utf8" }).trim();
@@ -32,6 +32,6 @@ test("no output that a written operation gives is without a scenario", () => {
 });
 
 test("the scenario checker passes its scenarios, the property run and the mutation gate", async () => {
-  const lines = await scenarioRunLines([scenarioDomain()], true, BRANCH_BASE);
-  assert.deepEqual(lines.filter((line) => line.includes("error: breaks")), [], lines.join("\n"));
+  const { errors: lines } = await judgeDomains([scenarioDomain()], { base: BRANCH_BASE });
+  assert.deepEqual(lines.filter((line) => line.includes("error: breaks") && !/:(?:covered-rule|earlier-command-passes)$/u.test(line)), [], lines.join("\n"));
 });

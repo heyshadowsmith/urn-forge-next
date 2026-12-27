@@ -14,6 +14,8 @@ const FOLDER_RULES = [
   "generated-files-present",
   "generated-files-current",
   "generated-files-load",
+  "scenarios-present",
+  "earlier-command-passes",
   "output-keeps-rules",
   "implementation-present",
   "implementation-returns",
@@ -44,7 +46,7 @@ test("the contract declares each problem of the scenario check as a rule, and no
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...TEXT_RULES, ...FOLDER_RULES].sort());
 });
 
-test("each rule that needs a run has no check and no places, because the test command enforces it", () => {
+test("each rule that needs a run has no check and no places, because the commands enforce it", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, unknown>> }).rules;
   const unchecked = Object.keys(rules).filter((name) => rules[name]?.["check"] === "none" && rules[name]["applies-to"] === "none");
   assert.deepEqual(unchecked.sort(), [...FOLDER_RULES].sort());
@@ -68,7 +70,7 @@ test("implementation-present asks for each operation that is not written yet, no
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
   assert.deepEqual([rules["implementation-present"]?.["failure-message"], rules["implementation-present"]?.["fix"]], [
     "Must have an implementation that writes each operation",
-    "Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation",
+    "Write each operation that is not written yet, or run urn-smith generate implementation-stub to write the stub of the implementation",
   ]);
 });
 
@@ -82,11 +84,11 @@ test("pure-implementation names the pure subset and tells what to use instead", 
   ]);
 });
 
-test("generated-files-present tells to build into the folder of the contract", () => {
+test("generated-files-present tells to generate the code into the folder of the contract", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
   assert.deepEqual([rules["generated-files-present"]?.["failure-message"], rules["generated-files-present"]?.["fix"]], [
-    "Must have the files that build writes beside the contract",
-    "Run urn-smith build with --out set to the folder of the contract",
+    "Must have the files that generate code writes beside the contract",
+    "Run urn-smith generate code with --out set to the folder of the contract",
   ]);
 });
 
@@ -96,4 +98,11 @@ test("plain-number asks for each number of a doc string as digits", () => {
     "Must write each number as digits, such as 1000",
     "Write the number as digits with an optional minus and fraction",
   ]);
+});
+
+test("no name, description or message of the rules and the commands names a programming language or an old command", () => {
+  for (const file of ["scenario-checking", "contract-checking", "command-line"]) {
+    const text = readFileSync(new URL(`${file}.contract.yaml`, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /TypeScript|JavaScript|urn-smith (?:build|check|test)\b(?! (?:contract|scenarios|coverage|types|purity|waivers|inputs))/u, file);
+  }
 });

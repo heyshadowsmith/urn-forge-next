@@ -1,10 +1,11 @@
 import type { ContractFile } from "../contract/check-set.ts";
 import { problemLines } from "../contract/problem-lines.ts";
+import { wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { conditionsOf, type DomainModel, type TypeModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
 import { coverageGaps, type Gap } from "./coverage.ts";
 import { type DomainFacts, nameOf, type OperationFact, type RuleFact } from "./facts.ts";
-import { type ReadFeature, readFeature } from "./read.ts";
+import { problem, type ReadFeature, readFeature } from "./read.ts";
 
 export interface FeatureFile {
   path: string;
@@ -74,3 +75,7 @@ export const featureProblemLines = (domains: ContractWithFeatures[]): string[] =
 export const gapLines = (gaps: readonly Gap[]): string[] => gaps.flatMap(({ place, ...gap }) => problemLines(place, gap));
 
 export const coverageLines = (domains: ContractWithFeatures[]): string[] => domains.flatMap((domain) => gapLines(coverageGaps(factsOf(domain), domain.features)));
+
+const WAIVER_EXAMPLE = ["- function: half", '  from: "0"', '  to: "1"', "  occurrence: 1", "  reason: The input is an even number, so its half is always whole."].join("\n");
+
+export const waiverProblemLines = (path: string, malformed: readonly number[]): string[] => malformed.flatMap((line) => problemLines(`${path}:${String(line)}`, { ...problem(0, wellFormedWaiverRule), example: WAIVER_EXAMPLE }));

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
+import { everyCommand, run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const DOUBLES = `${scenario("double", "0", "result", "0")}${scenario("double", "2", "result", "4")}`;
@@ -12,7 +12,7 @@ const withTally = (double: string, check: (folder: string) => void): void => wit
 
 test("an implementation that passes its scenarios and keeps its output rules for each generated input passes the property run", () => {
   withTally("(input) => input.n.add(input.n)", (folder) => {
-    const result = run("test", folder);
+    const result = everyCommand(folder);
     assert.equal(result.stdout, "");
     assert.equal(result.status, 0);
   });
@@ -20,7 +20,7 @@ test("an implementation that passes its scenarios and keeps its output rules for
 
 test("the property run finds an input past the edges of the input type, and gives the same input on each run", () => {
   withTally('(input) => (input.n.compare(Decimal.of("50")) > 0 ? Decimal.of("0.5") : input.n.add(input.n))', (folder) => {
-    const first = run("test", folder);
+    const first = run("test", "inputs", folder);
     assert.equal(first.status, 1);
     const lines = first.stdout.split("\n");
     assert.equal(lines[0], `${join(folder, "tally.contract.yaml")}#/operations/double error: breaks ${RULE}generated-inputs-pass`);
@@ -29,13 +29,13 @@ test("the property run finds an input past the edges of the input type, and give
     const input = parse((lines[3] ?? "").replace(/^ {2}input: /u, "")) as { n: number };
     assert.ok(input.n > 50 && input.n <= 99, lines[3]);
     assert.equal(lines.length, 5, first.stdout);
-    assert.equal(run("test", folder).stdout, first.stdout);
+    assert.equal(run("test", "inputs", folder).stdout, first.stdout);
   });
 });
 
 test("an implementation that throws for a generated input fails the property run", () => {
   withTally('(input) => { if (input.n.compare(Decimal.of("0")) === 0 || input.n.compare(Decimal.of("2")) === 0) return input.n.add(input.n); throw new Error("broken"); }', (folder) => {
-    const result = run("test", folder);
+    const result = run("test", "inputs", folder);
     assert.match(result.stdout, new RegExp(`#/operations/double error: breaks ${RULE}generated-inputs-pass\\n {2}.+\\n {2}fix: .+\\n {2}input: \\{ n: 1 \\}\\n$`, "u"), result.stdout);
   });
 });

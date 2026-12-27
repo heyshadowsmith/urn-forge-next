@@ -3,15 +3,15 @@
 A domain contract describes one domain in a file named `<domain>.contract.yaml`.
 
 For example, the `billing` domain lives in the file of that name.
-The `check` command checks a set of domain contracts, as [The check command](#the-check-command) describes.
-The `build` command writes the TypeScript of a set of domain contracts, as [Build the files](domain-typescript.md#build-the-files) describes.
+The `check contract` command checks a set of domain contracts, as [The check contract command](#the-check-contract-command) describes.
+The `generate code` command writes the TypeScript of a set of domain contracts, as [Generate the files](domain-typescript.md#generate-the-files) describes.
 
-## The check command
+## The check contract command
 
-The `check` command takes files and folders, and checks every `<domain>.contract.yaml` file in each folder and its subfolders as one set:
+The `check contract` command takes files and folders, and checks every `<domain>.contract.yaml` file in each folder and its subfolders as one set:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts check products/urn-smith/fixtures/test-contract-set
+node products/urn-smith/src/shell/cli.ts check contract products/urn-smith/fixtures/test-contract-set
 ```
 
 The first line of each problem gives the file, the line, the path and the severity.
@@ -62,15 +62,20 @@ nope.contract.yaml# error: breaks urn:urn-smith:contract-checking:rule:readable-
 A folder with no file named `<domain>.contract.yaml` breaks the rule `urn:urn-smith:contract-checking:rule:contract-in-folder`.
 When a folder also holds a contract in a YAML file with another name, such as `<domain>.yaml`, the command warns about that file.
 The warning is under `urn:urn-smith:contract-checking:rule:contract-file-name`, and its fix gives the correct name.
-The `test` and `build` commands read a folder in the same way.
+Each other command reads a folder in the same way.
 
-It exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
+When a contract has an error, each other command stops.
+It names the contract under the rule `urn:urn-smith:scenario-checking:rule:earlier-command-passes`, and its fix is to run `check contract`.
+
+The `check contract` command exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
 It exits with 2 and prints how to use it when it gets no path, or when an option is unknown or not in its place.
 Otherwise it exits with 0.
 
 A word that starts with `--` is never a file or a folder.
 To give a file with such a name, write `./` before it, such as `./--name`.
-Write `--help` alone or after a command to print how to use the commands, which exits with 0.
+Write `--help` alone to print how to use each command, or after a word such as `check` to print only those commands.
+Write it after a full command, such as `check contract`, to print only that command.
+Each form exits with 0.
 
 ### Colors
 
@@ -85,10 +90,11 @@ When the command prints to a pipe or a file, it prints plain text without color.
 It also prints plain text when the `NO_COLOR` environment variable holds a value that is not empty:
 
 ```sh
-NO_COLOR=1 node products/urn-smith/src/shell/cli.ts check examples
+NO_COLOR=1 node products/urn-smith/src/shell/cli.ts check contract examples
 ```
 
-The `check` command also reports the problems of the feature files of each contract and the [coverage](feature-files.md#coverage) problems, as [Feature files](feature-files.md) tells.
+The `check contract` command reads no feature file and no code.
+[The commands of a domain](feature-files.md#the-commands-of-a-domain) grade them.
 
 ## Sections
 
@@ -204,7 +210,7 @@ The check refuses these problems:
 - a second file with the URN of a contract, at `/contract` of that file, under `urn:urn-smith:contract-checking:rule:one-file-per-contract`.
 - a second contract with the domain of a different contract of the set, at `/contract/domain`, under `urn:urn-smith:contract-checking:rule:unique-domain`.
   Two such contracts write their files to the same names, also when their namespaces are different, so rename one of the domains.
-- a domain named like a file that `build` ships, `core`, `case-folding` or `time-zone-data`, at `/contract/domain`, under `urn:urn-smith:contract-checking:rule:free-domain-name`.
+- a domain named like a file that URN Smith ships, `core`, `case-folding` or `time-zone-data`, at `/contract/domain`, under `urn:urn-smith:contract-checking:rule:free-domain-name`.
 - an entry in `uses` that starts a chain of `uses` through other contracts to this contract, under `urn:urn-smith:contract-checking:rule:acyclic-uses`.
 
 The check reports each problem in `uses` at the entry, such as `/uses/urn:acme:catalog`.
@@ -324,7 +330,7 @@ The rules of this contract are of three sorts:
   [The implementation](domain-typescript.md#the-contract-checking-files) of its check runs the check of the whole set.
 - The read rules check each path that the command gets, before the command adds a file to the set.
   They are `readable-path` and `contract-in-folder`.
-  The check of `readable-path` gets the path and the error of the read, and holds when the error is empty, as [The check command](#the-check-command) shows.
+  The check of `readable-path` gets the path and the error of the read, and holds when the error is empty, as [The check contract command](#the-check-contract-command) shows.
 
 The URN of each rule starts with `urn:urn-smith:contract-checking:rule:`.
 Unlike the core contract, a set does not hold this contract.
@@ -347,7 +353,7 @@ The rules of this contract are of four sorts:
 - The waiver rule `well-formed-waiver` checks the text of the [waivers](feature-files.md#waivers) file.
 - A folder rule, such as `generated-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, needs the files of a domain folder or a run of the implementation.
   Each has `applies-to: none` and `check: none`, because no operation can run an implementation.
-  The [`check` and `test` commands](feature-files.md#the-check-and-test-commands) find these problems.
+  [The commands of a domain](feature-files.md#the-commands-of-a-domain) find these problems.
 
 Three more operations give what these checks read:
 
@@ -355,21 +361,22 @@ Three more operations give what these checks read:
 - `problems-of-features` gives each problem that the feature files have without a run, with its message and its fix.
 - `waivers-in-file` gives the waivers of a file, and the line of each entry with the wrong form.
 
-The `test` command reads the files and finds their problems with the same functions.
+The `check scenarios`, `check coverage` and `check waivers` commands read the files and find their problems with the same functions.
 The URN of each rule starts with `urn:urn-smith:scenario-checking:rule:`.
 Like the contract-checking contract, a set does not hold this contract.
 
 ## The command-line contract
 
-The `build`, `check` and `test` commands have their own domain contract, `urn:urn-smith:command-line`, at version 0.1.0.
+The commands have their own domain contract, `urn:urn-smith:command-line`, at version 0.1.0.
 It promises four things to each person, script and agent that runs the commands:
 
-- `read-command` tells which options and paths each command takes, and gives the usage text for help and for wrong usage.
+- `read-command` tells which words, options and paths each command takes, and gives the usage text for help and for wrong usage.
 - `is-command` and `asks-for-help` tell when a command line is a command, and when it asks for help.
 - `exit-code` tells which number a command ends with, and what `--strict` changes.
 - `problem-lines` tells how a printed problem looks.
 
 The contract does not tell how the commands work, as [decision 0105](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0105-promise-the-commands-in-a-contract.md) says.
+[Decision 0109](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0109-give-each-command-one-job.md) tells why each command has one job.
 A set does not hold this contract.
 
 ## Definitions
@@ -477,7 +484,7 @@ The name of a variant is a part of the saved data.
 Thus, after you give a variant a new name, the parse refuses the data that has the old name.
 
 The contract-checking contract has the same unions, although a person writes `none` or the name of a type with no tag.
-`check` reads the YAML of a contract into tagged values first, so `none` becomes an empty map or list, and `type: string` becomes `{ "kind": "named", "name": "string" }`.
+`check contract` reads the YAML of a contract into tagged values first, so `none` becomes an empty map or list, and `type: string` becomes `{ "kind": "named", "name": "string" }`.
 The path of each problem is still the place in the YAML that the author wrote.
 
 ## Rule uses
@@ -531,7 +538,7 @@ The check reads the rules of the definition and of each definition that it narro
 The check reports only what these rules prove.
 It does not run the rules of a contract, and does not compare a pattern with a length.
 So a definition that passes can still have no value.
-When the build finds no input for a [scenario stub](feature-files.md#scenario-stubs), the stub says so.
+When `generate scenario-stubs` finds no input for a [scenario stub](feature-files.md#scenario-stubs), the stub says so.
 
 The `required-properties` of an object name only properties that the object has.
 The check refuses another name under `urn:urn-smith:contract-checking:rule:known-property`.
@@ -611,7 +618,7 @@ Each rule has every one of these fields, and may also have `deprecated`:
 - `check` is the URN of the operation that checks the rule.
   Its only output is a boolean, or the check refuses the rule under `urn:urn-smith:contract-checking:rule:rule-check-gives-boolean`.
 - `failure-message` says what a broken rule means, and `fix` says what to change.
-- `severity` is `error`, which fails a build, or `warning`, which fails only a strict check.
+- `severity` is `error`, which stops each command, or `warning`, which fails only a strict check.
 
 Each `{name}` in `failure-message` and in `fix` names a parameter of the rule, such as `{bound}` for `at-least-bound`.
 The reserved names of each place that `applies-to` lists are not parameters, so a message cannot name `{value}`.
@@ -621,7 +628,7 @@ The core contract holds two rules, `value-fits-type` and `known-key`, that no op
 The parse of each type refuses a value that breaks one of them.
 Each has `applies-to: none` and `check: none`, so no contract can use it.
 A problem of shape names one of them, such as `urn:urn-smith:core:rule:value-fits-type`.
-[The scenario-checking contract](#the-scenario-checking-contract) holds rules of this form too, because the `test` command enforces them.
+[The scenario-checking contract](#the-scenario-checking-contract) holds rules of this form too, because the commands enforce them.
 In each other contract, the check refuses `none` in `applies-to` or `check` under `urn:urn-smith:contract-checking:rule:parse-rule-in-core`.
 
 ## Operations

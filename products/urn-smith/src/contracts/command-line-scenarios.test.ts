@@ -9,7 +9,7 @@ import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines 
 import { contractsIn } from "../shell/contract-files.ts";
 import { featuresIn } from "../shell/feature-files.ts";
 import { commandModel } from "../shell/own-contracts.ts";
-import { scenarioRunLines } from "../shell/run.ts";
+import { judgeDomains } from "../shell/commands.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const CONTRACT = join(FOLDER, "command-line.contract.yaml");
@@ -33,5 +33,5 @@ test("each operation of the command-line contract has a feature file with no pro
 });
 
 test("the commands pass the scenarios of their contract, the property run and the mutation gate", async () => {
-  assert.deepEqual(await scenarioRunLines([commandDomain()], true, BRANCH_BASE), []);
+  assert.deepEqual((await judgeDomains([commandDomain()], { base: BRANCH_BASE })).errors, []);
 });

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { coreModel } from "../model/normalize.ts";
 import { type ContractWithFeatures, coverageLines, factsOf } from "../scenarios/domains.ts";
 import { featuresIn } from "../shell/feature-files.ts";
-import { scenarioRunLines } from "../shell/run.ts";
+import { judgeDomains } from "../shell/commands.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
@@ -37,7 +37,7 @@ test("the core has a feature file for each of its operations", () => {
 });
 
 test("the core passes its scenarios, the property run and the mutation gate", async () => {
-  assert.deepEqual(await scenarioRunLines([coreDomain()], true, BRANCH_BASE), []);
+  assert.deepEqual((await judgeDomains([coreDomain()], { base: BRANCH_BASE })).errors, []);
 });
 
 test("the features of the core cover each of its operations", () => {

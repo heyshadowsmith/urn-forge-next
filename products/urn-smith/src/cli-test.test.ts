@@ -1,15 +1,13 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { checkScenarios, everyCommand, generateAll } from "./shell/tally.ts";
 
-const cli = fileURLToPath(new URL("shell/cli.ts", import.meta.url));
 const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const GENERATED = at("generated");
 const RULE = "urn:urn-smith:scenario-checking:rule";
-const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
 let out = "";
 let checked = { stdout: "", status: 0 as number | null };
@@ -19,10 +17,10 @@ before(() => {
   mkdirSync(GENERATED, { recursive: true });
   out = mkdtempSync(join(GENERATED, "scenarios-"));
   cpSync(at("fixtures/scenarios"), out, { recursive: true });
-  const built = run("build", "--out", out, out);
+  const built = generateAll(out, out);
   assert.equal(built.status, 0, built.stdout);
-  checked = run("check", out);
-  tested = run("test", out);
+  checked = checkScenarios(out);
+  tested = everyCommand(out);
 });
 
 after(() => {
@@ -54,7 +52,7 @@ test("an operation whose scenarios use each step but the failed run, and pass, g
   unreported(tested.stdout, "double");
 });
 
-test("check and test fail when the features have a problem", () => {
+test("the commands fail when the features have a problem", () => {
   assert.equal(checked.status, 1);
   assert.equal(tested.status, 1);
 });
@@ -121,9 +119,9 @@ test("an implementation that breaks a rule of its output for a generated input f
   assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error: breaks .+\\n {2}.+\\n {2}fix: Add a scenario for the input below, then fix the implementation\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
 });
 
-test("the property run skips each operation whose scenarios have a problem, and check never runs it", () => {
+test("the property run tries each operation, also one whose scenarios fail, and check scenarios never runs it", () => {
   const places = tested.stdout.split("\n").filter((line) => line.endsWith(`${RULE}:generated-inputs-pass`)).map((line) => line.split(" ")[0]);
-  assert.deepEqual(places, [contractAt("/operations/shrink")]);
+  assert.deepEqual(places, ["cube", "shrink"].map((name) => contractAt(`/operations/${name}`)));
   assert.doesNotMatch(checked.stdout, /generated-inputs-pass/u);
 });
 
@@ -133,11 +131,11 @@ test("a change to the implementation that no scenario catches is a surviving mut
   assert.doesNotMatch(checked.stdout, /killed-mutant/u);
 });
 
-test("each operation stops at its first failing gate", () => {
+test("an operation whose scenarios fail is left out of the changed code, but not out of the property run", () => {
   const lines = tested.stdout.split("\n");
   const placesOf = (rule: string): string[] => lines.filter((line) => line.endsWith(` ${RULE}:${rule}`)).map((line) => line.split(" ")[0] ?? "");
   assert.deepEqual([...new Set(placesOf("killed-mutant"))], [lineOf(join(out, "grading.implementation.ts"), "next:")]);
-  assert.deepEqual(placesOf("generated-inputs-pass"), [contractAt("/operations/shrink")]);
+  assert.deepEqual(placesOf("generated-inputs-pass"), ["cube", "shrink"].map((name) => contractAt(`/operations/${name}`)));
   assert.equal(placesOf("implementation-present").length, 1);
 });
 
@@ -207,15 +205,15 @@ export const implementation: NightsImplementation = {
 };
 `;
 
-test("a folder that build did not write into is reported as generated-files-present at each generated file, not as implementation-present", () => {
+test("a folder with no generated files is reported as generated-files-present at each generated file, not as implementation-present", () => {
   const bare = mkdtempSync(join(GENERATED, "unbuilt-"));
   try {
     cpSync(at("fixtures/scenarios"), bare, { recursive: true });
     rmSync(join(bare, "grading.implementation.ts"));
-    const result = run("test", bare);
+    const result = everyCommand(bare);
     assert.equal(result.status, 1);
     reports(result.stdout, join(bare, "grading.generated.ts"), "generated-files-present");
-    assert.match(result.stdout, new RegExp(`^ {2}fix: Run urn-smith build --out ${escaped(bare)} ${escaped(bare)}$`, "mu"));
+    assert.match(result.stdout, new RegExp(`^ {2}fix: Run urn-smith generate code --out ${escaped(bare)} ${escaped(bare)}$`, "mu"));
     assert.doesNotMatch(result.stdout, /implementation-present/u);
   } finally {
     rmSync(bare, { recursive: true, force: true });
@@ -227,16 +225,16 @@ test("a domain that calls a zone operation in a folder with no time zone data is
   const data = join(folder, "time-zone-data.generated.ts");
   try {
     writeFileSync(join(folder, "nights.contract.yaml"), NIGHTS);
-    assert.equal(run("build", "--out", folder, folder).status, 0);
+    assert.equal(generateAll(folder, folder).status, 0);
     assert.ok(statSync(data).size < 1000);
     mkdirSync(join(folder, "nights.features"), { recursive: true });
     writeFileSync(join(folder, "nights.features/midnight.feature"), MIDNIGHT);
     writeFileSync(join(folder, "nights.implementation.ts"), PRAGUE);
-    const before = run("test", folder);
-    assert.equal(before.stdout, `${data} error: breaks ${RULE}:generated-files-current\n  Must be the file that build writes from the contract now\n  fix: Run urn-smith build --out ${folder} ${folder}\n`);
-    assert.equal(run("build", "--out", folder, folder).stdout, `wrote ${data}\n`);
+    const before = everyCommand(folder);
+    assert.equal(before.stdout, `${data} error: breaks ${RULE}:generated-files-current\n  Must be the file that generate code writes from the contract now\n  fix: Run urn-smith generate code --out ${folder} ${folder}\n`);
+    assert.equal(generateAll(folder, folder).stdout, `wrote ${data}\n`);
     assert.ok(statSync(data).size > 50_000);
-    const after = run("test", folder);
+    const after = everyCommand(folder);
     assert.equal(after.status, 0, after.stdout);
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -247,14 +245,14 @@ test("the examples, copied and built into their own folder, pass test with no ou
   const copy = mkdtempSync(join(GENERATED, "onboarding-"));
   try {
     cpSync(at("../../examples"), copy, { recursive: true });
-    const before = run("test", copy);
+    const before = everyCommand(copy);
     assert.deepEqual(before.stdout.split("\n").filter((line) => line.includes(" error: ")).map((line) => line.split(" ")[3]), [
       `${RULE}:generated-files-present`,
       `${RULE}:generated-files-present`,
       `${RULE}:generated-files-present`,
     ]);
-    assert.equal(run("build", "--strict", "--out", copy, copy).status, 0);
-    const after = run("test", copy);
+    assert.equal(generateAll(copy, copy).status, 0);
+    const after = everyCommand(copy);
     assert.deepEqual([after.status, after.stdout], [0, ""]);
   } finally {
     rmSync(copy, { recursive: true, force: true });
@@ -267,7 +265,7 @@ test("a number in a doc string that is not a plain decimal is refused at its ste
     cpSync(out, copy, { recursive: true });
     const double = join(copy, "grading.features", "double.feature");
     writeFileSync(double, readFileSync(double, "utf8").replace("      4\n", "      4.0000000000000001e0\n"));
-    const result = run("test", copy);
+    const result = everyCommand(copy);
     assert.equal(result.status, 1);
     reports(result.stdout, lineOf(double, 'Then the output is "result":'), "plain-number");
     assert.match(result.stdout, /^ {2}fix: Write the number as digits with an optional minus and fraction$/mu);
@@ -281,7 +279,7 @@ test("an implementation that uses only the pure subset gives no pure-implementat
   assert.doesNotMatch(checked.stdout, /pure-implementation/u, checked.stdout);
 });
 
-test("an implementation that hides a value from one call for the next breaks same-output at each scenario of that operation", () => {
+test("an implementation that hides a value from one call for the next breaks same-output at that operation", () => {
   const kept = mkdtempSync(join(GENERATED, "kept-"));
   try {
     cpSync(at("fixtures/scenarios"), kept, { recursive: true });
@@ -296,13 +294,13 @@ test("an implementation that hides a value from one call for the next breaks sam
       "  },",
     ].join("\n");
     writeFileSync(core, text.replace(plain, hidden).replace("export const implementation", "const seen = new Map<string, number>();\nconst calls = (): Map<string, number> => seen;\n\nexport const implementation"));
-    const built = run("build", "--out", kept, kept);
+    const built = generateAll(kept, kept);
     assert.equal(built.status, 0, built.stdout);
-    const result = run("test", kept);
+    const result = everyCommand(kept);
     assert.doesNotMatch(result.stdout, /pure-implementation/u, result.stdout);
     const reported = result.stdout.split("\n").filter((line) => line.includes("same-output"));
     assert.ok(reported.length > 0, result.stdout);
-    for (const line of reported) assert.match(line, /double\.feature:\d+ error: breaks /u);
+    for (const line of reported) assert.match(line, /(?:double\.feature:\d+|#\/operations\/double) error: breaks /u);
   } finally {
     rmSync(kept, { recursive: true, force: true });
   }
@@ -314,9 +312,9 @@ test("an implementation that is not pure is refused by test at each line that br
     cpSync(at("fixtures/scenarios"), impure, { recursive: true });
     const core = join(impure, "grading.implementation.ts");
     appendFileSync(core, 'export const clock = (): number => Date.now();\nexport const pick = (value: Record<string, number>, key: string): number | undefined => value[key];\n');
-    const built = run("build", "--out", impure, impure);
+    const built = generateAll(impure, impure);
     assert.equal(built.status, 0, built.stdout);
-    const result = run("test", impure);
+    const result = everyCommand(impure);
     assert.equal(result.status, 1);
     const lines = readFileSync(core, "utf8").split("\n").length - 1;
     const clock = ["Must not read the clock, because the same input must always give the same output", "Add the time to the input of the operation in the contract, and read it from the input"];
@@ -326,7 +324,7 @@ test("an implementation that is not pure is refused by test at each line that br
       assert.ok(result.stdout.includes(told), `${told}\n${result.stdout}`);
     }
     assert.equal(result.stdout.split("\n").filter((line) => line.endsWith(`${RULE}:pure-implementation`)).length, 2);
-    assert.doesNotMatch(run("check", impure).stdout, /pure-implementation/u);
+    assert.doesNotMatch(checkScenarios(impure).stdout, /pure-implementation/u);
   } finally {
     rmSync(impure, { recursive: true, force: true });
   }

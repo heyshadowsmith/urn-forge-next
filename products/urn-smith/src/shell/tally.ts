@@ -9,6 +9,14 @@ export const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.u
 export const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.url));
 export const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
+const EVERY = fileURLToPath(new URL("every-command.ts", import.meta.url));
+const runGroup = (group: string, base: string, words: string[]) => spawnSync(process.execPath, [EVERY, group, base, ...words], { encoding: "utf8", timeout: 300_000 });
+
+export const generateAll = (out: string, ...paths: string[]) => runGroup("generate", "HEAD", ["--out", out, ...paths]);
+export const checkScenarios = (...paths: string[]) => runGroup("scenarios", "HEAD", paths);
+export const everyCommand = (...paths: string[]) => runGroup("every", "HEAD", paths);
+export const everyCommandSince = (base: string, ...paths: string[]) => runGroup("every", base, paths);
+
 export const IS_NEGATIVE = '  isNegative: (input) => input.n.toString().startsWith("-"),\n';
 
 export const tallyImplementation = (helpers: string, double: string, isNegative = IS_NEGATIVE): string => `import type { TallyImplementation } from "./tally.generated.ts";
@@ -66,7 +74,7 @@ export const withFilledTally = (implementation: string, doubleScenario: string, 
     writeFileSync(join(folder, "tally.implementation.ts"), implementation);
     mkdirSync(join(folder, "tally.features"));
     for (const [file, text] of Object.entries(features(doubleScenario))) writeFileSync(join(folder, "tally.features", file), text);
-    const built = run("build", "--out", folder, folder);
+    const built = generateAll(folder, folder);
     assert.equal(built.status, 0, built.stdout);
     check(folder);
   } finally {

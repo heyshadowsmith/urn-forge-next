@@ -1,6 +1,6 @@
 # URN Smith Message Fixtures
 
-This directory contains the contracts and the mistakes that the test of the messages of `check` uses.
+This directory contains the contracts and the mistakes that the test of the messages of `check contract` uses.
 
 ## Contents
 

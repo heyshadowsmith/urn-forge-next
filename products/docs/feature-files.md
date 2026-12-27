@@ -1,25 +1,35 @@
 # Feature files
 
-A feature file holds the scenarios of one operation, one rule or one area of definition checks, and `test` runs them against the implementation.
+A feature file holds the scenarios of one operation, one rule or one area of definition checks, and [the commands](#the-commands-of-a-domain) grade the implementation with them.
 
 ## The features folder
 
 The feature files of a domain are in a `<domain>.features/` folder beside its `<domain>.contract.yaml` file.
 Each file in that folder whose name ends with `.feature` is a feature file.
 The commands read the features folder of each contract only when the set of contracts has no error.
-A contract with no features folder has no feature files and no [coverage](#coverage) problems.
-Coverage applies only to a contract that has a features folder.
-The `build` command writes this folder with the [scenario stubs](#scenario-stubs).
+The `generate scenario-stubs` command writes this folder with the [scenario stubs](#scenario-stubs).
+
+A contract that needs scenarios must have a features folder with at least one feature file.
+Without it, `check scenarios`, `check coverage`, `test scenarios` and `challenge scenarios` report that the folder breaks `scenarios-present`.
+A contract with no operation and no rule with a check of its own needs no features folder.
 
 ## Scenario stubs
 
-When the `build` command succeeds, it writes a scenario stub into the out folder for each operation and for each rule.
+The `generate scenario-stubs` command writes a scenario stub into the out folder for each operation and for each rule:
+
+```sh
+node products/urn-smith/src/shell/cli.ts generate scenario-stubs --out my-examples my-examples
+```
+
+The out folder must hold the current [generated files](domain-typescript.md#generate-the-files) and an implementation file.
+When one of them is not there, is old or does not load, the command reports it and writes no scenario stub for that contract.
+
 The path of the scenario stub of an operation is `<name>.features/<operation>.feature`, where `<name>` is the name of the contract file before its `.contract` suffix.
-The build writes a scenario stub only when no file is at its path, so it never replaces a scenario stub that you edit.
+The command writes a scenario stub only when no file is at its path, so it never replaces a scenario stub that you edit.
 The scenario stub of a rule is at the path of its check, such as `total-check.feature`.
-The build writes it in place of a stub of the check, and skips it when a feature file in the folder already has a step that names the rule as the one that refuses.
-When two rules have the same check, the build writes the scenario stub of the first rule only.
-The build writes no scenario stub for a rule whose check is an operation of another contract.
+The command writes it in place of a stub of the check, and skips it when a feature file in the folder already has a step that names the rule as the one that refuses.
+When two rules have the same check, the command writes the scenario stub of the first rule only.
+The command writes no scenario stub for a rule whose check is an operation of another contract.
 When the out folder is the folder of the contract, the scenario stubs go into its [features folder](#the-features-folder).
 
 A scenario stub holds one scenario for each output of the operation.
@@ -28,15 +38,15 @@ Each scenario has a `When I run` step and a `Then the output is` step:
 - The When step holds a generated input as YAML.
   When the operation has two or more outputs, it holds an empty doc string, because only the implementation knows which input gives each output.
   Each decimal in it has its exact digits and no exponent.
-  In the input of an operation with type parameters, each parameter has the first kind that it allows and that the build can make, and `any` gives a decimal.
+  In the input of an operation with type parameters, each parameter has the first kind that it allows and that the command can make, and `any` gives a decimal.
 - The Then step of an output with a value holds an empty doc string.
-  The `check` command reports that the step breaks `filled-scenario` until you write the expected value.
+  The `check scenarios` command reports that the step breaks `filled-scenario` until you write the expected value.
 - The Then step of an output with no value has no doc string, so you have nothing to write there.
 
 The scenario stub of an operation that a [guard](domain-contracts.md#operations) names holds two scenarios, one that expects `true` and one that expects `false`.
 The Then step of each holds its answer, and the When step holds an empty doc string.
 
-When the build knows a valid input but not its output, the scenario stub gives that input in one line before its first scenario:
+When the command knows a valid input but not its output, the scenario stub gives that input in one line before its first scenario:
 
 ```text
 Example input: { shape: { kind: "circle", radius: 0 } }
@@ -45,12 +55,12 @@ Example input: { shape: { kind: "circle", radius: 0 } }
 To use the example, copy it into a When step and change it until the operation gives the output of that scenario.
 The commands ignore this line, as they ignore all free text.
 
-When the input must keep a rule whose check is not written yet, the build cannot find a valid input.
+When the input must keep a rule whose check is not written yet, the command cannot find a valid input.
 The When step then holds an empty doc string, and the scenario stub gives an example that can break that rule.
 A line for each such rule follows the example.
 
-When the build finds no input at all, the scenario stub says so before its first scenario.
-It names the rules that the first generated value breaks, or says that the build could make no value of the input type.
+When the command finds no input at all, the scenario stub says so before its first scenario.
+It names the rules that the first generated value breaks, or says that the command could make no value of the input type.
 
 The scenario stub of a rule holds one scenario, with a generated value or input that the rule refuses:
 
@@ -63,20 +73,16 @@ When the check of the rule is not written yet, the When step holds an empty doc 
 When a guard names the check of a rule, that check gets the scenario stub of a condition, and the rule gets no other.
 
 The When step also holds an empty doc string when no generated value or input breaks the rule.
-In these cases, a line before the scenario says that the build found no value that the rule refuses.
+In these cases, a line before the scenario says that the command found no value that the rule refuses.
 It holds one too when the scenario stub runs the check of the rule.
-The `build` command runs the implementation only for the rules that a value or an input must keep.
-The When step also holds an empty doc string in these two cases, and `build` prints a warning for each:
+The command runs the implementation only for the rules that a value or an input must keep.
 
-- The generated files or `runtime.ts` in the out folder do not load, for example when Node.js cannot find Valibot from that folder.
-  The warning says that the file breaks `generated-files-load`, and its last line starts with `  cause:` and gives the error.
-- The build cannot make the inputs of the operation within the [time budget](#the-time-budget).
-  The warning says that `<contract>#/operations/<name>` or `<contract>#/rules/<name>` breaks `inputs-in-time`.
-
-These warnings come after the build writes its files, so `build` exits with 0, also with `--strict`.
-A later build does not fill the empty doc string, because it never replaces a scenario stub.
-To get a generated input, correct the cause, delete the scenario stub and build again.
-In each of these cases, `check` reports that the When step breaks `filled-input` until you write an input.
+When the command cannot make the inputs of the operation within the [time budget](#the-time-budget), the When step also holds an empty doc string.
+Then the command warns that `<contract>#/operations/<name>` or `<contract>#/rules/<name>` breaks `inputs-in-time`.
+It still writes its files and exits with 0.
+A later run does not fill the empty doc string, because the command never replaces a scenario stub.
+To get a generated input, correct the cause, delete the scenario stub and run the command again.
+Until you write an input, `check scenarios` reports that the When step breaks `filled-input`.
 
 ## The parts of a feature file
 
@@ -128,7 +134,7 @@ Feature: double
 
 ## The problems of a feature file
 
-The commands report each of these problems at a line of the feature file:
+The `check scenarios` command reports each of these problems at a line of the feature file:
 
 - A line in a scenario breaks `known-step` when that line is not one of the eight steps.
 - A step breaks `known-step` when its URN does not name a part of the correct section for that step.
@@ -140,8 +146,8 @@ The commands report each of these problems at a line of the feature file:
 - Line 1 of a feature file without a scenario breaks `scenario-shape`, also when the file is empty.
 - The opening line of a doc string that has no closing `"""` line breaks `scenario-shape`.
 
-After one of these problems, the commands ignore the other lines of that scenario.
-After a doc string without a closing line, they ignore the other lines of the file.
+After one of these problems, the command ignores the other lines of that scenario.
+After a doc string without a closing line, it ignores the other lines of the file.
 Then the parse of the `feature` definition runs the scenario rules of the [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) on each of the other scenarios:
 
 - The When step breaks `scenario-shape` when that step has no doc string, or else the Then step breaks it.
@@ -150,18 +156,23 @@ Then the parse of the `feature` definition runs the scenario rules of the [scena
 - The Then step breaks `filled-scenario` when its doc string is empty.
 
 Each problem is an error, with the message and the fix of its rule in the scenario-checking contract.
+The command needs no generated file and no implementation to find these problems.
 
 ## The values of a scenario
 
-The commands check the values of each scenario.
-They check only the scenarios that pass the checks above, so a scenario with a problem does not stop the other scenarios of its file.
+The `check scenarios` command checks the values of each scenario.
+It checks only the scenarios that pass the checks above, so a scenario with a problem does not stop the other scenarios of its file.
 
-The commands read each doc string as YAML.
-They read a YAML number with only digits, an optional minus sign and an optional fraction as a decimal.
+The command never runs your code.
+In place of each function of the implementation, it uses an empty function that decides nothing.
+Thus, you can check the scenarios before you write the implementation.
+
+The command reads each doc string as YAML.
+It reads a YAML number with only digits, an optional minus sign and an optional fraction as a decimal.
 This decimal keeps each digit of the YAML text.
 The decimals `1.50` and `1.5` have the same value.
-They refuse the other YAML numbers, such as `1e3`, because a JavaScript number can lose their digits.
-They report that the step of the doc string breaks `plain-number`.
+It refuses the other YAML numbers, such as `1e3`, because a JavaScript number can lose their digits.
+It reports that the step of the doc string breaks `plain-number`.
 
 A doc string can use a YAML alias, such as `*line`, more than one time.
 But the step breaks `step-value-fits-type` when an alias is inside the value that it names, because that value has no end.
@@ -177,10 +188,10 @@ lamps.features/f.feature:4 error: breaks urn:urn-smith:scenario-checking:rule:st
   cause: /note: Must be a string
 ```
 
-The commands check a value of a generic type, such as a `list-of` decimal, with the types of its arguments.
+The command checks a value of a generic type, such as a `list-of` decimal, with the types of its arguments.
 Thus, `- "5"` is a correct expected value for a list of decimals, and `- hello` is not.
 
-For a scenario with a `When I run` step and a `Then the output is` step, they report these problems:
+For a scenario with a `When I run` step and a `Then the output is` step, it reports these problems:
 
 - The When step breaks `step-value-fits-type` when the input is not YAML or does not pass the input type of the operation.
 - The Then step breaks `step-value-fits-type` when the operation has no output of that name.
@@ -188,20 +199,46 @@ For a scenario with a `When I run` step and a `Then the output is` step, they re
 - The When step breaks `step-value-fits-type` when the `<name>OutputName` function of the operation refuses the input.
 
 The `<name>OutputName` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
-For the other operations, the commands skip the last check.
+For the other operations, the command skips the last check.
+It also skips the last check when a guard of the operation names a condition, because only the implementation can decide a condition.
 
 A value that breaks a rule with the severity `error` cannot be the input of the check of that rule.
 Thus, no scenario can show that this check gives `false`.
 Write a scenario with a `When I check` step and a `Then the value is refused by` step for that value.
 When a scenario gives such a value to the check, the fix line of the problem names these two steps, with the definition and the rule.
 
-When a value needs the check of a rule that is not written yet, the commands do not say that the value breaks the rule.
-The `check` command skips such a scenario, and `test` reports `implementation-present`, as [An implementation](#an-implementation) tells.
-A rule with the severity `warning` refuses no value, so the commands do not skip a scenario because of its check.
+For a scenario with a `When I check` step and a `Then the value is refused by` step, it checks the value against the definition.
+The scenario passes when the definition refuses the value and the named rule is one of the rules that refuse it.
+It reports these problems:
 
-When a guard of the operation names a condition, `check` skips the last check, because it never runs the implementation.
-Only `test` then runs the `<name>OutputName` function.
-When a rule of the operation refuses the input, `test` reports that the When step breaks `step-value-fits-type`, as above.
+- The When step breaks `step-value-fits-type` when the value is not YAML.
+- The Then step breaks `step-value-fits-type` when the definition accepts the value.
+- The Then step breaks `step-value-fits-type` when the definition refuses the value, but the named rule is not one of the rules that refuse it.
+
+For a scenario with a `When I run` step and a `Then the input is refused by` step, it checks the input against the input type of the operation.
+When the input type refuses the input, the scenario passes when the named rule is one of the rules that refuse it.
+When the input type accepts the input, only the `test scenarios` command continues, as [The run of a scenario](#the-run-of-a-scenario) tells.
+The `check scenarios` command reports these problems:
+
+- The When step breaks `step-value-fits-type` when the input is not YAML.
+- The Then step breaks `step-value-fits-type` when the input type refuses the input, but the named rule is not one of the rules that refuse it.
+
+For a scenario with a `When I run` step and a `Then the run fails` step, it checks the input against the input type of the operation.
+It reports that the When step breaks `step-value-fits-type` when the input is not YAML or does not pass the input type.
+Then `test scenarios` runs the scenario, as [A run that fails](#a-run-that-fails) tells.
+
+### Values that your code decides
+
+A rule can have a check that is an operation of the contract.
+Then a function of your implementation decides if a value keeps the rule.
+The `check scenarios` command skips each scenario that needs such a rule, and `test scenarios` checks its values with your function.
+A rule with the severity `warning` refuses no value, so `check scenarios` does not skip a scenario because of its check.
+
+When your function and the scenario do not agree, `test scenarios` reports that the step breaks `step-value-fits-type`.
+Its fix names the two ways to correct the problem, because your function or the scenario can be wrong.
+When the function throws, `test scenarios` and `test inputs` report the problem as `implementation-returns`, with the name of the function.
+
+When a guard of the operation names a condition, `test scenarios` runs the `<name>OutputName` function.
 It also reports these problems:
 
 - The `Scenario:` line breaks `passing-scenario` when the conditions pick a different output.
@@ -209,49 +246,64 @@ It also reports these problems:
   The problem has a fourth line with the cause.
 - The implementation file breaks `implementation-present` when a condition is not written yet.
 
-For a scenario with a `When I check` step and a `Then the value is refused by` step, they check the value against the definition.
-The scenario passes when the definition refuses the value and the named rule is one of the rules that refuse it.
-They report these problems:
+## What a command needs
 
-- The When step breaks `step-value-fits-type` when the value is not YAML.
-- The Then step breaks `step-value-fits-type` when the definition accepts the value.
-- The Then step breaks `step-value-fits-type` when the definition refuses the value, but the named rule is not one of the rules that refuse it.
+Each command stops when a file that it needs is not there, is old or does not load.
+Then it names the command that writes the file, and exits with 1.
+Each fix repeats the files and folders that you gave to the command.
 
-For a scenario with a `When I run` step and a `Then the input is refused by` step, they check the input against the input type of the operation.
-When the input type refuses the input, the scenario passes when the named rule is one of the rules that refuse it.
-When the input type accepts the input, only the `test` command continues, as [The run of a scenario](#the-run-of-a-scenario) tells.
-They report these problems:
+| Command | What it needs |
+| --- | --- |
+| `check contract` | nothing |
+| `generate code`, `generate implementation-stub` | a valid contract |
+| `generate scenario-stubs` | a valid contract, and current generated files and an implementation in the out folder |
+| `check scenarios` | a valid contract, a features folder and current generated files |
+| `check coverage` | a valid contract and a features folder |
+| `check types`, `check purity`, `test inputs` | a valid contract, current generated files and an implementation |
+| `check waivers` | a valid contract |
+| `test scenarios`, `challenge scenarios` | a valid contract, a features folder, current generated files and an implementation |
 
-- The When step breaks `step-value-fits-type` when the input is not YAML.
-- The Then step breaks `step-value-fits-type` when the input type refuses the input, but the named rule is not one of the rules that refuse it.
+A contract whose operations give no value needs no implementation.
+One contract with an error stops the full set.
+For each other problem of this section, a command judges each contract alone, so an old file of one contract does not stop the others.
 
-For a scenario with a `When I run` step and a `Then the run fails` step, they check the input against the input type of the operation.
-They report that the When step breaks `step-value-fits-type` when the input is not YAML or does not pass the input type.
-They do not call the `<name>OutputName` function for such a scenario.
-Then `test` runs the scenario, as [A run that fails](#a-run-that-fails) tells.
+### An earlier command
 
-To check a value, the commands load the `<Name>Schema` and `<name>OutputName` exports of the `<domain>.generated.ts` files and the `runtime.ts` file beside the contract.
-Thus, these checks work only when the files that `build` writes are beside the contract.
-When the generated file of the domain or `runtime.ts` is not there, `check` skips the checks, and `test` reports that this file breaks `generated-files-present`.
-When a file is there but is not the one that `build` writes now, the two commands report it, as [Old generated files](#old-generated-files) tells.
-When the files are there but do not load, the two commands report a problem, as [Files that do not load](#files-that-do-not-load) tells.
+When a contract does not pass a command that comes before, a command does not repeat the problems of that command.
+It names the command to run first, under the rule `earlier-command-passes`:
+
+```text
+shop/bill.contract.yaml error: breaks urn:urn-smith:scenario-checking:rule:earlier-command-passes
+  Must pass check scenarios before test scenarios can run each scenario
+  found: share.feature
+  fix: Run urn-smith check scenarios shop, and fix what it finds
+```
+
+The command still does the part that it can do.
+For example, `test scenarios` runs each scenario that passes `check scenarios`.
+Thus, you can write and test one scenario at a time.
+
+### Missing files
+
+When the folder of a contract does not have a file that `generate code` writes, the file breaks `generated-files-present`.
+When it does not have the implementation, the path of `<domain>.implementation.ts` breaks `implementation-present`.
 
 ## Old generated files
 
-After a change to a contract, the generated files are old until you run `build` again.
+After a change to a contract, the generated files are old until you run `generate code` again.
 An old file can make a correct scenario look wrong.
-Thus, `check` and `test` compare each generated file beside the contract with the text that `build` writes now.
-They compare the `<domain>.generated.ts` file of the contract and of each contract that it uses, and each file that `build` copies, such as `runtime.ts`.
-When a file is not the same, the commands report one problem for the domain:
+Thus, each command that needs the generated files compares them with the text that `generate code` writes now.
+It compares the `<domain>.generated.ts` file of the contract and of each contract that it uses, and each file that `generate code` copies, such as `runtime.ts`.
+When a file is not the same, the command reports one problem for the domain:
 
 ```text
 shop/bill.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:generated-files-current
-  Must be the file that build writes from the contract now
-  fix: Run urn-smith build --out shop shop
+  Must be the file that generate code writes from the contract now
+  fix: Run urn-smith generate code --out shop shop
 ```
 
 When more than one file is old, a `found:` line lists them.
-The commands then skip the value checks and the runs of that domain, but they still check the steps and the [coverage](#coverage).
+The command then judges nothing else in that domain, but `check scenarios` still checks the steps.
 
 The commands also report a generated file that someone changed, and the files of another version of URN Smith.
 So a formatter must leave these files alone.
@@ -259,65 +311,62 @@ A file with the line ends of Windows is not old.
 
 ## Files that do not load
 
-The `check` and `test` commands load the generated files and the implementation of each domain that has a features folder.
-They also load the files of each contract that the domain uses, directly or through other contracts.
+The commands that judge values load the generated files of the domain, and the files of each contract that the domain uses.
+The `test inputs`, `test scenarios` and `challenge scenarios` commands also load each implementation.
 When a file does not load, they report the first such file for each domain:
 
 - The path of `runtime.ts` or of a `<domain>.generated.ts` file breaks `generated-files-load` when that file does not load.
 - The `<domain>.implementation.ts` path breaks `implementation-returns` when the implementation is there but does not load.
-- The `<domain>.implementation.ts` path breaks `implementation-present` when the generated file imports the implementation and it is not there.
 
 Each of these problems is an error, with a last line that gives the cause:
 
 ```text
 billing.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:generated-files-load
   Must load, so that the scenarios can run
-  fix: Correct the cause below, then run urn-smith build again
+  fix: Correct the cause below, then run urn-smith generate code again
   cause: Cannot find package 'valibot' imported from billing.generated.ts
 ```
 
-The commands then skip the value checks and the runs of that domain, but they still check its [coverage](#coverage).
+The command then judges no value of that domain.
+The `check coverage` command loads no file, so it still gives its answer.
 
 ## Coverage
 
-After these checks, the commands examine each contract that has a features folder.
-They report each part of the contract that no filled scenario covers.
+The `check coverage` command reports each part of the contract that no filled scenario covers.
 A filled scenario has an input or a value, and an expected value when its Then step needs one.
 It has none of the [problems of a feature file](#the-problems-of-a-feature-file).
-The commands report these problems:
+The command reports these problems:
 
 - Each output that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`.
 - Each operation that a guard names breaks `covered-condition` at `<contract>#/operations/<name>`, unless one filled scenario expects `true` and another expects `false`.
-  The commands do not report `covered-output` for such an operation.
+  The command does not report `covered-output` for such an operation.
 - Each rule with a check breaks `covered-rule` at `<contract>#/rules/<name>`, unless a filled scenario expects that the rule refuses a value or an input, or that the check of the rule gives `false`.
 
 For each of these problems, the example gives a scenario to add, and the fix gives the file to add it to.
-The commands do not report these problems for an operation while its own feature file has another problem.
+The command does not report these problems for an operation while its own feature file has another problem.
+It names that file under [`earlier-command-passes`](#an-earlier-command).
 
-The commands do not report `covered-output` for the check of a rule, because `covered-rule` asks for its scenario.
+The command does not report `covered-output` for the check of a rule, because `covered-rule` asks for its scenario.
 For a rule with the severity `warning`, write a scenario in which its check gives `false`, because such a rule refuses no value.
 A filled scenario covers its output also when it breaks the contract.
 For example, the conditions can pick a different output for its input.
-For such a scenario, `test` reports that the scenario breaks `passing-scenario`, but not that the output breaks `covered-output`.
-The coverage check does not use the implementation, so `check` reports these problems too.
+For such a scenario, `test scenarios` reports that the scenario breaks `passing-scenario`, but `check coverage` does not report that the output breaks `covered-output`.
 
 ## The run of a scenario
 
-After these checks, the `test` command runs each scenario with a `When I run` step and a `Then the output is` step.
+The `test scenarios` command runs each scenario with a `When I run` step and a `Then the output is` step.
 It gives the checked input of the scenario to the generated function of its operation, which calls the implementation.
-The `check` command never runs these scenarios, because it does not call the operations of the implementation.
+Three more commands run your code: `test inputs`, `challenge scenarios` and `generate scenario-stubs`.
 
 ### An implementation
 
 An operation can use a condition, or a rule whose check is another operation.
 Then a bug in the implementation of the condition or the check can make a scenario of that operation break `passing-scenario`.
-The `test` command reports these problems:
+The `test scenarios` command reports these problems:
 
-- The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
-  It also breaks `implementation-present` when a scenario or the property run needs the check of a rule that is not written yet.
+- The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios.
+  It also breaks `implementation-present` when a scenario needs the check of a rule that is not written yet.
   `<domain>` is the domain of the operation that is not written yet, which can be a contract that this one uses.
-- The path of a file that `build` writes breaks `generated-files-present` when that file is not in the folder of the contract.
-- The path of such a file breaks `generated-files-current` when it is an [old generated file](#old-generated-files).
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error.
   The problem has a last line that starts with `  cause:` and gives the error.
@@ -327,13 +376,8 @@ The `test` command reports these problems:
   A value that contains itself does not pass, as [Parse a value](domain-typescript.md#parse-a-value) tells.
   The problem has a fourth line with the path and the message of the first broken rule.
 - The `Scenario:` line breaks `passing-scenario` when the value of the output is not the expected value.
-- Each line of the implementation, or of a module that it imports, that is not in the [pure subset](#a-pure-implementation) breaks `pure-implementation` at `<file>:<line>`.
-- Each line there whose type does not fit breaks `implementation-fits-types` at `<file>:<line>`, as [Types that fit](#types-that-fit) tells.
-- Each line there that [forces a type](#forced-types) breaks `unforced-types` at `<file>:<line>`.
 
-The `test` command also reports each file that [does not load](#files-that-do-not-load), as `check` does.
-
-When the generated file has an `<name>OutputName` function, the commands compare the output before the run, as [The values of a scenario](#the-values-of-a-scenario) tells.
+When the generated file has an `<name>OutputName` function, `check scenarios` compares the output before the run, as [The values of a scenario](#the-values-of-a-scenario) tells.
 Thus, the run gives an output that is different from the output of the Then step only when the file has no such function.
 
 A scenario that expects an output with no value passes when the run gives that output.
@@ -352,13 +396,13 @@ lamps.features/lamp.feature:3 error: breaks urn:urn-smith:scenario-checking:rule
 
 ### A pure implementation
 
-The `test` command reads the `<domain>.implementation.ts` file with the TypeScript compiler before it runs the implementation.
+The `check purity` command reads the `<domain>.implementation.ts` file with the TypeScript compiler, and never runs it.
 It also reads each relative module that the implementation imports, and each module that those modules import.
 It does not read a trusted file.
 A trusted file is a `<name>.generated.ts` file, or a `runtime.ts`, `core.implementation.ts`, `i-regexp.ts`, `tz-version.ts` or `yaml.ts` file in the folder of the implementation.
 URN Smith writes or ships each trusted file.
 
-Each file that `test` reads must use only the pure subset of TypeScript.
+Each file that `check purity` reads must use only the pure subset of TypeScript.
 The pure subset refuses these things:
 
 - An import of a package or a `node:` module, a dynamic `import()`, and an `export ... from` a file that is not trusted.
@@ -387,8 +431,8 @@ The pure subset refuses these things:
   But the top level of a file can change its values, and a function can change its own values.
 
 The pure subset never refuses a type, an interface or an `import type`.
-For each line that breaks the subset, `test` reports that the line breaks `pure-implementation`.
-For example, when line 34 of `grading.implementation.ts` holds `Date.now()`, `test` gives this problem:
+For each line that breaks the subset, `check purity` reports that the line breaks `pure-implementation`.
+For example, when line 34 of `grading.implementation.ts` holds `Date.now()`, `check purity` gives this problem:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks urn:urn-smith:scenario-checking:rule:pure-implementation
@@ -397,11 +441,10 @@ products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks
   cause: Date.now
 ```
 
-The last line names the code that `test` found.
+The last line names the code that `check purity` found.
 When an operation must have the time or a random value, add it to the input of the operation.
 To use a value in a subsequent call, put it in the output of the operation.
 Then add it to the input of that call.
-The `check` command does not compare the implementation with the pure subset, so it does not report that a line breaks `pure-implementation`.
 
 #### Exact Math
 
@@ -429,7 +472,8 @@ Thus, the subset refuses `at` with a computed index, but `list.at(-1)` still rea
 
 #### The sandbox
 
-The `test` command also runs each implementation in a sandbox, so an implementation cannot get the clock, a file, the network or randomness in another way.
+The commands that grade your code run it in a sandbox.
+Thus, an implementation cannot get the clock, a file, the network or randomness in another way.
 The sandbox holds only the globals of the pure subset.
 Thus, it has no `Date`, `Intl`, `process`, `console`, `Promise`, `Symbol`, `Reflect`, `Proxy`, timer, `eval` or `Function`.
 It also has no `Math.random`, no `localeCompare` and no member whose name starts with `toLocale`.
@@ -438,13 +482,13 @@ Each built-in object in the sandbox is frozen, so an implementation cannot chang
 
 Only a trusted file gets the other globals, and only a trusted file can import `valibot` or `yaml`.
 Each other file can import only a relative file.
-The `test` command copies each value that it gives an implementation into the sandbox.
+A command copies each value that it gives an implementation into the sandbox.
 
 ### Types that fit
 
-The `test` command compares the types of the implementation with the types that `build` writes, before it runs a scenario.
-It reads the same files as for [the pure subset](#a-pure-implementation), and it never reports a trusted file.
-For each line that does not fit, `test` reports that the line breaks `implementation-fits-types`:
+The `check types` command compares the types of the implementation with the types that `generate code` writes.
+It reads the same files as [`check purity`](#a-pure-implementation), and it never reports a trusted file.
+For each line that does not fit, `check types` reports that the line breaks `implementation-fits-types`:
 
 ```text
 bill.implementation.ts:9 error: breaks urn:urn-smith:scenario-checking:rule:implementation-fits-types
@@ -456,10 +500,9 @@ bill.implementation.ts:9 error: breaks urn:urn-smith:scenario-checking:rule:impl
 
 The `found:` line has the first line of the message of TypeScript, up to 200 characters.
 The `cause:` line has its last line, when the message has more than one.
-When a type does not fit, `test` runs no scenario of that contract.
-It still prints each line that breaks `pure-implementation` or `unforced-types`.
+A type that does not fit does not stop `test scenarios`, but it stops `verify` before the scenarios.
 
-The result is the same on each computer, because `test` uses its own TypeScript options and never reads your `tsconfig.json`.
+The result is the same on each computer, because `check types` uses its own TypeScript options and never reads your `tsconfig.json`.
 One of these options refuses code that Node.js cannot remove as a type, such as an `enum`.
 An implementation with no declared type must also fit its interface, such as `BillImplementation`.
 
@@ -469,7 +512,7 @@ The generated code still checks each value that the implementation gives.
 #### Forced types
 
 A forced type tells TypeScript to stop its check of a value.
-The `test` command reports that each of these breaks `unforced-types`:
+The `check types` command reports that each of these breaks `unforced-types`:
 
 - A cast, such as `x as Cents` or `<Cents>x`.
 - The type `any`.
@@ -485,13 +528,13 @@ To read an unknown value, use `isRecord` and `valueOf` from `runtime.ts`.
 
 An operation must give the same output each time for the same input.
 But an implementation can keep a value from one call for the next, in a way that the pure subset does not find.
-The `test` command finds such state in two ways:
+The commands that grade your code find such state in two ways:
 
 - The sandbox freezes each top-level value of the implementation, and of each file that it imports, after the file loads.
   A write to such a value then throws, also through an alias or `Object.assign`.
   Thus, the `Scenario:` line breaks `implementation-returns`, and the cause names the property.
   The sandbox does not freeze a regular expression, because `replace` writes its `lastIndex`.
-- The `test` command makes each call two times with the same input, against one load of the implementation.
+- The command makes each call two times with the same input, against one load of the implementation.
   When the two calls do not give the same output or the same error, the `Scenario:` line breaks `same-output`.
   This finds state that a freeze does not stop, such as a `Map`, a variable in a closure or the `lastIndex` of a regular expression.
 
@@ -510,19 +553,18 @@ When an implementation uses what the sandbox does not hold, the implementation t
 The commands compare two decimals by their value.
 They compare lists item by item, and objects key by key.
 
-The `test` command also runs each scenario with a `Then the input is refused by` step, when the input type accepts the input.
+The `test scenarios` command also runs each scenario with a `Then the input is refused by` step, when the input type accepts the input.
 It gives that input to the generated function of the operation.
 That function checks the rules of the operation before it calls the implementation.
 The scenario passes when the call throws a `Failure` with an issue of the named rule.
-When the call does not throw such a `Failure`, the `test` command reports that the Then step breaks `step-value-fits-type`.
-The `check` command does not call the operation, so it reports no problem for such a scenario.
+When the call does not throw such a `Failure`, the command reports that the Then step breaks `step-value-fits-type`.
 
 ### A run that fails
 
 A run fails in the name of its operation when the implementation throws a `Failure` with no rule issue.
 That `Failure` must name the operation of the When step, or an operation that refused while the implementation ran.
 An implementation throws such a `Failure` when the operation fails on purpose for an input, as [Failures](domain-typescript.md#failures) tells.
-Only the `test` command runs a scenario with a `Then the run fails` step.
+Only the `test scenarios` command runs a scenario with a `Then the run fails` step.
 
 An operation can refuse for more than one reason.
 To say which refusal a scenario expects, name the reason:
@@ -535,7 +577,7 @@ The scenario then passes only when the `Failure` has exactly this reason, the se
 `Then the run fails` passes for each reason.
 
 An implementation can let through the refusal of an operation that it calls.
-The `test` command accepts such a `Failure` when all of these are true:
+The `test scenarios` command accepts such a `Failure` when all of these are true:
 
 - The `Failure` has no rule issue.
 - It came out of the implementation of the operation that it names.
@@ -546,7 +588,7 @@ It is more often an error than a refusal on purpose.
 When the operation must refuse for such an input, test the input first and throw a `Failure` in its own name.
 
 The scenario passes when the run fails in the name of its operation.
-The `test` command reports these problems:
+The `test scenarios` command reports these problems:
 
 - The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet`.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output.
@@ -557,11 +599,9 @@ The `test` command reports these problems:
 
 ## The property run
 
-After the scenarios of a domain, the `test` command runs the property run of the domain.
-The `check` command never runs it, because it does not call the implementation.
+The `test inputs` command runs the property run of each domain.
 
-The property run grades each operation whose scenarios have no problem.
-It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
+The property run grades each operation of the contract, also when its scenarios have a problem or are not there.
 When the implementation throws a `Failure` with `is not written yet`, or a run needs the check of a rule that is not written yet, the property run stops for that operation.
 It continues with the other operations.
 
@@ -593,7 +633,7 @@ An input also passes when the run fails in the name of its operation, as [A run 
 A `Failure` in the name of an operation that did not refuse fails the input.
 An input whose second call gives a different output breaks `same-output`, as [No state between calls](#no-state-between-calls) tells.
 
-At the first input that fails, the `test` command reports that `<contract>#/operations/<name>` breaks `generated-inputs-pass`.
+At the first input that fails, the `test inputs` command reports that `<contract>#/operations/<name>` breaks `generated-inputs-pass`.
 Then it goes to the next operation.
 The problem has a fourth line with the input as flow YAML:
 
@@ -607,7 +647,7 @@ products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink e
 ### Too few inputs
 
 The rules of an input type can refuse nearly each input that the generator makes.
-When fewer than 20 different inputs are left, `test` warns that `<contract>#/operations/<name>` breaks `enough-generated-inputs`.
+When fewer than 20 different inputs are left, `test inputs` warns that `<contract>#/operations/<name>` breaks `enough-generated-inputs`.
 The count includes the inputs of the scenarios, and the fourth line gives it:
 
 ```text
@@ -618,30 +658,34 @@ shop.contract.yaml#/operations/open warning: breaks urn:urn-smith:scenario-check
 ```
 
 An input type with only a few values, such as one boolean, gives no warning.
-The warning does not fail `test`, unless `--strict` comes first.
+The warning does not fail `test inputs`, unless `--strict` comes first.
 
 ### The time budget
 
 The commands have a time budget of 10 seconds to make the inputs of each operation.
 Only the time that the processor works on them counts, so a busy computer does not use up the budget.
-When the property run spends the budget, `test` reports that `<contract>#/operations/<name>` breaks `inputs-in-time`.
+When the property run spends the budget, `test inputs` reports that `<contract>#/operations/<name>` breaks `inputs-in-time`.
 It does not call the implementation in the property run of that operation, and goes to the next operation.
 To correct the problem, make the counts or the pattern of the input type smaller.
-The `build` command has the same budget for each [scenario stub](#scenario-stubs), but it only prints a warning.
+The `generate scenario-stubs` command has the same budget for each [scenario stub](#scenario-stubs), but it only prints a warning.
 
 ## The mutation gate
 
-After the property run of a domain, the `test` command runs the mutation gate of the domain.
-The `check` command never runs it.
+The `challenge scenarios` command runs the mutation gate of each domain.
+The gate changes the code on purpose, and looks if a scenario notices.
 
-The mutation gate grades each operation that has no problem.
-It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
-It also skips an operation with a [coverage](#coverage) problem, or an operation that breaks `generated-inputs-pass`.
-It skips an operation when the property run stops because an operation is not written yet.
+A change only counts as noticed when the scenario passes before the change.
+Thus, the command first runs the scenarios, and leaves out each operation with one of these problems:
+
+- One of its scenarios does not pass `check scenarios` or `test scenarios`.
+- It has a [coverage](#coverage) problem.
+
+The command names each such operation or file, and the command to run first, under [`earlier-command-passes`](#an-earlier-command).
+It then grades the other operations.
 
 The gate reads the `<domain>.implementation.ts` file with the TypeScript compiler.
 It also reads each file that the implementation imports with a relative path, and each file that such a file imports.
-It leaves out the files that `build` writes.
+It leaves out the files that `generate code` writes.
 The gate makes one mutant for each of these changes:
 
 - A comparison operator moves its boundary, such as `>=` to `>`, or turns into its opposite, such as `>=` to `<`.
@@ -666,7 +710,20 @@ The gate never changes a type, an import, an export or the name of a property.
 
 The gate makes mutants only in the operations that changed since a base commit.
 By default, the base is `HEAD`, so the gate mutates only the changes that are not committed.
-The `--base <ref>` option of `test` names a different base, such as the merge base of a branch, as [The check and test commands](#the-check-and-test-commands) tells.
+The `--base <ref>` option of `challenge scenarios` and `verify` names a different base, such as the merge base of a branch:
+
+```sh
+node products/urn-smith/src/shell/cli.ts challenge scenarios --base origin/main products/urn-smith/fixtures/scenarios
+```
+
+When the gate changes no code of a domain because nothing changed, the command prints a line and exits with 0:
+
+```text
+shop/bill.implementation.ts has no change since HEAD, so challenge scenarios changed no code in it
+```
+
+After a commit, nothing changed since `HEAD`.
+Thus, a job that runs on a server must give `--base`.
 
 An operation counts as changed when one of these parts is different from its copy at the base:
 
@@ -688,7 +745,7 @@ The gate makes it only when that statement is different from its copy at the bas
 In an imported file, the gate makes a mutant only in a top-level statement that is different from its copy at the base.
 When nothing changed, the gate makes no mutant.
 These limits do not apply to a mutant that has a [waiver](#waivers).
-The scenarios, the coverage and the property run always check each operation, whatever changed.
+The other commands always check each operation, whatever changed.
 
 ### The run of a mutant
 
@@ -712,7 +769,7 @@ The gate replaces a worker when the heap of that worker is larger than 512 MB.
 Thus, a long run does not use all the memory.
 The gate loads each mutant from memory into a sandbox of its own, so it writes no file in your folder.
 
-For each mutant that survives, the `test` command reports that `<file>:<line>` breaks `killed-mutant`.
+For each mutant that survives, the `challenge scenarios` command reports that `<file>:<line>` breaks `killed-mutant`.
 `<file>` is the implementation or the imported file, and `<line>` is the line of the change.
 The problem has a last line with the change:
 
@@ -751,7 +808,7 @@ A waiver names exactly one mutant with these keys:
 A waiver has no line number, because a line moves with each edit.
 Review each waiver like code, because a waiver can hide a change that a scenario must catch.
 
-The `test` command lists each waiver that it uses, with the change and the reason:
+The `challenge scenarios` command lists each waiver that it uses, with the change and the reason:
 
 ```text
 halve.waivers.yaml:1 waives a change to halve.implementation.ts:5
@@ -759,42 +816,75 @@ halve.waivers.yaml:1 waives a change to halve.implementation.ts:5
   reason: The input is an even number, so its half is always whole.
 ```
 
-This list is not a problem, so `test` still passes.
+This list is not a problem, so the command still passes.
 
 The gate runs a mutant that has a waiver even when its operation did not change.
-When the gate does not grade that operation, it does not run the mutant, and `test` does not list the waiver.
+When the gate does not grade that operation, it does not run the mutant, and the command does not list the waiver.
 
 A waiver breaks `needed-waiver` when it matches no mutant, when a scenario catches its mutant, or when a different waiver names the same mutant.
+The `challenge scenarios` command reports this problem, because only a changed implementation shows if a scenario notices the change.
+
+The `check waivers` command proofreads the waivers file, and needs only a valid contract.
+With no waivers file, it prints nothing and exits with 0.
 A waiver breaks `well-formed-waiver` when it lacks one of these keys except `file`, has a different key, or has an empty value.
 It also breaks this rule when it has the same key two times, or when its `occurrence` is not a whole number from 1.
 A file that is not empty and not a YAML list breaks `well-formed-waiver` too.
 Each of these problems is at the line of the waivers file.
+While the file has such a problem, `challenge scenarios` changes no code of that domain, and names `check waivers`.
 
-## The check and test commands
+## The commands of a domain
 
-The `check` command reports the problems of the feature files after the problems of the contracts, as [The check command](domain-contracts.md#the-check-command) tells.
-The `test` command gets files and folders as the `check` command does:
+Each command does one job, and reports only the problems of that job:
+
+| Command | Question that it answers |
+| --- | --- |
+| [`check contract`](domain-contracts.md#the-check-contract-command) | Is the contract correct? |
+| `check scenarios` | Is each scenario [correct](#the-problems-of-a-feature-file), and do its [values](#the-values-of-a-scenario) fit the contract? |
+| `check coverage` | Does each part of the contract have a [scenario](#coverage)? |
+| `check types` | Does the code [fit the types](#types-that-fit), with no forced type? |
+| `check purity` | Does the code use only the [pure subset](#a-pure-implementation)? |
+| `check waivers` | Is each [waiver](#waivers) complete? |
+| `test scenarios` | Does the code give the [answer of each scenario](#the-run-of-a-scenario)? |
+| `test inputs` | Does the code give a correct value for [generated inputs](#the-property-run)? |
+| `challenge scenarios` | Does a scenario notice when the [code changes](#the-mutation-gate)? |
+
+These nine commands never write a file.
+Each command gets files and folders as [`check contract`](domain-contracts.md#the-check-contract-command) does:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts test products/urn-smith/fixtures/scenarios
+node products/urn-smith/src/shell/cli.ts test scenarios products/urn-smith/fixtures/scenarios
 ```
 
-The `test` command does what `check` does, and then it runs the scenarios that need an implementation, as [An implementation](#an-implementation) tells.
-Then it runs the [property run](#the-property-run) and the [mutation gate](#the-mutation-gate).
-With `--strict` before its other options, `test` also exits with 1 for a warning, as `check` does.
+The `test inputs` command can get `--strict` before its files and folders, and then exits with 1 for a warning.
+The `challenge scenarios` command can get [`--base <ref>`](#changed-operations).
 
-The `test` command can get `--base <ref>` before its files and folders:
+### The verify command
+
+The `verify` command runs the nine commands in the order of the table, and stops at the first command that fails:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts test --base origin/main products/urn-smith/fixtures/scenarios
+node products/urn-smith/src/shell/cli.ts verify --strict --base origin/main products/urn-smith/fixtures/scenarios
 ```
 
-The mutation gate then mutates only the [changed operations](#changed-operations) since that Git ref.
-Without `--base`, the base is `HEAD`.
-When `--base` has no ref, or an option is unknown or comes after a file or a folder, `test` prints the usage and exits with 2.
-The `check` command has no `--base` option.
+It prints what each command prints, and then the command that failed:
 
-Each command prints each problem of a feature file in the format of [the check command](domain-contracts.md#the-check-command).
+```text
+shop/bill.implementation.ts:2 error: breaks urn:urn-smith:scenario-checking:rule:implementation-fits-types
+  Must be cents, not people
+  fix: Give a value of cents, or check this one with parseOrFail(CentsSchema, value, operation)
+stopped at urn-smith check types
+```
+
+When `verify` exits with 0, each of the nine commands passes.
+It has no checks of its own.
+With `--strict`, it also stops at a warning.
+With `--base`, `challenge scenarios` uses that base.
+When you give the two options, `--strict` comes first.
+
+### The printed problems
+
+Each command prints a problem in the format of [the `check contract` command](domain-contracts.md#the-check-contract-command).
+This is a problem of a feature file.
 The first line starts with the file and the line number.
 Then it says that this line of the feature file breaks a rule, and gives the URN of that rule.
 The next lines give the message, what the line has, what is allowed and the fix:
@@ -812,4 +902,5 @@ The exceptions are `killed-mutant`, which has the line of the change, and `pure-
 A `generated-files-load`, `generated-files-present` or `generated-files-current` problem also has no line number.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
 A `generated-inputs-pass`, `enough-generated-inputs`, `inputs-in-time` or `same-output` problem of the property run has the path of the operation in the contract.
-Each command exits with 1 when a feature file, a generated file, an implementation, a waiver, an operation or the coverage has a problem.
+A `scenarios-present` problem has the path of the features folder, and an `earlier-command-passes` problem has the path of the contract.
+Each command exits with 1 when it reports an error.

@@ -10,10 +10,10 @@ const COUNTER = "const count = (() => { let calls = 0; return () => { calls = ca
 const SAME = "Must give the same output each time for the same input";
 const FROZEN = "  cause: Cannot assign to read only property 'n' of object '[object Object]'";
 
-const tested = (helpers: string, double: string): { status: number | null; problems: string[]; causes: string[]; out: string } => {
+const tested = (helpers: string, double: string, kind = "scenarios"): { status: number | null; problems: string[]; causes: string[]; out: string } => {
   let found = { status: null as number | null, problems: [] as string[], causes: [] as string[], out: "" };
   withFilledTally(tallyImplementation(IMPORT + helpers, double), DOUBLES, (folder) => {
-    const { status, stdout } = run("test", folder);
+    const { status, stdout } = run("test", kind, folder);
     const lines = stdout.split("\n");
     const problems = lines.filter((line) => line.includes(": breaks ") && !line.endsWith(":killed-mutant")).map((line) => line.replace(`${join(folder, "tally.features")}/`, "").replace(`${folder}/`, "").replace(RULE, ""));
     found = { status, problems, causes: lines.filter((line) => line.startsWith("  cause: ")), out: stdout };
@@ -61,7 +61,7 @@ test("an implementation that throws a different error in each of two calls break
 });
 
 test("the property run also makes each call two times, and gives the input whose output changed", () => {
-  const found = tested(COUNTER, '(input) => { const again = count() > 1; return (again && input.n.compare(Decimal.of("50")) > 0 ? Decimal.of("1") : input.n.add(input.n)); }');
+  const found = tested(COUNTER, '(input) => { const again = count() > 1; return (again && input.n.compare(Decimal.of("50")) > 0 ? Decimal.of("1") : input.n.add(input.n)); }', "inputs");
   assert.deepEqual(found.problems, ["tally.contract.yaml#/operations/double error: breaks same-output"], found.out);
   assert.match(found.out, /\n {2}input: \{ n: \d+ \}\n/u);
 });

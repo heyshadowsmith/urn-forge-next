@@ -14,8 +14,8 @@ export const featureTexts = (folder: string): FeatureText[] =>
 
 export const featuresIn = (folder: string, facts: DomainFacts): FeatureFile[] => readFeatures(featureTexts(folder), facts);
 
-export const readDomains = (files: ContractFile[]): ContractWithFeatures[] => {
+export const domainsIn = (files: ContractFile[]): ContractWithFeatures[] => {
   const models = buildModels(files).models ?? {};
-  const found = Object.keys(models).filter((contract) => existsSync(featuresFolder(contract)));
-  return domainsOf(files, models, new Map(found.map((contract) => [contract, featureTexts(featuresFolder(contract))])));
+  const textsOf = (contract: string): FeatureText[] => (existsSync(featuresFolder(contract)) ? featureTexts(featuresFolder(contract)) : []);
+  return domainsOf(files, models, new Map(Object.keys(models).map((contract) => [contract, textsOf(contract)])));
 };

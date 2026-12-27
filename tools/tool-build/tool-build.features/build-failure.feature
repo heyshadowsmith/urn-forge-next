@@ -1,5 +1,5 @@
 Feature: build-failure
-  The problems that the build printed, or what it printed to stderr when it printed none.
+  The problems that URN Smith printed, or what it printed to stderr when it printed none.
 
   Scenario: Problems without the wrote lines
     When I run "urn:urn-smith-tools:tool-build:operation:build-failure" with:
@@ -22,7 +22,7 @@ Feature: build-failure
       """
     Then the output is "result":
       """
-      ["/t/a: the build command failed: it broke"]
+      ["/t/a: URN Smith failed: it broke"]
       """
 
   Scenario: No output gives the trimmed stderr
@@ -34,7 +34,7 @@ Feature: build-failure
       """
     Then the output is "result":
       """
-      ["/t/a: the build command failed: it broke"]
+      ["/t/a: URN Smith failed: it broke"]
       """
 
   Scenario: No output and no stderr
@@ -46,7 +46,7 @@ Feature: build-failure
       """
     Then the output is "result":
       """
-      ["/t/a: the build command failed: "]
+      ["/t/a: URN Smith failed: "]
       """
 
   Scenario: Empty lines are not problems

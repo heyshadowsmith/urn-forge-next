@@ -1,5 +1,5 @@
 Feature: asks-for-help
-  True when --help is the first word, or the word after build, check or test.
+  True when --help is the first word, or comes right after a command or the first word of one.
 
   Scenario: Only --help asks for help
     When I run "urn:urn-smith:command-line:operation:asks-for-help" with:
@@ -12,19 +12,7 @@ Feature: asks-for-help
       true
       """
 
-  Scenario: --help after build asks for help
-    When I run "urn:urn-smith:command-line:operation:asks-for-help" with:
-      """
-      words:
-        - 'build'
-        - '--help'
-      """
-    Then the output is "result":
-      """
-      true
-      """
-
-  Scenario: --help after check asks for help
+  Scenario: --help after the first word of a command asks for help
     When I run "urn:urn-smith:command-line:operation:asks-for-help" with:
       """
       words:
@@ -36,12 +24,39 @@ Feature: asks-for-help
       true
       """
 
-  Scenario: --help after test asks for help
+  Scenario: --help after a whole command asks for help
+    When I run "urn:urn-smith:command-line:operation:asks-for-help" with:
+      """
+      words:
+        - 'check'
+        - 'types'
+        - '--help'
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: --help after verify asks for help
+    When I run "urn:urn-smith:command-line:operation:asks-for-help" with:
+      """
+      words:
+        - 'verify'
+        - '--help'
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A path after --help changes nothing
     When I run "urn:urn-smith:command-line:operation:asks-for-help" with:
       """
       words:
         - 'test'
+        - 'scenarios'
         - '--help'
+        - 'shop'
       """
     Then the output is "result":
       """
@@ -60,11 +75,25 @@ Feature: asks-for-help
       false
       """
 
+  Scenario: --help after an unknown second word does not ask for help
+    When I run "urn:urn-smith:command-line:operation:asks-for-help" with:
+      """
+      words:
+        - 'check'
+        - 'shop'
+        - '--help'
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
   Scenario: --help after a path does not ask for help
     When I run "urn:urn-smith:command-line:operation:asks-for-help" with:
       """
       words:
         - 'check'
+        - 'types'
         - 'shop'
         - '--help'
       """
@@ -88,6 +117,7 @@ Feature: asks-for-help
       """
       words:
         - 'check'
+        - 'types'
         - 'shop'
       """
     Then the output is "result":

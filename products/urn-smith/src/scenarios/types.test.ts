@@ -6,7 +6,7 @@ import { after, test } from "node:test";
 import { coreModel, buildModels } from "../model/normalize.ts";
 import { buildContractSet } from "../shell/build.ts";
 import { readByGate, sourcesFrom } from "../shell/implementation-files.ts";
-import { run } from "../shell/tally.ts";
+import { everyCommand } from "../shell/tally.ts";
 import { forcedTypesIn, misfitsIn, type TypePlace } from "./types.ts";
 
 const definition = (name: string, type: string, rest = "none"): string => `  ${name}:
@@ -168,8 +168,8 @@ test("each mistake has its message, its fix, and the text of TypeScript", () => 
   assert.deepEqual(told(written({}, "const twice = (value: Decimal): Cents => value.add(value);")), [3, "Must be a checked cents, and nothing has checked this value yet", "Write UncheckedCents as the type here, or check the value with parseOrFail(CentsSchema, value, operation)"]);
   assert.deepEqual(told(written({ price: "({ total, people }) => ({ total, people })" })), [10, "Must have price", "Add price"]);
   assert.deepEqual(told(written({ price: "() => ({})" })), [10, "Must have total, people, price", "Add total, people, price"]);
-  assert.deepEqual(told(written({}, "const line = (total: Cents, people: SplitFields[\"people\"]): UncheckedLine => ({ total, people, colour: 1 });")), [3, "Must not have colour", "Remove colour, or add it to the definition in the contract and run urn-smith build"]);
-  assert.deepEqual(told(written({ other: "() => 1" })), [12, "Must not have other", "Remove other, or add it to the operations of the contract and run urn-smith build"]);
+  assert.deepEqual(told(written({}, "const line = (total: Cents, people: SplitFields[\"people\"]): UncheckedLine => ({ total, people, colour: 1 });")), [3, "Must not have colour", "Remove colour, or add it to the definition in the contract and run urn-smith generate code"]);
+  assert.deepEqual(told(written({ other: "() => 1" })), [12, "Must not have other", "Remove other, or add it to the operations of the contract and run urn-smith generate code"]);
   assert.deepEqual(told(written({}, "enum Kind { A }")), [3, "Must use only types that disappear when the code runs", "Use a text or a union in place of the enum"]);
   assert.deepEqual(told(written({}, "const a = <const>[1];")).at(-1), "Write as const after the value in place of <const>");
   assert.deepEqual(told(written({}, "const a = (x: Decimal) => <Cents>x;")).at(-1), "Remove the cast");
@@ -237,12 +237,12 @@ test("a problem in an imported file is reported in that file, and the files of b
   assert.deepEqual([...misfits, ...forced].map(({ path, line }) => [path, line]), [[join(folder, "helper.ts"), 3], [join(folder, "helper.ts"), 4]]);
 });
 
-test("test stops at a type that does not fit, and also prints the forced types and the impure code", () => {
+test("a type that does not fit, a forced type and impure code are each found, and a wrong type does not stop the scenarios", () => {
   writeFileSync(join(folder, "bill.contract.yaml"), CONTRACT);
   writeFileSync(join(folder, FILE), written({ share: "({ people }) => people", say: "({ note }) => note as never", pay: "() => Date.now() > 1" }));
   mkdirSync(join(folder, "bill.features"));
   writeFileSync(join(folder, "bill.features", "pay.feature"), "Feature: pay\n");
-  const { status, stdout } = run("test", folder);
+  const { status, stdout } = everyCommand(folder);
   assert.equal(status, 1);
   const rules = stdout.split("\n").flatMap((line) => {
     const rule = /^(.*) error: breaks urn:urn-smith:scenario-checking:rule:(.*)$/u.exec(line);

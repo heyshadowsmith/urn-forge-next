@@ -4,10 +4,10 @@ This directory contains the [tool build check](../../knowledge/tool-build.md), w
 
 ## Contents
 
-- [`check.ts`](check.ts) builds each tool with the public command into scratch folders, type-checks each TypeScript file in `tools/`, and gives the facts to the tool-build contract.
+- [`check.ts`](check.ts) writes the files of each tool with the public commands into scratch folders, type-checks each TypeScript file in `tools/`, and gives the facts to the tool-build contract.
 - [`cli.ts`](cli.ts) runs the check on each tool folder and on each TypeScript file in `tools/`, prints each problem, and sets the exit code.
-- [`tool-build.contract.yaml`](tool-build.contract.yaml) is the domain contract `urn:urn-smith-tools:tool-build`, which names each tool, each different file and each build failure.
-- [`tool-build.features/`](tool-build.features/README.md) holds the scenarios of each operation of the tool-build contract, which `urn-smith test tools/tool-build` runs against the implementation.
+- [`tool-build.contract.yaml`](tool-build.contract.yaml) is the domain contract `urn:urn-smith-tools:tool-build`, which names each tool, each different file and each failed command.
+- [`tool-build.features/`](tool-build.features/README.md) holds the scenarios of each operation of the tool-build contract, which `urn-smith verify tools/tool-build` runs against the implementation.
 - [`tool-build.generated.ts`](tool-build.generated.ts) holds the boundary parsers and the functions of the operations that URN Smith builds from the tool-build contract.
 - [`tool-build.implementation.ts`](tool-build.implementation.ts) holds the implementation of each operation of the tool-build contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `tool-build.generated.ts` imports.

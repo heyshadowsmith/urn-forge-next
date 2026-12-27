@@ -22,14 +22,14 @@ A contract says what goes in, what comes out and which rules hold, and never hol
 
 ## What URN Smith makes
 
-The `build` command writes these files from a set of domain contracts:
+The [`generate` commands](domain-typescript.md#generate-the-files) write these files from a set of domain contracts:
 
 - a branded Valibot schema and a type for each definition, which check the data before the implementation runs
 - a function for each operation, which checks the input, calls the implementation and checks the output
 - the stub of the implementation, in which each operation that you must write throws an error until you replace it
 - a feature file for each operation, with scenarios in which you write each value that an output must have
 
-The `test` command grades the implementation with the scenarios, a property run and a mutation gate.
+The [`verify` command](feature-files.md#the-verify-command) grades the implementation with the scenarios, a property run and a mutation gate.
 
 The implementation stays pure, with no I/O, no database, no network and no clock.
 When a generated file is incorrect, you fix the contract or the compiler, never the file.

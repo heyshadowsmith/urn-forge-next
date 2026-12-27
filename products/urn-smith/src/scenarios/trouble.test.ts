@@ -1,17 +1,14 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { readDomains } from "../shell/feature-files.ts";
-import { scenarioRunLines } from "../shell/run.ts";
-import { writeScenarioStubs } from "../shell/stubs.ts";
+import { commandOf } from "../command.ts";
+import { type Found, runCommand } from "../shell/commands.ts";
+import { checkScenarios, everyCommand, generateAll, run } from "../shell/tally.ts";
 
-const cli = fileURLToPath(new URL("../shell/cli.ts", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
-const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", timeout: 60_000 });
 
 const TREE = "urn:acme:trouble:definition:tree";
 const operation = (name: string, input: string, value: string): string => `  ${name}:
@@ -118,7 +115,7 @@ const withTrouble = async ({ grow = "input", grove = "[input]", input = LEAF, ex
     writeFileSync(join(features, "grow.feature"), feature("grow", input, expected));
     writeFileSync(join(features, "size-of.feature"), feature("size-of", "letters: Ab", "A"));
     writeFileSync(join(features, "grove.feature"), feature("grove", LEAF, `[${LEAF}]`));
-    const built = run("build", "--out", folder, folder);
+    const built = generateAll(folder, folder);
     assert.equal(built.status, 0, built.stdout + built.stderr);
     await check(folder, features);
   } finally {
@@ -128,12 +125,12 @@ const withTrouble = async ({ grow = "input", grove = "[input]", input = LEAF, ex
 
 const problems = (output: string): string[] => output.split("\n").filter((line) => line.includes(": breaks "));
 
-test("a text with a pattern and a cap of 20000 characters stalls neither the stub that build writes nor the property run", async () => {
+test("a text with a pattern and a cap of 20000 characters stalls neither the stub that generate scenario-stubs writes nor the property run", async () => {
   await withTrouble({}, (folder, features) => {
-    const tested = run("test", folder);
+    const tested = everyCommand(folder);
     assert.deepEqual([tested.status, tested.stdout, tested.stderr], [0, "", ""]);
     rmSync(join(features, "size-of.feature"));
-    const built = run("build", "--out", folder, folder);
+    const built = generateAll(folder, folder);
     assert.deepEqual([built.status, built.stdout.trim()], [0, `wrote ${join(features, "size-of.feature")}`]);
     assert.match(readFileSync(join(features, "size-of.feature"), "utf8"), /letters: /u);
   });
@@ -142,12 +139,12 @@ test("a text with a pattern and a cap of 20000 characters stalls neither the stu
 test("an operation whose inputs take longer than the time budget breaks inputs-in-time, in test and in build", async () => {
   await withTrouble({}, async (folder, features) => {
     const contract = join(folder, "trouble.contract.yaml");
-    const files = [{ name: contract, text: CONTRACT }];
-    assert.deepEqual(problems((await scenarioRunLines(readDomains(files), true, "HEAD", -1)).join("\n")), ["grow", "size-of", "grove"].map((name) => `${contract}#/operations/${name} error: breaks ${RULE}inputs-in-time`));
+    const late = async (...words: string[]): Promise<Found> => runCommand(commandOf(words)!, () => undefined, -1);
+    assert.deepEqual(problems((await late("test", "inputs", folder)).errors.join("\n")), ["grow", "size-of", "grove"].map((name) => `${contract}#/operations/${name} error: breaks ${RULE}inputs-in-time`));
     rmSync(join(features, "size-of.feature"));
-    const stubs = await writeScenarioStubs(files, folder, -1);
+    const stubs = await late("generate", "scenario-stubs", "--out", folder, folder);
     assert.deepEqual(stubs.written, [join(features, "size-of.feature")]);
-    assert.deepEqual(problems(stubs.lines.join("\n")), [`${contract}#/operations/size-of warning: breaks ${RULE}inputs-in-time`]);
+    assert.deepEqual(problems(stubs.warnings.join("\n")), [`${contract}#/operations/size-of warning: breaks ${RULE}inputs-in-time`]);
     assert.match(readFileSync(join(features, "size-of.feature"), "utf8"), /with:\n {6}"""\n {6}"""\n/u);
   });
 });
@@ -156,29 +153,31 @@ test("a generated file that someone broke is refused by check and test at that f
   await withTrouble({ expected: "{ name: b, kids: [] }" }, (folder) => {
     const path = join(folder, "trouble.generated.ts");
     writeFileSync(path, `${readFileSync(path, "utf8")}\nthrow new Error("a broken file");\n`);
-    for (const command of ["check", "test"]) {
-      const result = run(command, folder);
-      assert.equal(result.status, 1, command);
+    for (const command of [checkScenarios, everyCommand]) {
+      const result = command(folder);
+      assert.equal(result.status, 1, command.name);
       assert.deepEqual(result.stdout.split("\n").slice(0, 4), [
         `${path} error: breaks ${RULE}generated-files-current`,
-        "  Must be the file that build writes from the contract now",
-        `  fix: Run urn-smith build --out ${folder} ${folder}`,
+        "  Must be the file that generate code writes from the contract now",
+        `  fix: Run urn-smith generate code --out ${folder} ${folder}`,
         "",
       ]);
     }
   });
 });
 
-test("an implementation that does not load is refused by check too, with the cause", async () => {
+test("an implementation that does not load is refused with the cause, and check scenarios does not read it", async () => {
   await withTrouble({}, (folder) => {
     const path = join(folder, "trouble.implementation.ts");
     writeFileSync(path, 'throw new Error("a broken file");\n');
-    const checked = run("check", folder);
+    assert.equal(checkScenarios(folder).stdout, "");
+    const checked = everyCommand(folder);
     assert.equal(checked.status, 1);
     assert.deepEqual(problems(checked.stdout), [`${path} error: breaks ${RULE}implementation-returns`]);
     assert.match(checked.stdout, /^ {2}cause: a broken file$/mu);
     rmSync(path);
-    assert.deepEqual(problems(run("check", folder).stdout), [`${path} error: breaks ${RULE}implementation-present`]);
+    assert.equal(checkScenarios(folder).stdout, "");
+    assert.deepEqual(problems(everyCommand(folder).stdout), [`${path} error: breaks ${RULE}implementation-present`]);
   });
 });
 
@@ -204,12 +203,12 @@ operations: none
     writeFileSync(join(folder, "leaf.contract.yaml"), small("leaf", " none", "string"));
     writeFileSync(join(folder, "middle.contract.yaml"), small("middle", "\n  urn:acme:leaf: 1.0.0", "urn:acme:leaf:definition:value"));
     writeFileSync(join(folder, "trouble.contract.yaml"), CONTRACT.replace("definitions:\n", "  urn:acme:middle: 1.0.0\ndefinitions:\n").replace("      name: string", "      name: urn:acme:middle:definition:value"));
-    const built = run("build", "--out", folder, folder);
+    const built = generateAll(folder, folder);
     assert.equal(built.status, 0, built.stdout);
-    assert.deepEqual(problems(run("check", folder).stdout), []);
+    assert.deepEqual(problems(checkScenarios(folder).stdout), []);
     const path = join(folder, "leaf.generated.ts");
     writeFileSync(path, 'throw new Error("a broken file");\n');
-    assert.deepEqual(problems(run("check", folder).stdout), [`${path} error: breaks ${RULE}generated-files-current`]);
+    assert.deepEqual(problems(checkScenarios(folder).stdout), [`${path} error: breaks ${RULE}generated-files-current`]);
   });
 });
 
@@ -217,7 +216,7 @@ test("a doc string whose alias holds itself, or whose aliases grow without end, 
   const bomb = `[&a [x, x, x, x, x, x, x, x, x], &b [*a, *a, *a, *a, *a, *a, *a, *a, *a], &c [*b, *b, *b, *b, *b, *b, *b, *b, *b], [*c, *c, *c, *c, *c, *c, *c, *c, *c]]`;
   for (const kids of ["&kids [*kids]", "&kids [{ name: b, kids: [{ name: c, kids: *kids }] }]", bomb]) {
     await withTrouble({ input: `{ name: a, kids: ${kids} }` }, (folder, features) => {
-      const checked = run("check", folder);
+      const checked = checkScenarios(folder);
       assert.deepEqual([checked.status, checked.stderr], [1, ""], kids);
       assert.deepEqual(problems(checked.stdout), [`${join(features, "grow.feature")}:4 error: breaks ${RULE}step-value-fits-type`], kids);
     });
@@ -227,15 +226,15 @@ test("a doc string whose alias holds itself, or whose aliases grow without end, 
 test("a doc string that uses an alias twice, with no cycle, is read as its values", async () => {
   const tree = "{ name: &n a, kids: [{ name: *n, kids: [] }, { name: *n, kids: [] }] }";
   await withTrouble({ input: tree, expected: tree }, (folder) => {
-    const checked = run("check", folder);
+    const checked = checkScenarios(folder);
     assert.deepEqual([checked.status, checked.stdout], [0, ""]);
   });
 });
 
-test("an implementation that gives a value that holds itself breaks output-keeps-rules at its scenario, and test goes on", async () => {
+test("an implementation that gives a value that holds itself breaks output-keeps-rules at its scenario, and test scenarios goes on", async () => {
   await withTrouble({ grow: "{\n    const kids: import(\"./trouble.generated.ts\").UncheckedTree[] = [];\n    const tree = { ...input, kids };\n    kids.push(tree);\n    return tree;\n  }" }, (folder, features) => {
     writeFileSync(join(features, "size-of.feature"), feature("size-of", "letters: Ab", "B"));
-    const tested = run("test", folder);
+    const tested = run("test", "scenarios", folder);
     assert.deepEqual([tested.status, tested.stderr], [1, ""]);
     assert.deepEqual(problems(tested.stdout), [
       `${join(features, "grow.feature")}:3 error: breaks ${RULE}output-keeps-rules`,
@@ -246,7 +245,7 @@ test("an implementation that gives a value that holds itself breaks output-keeps
 
 test("an output of a generic type that holds itself breaks output-keeps-rules at its scenario too", async () => {
   await withTrouble({ grove: "{\n    const kids: import(\"./trouble.generated.ts\").UncheckedTree[] = [];\n    const tree = { ...input, kids };\n    kids.push(tree);\n    return [tree];\n  }" }, (folder, features) => {
-    const tested = run("test", folder);
+    const tested = run("test", "scenarios", folder);
     assert.deepEqual([tested.status, tested.stderr], [1, ""]);
     assert.deepEqual(problems(tested.stdout), [`${join(features, "grove.feature")}:3 error: breaks ${RULE}output-keeps-rules`]);
   });

@@ -47,7 +47,7 @@ test("an implementation in the sandbox cannot make a function from a string, eve
   assert.throws(() => probe('return (() => 0).constructor("return 1")();'), /Code generation from strings disallowed/u);
 });
 
-test("a value that test gives an implementation belongs to the sandbox, so its constructor cannot reach the outside", () => {
+test("a value that a command gives an implementation belongs to the sandbox, so its constructor cannot reach the outside", () => {
   assert.throws(() => probe('return input.constructor.constructor("return typeof process")();'), /Code generation from strings disallowed/u);
   assert.throws(() => probe('return input.list.constructor.constructor("return 1")();'), /Code generation from strings disallowed/u);
 });
