@@ -11,6 +11,9 @@ import { implementation } from "./why-ledger.implementation.ts";
  */
 export type Command = string & v.Brand<"urn:urn-smith-tools:why-ledger:definition:command">;
 
+/** The shell command that the agent runs, or an empty text for a call with no command, before URN Smith checks it */
+export type UncheckedCommand = string & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:command">>;
+
 /**
  * The shell command that the agent runs, or an empty text for a call with no command
  *
@@ -26,6 +29,9 @@ export const CommandSchema: v.GenericSchema<unknown, Command> = rt.define<Comman
  * @see urn:urn-smith-tools:why-ledger:definition:ledger-file
  */
 export type LedgerFile = string & v.Brand<"urn:urn-smith-tools:why-ledger:definition:ledger-file">;
+
+/** The name of the file that holds the answers of the human, before URN Smith checks it */
+export type UncheckedLedgerFile = string & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:ledger-file">>;
 
 /**
  * The name of the file that holds the answers of the human
@@ -52,6 +58,11 @@ export type CommandTextFields = {
  * @see urn:urn-smith-tools:why-ledger:definition:command-text
  */
 export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:command-text">;
+
+/** One command to read, before URN Smith checks it */
+export type UncheckedCommandText = {
+  command: UncheckedCommand;
+};
 
 /**
  * One command to read
@@ -80,6 +91,12 @@ export type CommandCheckFields = {
  */
 export type CommandCheck = CommandCheckFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:command-check">;
 
+/** One command to check, and the name of the ledger file, before URN Smith checks it */
+export type UncheckedCommandCheck = {
+  command: UncheckedCommand;
+  "ledger-file": UncheckedLedgerFile;
+};
+
 /**
  * One command to check, and the name of the ledger file
  *
@@ -95,6 +112,9 @@ export const CommandCheckSchema: v.GenericSchema<unknown, CommandCheck> = rt.def
  * @see urn:urn-smith-tools:why-ledger:definition:answer-kind
  */
 export type AnswerKind = string & v.Brand<"urn:urn-smith-tools:why-ledger:definition:answer-kind">;
+
+/** How the human gave an answer, by picking an option or by typing text, before URN Smith checks it */
+export type UncheckedAnswerKind = string & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:answer-kind">>;
 
 /**
  * How the human gave an answer, by picking an option or by typing text
@@ -123,6 +143,12 @@ export type AnswerFields = {
  */
 export type Answer = AnswerFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:answer">;
 
+/** One answer of the human, with its kind and its text, before URN Smith checks it */
+export type UncheckedAnswer = {
+  kind: UncheckedAnswerKind;
+  text: string;
+};
+
 /**
  * One answer of the human, with its kind and its text
  *
@@ -139,6 +165,9 @@ export const AnswerSchema: v.GenericSchema<unknown, Answer> = rt.define<Answer>(
  */
 export type Answers = Answer[] & v.Brand<"urn:urn-smith-tools:why-ledger:definition:answers">;
 
+/** The answers that the ledger holds, before URN Smith checks it */
+export type UncheckedAnswers = UncheckedAnswer[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:answers">>;
+
 /**
  * The answers that the ledger holds
  *
@@ -154,6 +183,9 @@ export const AnswersSchema: v.GenericSchema<unknown, Answers> = rt.define<Answer
  * @see urn:urn-smith-tools:why-ledger:definition:rule
  */
 export type Rule = string & v.Brand<"urn:urn-smith-tools:why-ledger:definition:rule">;
+
+/** A rule that stops a commit or a pull request, before URN Smith checks it */
+export type UncheckedRule = string & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:rule">>;
 
 /**
  * A rule that stops a commit or a pull request
@@ -182,6 +214,12 @@ export type ProblemFields = {
  */
 export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:problem">;
 
+/** One text that the human did not pick, with the rule that it breaks and a message, before URN Smith checks it */
+export type UncheckedProblem = {
+  rule: UncheckedRule;
+  message: string;
+};
+
 /**
  * One text that the human did not pick, with the rule that it breaks and a message
  *
@@ -197,6 +235,9 @@ export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Proble
  * @see urn:urn-smith-tools:why-ledger:definition:problems
  */
 export type Problems = Problem[] & v.Brand<"urn:urn-smith-tools:why-ledger:definition:problems">;
+
+/** The problems of one text, in its order, before URN Smith checks it */
+export type UncheckedProblems = UncheckedProblem[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:problems">>;
 
 /**
  * The problems of one text, in its order
@@ -214,6 +255,9 @@ export const ProblemsSchema: v.GenericSchema<unknown, Problems> = rt.define<Prob
  */
 export type Decision = string & v.Brand<"urn:urn-smith-tools:why-ledger:definition:decision">;
 
+/** The number of a decision record that a commit follows, before URN Smith checks it */
+export type UncheckedDecision = string & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:decision">>;
+
 /**
  * The number of a decision record that a commit follows
  *
@@ -229,6 +273,9 @@ export const DecisionSchema: v.GenericSchema<unknown, Decision> = rt.define<Deci
  * @see urn:urn-smith-tools:why-ledger:definition:decisions
  */
 export type Decisions = Decision[] & v.Brand<"urn:urn-smith-tools:why-ledger:definition:decisions">;
+
+/** The numbers of the decision records in the trailers of a commit, before URN Smith checks it */
+export type UncheckedDecisions = UncheckedDecision[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:decisions">>;
 
 /**
  * The numbers of the decision records in the trailers of a commit
@@ -259,6 +306,14 @@ export type MessageCheckFields = {
  */
 export type MessageCheck = MessageCheckFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:message-check">;
 
+/** The first line, the body and the decisions of a commit message, and the answers of the human, before URN Smith checks it */
+export type UncheckedMessageCheck = {
+  header: string;
+  body: string;
+  decisions: UncheckedDecisions;
+  answers: UncheckedAnswers;
+};
+
 /**
  * The first line, the body and the decisions of a commit message, and the answers of the human
  *
@@ -285,6 +340,12 @@ export type TitleCheckFields = {
  * @see urn:urn-smith-tools:why-ledger:definition:title-check
  */
 export type TitleCheck = TitleCheckFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:title-check">;
+
+/** The title of a pull request, and the answers of the human, before URN Smith checks it */
+export type UncheckedTitleCheck = {
+  title: string;
+  answers: UncheckedAnswers;
+};
 
 /**
  * The title of a pull request, and the answers of the human
@@ -313,6 +374,12 @@ export type RecordLineFields = {
  */
 export type RecordLine = RecordLineFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:record-line">;
 
+/** One new line of a decision record, and the heading of its section, or an empty text before the first section, before URN Smith checks it */
+export type UncheckedRecordLine = {
+  section: string;
+  text: string;
+};
+
 /**
  * One new line of a decision record, and the heading of its section, or an empty text before the first section
  *
@@ -328,6 +395,9 @@ export const RecordLineSchema: v.GenericSchema<unknown, RecordLine> = rt.define<
  * @see urn:urn-smith-tools:why-ledger:definition:record-lines
  */
 export type RecordLines = RecordLine[] & v.Brand<"urn:urn-smith-tools:why-ledger:definition:record-lines">;
+
+/** The new lines of a decision record, in its order, before URN Smith checks it */
+export type UncheckedRecordLines = UncheckedRecordLine[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:record-lines">>;
 
 /**
  * The new lines of a decision record, in its order
@@ -356,6 +426,13 @@ export type ReasonCheckFields = {
  * @see urn:urn-smith-tools:why-ledger:definition:reason-check
  */
 export type ReasonCheck = ReasonCheckFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:reason-check">;
+
+/** The path and the new lines of a decision record, and the answers of the human, before URN Smith checks it */
+export type UncheckedReasonCheck = {
+  path: string;
+  lines: UncheckedRecordLines;
+  answers: UncheckedAnswers;
+};
 
 /**
  * The path and the new lines of a decision record, and the answers of the human
@@ -425,21 +502,21 @@ export interface WhyLedgerImplementation {
    * @intent Keeps every reason of a commit in the words that the human picked
    * @see urn:urn-smith-tools:why-ledger:operation:message-problems
    */
-  messageProblems(input: MessageCheckFields): Problems;
+  messageProblems(input: MessageCheckFields): UncheckedProblems;
   /**
    * A why-title-from-human problem when the title is not the text of an option that the human picked. White space counts as one space, and typed text never counts
    *
    * @intent Keeps the title of a pull request in the words that the human picked
    * @see urn:urn-smith-tools:why-ledger:operation:title-problems
    */
-  titleProblems(input: TitleCheckFields): Problems;
+  titleProblems(input: TitleCheckFields): UncheckedProblems;
   /**
    * A why-reason-from-human problem for each line of the sections Options considered and Consequences that is not the text of an option that the human picked. In Options considered, the reason is the text after the name of the option. A period at the end makes no difference. White space counts as one space, and typed text never counts
    *
    * @intent Keeps the reasons of a decision record in the words that the human picked
    * @see urn:urn-smith-tools:why-ledger:operation:reason-problems
    */
-  reasonProblems(input: ReasonCheckFields): Problems;
+  reasonProblems(input: ReasonCheckFields): UncheckedProblems;
 }
 
 /**

@@ -11,6 +11,9 @@ import { implementation } from "./doctor.implementation.ts";
  */
 export type Version = string & v.Brand<"urn:urn-smith-tools:doctor:definition:version">;
 
+/** A version as package.json pins it or as a tool prints it, such as 24.x or v24.21.0, before URN Smith checks it */
+export type UncheckedVersion = string & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:version">>;
+
 /**
  * A version as package.json pins it or as a tool prints it, such as 24.x or v24.21.0
  *
@@ -26,6 +29,9 @@ export const VersionSchema: v.GenericSchema<unknown, Version> = rt.define<Versio
  * @see urn:urn-smith-tools:doctor:definition:major
  */
 export type Major = rt.Decimal & v.Brand<"urn:urn-smith-tools:doctor:definition:major">;
+
+/** The major number of a version, or 0 when the version has none, before URN Smith checks it */
+export type UncheckedMajor = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:major">>;
 
 /**
  * The major number of a version, or 0 when the version has none
@@ -53,6 +59,11 @@ export type VersionTextFields = {
  */
 export type VersionText = VersionTextFields & v.Brand<"urn:urn-smith-tools:doctor:definition:version-text">;
 
+/** One version to read, before URN Smith checks it */
+export type UncheckedVersionText = {
+  version: UncheckedVersion;
+};
+
 /**
  * One version to read
  *
@@ -79,6 +90,12 @@ export type NodeCheckFields = {
  * @see urn:urn-smith-tools:doctor:definition:node-check
  */
 export type NodeCheck = NodeCheckFields & v.Brand<"urn:urn-smith-tools:doctor:definition:node-check">;
+
+/** The Node.js range that package.json pins and the version that runs, before URN Smith checks it */
+export type UncheckedNodeCheck = {
+  "node-range": UncheckedVersion;
+  "node-version": UncheckedVersion;
+};
 
 /**
  * The Node.js range that package.json pins and the version that runs
@@ -110,6 +127,15 @@ export type CheckResultFields = {
  */
 export type CheckResult = CheckResultFields & v.Brand<"urn:urn-smith-tools:doctor:definition:check-result">;
 
+/** The result of one check, with the name of the tool or file, whether it passed, whether the repository needs it, what the check found, and the fix when there is one, before URN Smith checks it */
+export type UncheckedCheckResult = {
+  name: string;
+  ok: boolean;
+  required: boolean;
+  detail: string;
+  fix?: string;
+};
+
 /**
  * The result of one check, with the name of the tool or file, whether it passed, whether the repository needs it, what the check found, and the fix when there is one
  *
@@ -125,6 +151,9 @@ export const CheckResultSchema: v.GenericSchema<unknown, CheckResult> = rt.defin
  * @see urn:urn-smith-tools:doctor:definition:check-results
  */
 export type CheckResults = CheckResult[] & v.Brand<"urn:urn-smith-tools:doctor:definition:check-results">;
+
+/** The results of all checks, in the order of the checks, before URN Smith checks it */
+export type UncheckedCheckResults = UncheckedCheckResult[] & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:check-results">>;
 
 /**
  * The results of all checks, in the order of the checks
@@ -153,6 +182,12 @@ export type GithubFactsFields = {
  */
 export type GithubFacts = GithubFactsFields & v.Brand<"urn:urn-smith-tools:doctor:definition:github-facts">;
 
+/** Whether the doctor runs in CI, and whether the GitHub CLI is signed in, before URN Smith checks it */
+export type UncheckedGithubFacts = {
+  "in-ci": boolean;
+  "signed-in": boolean;
+};
+
 /**
  * Whether the doctor runs in CI, and whether the GitHub CLI is signed in
  *
@@ -169,6 +204,9 @@ export const GithubFactsSchema: v.GenericSchema<unknown, GithubFacts> = rt.defin
  */
 export type FileState = string & v.Brand<"urn:urn-smith-tools:doctor:definition:file-state">;
 
+/** Whether a settings file is not there, is not valid JSON, or was read, before URN Smith checks it */
+export type UncheckedFileState = string & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:file-state">>;
+
 /**
  * Whether a settings file is not there, is not valid JSON, or was read
  *
@@ -184,6 +222,9 @@ export const FileStateSchema: v.GenericSchema<unknown, FileState> = rt.define<Fi
  * @see urn:urn-smith-tools:doctor:definition:setting-names
  */
 export type SettingNames = string[] & v.Brand<"urn:urn-smith-tools:doctor:definition:setting-names">;
+
+/** The names of the settings of a file whose value is a text, before URN Smith checks it */
+export type UncheckedSettingNames = string[] & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:setting-names">>;
 
 /**
  * The names of the settings of a file whose value is a text
@@ -213,6 +254,13 @@ export type VercelFactsFields = {
  */
 export type VercelFacts = VercelFactsFields & v.Brand<"urn:urn-smith-tools:doctor:definition:vercel-facts">;
 
+/** The folder of a docs site, the state of its vercel.json file, and the settings that the file sets, before URN Smith checks it */
+export type UncheckedVercelFacts = {
+  site: string;
+  state: UncheckedFileState;
+  settings: UncheckedSettingNames;
+};
+
 /**
  * The folder of a docs site, the state of its vercel.json file, and the settings that the file sets
  *
@@ -239,6 +287,11 @@ export type ResultsTextFields = {
  */
 export type ResultsText = ResultsTextFields & v.Brand<"urn:urn-smith-tools:doctor:definition:results-text">;
 
+/** The results of all checks, before URN Smith checks it */
+export type UncheckedResultsText = {
+  results: UncheckedCheckResults;
+};
+
 /**
  * The results of all checks
  *
@@ -261,7 +314,7 @@ export interface DoctorImplementation {
    * @intent Compares Node.js versions by their major number only, as engines.node pins it
    * @see urn:urn-smith-tools:doctor:operation:major-of
    */
-  majorOf(input: VersionTextFields): Major;
+  majorOf(input: VersionTextFields): UncheckedMajor;
   /**
    * True when the version that runs has a major number, and it is the major number of the range
    *
@@ -275,14 +328,14 @@ export interface DoctorImplementation {
    * @intent Warns about a GitHub CLI that cannot open pull requests, and never fails the doctor for it
    * @see urn:urn-smith-tools:doctor:operation:check-github
    */
-  checkGithub(input: GithubFactsFields): CheckResult;
+  checkGithub(input: GithubFactsFields): UncheckedCheckResult;
   /**
    * A required result that passes when the vercel.json file of the site sets framework, installCommand, outputDirectory and ignoreCommand, and that names each one that it does not set
    *
    * @intent Finds a site that Vercel would build with the wrong settings
    * @see urn:urn-smith-tools:doctor:operation:check-vercel
    */
-  checkVercel(input: VercelFactsFields): CheckResult;
+  checkVercel(input: VercelFactsFields): UncheckedCheckResult;
   /**
    * True when a required check did not pass
    *

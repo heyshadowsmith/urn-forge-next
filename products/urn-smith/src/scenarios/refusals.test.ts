@@ -53,7 +53,7 @@ const linesOf = (outer: string, others: Record<string, string> = {}, extra = "")
     }
     const built = run("build", "--out", folder, folder);
     assert.equal(built.status, 0, built.stdout);
-    return run("test", folder).stdout.split("\n").flatMap((line, index, all) => (/outer\.feature:3 |operations\/outer error|\.implementation\.ts error/u.test(line) ? [`${line.split(RULE)[1] ?? line} ${all[index + 3]?.trim() ?? ""}`] : []));
+    return run("test", folder).stdout.split("\n").flatMap((line, index, all) => (/outer\.feature:3 |operations\/outer error|\.implementation\.ts(?::\d+)? error/u.test(line) ? [`${line.split(RULE)[1] ?? line} ${all[index + 3]?.trim() ?? ""}`] : []));
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -79,7 +79,11 @@ test("a core operation that cannot give an answer is no refusal, so the implemen
 });
 
 test("a call that breaks a rule of the operation that it calls is a bug of the caller", () => {
-  assert.deepEqual(linesOf('() => locks.inner({} as never)'), ["output-keeps-rules cause: /n: Must have n"]);
+  assert.deepEqual(linesOf('() => locks.inner(JSON.parse("{}"))'), ["output-keeps-rules cause: /n: Must have n"]);
+});
+
+test("a call that TypeScript can see is wrong is refused before any scenario runs", () => {
+  assert.deepEqual(linesOf("() => locks.inner({})"), ["implementation-fits-types fix: Add n"]);
 });
 
 test("an implementation object that its author froze still runs", () => {

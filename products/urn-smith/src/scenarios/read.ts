@@ -1,4 +1,4 @@
-import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, filledInputRule, filledScenarioRule, knownStepRule } from "../contracts/scenario-checking.generated.ts";
+import { type UncheckedFeature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, filledInputRule, filledScenarioRule, knownStepRule } from "../contracts/scenario-checking.generated.ts";
 import { Decimal, type MessagePart, parse, type Rule } from "../contracts/runtime.ts";
 import type { DomainFacts } from "./facts.ts";
 import { exampleOf, partTold, stepTold, type Told } from "./told.ts";
@@ -14,7 +14,7 @@ export interface FeatureProblem {
 }
 
 export interface ReadFeature {
-  feature?: Feature;
+  feature?: UncheckedFeature;
   problems: FeatureProblem[];
 }
 
@@ -85,7 +85,8 @@ const valueTold = (facts: DomainFacts, when: Step | undefined, { kind, name, doc
 };
 
 const placeOf = (scenario: Scenario, rule: string): number => {
-  const [when, then] = scenario.steps as [Step, Step];
+  const when = scenario.steps[0]!;
+  const then = scenario.steps[1]!;
   if (rule === filledInputRule.urn) return when.line;
   if (rule === filledScenarioRule.urn) return then.line;
   if (rule === scenarioShapeRule.urn) return when.doc === undefined ? when.line : then.line;
@@ -93,7 +94,8 @@ const placeOf = (scenario: Scenario, rule: string): number => {
 };
 
 const shapeTold = ({ steps }: Scenario, rule: string, example: string): Told => {
-  const [when, then] = steps as [Step, Step];
+  const when = steps[0]!;
+  const then = steps[1]!;
   if (rule === filledInputRule.urn || rule === filledScenarioRule.urn) return { found: "an empty doc string", example };
   if (rule !== scenarioShapeRule.urn) return {};
   const step = when.doc === undefined ? when : then;
@@ -190,5 +192,5 @@ export const readFeature = (source: string, facts: DomainFacts): ReadFeature => 
     else for (const issue of parsed.issues) problems.push({ line: placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, fix: issue.fix, ...shapeTold(scenario, issue.rule, exampleHere(when, then.name)) });
   }
   const sorted = problems.sort((left, right) => left.line - right.line);
-  return read.length === 0 ? { problems: sorted } : { feature: { name: feature, scenarios: read } as Feature, problems: sorted };
+  return read.length === 0 ? { problems: sorted } : { feature: { name: feature, scenarios: read }, problems: sorted };
 };

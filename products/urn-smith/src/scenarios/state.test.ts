@@ -28,7 +28,7 @@ for (const [how, write] of [
   ["Object.assign", "Object.assign(kept, { n: kept.n + 1 });"],
 ] as const) {
   test(`a write to a top-level value through ${how} throws in test, and the problem has the cause`, () => {
-    const found = tested("const kept = { n: 0 };\n", `(input) => { ${write} return input.n.add(input.n) as never; }`);
+    const found = tested("const kept = { n: 0 };\n", `(input) => { ${write} return input.n.add(input.n); }`);
     assert.equal(found.status, 1);
     assert.deepEqual(found.problems, atEach("implementation-returns"), found.out);
     assert.deepEqual(found.causes, [FROZEN, FROZEN]);
@@ -36,7 +36,7 @@ for (const [how, write] of [
 }
 
 test("an implementation that counts its calls in a closure gives a second output for the same input, which breaks same-output", () => {
-  const found = tested(COUNTER, "(input) => (count() > 1 ? input.n : input.n.add(input.n)) as never");
+  const found = tested(COUNTER, "(input) => (count() > 1 ? input.n : input.n.add(input.n))");
   assert.equal(found.status, 1);
   assert.deepEqual(found.problems, [atEach("same-output")[1]], found.out);
   assert.ok(found.out.includes(`\n  ${SAME}\n`), found.out);
@@ -44,14 +44,14 @@ test("an implementation that counts its calls in a closure gives a second output
 
 test("an implementation that keeps a value in a top-level Map breaks same-output", () => {
   const helpers = "const seen = new Map<string, number>();\nconst seenBefore = (key: string): boolean => { const map = seen; const found = map.has(key); map.set(key, 1); return found; };\n";
-  const found = tested(helpers, '(input) => (seenBefore("n") ? Decimal.of("1") : input.n.add(input.n)) as never');
+  const found = tested(helpers, '(input) => (seenBefore("n") ? Decimal.of("1") : input.n.add(input.n))');
   assert.deepEqual(found.problems, atEach("same-output"), found.out);
 });
 
 test("an implementation that throws in only one of two calls breaks same-output", () => {
-  const later = tested(COUNTER, '(input) => { if (count() > 1) throw new Error("again"); return input.n.add(input.n) as never; }');
+  const later = tested(COUNTER, '(input) => { if (count() > 1) throw new Error("again"); return input.n.add(input.n); }');
   assert.deepEqual(later.problems, atEach("same-output"), later.out);
-  const first = tested(COUNTER, '(input) => { if (count() === 1) throw new Error("first"); return input.n.add(input.n) as never; }');
+  const first = tested(COUNTER, '(input) => { if (count() === 1) throw new Error("first"); return input.n.add(input.n); }');
   assert.deepEqual(first.problems, atEach("same-output"), first.out);
 });
 
@@ -61,26 +61,26 @@ test("an implementation that throws a different error in each of two calls break
 });
 
 test("the property run also makes each call two times, and gives the input whose output changed", () => {
-  const found = tested(COUNTER, '(input) => { const again = count() > 1; return (again && input.n.compare(Decimal.of("50")) > 0 ? Decimal.of("1") : input.n.add(input.n)) as never; }');
+  const found = tested(COUNTER, '(input) => { const again = count() > 1; return (again && input.n.compare(Decimal.of("50")) > 0 ? Decimal.of("1") : input.n.add(input.n)); }');
   assert.deepEqual(found.problems, ["tally.contract.yaml#/operations/double error: breaks same-output"], found.out);
   assert.match(found.out, /\n {2}input: \{ n: \d+ \}\n/u);
 });
 
 test("an implementation that changes its input throws, and the problem has the cause", () => {
-  const found = tested("", '(input) => { Object.assign(input, { n: Decimal.of("1") }); return input.n.add(input.n) as never; }');
+  const found = tested("", '(input) => { Object.assign(input, { n: Decimal.of("1") }); return input.n.add(input.n); }');
   assert.deepEqual(found.problems, atEach("implementation-returns"), found.out);
   assert.deepEqual(found.causes, [FROZEN, FROZEN]);
 });
 
 test("an implementation can use a top-level regular expression with the g flag, but not keep its lastIndex between calls", () => {
   const helpers = "const ZEROS = { all: /0/gu };\n";
-  const replaced = tested(helpers, '(input) => Decimal.of(input.n.add(input.n).toString().replace(ZEROS.all, "0")) as never');
+  const replaced = tested(helpers, '(input) => Decimal.of(input.n.add(input.n).toString().replace(ZEROS.all, "0"))');
   assert.deepEqual([replaced.status, replaced.problems], [0, []], replaced.out);
-  const kept = tested(helpers, '(input) => (ZEROS.all.test("0") ? input.n.add(input.n) : Decimal.of("1")) as never');
+  const kept = tested(helpers, '(input) => (ZEROS.all.test("0") ? input.n.add(input.n) : Decimal.of("1"))');
   assert.deepEqual(kept.problems, atEach("same-output"), kept.out);
 });
 
 test("a function can change the values that it makes, and an implementation can read its top-level values", () => {
-  const found = tested('const TIMES = { two: "2" };\n', "(input) => { const parts = [Decimal.of(TIMES.two)]; parts.push(input.n); return parts.reduce((left, right) => left.multiply(right)) as never; }");
+  const found = tested('const TIMES = { two: "2" };\n', "(input) => { const parts = [Decimal.of(TIMES.two)]; parts.push(input.n); return parts.reduce((left, right) => left.multiply(right)); }");
   assert.deepEqual([found.status, found.problems], [0, []], found.out);
 });

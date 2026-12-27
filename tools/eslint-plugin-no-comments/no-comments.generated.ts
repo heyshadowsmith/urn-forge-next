@@ -11,6 +11,9 @@ import { implementation } from "./no-comments.implementation.ts";
  */
 export type FileName = string & v.Brand<"urn:urn-smith-tools:no-comments:definition:file-name">;
 
+/** The name of the file to lint, as the caller received it, before URN Smith checks it */
+export type UncheckedFileName = string & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:file-name">>;
+
 /**
  * The name of the file to lint, as the caller received it
  *
@@ -26,6 +29,9 @@ export const FileNameSchema: v.GenericSchema<unknown, FileName> = rt.define<File
  * @see urn:urn-smith-tools:no-comments:definition:source
  */
 export type Source = string & v.Brand<"urn:urn-smith-tools:no-comments:definition:source">;
+
+/** The text of the file, before URN Smith checks it */
+export type UncheckedSource = string & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:source">>;
 
 /**
  * The text of the file
@@ -43,6 +49,9 @@ export const SourceSchema: v.GenericSchema<unknown, Source> = rt.define<Source>(
  */
 export type Language = string & v.Brand<"urn:urn-smith-tools:no-comments:definition:language">;
 
+/** The language of a file, which picks the parser that finds its comments, before URN Smith checks it */
+export type UncheckedLanguage = string & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:language">>;
+
 /**
  * The language of a file, which picks the parser that finds its comments
  *
@@ -58,6 +67,9 @@ export const LanguageSchema: v.GenericSchema<unknown, Language> = rt.define<Lang
  * @see urn:urn-smith-tools:no-comments:definition:line
  */
 export type Line = rt.Decimal & v.Brand<"urn:urn-smith-tools:no-comments:definition:line">;
+
+/** The line where a comment starts, counted from 1, before URN Smith checks it */
+export type UncheckedLine = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:line">>;
 
 /**
  * The line where a comment starts, counted from 1
@@ -75,6 +87,9 @@ export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:u
  */
 export type Column = rt.Decimal & v.Brand<"urn:urn-smith-tools:no-comments:definition:column">;
 
+/** The column where a comment starts, counted from 1, before URN Smith checks it */
+export type UncheckedColumn = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:column">>;
+
 /**
  * The column where a comment starts, counted from 1
  *
@@ -91,6 +106,9 @@ export const ColumnSchema: v.GenericSchema<unknown, Column> = rt.define<Column>(
  */
 export type Start = rt.Decimal & v.Brand<"urn:urn-smith-tools:no-comments:definition:start">;
 
+/** The offset in the source of the first character of a comment, counted from 0, before URN Smith checks it */
+export type UncheckedStart = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:start">>;
+
 /**
  * The offset in the source of the first character of a comment, counted from 0
  *
@@ -106,6 +124,9 @@ export const StartSchema: v.GenericSchema<unknown, Start> = rt.define<Start>("ur
  * @see urn:urn-smith-tools:no-comments:definition:end
  */
 export type End = rt.Decimal & v.Brand<"urn:urn-smith-tools:no-comments:definition:end">;
+
+/** The offset in the source just after the last character of a comment, before URN Smith checks it */
+export type UncheckedEnd = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:end">>;
 
 /**
  * The offset in the source just after the last character of a comment
@@ -136,6 +157,14 @@ export type ProblemFields = {
  */
 export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:problem">;
 
+/** One comment in a file, before URN Smith checks it */
+export type UncheckedProblem = {
+  line: UncheckedLine;
+  column: UncheckedColumn;
+  start: UncheckedStart;
+  end: UncheckedEnd;
+};
+
 /**
  * One comment in a file
  *
@@ -151,6 +180,9 @@ export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Proble
  * @see urn:urn-smith-tools:no-comments:definition:problems
  */
 export type Problems = Problem[] & v.Brand<"urn:urn-smith-tools:no-comments:definition:problems">;
+
+/** The comments of a file, in the order of the file, before URN Smith checks it */
+export type UncheckedProblems = UncheckedProblem[] & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:problems">>;
 
 /**
  * The comments of a file, in the order of the file
@@ -177,6 +209,11 @@ export type FileNameTextFields = {
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
 export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:file-name-text">;
+
+/** One file name to read, before URN Smith checks it */
+export type UncheckedFileNameText = {
+  "file-name": UncheckedFileName;
+};
 
 /**
  * One file name to read
@@ -205,6 +242,12 @@ export type SourceTextFields = {
  */
 export type SourceText = SourceTextFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:source-text">;
 
+/** The text of a file and its language, before URN Smith checks it */
+export type UncheckedSourceText = {
+  source: UncheckedSource;
+  language: UncheckedLanguage;
+};
+
 /**
  * The text of a file and its language
  *
@@ -232,6 +275,12 @@ export type FileFields = {
  */
 export type File = FileFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:file">;
 
+/** The name and the text of one file to lint, before URN Smith checks it */
+export type UncheckedFile = {
+  "file-name": UncheckedFileName;
+  source: UncheckedSource;
+};
+
 /**
  * The name and the text of one file to lint
  *
@@ -247,7 +296,7 @@ export interface NoCommentsImplementation {
    * @intent Picks the parser that reads the file the way its tools read it
    * @see urn:urn-smith-tools:no-comments:operation:language-of
    */
-  languageOf(input: FileNameTextFields): Language;
+  languageOf(input: FileNameTextFields): UncheckedLanguage;
   /**
    * True when the last part of the file name has .generated. or _generated. after at least one other character
    *
@@ -261,7 +310,7 @@ export interface NoCommentsImplementation {
    * @intent Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
    * @see urn:urn-smith-tools:no-comments:operation:find-comments
    */
-  findComments(input: SourceTextFields): Problems;
+  findComments(input: SourceTextFields): UncheckedProblems;
   /**
    * True when the file has at least one comment in the language of its name
    *
@@ -276,7 +325,7 @@ export interface NoCommentsImplementation {
    * @see urn:urn-smith-tools:no-comments:operation:lint
    */
   lint: {
-    flagged(input: FileFields): Problems;
+    flagged(input: FileFields): UncheckedProblems;
   };
 }
 

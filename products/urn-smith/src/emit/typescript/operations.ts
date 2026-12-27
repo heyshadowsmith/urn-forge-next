@@ -1,5 +1,5 @@
 import type { OperationModel, OutputModel, TypeModel } from "../../model/model.ts";
-import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
+import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
 import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
 
 const valued = (operation: OperationModel): OutputModel[] => operation.outputs.filter((output) => output.value !== undefined);
@@ -86,12 +86,12 @@ export const implementationMembers = (context: Context, operations: [string, Ope
     const input = fieldsText(context, operation.input);
     const outputs = valued(operation);
     const [only] = operation.outputs;
-    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${functionName(name)}${declared}(input: ${input}): ${typeText(context, only.value)};`];
+    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${functionName(name)}${declared}(input: ${input}): ${uncheckedText(context, only.value)};`];
     if (outputs.length === 0) return [];
     return [
       ...doc(operation, "  "),
       `  ${functionName(name)}: {`,
-      ...outputs.map((output) => `    ${escaped(camel(output.name))}${declared}(input: ${input}): ${output.value === undefined ? "void" : typeText(context, output.value)};`),
+      ...outputs.map((output) => `    ${escaped(camel(output.name))}${declared}(input: ${input}): ${output.value === undefined ? "void" : uncheckedText(context, output.value)};`),
       "  };",
     ];
   });

@@ -131,7 +131,7 @@ test("a second build keeps each stub as the agent left it", () => {
   });
 });
 
-const TWICE = "(input) => input.n.add(input.n) as never";
+const TWICE = "(input) => input.n.add(input.n)";
 
 const fill = (path: string, answers: string[]): void => {
   let index = 0;

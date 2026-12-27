@@ -54,7 +54,7 @@ On a terminal, `wrote` is green and the path is dim, as [Colors](domain-contract
 
 Each name in a generated file comes from the name of its part, with no prefix of its contract.
 
-- A definition `order-line` gives the type `OrderLine` and the schema `OrderLineSchema`.
+- A definition `order-line` gives the type `OrderLine`, the schema `OrderLineSchema` and the unchecked type `UncheckedOrderLine`.
 - An operation `total-of` gives the function `totalOf`.
 - A rule `at-least-bound` gives the rule metadata `atLeastBoundRule`, in the file of the contract that holds the rule.
 
@@ -280,7 +280,33 @@ In the stub of the implementation, each member throws a `Failure` with the URN o
 Replace each member with your code.
 The build never writes the file again.
 Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `test` reports that your code breaks `pure-implementation`.
-It must also keep [no state between calls](feature-files.md#no-state-between-calls).
+It must also keep [no state between calls](feature-files.md#no-state-between-calls), and have [types that fit](feature-files.md#types-that-fit).
+
+Each member gives a value of an unchecked type, which is the type of a value before the generated code checks it:
+
+```ts
+share(input: SplitFields): UncheckedCents;
+```
+
+Thus, your code gives a plain value, such as `total.divide(people, 0, "up")`, with no cast and no call of `parseOrFail`.
+The generated function checks the value, and its caller gets the checked type `Cents`.
+
+An unchecked type accepts these values:
+
+- a plain value, such as a `Decimal` for `UncheckedCents`.
+- a checked value of the same definition, such as `Cents`.
+
+TypeScript refuses a checked value of another definition, such as `People` for `UncheckedCents`.
+The unchecked type of an object, a map or a union has no brand, but its properties and items keep the brands of their own types.
+A definition that narrows another one has the unchecked type of that definition, and each property that it makes required.
+
+When a helper gives a value that nothing checked, use the unchecked type as its result:
+
+```ts
+const line = (total: Decimal): UncheckedLine => ({ total });
+```
+
+A value that you give to a different operation must have the checked type, so check it with `parseOrFail` first.
 
 The generated file imports `implementation` from `<domain>.implementation.ts`.
 The generated function parses the input, calls your code, and parses what your code gives back.
@@ -310,7 +336,7 @@ Two runtime functions throw such a `Failure` with the URN of an operation:
 - `rt.checkOrFail(value, operation, ...checks)` runs the rule checks on a value, and gives the value, or throws when a check fails.
 
 The generated code calls the two functions.
-Your implementation can import `parseOrFail` from `runtime.ts` to make a value of a definition, such as `parseOrFail(pairSchema(decimal()), value, operation)`.
+Your implementation can import `parseOrFail` from `runtime.ts` to make a value for the input of a different operation, such as `parseOrFail(pairSchema(decimal()), value, operation)`.
 
 When an operation fails on purpose for an input, your implementation can throw a `Failure` with the URN of that operation and a reason.
 A scenario expects such a failure with the step `Then the run fails`, or `Then the run fails with the reason "<reason>"`, as [A run that fails](feature-files.md#a-run-that-fails) tells.

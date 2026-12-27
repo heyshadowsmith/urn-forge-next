@@ -1,5 +1,5 @@
 import { readYaml } from "../contracts/yaml.ts";
-import { coveredConditionRule, coveredOutputRule, coveredRuleRule, type Scenario, type ThenStep } from "../contracts/scenario-checking.generated.ts";
+import { coveredConditionRule, coveredOutputRule, coveredRuleRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
 import type { FeatureFile } from "./domains.ts";
 import { type DomainFacts, featureName, featuresFolder, nameOf, type OperationFact, type RuleFact } from "./facts.ts";
 import { type FeatureProblem, ruleTold } from "./read.ts";
@@ -19,7 +19,7 @@ interface Shown {
   refusing?: string;
 }
 
-const ended = (then: ThenStep): Shown => {
+const ended = (then: UncheckedThenStep): Shown => {
   switch (then.kind) {
     case "output":
       return { output: then.output, answer: readYaml(then.expected!).value };
@@ -33,7 +33,7 @@ const ended = (then: ThenStep): Shown => {
   }
 };
 
-const shownBy = ({ when, then }: Scenario): Shown => {
+const shownBy = ({ when, then }: UncheckedScenario): Shown => {
   switch (when.kind) {
     case "run":
       return { operation: when.operation, ...ended(then) };

@@ -41,7 +41,7 @@ export const scopeOf = (part: unknown, kind: "parameter" | "variable"): Scope =>
 
 export const requiredOf = (part: unknown): string[] => {
   const uses = valueOf(part, "rules");
-  return (Array.isArray(uses) ? uses : []).flatMap((use) => (valueOf(valueOf(use, REQUIRED), "properties") ?? []) as string[]);
+  return (Array.isArray(uses) ? uses : []).flatMap((use) => Object.values<unknown>(Object(valueOf(valueOf(use, REQUIRED), "properties"))).map((name) => String(name)));
 };
 
 export const matches = (pattern: InferredType, type: InferredType, bound: Scope): boolean => {
@@ -81,7 +81,7 @@ export const createTypes = (find: FindPart) => {
     if (type.kind === "array" || type.kind === "map") {
       if (value === NONE) return [];
       const fits = type.kind === "array" ? Array.isArray(value) : isRecord(value);
-      return fits ? Object.entries(value as object).flatMap(([key, item]) => mismatches(type.args.get("items")!, item, `${at}/${key}`, bound)) : [{ at, message: NEEDS.get(type.kind)! }];
+      return fits ? Object.entries<unknown>(Object(value)).flatMap(([key, item]) => mismatches(type.args.get("items")!, item, `${at}/${key}`, bound)) : [{ at, message: NEEDS.get(type.kind)! }];
     }
     if (type.kind !== "object") return [];
     if (!isRecord(value)) return [{ at, message: NEEDS.get("object")! }];

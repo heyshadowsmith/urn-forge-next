@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { pathFrom } from "../paths.ts";
-import { type ImpurePlace, placesIn, type Sources, TYPES } from "../scenarios/purity.ts";
+import { type ImpurePlace, placesIn, type Sources, trusted, TYPES } from "../scenarios/purity.ts";
 import { type WaiversRead, waiversIn } from "../scenarios/waivers.ts";
 
 export const textAt = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, "utf8") : undefined);
@@ -29,8 +30,41 @@ export const sourcesFrom = (start: string): Sources => {
   return sources;
 };
 
-export const readByGate = (implementation: string, sources: Sources = sourcesFrom(implementation)): { files: string[]; impure: ImpurePlace[] } =>
-  placesIn(resolve(implementation), sources, (files) => ts.createProgram(files, TYPES));
+const PACKAGES = ["valibot", "yaml"];
+
+const typesOf = (name: string): string => ts.resolveModuleName(name, fileURLToPath(import.meta.url), TYPES, ts.sys).resolvedModule!.resolvedFileName;
+
+const OPTIONS: ts.CompilerOptions = { ...TYPES, paths: Object.fromEntries(PACKAGES.map((name) => [name, [typesOf(name)]])) };
+
+const HOST = ts.createCompilerHost(OPTIONS);
+const PARSED = new Map<string, ts.SourceFile>();
+const CACHING: ts.CompilerHost = {
+  ...HOST,
+  getSourceFile: (path, version, onError) => {
+    const known = PARSED.get(path);
+    if (known !== undefined && known.text === HOST.readFile(path)) return known;
+    const file = HOST.getSourceFile(path, version, onError);
+    if (file !== undefined) PARSED.set(path, file);
+    return file;
+  },
+};
+
+export interface GateRead {
+  files: string[];
+  written: string[];
+  impure: ImpurePlace[];
+  generated: string;
+  program: () => ts.Program;
+}
+
+export const readByGate = (implementation: string, sources: Sources = sourcesFrom(implementation)): GateRead => {
+  const start = resolve(implementation);
+  const generated = start.replace(/\.implementation\.ts$/u, ".generated.ts");
+  let made: ts.Program | undefined;
+  const program = (): ts.Program => (made ??= ts.createProgram([start, generated], OPTIONS, CACHING));
+  const { files, impure } = placesIn(start, sources, program);
+  return { files, written: files.filter((path) => !trusted(dirname(start), path)), impure, generated, program };
+};
 
 export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure.map(({ place }) => place);
 

@@ -11,7 +11,7 @@ const IMPORT = 'import { Decimal } from "./runtime.ts";\n';
 const withTally = (double: string, check: (folder: string) => void): void => withFilledTally(tallyImplementation(IMPORT, double), DOUBLES, check);
 
 test("an implementation that passes its scenarios and keeps its output rules for each generated input passes the property run", () => {
-  withTally("(input) => input.n.add(input.n) as never", (folder) => {
+  withTally("(input) => input.n.add(input.n)", (folder) => {
     const result = run("test", folder);
     assert.equal(result.stdout, "");
     assert.equal(result.status, 0);
@@ -19,7 +19,7 @@ test("an implementation that passes its scenarios and keeps its output rules for
 });
 
 test("the property run finds an input past the edges of the input type, and gives the same input on each run", () => {
-  withTally('(input) => (input.n.compare(Decimal.of("50")) > 0 ? Decimal.of("0.5") : input.n.add(input.n)) as never', (folder) => {
+  withTally('(input) => (input.n.compare(Decimal.of("50")) > 0 ? Decimal.of("0.5") : input.n.add(input.n))', (folder) => {
     const first = run("test", folder);
     assert.equal(first.status, 1);
     const lines = first.stdout.split("\n");
@@ -34,7 +34,7 @@ test("the property run finds an input past the edges of the input type, and give
 });
 
 test("an implementation that throws for a generated input fails the property run", () => {
-  withTally('(input) => { if (input.n.compare(Decimal.of("0")) === 0 || input.n.compare(Decimal.of("2")) === 0) return input.n.add(input.n) as never; throw new Error("broken"); }', (folder) => {
+  withTally('(input) => { if (input.n.compare(Decimal.of("0")) === 0 || input.n.compare(Decimal.of("2")) === 0) return input.n.add(input.n); throw new Error("broken"); }', (folder) => {
     const result = run("test", folder);
     assert.match(result.stdout, new RegExp(`#/operations/double error: breaks ${RULE}generated-inputs-pass\\n {2}.+\\n {2}fix: .+\\n {2}input: \\{ n: 1 \\}\\n$`, "u"), result.stdout);
   });

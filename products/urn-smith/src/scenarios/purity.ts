@@ -23,7 +23,7 @@ const MEMBERS = new Map<string, Set<string>>([
 
 export const PURE_GLOBALS = [...VALUES, ...FUNCTIONS, ...MEMBERS.keys()];
 
-const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => join(folder, name) === path);
+export const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => join(folder, name) === path);
 
 const located = (from: string, specifier: string): string | undefined => (/^\.{0,2}\//u.test(specifier) ? pathFrom(dirname(from), specifier) : undefined);
 
@@ -147,6 +147,8 @@ const refuserOf = (file: ts.SourceFile, refused: Refused) => (node: ts.Node): vo
 export const TYPES: ts.CompilerOptions = {
   strict: true,
   noEmit: true,
+  erasableSyntaxOnly: true,
+  noErrorTruncation: true,
   allowImportingTsExtensions: true,
   skipLibCheck: true,
   types: [],
@@ -268,10 +270,10 @@ export interface ImpurePlace {
   found: string;
 }
 
-export const placesIn = (start: string, sources: Sources, programOf: (files: string[]) => ts.Program): { files: string[]; impure: ImpurePlace[] } => {
+export const placesIn = (start: string, sources: Sources, programOf: () => ts.Program): { files: string[]; impure: ImpurePlace[] } => {
   const { files, typed } = readAll(start, sources);
   const toType = new Map([...files].filter(([path]) => typed.has(path)));
-  if (toType.size > 0) refuseByType(toType, programOf([...toType.keys()]));
+  if (toType.size > 0) refuseByType(toType, programOf());
   const impure = [...files].flatMap(([path, refused]) => [...refused].sort(([left], [right]) => left - right).map(([line, found]) => ({ place: `${path}:${String(line)}`, found })));
   return { files: [...files.keys()], impure };
 };

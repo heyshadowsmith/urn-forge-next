@@ -21,6 +21,8 @@ const FOLDER_RULES = [
   "enough-generated-inputs",
   "inputs-in-time",
   "pure-implementation",
+  "implementation-fits-types",
+  "unforced-types",
   "step-value-fits-type",
   "passing-scenario",
   "killed-mutant",

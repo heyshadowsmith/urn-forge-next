@@ -6,7 +6,9 @@ import { exampleFor, FIELD_EXAMPLES, formAt, LIST_OF, MAP_OF, ruleExample, usesE
 import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
 import { DEFINED_KINDS, KEY_WORDS, PLAIN_KINDS, RULE_WORDS, sectionAt, STRUCTURES, TEXT_FORMATS, TYPE_WORDS, VALUE_WORDS, wordFor } from "./vocabulary.ts";
 
-export type Section = "definition" | "rule" | "operation";
+const SECTIONS = ["definition", "rule", "operation"] as const;
+
+export type Section = (typeof SECTIONS)[number];
 
 export interface AdvisedProblem extends ProblemWithoutSeverity {
   renames?: string;
@@ -44,7 +46,7 @@ const namesIn = (value: unknown): string[] => (isRecord(value) ? Object.keys(val
 const itemsOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const allowedOf = (names: string[]): string => names.join(", ");
 
-const at = (file: unknown, keys: string[]): unknown => keys.reduce<unknown>((holder, key) => (Array.isArray(holder) ? (holder as unknown[])[Number(key)] : valueOf(holder, key)), file);
+const at = (file: unknown, keys: string[]): unknown => keys.reduce<unknown>((holder, key) => (Array.isArray(holder) ? holder[Number(key)] : valueOf(holder, key)), file);
 
 const isScalar = (value: unknown): boolean => ["string", "boolean"].includes(typeof value) || value instanceof Decimal || value === null;
 
@@ -318,7 +320,7 @@ const placeAdvice = ({ known, keys, last }: Place): Advice => {
   const told = { message: `Must be a rule for ${kind}, and this rule is for ${listed(places)}`, found: last };
   if (counterpart !== undefined) {
     const urn = `${CORE}:rule:at-${side}-${counterpart}`;
-    return { ...told, fix: `Write ${urn} in place of ${last}`, example: ruleExample(urn, parametersOf(known, urn), Object.values(Object(at(known.file, keys)) as object)[0]) };
+    return { ...told, fix: `Write ${urn} in place of ${last}`, example: ruleExample(urn, parametersOf(known, urn), Object.values<unknown>(Object(at(known.file, keys)))[0]) };
   }
   if (places.includes(kind)) {
     const input = valueOf(known.partOf(String(valueOf(known.partOf(last), "check"))), "input");
@@ -376,7 +378,7 @@ const choiceAdvice = ({ value, message }: Place): Advice => {
 };
 
 const guardsAdvice = ({ value }: Place): Advice => {
-  const outputs = itemsOf(value).flatMap((output) => Object.entries(output as object).map(([name, fields]) => ({ name, when: String(valueOf(fields, "when")) })));
+  const outputs = itemsOf(value).flatMap((output) => Object.entries<unknown>(Object(output)).map(([name, fields]) => ({ name, when: String(valueOf(fields, "when")) })));
   const last = outputs.at(-1)!;
   const found = outputs.map(({ name, when }) => `${name} when ${when}`).join(", ");
   if (outputs.length === 1) return { message: "Must have the guard always, because it is the only output", found, fix: `Write when: always for ${last.name}` };
@@ -457,7 +459,7 @@ const boundsAdvice = (place: Place): Advice => {
 const partAdvice = ({ known, value, last }: Place): Advice => {
   const given = URN.test(last) ? last : String(value);
   const [, namespace, domain, section] = given.split(":");
-  const others = known.partsOf(section as Section).filter((urn) => urn.startsWith(`urn:${String(namespace)}:${String(domain)}:`) && valueOf(known.partOf(urn), "deprecated") !== true);
+  const others = SECTIONS.filter((each) => each === section).flatMap((each) => known.partsOf(each)).filter((urn) => urn.startsWith(`urn:${String(namespace)}:${String(domain)}:`) && valueOf(known.partOf(urn), "deprecated") !== true);
   return { allowed: allowedOf(others), fix: `Write the part that replaces ${given}, which the description of the parts tells` };
 };
 

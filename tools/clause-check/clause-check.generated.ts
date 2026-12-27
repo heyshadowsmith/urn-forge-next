@@ -11,6 +11,9 @@ import { implementation } from "./clause-check.implementation.ts";
  */
 export type Line = rt.Decimal & v.Brand<"urn:urn-smith-tools:clause-check:definition:line">;
 
+/** The number of a line in a file, from 1, before URN Smith checks it */
+export type UncheckedLine = rt.Decimal & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:line">>;
+
 /**
  * The number of a line in a file, from 1
  *
@@ -26,6 +29,9 @@ export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:u
  * @see urn:urn-smith-tools:clause-check:definition:names
  */
 export type Names = string[] & v.Brand<"urn:urn-smith-tools:clause-check:definition:names">;
+
+/** Names of clauses, before URN Smith checks it */
+export type UncheckedNames = string[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:names">>;
 
 /**
  * Names of clauses
@@ -56,6 +62,14 @@ export type SiteFields = {
  */
 export type Site = SiteFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:site">;
 
+/** A place in the code that refuses something or reports a problem, with its code and the clauses it names, before URN Smith checks it */
+export type UncheckedSite = {
+  path: string;
+  line: UncheckedLine;
+  code: string;
+  names: UncheckedNames;
+};
+
 /**
  * A place in the code that refuses something or reports a problem, with its code and the clauses it names
  *
@@ -71,6 +85,9 @@ export const SiteSchema: v.GenericSchema<unknown, Site> = rt.define<Site>("urn:u
  * @see urn:urn-smith-tools:clause-check:definition:sites
  */
 export type Sites = Site[] & v.Brand<"urn:urn-smith-tools:clause-check:definition:sites">;
+
+/** Places in the code that refuse something or report a problem, before URN Smith checks it */
+export type UncheckedSites = UncheckedSite[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:sites">>;
 
 /**
  * Places in the code that refuse something or report a problem
@@ -99,6 +116,12 @@ export type ShortNamesFields = {
  */
 export type ShortNames = ShortNamesFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:short-names">;
 
+/** A folder, and the names that the contracts in it list for a problem, before URN Smith checks it */
+export type UncheckedShortNames = {
+  folder: string;
+  names: UncheckedNames;
+};
+
 /**
  * A folder, and the names that the contracts in it list for a problem
  *
@@ -114,6 +137,9 @@ export const ShortNamesSchema: v.GenericSchema<unknown, ShortNames> = rt.define<
  * @see urn:urn-smith-tools:clause-check:definition:short-names-of-folders
  */
 export type ShortNamesOfFolders = ShortNames[] & v.Brand<"urn:urn-smith-tools:clause-check:definition:short-names-of-folders">;
+
+/** Folders with the names that their contracts list for a problem, before URN Smith checks it */
+export type UncheckedShortNamesOfFolders = UncheckedShortNames[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:short-names-of-folders">>;
 
 /**
  * Folders with the names that their contracts list for a problem
@@ -142,6 +168,12 @@ export type ListedPlaceFields = {
  */
 export type ListedPlace = ListedPlaceFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:listed-place">;
 
+/** A place of the list, as the path of its file and its code, before URN Smith checks it */
+export type UncheckedListedPlace = {
+  path: string;
+  code: string;
+};
+
 /**
  * A place of the list, as the path of its file and its code
  *
@@ -157,6 +189,9 @@ export const ListedPlaceSchema: v.GenericSchema<unknown, ListedPlace> = rt.defin
  * @see urn:urn-smith-tools:clause-check:definition:listed-places
  */
 export type ListedPlaces = ListedPlace[] & v.Brand<"urn:urn-smith-tools:clause-check:definition:listed-places">;
+
+/** The list of the places that name no clause of a contract yet, before URN Smith checks it */
+export type UncheckedListedPlaces = UncheckedListedPlace[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:listed-places">>;
 
 /**
  * The list of the places that name no clause of a contract yet
@@ -188,6 +223,15 @@ export type ClauseFactsFields = {
  */
 export type ClauseFacts = ClauseFactsFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:clause-facts">;
 
+/** The places in the code, the URN of each rule and operation of the contracts, the short names of each folder, the list, and the list at the base when the base has one, before URN Smith checks it */
+export type UncheckedClauseFacts = {
+  sites: UncheckedSites;
+  clauses: UncheckedNames;
+  "short-names": UncheckedShortNamesOfFolders;
+  listed: UncheckedListedPlaces;
+  "listed-before"?: UncheckedListedPlaces;
+};
+
 /**
  * The places in the code, the URN of each rule and operation of the contracts, the short names of each folder, the list, and the list at the base when the base has one
  *
@@ -203,6 +247,9 @@ export const ClauseFactsSchema: v.GenericSchema<unknown, ClauseFacts> = rt.defin
  * @see urn:urn-smith-tools:clause-check:definition:rule
  */
 export type Rule = string & v.Brand<"urn:urn-smith-tools:clause-check:definition:rule">;
+
+/** The name of a rule of the clause check, before URN Smith checks it */
+export type UncheckedRule = string & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:rule">>;
 
 /**
  * The name of a rule of the clause check
@@ -233,6 +280,14 @@ export type ProblemFields = {
  */
 export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:problem">;
 
+/** A rule that a place breaks, the path and the line of the place, and a message with the one change that fixes it, before URN Smith checks it */
+export type UncheckedProblem = {
+  rule: UncheckedRule;
+  path: string;
+  line?: UncheckedLine;
+  message: string;
+};
+
 /**
  * A rule that a place breaks, the path and the line of the place, and a message with the one change that fixes it
  *
@@ -249,6 +304,9 @@ export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Proble
  */
 export type Problems = Problem[] & v.Brand<"urn:urn-smith-tools:clause-check:definition:problems">;
 
+/** The problems that the clause check found, before URN Smith checks it */
+export type UncheckedProblems = UncheckedProblem[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:problems">>;
+
 /**
  * The problems that the clause check found
  *
@@ -264,7 +322,7 @@ export interface ClauseCheckImplementation {
    * @intent Stops a rule that lives only in code, and lets the list only get shorter
    * @see urn:urn-smith-tools:clause-check:operation:clause-problems
    */
-  clauseProblems(input: ClauseFactsFields): Problems;
+  clauseProblems(input: ClauseFactsFields): UncheckedProblems;
 }
 
 /**
