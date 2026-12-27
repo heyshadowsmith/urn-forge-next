@@ -7,6 +7,7 @@ import type * as Runtime from "../contracts/runtime.ts";
 import { type Checker, edgesOf, filledType, inputsOf, plainOf } from "../value-generator/value-generator.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type RuleModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
+import { pinnedModels, stateChangesOf, transitionsIn } from "../model/state-changes.ts";
 import { tick, type TimeLimit, within } from "../value-generator/budget.ts";
 import { written } from "./difference.ts";
 import type { GeneratedModule } from "./judge.ts";
@@ -79,9 +80,15 @@ const yamlText = (value: ValueModel): string => stringify(plainOf(value, (decima
 
 const docString = (text: string): string[] => ['      """', ...(text === "" ? [] : text.split("\n").map((line) => `      ${line}`)), '      """'];
 
+interface StateInput {
+  state: string;
+  input: ValueModel | undefined;
+}
+
 interface StubInput {
   given?: ValueModel;
   example?: string[];
+  states?: { output: string; inputs: StateInput[] };
 }
 
 const inputIssuesOf = (loaded: LoadedModules, model: DomainModel, name: string, operation: OperationModel, type: TypeModel, value: ValueModel): Runtime.RuleIssue[] | undefined => {
@@ -94,6 +101,44 @@ const inputIssuesOf = (loaded: LoadedModules, model: DomainModel, name: string, 
   } catch (error) {
     return error instanceof loaded.rt.Failure ? error.issues : [];
   }
+};
+
+const noteUnchecked = (issues: Runtime.RuleIssue[]): string[] => [...new Set(issues.map(({ rule }) => rule))].map((rule) => `  The build did not check this rule, because its check is not written yet: ${rule}`);
+
+const pickedOf = (loaded: LoadedModules, model: DomainModel, name: string, value: ValueModel): unknown => {
+  const pick = loaded.modules.get(model.contract.domain)?.[outputNameFunction(name)];
+  if (typeof pick !== "function") return undefined;
+  try {
+    return (pick as (input: unknown) => unknown)(plain(loaded, value));
+  } catch {
+    return undefined;
+  }
+};
+
+const changedOutputOf = (models: ReadonlyMap<string, DomainModel>, model: DomainModel, operation: OperationModel) => {
+  for (const output of operation.outputs) {
+    const states = stateChangesOf(models, model, operation, output.value).flatMap(({ lifecycle }) => transitionsIn(lifecycle, operation.urn).flatMap(({ from }) => from.map((state) => ({ lifecycle, state }))));
+    if (states.length > 0) return { output: output.name, states };
+  }
+  return undefined;
+};
+
+const statesFor = (loaded: LoadedModules, model: DomainModel, name: string, operation: OperationModel): StubInput => {
+  const changed = changedOutputOf(loaded.models, model, operation);
+  if (changed === undefined) return {};
+  const type = filledType(operation.input, operation.typeParameters);
+  const unchecked: Runtime.RuleIssue[] = [];
+  const inputs = changed.states.map(({ lifecycle, state }): StateInput => {
+    const usable = inputsOf(pinnedModels(loaded.models, lifecycle, state), type, writtenChecksOf(loaded)).flatMap((value) => {
+      tick();
+      const issues = inputIssuesOf(loaded, model, name, operation, type, value);
+      return issues?.every(({ unwritten }) => unwritten !== undefined) === true ? [{ value, issues }] : [];
+    });
+    const best = usable.find(({ value }) => pickedOf(loaded, model, name, value) === changed.output) ?? usable[0];
+    unchecked.push(...(best?.issues ?? []));
+    return { state, input: best?.value };
+  });
+  return { example: noteUnchecked(unchecked), states: { output: changed.output, inputs } };
 };
 
 const inputFor = (loaded: LoadedModules, model: DomainModel, name: string, operation: OperationModel, condition: boolean): StubInput => {
@@ -112,21 +157,26 @@ const inputFor = (loaded: LoadedModules, model: DomainModel, name: string, opera
     const broken = first === undefined ? [] : [...new Set((issuesFor(first) ?? []).map(({ rule }) => rule))];
     return { example: broken.length === 0 ? ["  The build found no input, because it could make no value of the input type"] : ["  The build found no input, because each value that it made breaks a rule, such as:", ...broken.map((rule) => `  ${rule}`)] };
   }
-  const unchecked = new Set((issuesFor(shown) ?? []).map(({ rule }) => rule));
-  return { example: [`  Example input: ${written(plain(loaded, shown))}`, ...[...unchecked].map((rule) => `  The build did not check this rule, because its check is not written yet: ${rule}`)] };
+  return { example: [`  Example input: ${written(plain(loaded, shown))}`, ...noteUnchecked(issuesFor(shown) ?? [])] };
 };
 
-const stubOf = (name: string, operation: OperationModel, condition: boolean, { given, example = [] }: StubInput): string => {
-  const scenario = (answer: string, output: string, value: string | undefined): string[] => {
+const stubInputFor = (loaded: LoadedModules, model: DomainModel, name: string, operation: OperationModel, condition: boolean): StubInput => {
+  const { example = [], ...input } = inputFor(loaded, model, name, operation, condition);
+  const { example: notes = [], ...changed } = statesFor(loaded, model, name, operation);
+  return { ...input, ...changed, example: [...new Set([...example, ...notes])] };
+};
+
+const stubOf = (name: string, operation: OperationModel, condition: boolean, { given, example = [], states }: StubInput): string => {
+  const scenario = (answer: string, output: string, value: string | undefined, input = given): string[] => {
     return [
       "",
       `  Scenario: ${name} gives ${answer}`,
       `    When I run "${operation.urn}" with:`,
-      ...docString(given === undefined ? "" : yamlText(given)),
+      ...docString(input === undefined ? "" : yamlText(input)),
       ...(value === undefined ? [`    Then the output is "${output}"`] : [`    Then the output is "${output}":`, ...docString(value)]),
     ];
   };
-  const scenarios = operation.outputs.flatMap(({ name: output, value }) => (condition ? ANSWERS.flatMap((answer) => scenario(answer, output, answer)) : scenario(output, output, value === undefined ? undefined : "")));
+  const scenarios = operation.outputs.flatMap(({ name: output, value }) => (output === states?.output ? states.inputs.flatMap(({ state, input }) => scenario(`${output} from ${state}`, output, "", input)) : condition ? ANSWERS.flatMap((answer) => scenario(answer, output, answer)) : scenario(output, output, value === undefined ? undefined : "")));
   return [`Feature: ${name}`, `  ${operation.description}`, `  ${operation.intent}`, ...example, ...scenarios, ""].join("\n");
 };
 
@@ -239,7 +289,7 @@ export const stubFiles = ({ set, operations, rules }: MissingStubs, built: Built
   const files = new Map<string, StubFile>();
   const lines: string[] = [];
   for (const { file, model, name, operation, condition, folder, path } of operations) {
-    const inputs = loaded === undefined ? undefined : within(startLimit(), () => inputFor(loaded, model, name, operation, condition));
+    const inputs = loaded === undefined ? undefined : within(startLimit(), () => stubInputFor(loaded, model, name, operation, condition));
     if (inputs === undefined && loaded !== undefined) lines.push(...outOfTime(`${file}#/operations/${name}`));
     files.set(path, { folder, path, text: stubOf(name, operation, condition, inputs?.made ?? {}) });
   }

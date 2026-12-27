@@ -758,6 +758,9 @@ The check refuses a lifecycle that breaks one of these rules, each under `urn:ur
 
 When a definition or an operation has a problem, the check reports that problem first, and the problems of these rules after you fix it.
 
+The generated functions refuse each change that the lifecycle does not list, as [The states of an output](domain-typescript.md#the-states-of-an-output) tells.
+The [scenario stub](feature-files.md#scenario-stubs) of each operation in `transitions` has a scenario for each of its `from` states.
+
 ## Cycles and finite values
 
 No part reaches itself through other parts:

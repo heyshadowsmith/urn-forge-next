@@ -1,6 +1,7 @@
-import type { OperationModel, OutputModel, TypeModel } from "../../model/model.ts";
+import { conditionsOf, type OperationModel, type OutputModel, type TypeModel } from "../../model/model.ts";
+import { stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
 import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
-import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
+import { camel, escaped, functionName, outputNameFunction, partName, pascal, resultName } from "./names.ts";
 
 const valued = (operation: OperationModel): OutputModel[] => operation.outputs.filter((output) => output.value !== undefined);
 
@@ -30,6 +31,22 @@ const edgeOf = (context: Context, operation: OperationModel, type: TypeModel, na
 const checkLines = (context: Context, operation: OperationModel): string[] =>
   operation.rules.length === 0 ? [] : [`  rt.checkOrFail(${["input", quote(operation.urn), ...operation.rules.map((use) => ruleCheckText(context, use, "input"))].join(", ")});`];
 
+const literal = (value: string | string[] | { from: string[]; to: string[] }[]): string => {
+  if (typeof value === "string") return quote(value);
+  return `[${value.map((item) => (typeof item === "string" ? quote(item) : `{ from: ${literal(item.from)}, to: ${literal(item.to)} }`)).join(", ")}]`;
+};
+
+const stateText = (context: Context, name: string, operation: OperationModel, output: OutputModel, given: string): string =>
+  stateChangesOf(context.byUrn, context.model, operation, output.value).reduce((value, { lifecycle, before }) => {
+    const change = operation.outputs.length === 1 ? functionName(name) : `${functionName(name)}.${camel(output.name)}`;
+    const rule = { operation: operation.urn, lifecycle: lifecycle.urn, property: lifecycle.stateProperty, change };
+    const text = (fields: Record<string, Parameters<typeof literal>[0]>): string => `{ ${Object.entries(fields).map(([field, item]) => `${field}: ${literal(item)}`).join(", ")} }`;
+    if (before.from === "nothing") return `rt.firstStateOrFail(${value}, ${text({ ...rule, initial: lifecycle.initial })})`;
+    const refuse = conditionsOf(operation).map((condition) => functionName(partName(condition).name));
+    const held = before.from === "input" ? "input" : `input[${quote(before.name)}]`;
+    return `rt.nextStateOrFail(${value}, ${held}, ${text({ ...rule, refuse, transitions: transitionsIn(lifecycle, operation.urn) })})`;
+  }, given);
+
 const PARSED_NOTE = " * The same operation for an input that is already parsed, which only the generated code calls";
 
 export const emitOperation = (context: Context, name: string, operation: OperationModel): string[] => {
@@ -45,7 +62,8 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     const edge = edgeOf(context, operation, value, `${call}$output$${camel(output.name)}`, typeText(context, value));
     schemas.push(...edge.lines);
     const given = `rt.parseOrFail(${edge.schema}, ${code}, ${quote(operation.urn)})${edge.cast}`;
-    return output.rules.length === 0 ? given : `rt.checkOrFail(${[given, quote(operation.urn), ...output.rules.map((use) => ruleCheckText(context, use, "output"))].join(", ")})`;
+    const ruled = output.rules.length === 0 ? given : `rt.checkOrFail(${[given, quote(operation.urn), ...output.rules.map((use) => ruleCheckText(context, use, "output"))].join(", ")})`;
+    return stateText(context, name, operation, output, ruled);
   };
   const lines: string[] = [];
   const results: string[] = [];

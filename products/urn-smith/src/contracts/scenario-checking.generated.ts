@@ -121,6 +121,19 @@ export const sameOutputRule: rt.Rule = {
 };
 
 /**
+ * The implementation changes a state only as a lifecycle of the contract lists
+ *
+ * @intent Refuses an implementation that changes a state in a way that the contract does not allow
+ * @see urn:urn-smith:scenario-checking:rule:listed-transition
+ */
+export const listedTransitionRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:listed-transition",
+  severity: "error",
+  message: ["Must make only a transition that the lifecycle lists"],
+  fix: ["Change the implementation so that it refuses the state or gives one that the lifecycle lists"],
+};
+
+/**
  * Each number in a doc string of a feature file is a plain decimal, so that a command reads it exactly
  *
  * @intent Refuses a number that a command would read as a binary float, which can lose digits

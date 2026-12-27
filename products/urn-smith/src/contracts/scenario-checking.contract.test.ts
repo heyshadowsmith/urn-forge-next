@@ -20,6 +20,7 @@ const FOLDER_RULES = [
   "implementation-present",
   "implementation-returns",
   "same-output",
+  "listed-transition",
   "generated-inputs-pass",
   "enough-generated-inputs",
   "inputs-in-time",

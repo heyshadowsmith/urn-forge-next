@@ -42,7 +42,7 @@ const unchangedNote = (tool: string): string => {
   const [name] = readdirSync(join(TOOLS, tool)).filter((each) => each.endsWith(".implementation.ts") && !each.startsWith("core."));
   assert.ok(name !== undefined, tool);
   const file = join(TOOLS, tool, name);
-  const { status } = spawnSync("git", ["diff", "--quiet", BRANCH_BASE, "--", file], { cwd: TOOLS });
+  const { status } = spawnSync("git", ["diff", "--quiet", BRANCH_BASE, "--", file, join(TOOLS, tool, "runtime.ts")], { cwd: TOOLS });
   return status === 0 ? `${file} has no change since ${BRANCH_BASE}, so challenge scenarios changed no code in it\n` : "";
 };
 

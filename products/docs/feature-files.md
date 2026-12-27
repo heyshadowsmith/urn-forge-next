@@ -43,6 +43,12 @@ Each scenario has a `When I run` step and a `Then the output is` step:
   The `check scenarios` command reports that the step breaks `filled-scenario` until you write the expected value.
 - The Then step of an output with no value has no doc string, so you have nothing to write there.
 
+The scenario stub of an operation in the `transitions` of a [lifecycle](domain-contracts.md#lifecycles) holds one scenario for each `from` state, in place of the one for the output that gives the subject.
+Each title ends with the state, such as `deactivate-account gives done from active`.
+The When step holds a generated input in that state, also when the operation has two or more outputs.
+When the implementation is ready, the command prefers an input for which the operation gives that output.
+Your implementation can still refuse the input for another reason, so change the input when it does.
+
 The scenario stub of an operation that a [guard](domain-contracts.md#operations) names holds two scenarios, one that expects `true` and one that expects `false`.
 The Then step of each holds its answer, and the When step holds an empty doc string.
 
@@ -370,6 +376,8 @@ The `test scenarios` command reports these problems:
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error.
   The problem has a last line that starts with `  cause:` and gives the error.
+- The `Scenario:` line breaks `listed-transition` when the run changes a state in a way that no lifecycle lists, as [The states of an output](domain-typescript.md#the-states-of-an-output) tells.
+  The problem gives the two states, the transitions that the lifecycle lists and the function to change.
 - The `Scenario:` line breaks `same-output` when a second call with the same input gives a different output, as [No state between calls](#no-state-between-calls) tells.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output that is different from the output of the Then step.
 - The `Scenario:` line breaks `output-keeps-rules` when the value of the output does not pass the value type of the output.
@@ -631,6 +639,7 @@ An input passes when the implementation does not throw and gives an output that 
 The value of that output must also pass its value type.
 An input also passes when the run fails in the name of its operation, as [A run that fails](#a-run-that-fails) tells.
 A `Failure` in the name of an operation that did not refuse fails the input.
+An input for which the run changes a state in a way that no lifecycle lists breaks `listed-transition`.
 An input whose second call gives a different output breaks `same-output`, as [No state between calls](#no-state-between-calls) tells.
 
 At the first input that fails, the `test inputs` command reports that `<contract>#/operations/<name>` breaks `generated-inputs-pass`.
@@ -901,6 +910,6 @@ A problem at the `<domain>.implementation.ts` path has no line number.
 The exceptions are `killed-mutant`, which has the line of the change, and `pure-implementation`, `implementation-fits-types` and `unforced-types`, which have the line that breaks the rule.
 A `generated-files-load`, `generated-files-present` or `generated-files-current` problem also has no line number.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
-A `generated-inputs-pass`, `enough-generated-inputs`, `inputs-in-time` or `same-output` problem of the property run has the path of the operation in the contract.
+A `generated-inputs-pass`, `enough-generated-inputs`, `inputs-in-time`, `listed-transition` or `same-output` problem of the property run has the path of the operation in the contract.
 A `scenarios-present` problem has the path of the features folder, and an `earlier-command-passes` problem has the path of the contract.
 Each command exits with 1 when it reports an error.
