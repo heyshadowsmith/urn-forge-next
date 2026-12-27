@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { stringify } from "yaml";
-import { GENERATED, run } from "../shell/tally.ts";
+import { everyCommand, generateAll, GENERATED } from "../shell/tally.ts";
 
 const CORE = "urn:urn-smith:core";
 const RULE = "urn:urn-smith:scenario-checking:rule:";
@@ -51,9 +51,9 @@ const linesOf = (outer: string, others: Record<string, string> = {}, extra = "")
         writeFileSync(join(folder, `${domain}.features`, `${name}.feature`), `Feature: ${name}\n\n  Scenario: it refuses\n    When I run "urn:acme:${domain}:operation:${name}" with:\n      """\n      n: 1\n      """\n    Then the run fails\n`);
       }
     }
-    const built = run("build", "--out", folder, folder);
+    const built = generateAll(folder, folder);
     assert.equal(built.status, 0, built.stdout);
-    return run("test", folder).stdout.split("\n").flatMap((line, index, all) => (/outer\.feature:3 |operations\/outer error|\.implementation\.ts(?::\d+)? error/u.test(line) ? [`${line.split(RULE)[1] ?? line} ${all[index + 3]?.trim() ?? ""}`] : []));
+    return everyCommand(folder).stdout.split("\n").flatMap((line, index, all) => (/outer\.feature:3 |operations\/outer error|\.implementation\.ts(?::\d+)? error/u.test(line) ? [`${line.split(RULE)[1] ?? line} ${all[index + 3]?.trim() ?? ""}`] : []));
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -67,23 +67,25 @@ test("a refusal of an operation that the implementation calls passes, in a scena
   assert.deepEqual(linesOf("(input) => implementation.pick.even(input)", { pick: "{ odd: ({ n }) => n, even: (input) => implementation.inner(input) }" }), []);
 });
 
+const ON_AN_INPUT = "generated-inputs-pass input: { n: 0 }";
+
 test("a Failure in the name of an operation that did not refuse does not pass", () => {
   const cause = "implementation-returns cause: urn:acme:locks:operation:inner: no";
-  assert.deepEqual(linesOf(refuse(INNER)), [cause]);
-  assert.deepEqual(linesOf(`(input) => { try { return implementation.inner(input); } catch { throw new Failure("${INNER}", "no"); } }`), [cause]);
-  assert.deepEqual(linesOf("(input) => implementation.inner(input)", { inner: refuse("urn:acme:keys:operation:cut") }), ["implementation-returns cause: urn:acme:keys:operation:cut: no"]);
+  assert.deepEqual(linesOf(refuse(INNER)), [cause, ON_AN_INPUT]);
+  assert.deepEqual(linesOf(`(input) => { try { return implementation.inner(input); } catch { throw new Failure("${INNER}", "no"); } }`), [cause, ON_AN_INPUT]);
+  assert.deepEqual(linesOf("(input) => implementation.inner(input)", { inner: refuse("urn:acme:keys:operation:cut") }), ["implementation-returns cause: urn:acme:keys:operation:cut: no", ON_AN_INPUT]);
 });
 
 test("a core operation that cannot give an answer is no refusal, so the implementation must refuse in its own name", () => {
-  assert.deepEqual(linesOf('({ n }) => n.divide(Decimal.of("0"), 0, "down")'), ["implementation-returns cause: urn:urn-smith:scenario-checking:rule:implementation-returns: Decimal.divide: the divisor is 0"]);
+  assert.deepEqual(linesOf('({ n }) => n.divide(Decimal.of("0"), 0, "down")'), ["implementation-returns cause: urn:urn-smith:scenario-checking:rule:implementation-returns: Decimal.divide: the divisor is 0", ON_AN_INPUT]);
 });
 
 test("a call that breaks a rule of the operation that it calls is a bug of the caller", () => {
-  assert.deepEqual(linesOf('() => locks.inner(JSON.parse("{}"))'), ["output-keeps-rules cause: /n: Must have n"]);
+  assert.deepEqual(linesOf('() => locks.inner(JSON.parse("{}"))'), ["output-keeps-rules cause: /n: Must have n", ON_AN_INPUT]);
 });
 
-test("a call that TypeScript can see is wrong is refused before any scenario runs", () => {
-  assert.deepEqual(linesOf("() => locks.inner({})"), ["implementation-fits-types fix: Add n"]);
+test("a call that TypeScript can see is wrong is refused by its type too", () => {
+  assert.deepEqual(linesOf("() => locks.inner({})"), ["implementation-fits-types fix: Add n", "output-keeps-rules cause: /n: Must have n", ON_AN_INPUT]);
 });
 
 test("an implementation object that its author froze still runs", () => {

@@ -1,6 +1,6 @@
 # 0105: Promise the commands in a contract
 
-Status: accepted
+Status: amended by 0109
 
 Date: 2026-12-26
 

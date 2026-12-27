@@ -10,4 +10,4 @@ This directory contains the emitter that turns the model of each domain contract
 - [`operations.ts`](operations.ts) writes the function of each operation, which parses and freezes its input and parses its output, each `<name>OutputName` function and the implementation interface.
 - [`names.ts`](names.ts) makes the generated names of a contract, lists them for the emitter and the check, and splits each URN into its parts.
 - [`time-zone-use.ts`](time-zone-use.ts) tells whether the generated file or the implementation of a domain uses time zones.
-- [`plan.ts`](plan.ts) gives the text of each file that a build writes, the name of each file that it copies, and the problems of the set.
+- [`plan.ts`](plan.ts) gives the text of each file that `generate code` writes, the name of each file that it copies, and the problems of the set.

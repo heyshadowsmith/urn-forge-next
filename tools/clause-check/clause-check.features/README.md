@@ -1,6 +1,6 @@
 # Clause Check Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:clause-check`, with the scenarios that `urn-smith test tools/clause-check` runs against the implementation.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:clause-check`, with the scenarios that `urn-smith verify tools/clause-check` runs against the implementation.
 
 ## Contents
 

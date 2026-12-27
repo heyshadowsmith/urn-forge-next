@@ -5,7 +5,10 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readWaivers } from "../shell/implementation-files.ts";
-import { cli, GENERATED, run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
+import { checkScenarios, cli, generateAll, GENERATED, run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
+
+const challenge = (folder: string) => run("challenge", "scenarios", folder);
+const unchanged = (folder: string): string => `${join(folder, "tally.implementation.ts")} has no change since HEAD, so challenge scenarios changed no code in it\n`;
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const withTally = (helpers: string, double: string, doubleScenario: string, check: (folder: string) => void): void => withFilledTally(tallyImplementation(helpers, double), doubleScenario, check);
@@ -17,7 +20,7 @@ const lineOf = (folder: string, text: string): string => {
 
 test("an implementation whose scenarios catch each change to it passes the mutation gate", () => {
   withTally("", "(input) => input.n.add(input.n)", scenario("double", "2", "result", "4"), (folder) => {
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.equal(result.stdout, "");
     assert.equal(result.status, 0);
   });
@@ -25,7 +28,7 @@ test("an implementation whose scenarios catch each change to it passes the mutat
 
 test("a change to an implementation that no scenario catches is a surviving mutant, with the change", () => {
   withTally("", "(input) => input.n.add(input.n)", scenario("double", "0", "result", "0"), (folder) => {
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.deepEqual(result.stdout.split("\n"), [
       `${lineOf(folder, "double:")} error: breaks ${RULE}killed-mutant`,
@@ -41,11 +44,11 @@ test("a change to a helper outside the operations must be caught by a scenario o
   const helper = "const twice = (n: Decimal): Decimal => n.add(n);\n";
   const imports = 'import type { Decimal } from "./runtime.ts";\n';
   withTally(imports + helper, "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.match(result.stdout, new RegExp(`^${lineOf(folder, "const twice").replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error: breaks ${RULE}killed-mutant\\n {2}`, "u"), result.stdout);
   });
   withTally(imports + helper, "(input) => twice(input.n)", scenario("double", "2", "result", "4"), (folder) => {
-    assert.equal(run("test", folder).stdout, "");
+    assert.equal(challenge(folder).stdout, "");
   });
 });
 
@@ -57,16 +60,16 @@ test("a change to a helper is caught when only a scenario of an operation that d
     const sign = (...inputs: string[]): void => writeFileSync(join(folder, "tally.features", "sign.feature"), `Feature: sign\n${inputs.join("")}`);
     const others = [scenario("sign", "-1", "negative", "1"), scenario("sign", "5", "positive", "5")];
     sign(...others, scenario("sign", "0", "zero"));
-    assert.equal(run("test", folder).stdout, "");
+    assert.equal(challenge(folder).stdout, "");
     sign(...others);
-    assert.match(run("test", folder).stdout, /change: `<` to `<=`/u);
+    assert.match(challenge(folder).stdout, /change: `<` to `<=`/u);
   });
 });
 
 test("the mutation gate writes no file in the folder of the implementation", () => {
   withTally("", "(input) => input.n.add(input.n)", scenario("double", "0", "result", "0"), (folder) => {
     const before = readdirSync(folder, { recursive: true }).sort();
-    run("test", folder);
+    challenge(folder);
     assert.deepEqual(readdirSync(folder, { recursive: true }).sort(), before);
   });
 });
@@ -80,7 +83,7 @@ const twice = (n: Decimal): Decimal => {
 };
 `;
   withTally(helper, "(input) => twice(input.n)", scenario("double", "2", "result", "4"), (folder) => {
-    const result = spawnSync(process.execPath, [cli, "test", folder], { encoding: "utf8", timeout: 120_000 });
+    const result = spawnSync(process.execPath, [cli, "challenge", "scenarios", folder], { encoding: "utf8", timeout: 120_000 });
     assert.equal(result.stdout, "");
     assert.equal(result.status, 0);
   });
@@ -91,9 +94,9 @@ test("a check scenario of a definition kills a change to the check of its rule i
   const folder = mkdtempSync(join(GENERATED, "gated-"));
   try {
     cpSync(fileURLToPath(new URL("../../fixtures/gated", import.meta.url)), folder, { recursive: true, filter: (source) => !source.endsWith(".md") });
-    const built = run("build", "--out", folder, folder);
+    const built = generateAll(folder, folder);
     assert.equal(built.status, 0, built.stdout);
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.equal(result.stdout, "");
     assert.equal(result.status, 0);
   } finally {
@@ -135,8 +138,8 @@ const survivorAt = (folder: string, text: string): RegExp => new RegExp(`^${line
 test("with a base, an operation whose code, scenarios and contract match the base is not mutated", () => {
   withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
     committed(folder);
-    const result = run("test", "--base", "HEAD", folder);
-    assert.equal(result.stdout, "");
+    const result = challenge(folder);
+    assert.equal(result.stdout, unchanged(folder));
     assert.equal(result.status, 0);
   });
 });
@@ -144,9 +147,9 @@ test("with a base, an operation whose code, scenarios and contract match the bas
 test("with no base named, the gate compares with HEAD, so only an uncommitted change is mutated", () => {
   withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
     committed(folder);
-    assert.equal(run("test", folder).stdout, "");
+    assert.equal(challenge(folder).stdout, unchanged(folder));
     edit(join(folder, "tally.implementation.ts"), WEAK, "(value) => value.n.add(value.n)");
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));
   });
@@ -156,7 +159,7 @@ test("an operation whose code changed since the base is mutated", () => {
   withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
     committed(folder);
     edit(join(folder, "tally.implementation.ts"), WEAK, "(value) => value.n.add(value.n)");
-    const result = run("test", "--base", "HEAD", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));
   });
@@ -167,9 +170,9 @@ test("an operation whose scenarios changed since the base is mutated, though its
     committed(folder);
     const feature = join(folder, "tally.features", "double.feature");
     edit(feature, "Feature: double\n", "Feature: double\n\n");
-    assert.equal(run("test", "--base", "HEAD", folder).stdout, "");
+    assert.equal(challenge(folder).stdout, unchanged(folder));
     edit(feature, "Scenario: double of 0", "Scenario: double of nothing");
-    const result = run("test", "--base", "HEAD", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));
   });
@@ -179,8 +182,8 @@ test("an operation whose part of the contract changed since the base is mutated"
   withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
     committed(folder);
     edit(join(folder, "tally.contract.yaml"), "description: Two times the count", "description: The count added to itself");
-    assert.equal(run("build", "--out", folder, folder).status, 0);
-    const result = run("test", "--base", "HEAD", folder);
+    assert.equal(generateAll(folder, folder).status, 0);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));
   });
@@ -193,7 +196,7 @@ test("a change to a file that the implementation imports mutates each operation"
     writeFileSync(runtime, `${text}\n`);
     committed(folder);
     writeFileSync(runtime, text);
-    const result = run("test", "--base", "HEAD", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));
   });
@@ -204,9 +207,9 @@ test("a changed helper is mutated, and an unchanged operation that calls it is n
   const helper = "const twice = (n: Decimal): Decimal => n.add(n);\n";
   withTally(imports + helper, "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
     committed(folder);
-    assert.equal(run("test", "--base", "HEAD", folder).stdout, "");
+    assert.equal(challenge(folder).stdout, unchanged(folder));
     edit(join(folder, "tally.implementation.ts"), helper, "const twice = (value: Decimal): Decimal => value.add(value);\n");
-    const result = run("test", "--base", "HEAD", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "const twice"));
   });
@@ -217,7 +220,7 @@ test("an implementation that the base does not have is mutated in full", () => {
     git(folder, "init", "-q");
     git(folder, "add", "tally.contract.yaml");
     git(folder, "commit", "-q", "-m", "base");
-    const result = run("test", "--base", "HEAD", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));
   });
@@ -230,11 +233,11 @@ test("a change to a file that the implementation imports must be caught by a sce
   withTally('import { twice } from "./rules.ts";', "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
     const rules = join(folder, "rules.ts");
     writeFileSync(rules, HELPER_FILE.split("\n").slice(0, 3).join("\n"));
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorIn(rules, 3));
     edit(join(folder, "tally.features", "double.feature"), scenario("double", "0", "result", "0"), scenario("double", "2", "result", "4"));
-    assert.equal(run("test", folder).stdout, "");
+    assert.equal(challenge(folder).stdout, "");
   });
 });
 
@@ -243,7 +246,7 @@ test("a file that an imported file imports is mutated too", () => {
     mkdirSync(join(folder, "parts"));
     writeFileSync(join(folder, "parts", "rules.ts"), 'import { plus } from "../sums.ts";\nimport type { Decimal } from "../runtime.ts";\n\nexport const twice = (n: Decimal): Decimal => plus(n, n);\n');
     writeFileSync(join(folder, "sums.ts"), 'import type { Decimal } from "./runtime.ts";\n\nexport const plus = (a: Decimal, b: Decimal): Decimal => a.add(b);\n');
-    assert.match(run("test", folder).stdout, survivorIn(join(folder, "sums.ts"), 3));
+    assert.match(challenge(folder).stdout, survivorIn(join(folder, "sums.ts"), 3));
   });
 });
 
@@ -253,9 +256,9 @@ test("since a base, an imported file counts as changed whatever its quotes and i
     const rules = join(folder, "parts", "rules.ts");
     writeFileSync(rules, HELPER_FILE.replace("./runtime.ts", "../runtime.ts"));
     committed(folder);
-    assert.equal(run("test", folder).stdout, "");
+    assert.equal(challenge(folder).stdout, unchanged(folder));
     edit(rules, "twice = (n: Decimal): Decimal => n.add(n)", "twice = (value: Decimal): Decimal => value.add(value)");
-    const { stdout } = run("test", folder);
+    const { stdout } = challenge(folder);
     assert.match(stdout, survivorIn(rules, 3));
     assert.doesNotMatch(stdout, survivorIn(rules, 4));
   });
@@ -274,10 +277,10 @@ const breaks = (place: string, rule: string): RegExp => new RegExp(`^${place.rep
 test("a waiver lets the one change that it names survive, and test lists it with its reason", () => {
   withTally("", TWICE, ZERO, (folder) => {
     const path = waiversIn(folder, `# reviewed\n${waiver({})}`);
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.equal(result.stdout, `${path}:2 waives a change to ${lineOf(folder, "double:")}\n  change: \`input.n.add(input.n)\` to \`input.n\`\n  reason: Shows the edge\n`);
     assert.equal(result.status, 0);
-    assert.equal(run("check", folder).stdout, "");
+    assert.equal(checkScenarios(folder).stdout, "");
   });
 });
 
@@ -285,17 +288,17 @@ test("a waiver of a change that a scenario catches, that is not there or that an
   withTally("", TWICE, scenario("double", "2", "result", "4"), (folder) => {
     committed(folder);
     const path = waiversIn(folder, waiver({}));
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, breaks(`${path}:1`, "needed-waiver"));
   });
   withTally("", TWICE, ZERO, (folder) => {
     const wrong = waiversIn(folder, waiver({ occurrence: "2" }));
-    const missed = run("test", folder).stdout;
+    const missed = challenge(folder).stdout;
     assert.match(missed, breaks(`${wrong}:1`, "needed-waiver"));
     assert.match(missed, survivorAt(folder, "double:"));
     const path = waiversIn(folder, waiver({}) + waiver({}));
-    const { stdout } = run("test", folder);
+    const { stdout } = challenge(folder);
     assert.match(stdout, breaks(`${path}:6`, "needed-waiver"));
     assert.doesNotMatch(stdout, /killed-mutant/u);
   });
@@ -305,7 +308,7 @@ test("since a base, a waiver of a change to an operation that did not change is 
   withTally("", TWICE, ZERO, (folder) => {
     const path = waiversIn(folder, waiver({}));
     committed(folder);
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.match(result.stdout, new RegExp(`^${path.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}:1 waives a change`, "u"));
     assert.equal(result.status, 0);
   });
@@ -315,25 +318,29 @@ test("a waiver names a change to an imported file with the path of the file", ()
   withTally('import { twice } from "./rules.ts";', "(input) => twice(input.n)", ZERO, (folder) => {
     writeFileSync(join(folder, "rules.ts"), HELPER_FILE.split("\n").slice(0, 3).join("\n"));
     waiversIn(folder, waiver({ function: "twice", file: "rules.ts", from: "n.add(n)", to: "n" }));
-    const result = run("test", folder);
+    const result = challenge(folder);
     assert.equal(result.status, 0, result.stdout);
     assert.match(result.stdout, / waives a change to \S+rules\.ts:3\n/u);
     rmSync(join(folder, "tally.waivers.yaml"));
-    const near = spawnSync(process.execPath, [cli, "test", "tally.contract.yaml"], { cwd: folder, encoding: "utf8" });
+    const near = spawnSync(process.execPath, [cli, "challenge", "scenarios", "tally.contract.yaml"], { cwd: folder, encoding: "utf8" });
     assert.match(near.stdout, /^rules\.ts:3 error: breaks \S+killed-mutant\n/mu);
   });
 });
 
-test("a waivers file that is not a list of complete waivers is a problem, and waives nothing", () => {
+test("a waivers file that is not a list of complete waivers stops the challenge, and only check waivers tells what is wrong", () => {
   withTally("", TWICE, ZERO, (folder) => {
     const path = waiversIn(folder, waiver({ reason: "" }));
-    const result = run("test", folder);
-    assert.equal(result.status, 1);
-    assert.match(result.stdout, breaks(`${path}:1`, "well-formed-waiver"));
-    assert.match(result.stdout, survivorAt(folder, "double:"));
-    const example = /^ {2}example:\n((?: {4}.+\n)+)/mu.exec(result.stdout)?.[1] ?? "";
+    const stopped = challenge(folder);
+    assert.equal(stopped.status, 1);
+    assert.equal(stopped.stdout, `${join(folder, "tally.contract.yaml")} error: breaks ${RULE}earlier-command-passes\n  Must pass check waivers before challenge scenarios can change the code\n  found: tally.waivers.yaml\n  fix: Run urn-smith check waivers ${folder}, and fix what it finds\n`);
+    const { status, stdout } = run("check", "waivers", folder);
+    assert.equal(status, 1);
+    assert.match(stdout, breaks(`${path}:1`, "well-formed-waiver"));
+    const example = /^ {2}example:\n((?: {4}.+\n)+)/mu.exec(stdout)?.[1] ?? "";
     const read = readWaivers(waiversIn(folder, example.replace(/^ {4}/gmu, "")));
-    assert.deepEqual([read.waivers.length, read.malformed], [1, []], result.stdout);
+    assert.deepEqual([read.waivers.length, read.malformed], [1, []], stdout);
+    rmSync(path);
+    assert.deepEqual([run("check", "waivers", folder).status, challenge(folder).status], [0, 1]);
   });
 });
 
@@ -343,8 +350,8 @@ test("since a base, an unchanged contract in a subfolder of the repository gets 
     mkdirSync(inner);
     for (const entry of readdirSync(folder)) if (entry !== "contracts") renameSync(join(folder, entry), join(inner, entry));
     committed(folder);
-    assert.equal(run("test", inner).stdout, "");
+    assert.equal(challenge(inner).stdout, unchanged(inner));
     edit(join(inner, "tally.features", "double.feature"), "double of 0", "twice 0");
-    assert.match(run("test", inner).stdout, /error: breaks \S+killed-mutant/u);
+    assert.match(challenge(inner).stdout, /error: breaks \S+killed-mutant/u);
   });
 });

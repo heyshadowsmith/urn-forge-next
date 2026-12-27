@@ -1,6 +1,6 @@
 # 0044: Grade each core with scenarios
 
-Status: amended by 0084
+Status: amended by 0109
 
 Date: 2026-12-12
 

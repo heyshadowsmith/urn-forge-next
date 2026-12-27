@@ -8,7 +8,7 @@ This directory contains the tool that writes the description and the labels of a
 - [`config.json`](config.json) names the section for each Surface.
 - [`summarize.ts`](summarize.ts) gives the commits, their files and the risk report to the pr-summary contract, which writes the description and the labels.
 - [`pr-summary.contract.yaml`](pr-summary.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-summary`, which writes the description, the risk callout and the labels of a pull request.
-- [`pr-summary.features/`](pr-summary.features/README.md) holds the scenarios of each operation of the pr-summary contract, which `urn-smith test tools/pr-summary` runs against the implementation.
+- [`pr-summary.features/`](pr-summary.features/README.md) holds the scenarios of each operation of the pr-summary contract, which `urn-smith verify tools/pr-summary` runs against the implementation.
 - [`pr-summary.generated.ts`](pr-summary.generated.ts) holds the boundary parsers and the operations that URN Smith builds from the pr-summary contract.
 - [`pr-summary.implementation.ts`](pr-summary.implementation.ts) holds the implementation of the operations of the pr-summary contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `pr-summary.generated.ts` imports.

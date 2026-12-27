@@ -2,57 +2,80 @@
 
 Welcome.
 
-At this time, URN Smith can check a set of domain contracts and their feature files.
-It can also build TypeScript from the set and test an implementation with the scenarios.
-The `check` command checks the files and folders that it gets as one set, as [The check command](domain-contracts.md#the-check-command) tells.
-The `build` command checks the contracts of the set as the `check` command does.
-Then it writes the TypeScript files of the set into the folder that `--out` names, as [Build the files](domain-typescript.md#build-the-files) tells.
+URN Smith reads a set of domain contracts, in files named `<domain>.contract.yaml`.
+It writes TypeScript from the set, and grades the code that you add with the feature files beside each contract.
 
-The `check` command also reports the problems of the feature files beside each contract and the [coverage](feature-files.md#coverage) problems.
-The `test` command does what `check` does, and runs the scenarios against the implementation, as [The check and test commands](feature-files.md#the-check-and-test-commands) tells.
-Each command reads domain contracts, in files named `<domain>.contract.yaml`.
-Only `check` and `test` read the feature files, in a `<domain>.features/` folder beside each contract.
+Each command does one job.
+Run them in this order:
+
+1. `check contract` tells if the contract is correct.
+2. `generate code` writes the files that nobody edits, from the contract.
+3. `generate implementation-stub` writes the file that you complete with your code.
+4. `generate scenario-stubs` writes a first scenario for each part of the contract.
+5. `check scenarios` tells if each scenario is correct.
+6. `check coverage` tells if each part of the contract has a scenario.
+7. `check types` tells if the code fits the types, with no forced type.
+8. `check purity` tells if the code uses only what a pure function can use, so no clock and no network.
+9. `check waivers` tells if each waiver is complete.
+10. `test scenarios` tells if the code gives the answer of each scenario.
+11. `test inputs` tells if the code gives a correct value for generated inputs.
+12. `challenge scenarios` changes the code on purpose, and tells if a scenario notices.
+
+The three `generate` commands write files.
+The other commands only read, and the `check` commands never run your code.
+
+The `verify` command runs commands 1 and 5 to 12 in this order, and stops at the first command that fails.
+When it passes, URN Smith has no error to report.
+To see how to use each command, run this one:
+
+```sh
+node products/urn-smith/src/shell/cli.ts --help
+```
+
+[The check contract command](domain-contracts.md#the-check-contract-command), [Generate the files](domain-typescript.md#generate-the-files) and [The commands of a domain](feature-files.md#the-commands-of-a-domain) tell more.
+
+## Try the examples
 
 The [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder at the root of the repository has three domain contracts.
 They are the account example (`urn:acme:account-management`), the invoice example (`urn:acme:invoice-management`) and the shipment example (`urn:acme:shipment-management`).
-You can use the `check` and `build` commands on them:
+You can check them and generate their code:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts check examples/account-management.contract.yaml
-node products/urn-smith/src/shell/cli.ts build --strict --out generated examples/account-management.contract.yaml
+node products/urn-smith/src/shell/cli.ts check contract examples/account-management.contract.yaml
+node products/urn-smith/src/shell/cli.ts generate code --out generated examples/account-management.contract.yaml
 ```
 
 Because the invoice example uses the account example, give the two files to each command:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts check examples/invoice-management.contract.yaml examples/account-management.contract.yaml
-node products/urn-smith/src/shell/cli.ts build --strict --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+node products/urn-smith/src/shell/cli.ts check contract examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+node products/urn-smith/src/shell/cli.ts generate code --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
 ```
 
 The shipment example uses the invoice example, and the invoice example uses the account example.
 Thus, a command on the shipment example must have all three files.
-To check or build all three examples, give the folder to each command:
+To use all three examples, give the folder to each command:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts check examples
-node products/urn-smith/src/shell/cli.ts build --strict --out generated examples
+node products/urn-smith/src/shell/cli.ts check contract examples
+node products/urn-smith/src/shell/cli.ts generate code --out generated examples
 ```
 
 Each example has a `<domain>.features` folder.
 This folder holds a feature file for each operation and each rule.
 Each example also has a `<domain>.implementation.ts` file, with the code for each operation that the contract does not decide.
 The Then steps of these scenarios hold the outputs that the descriptions of the operations give, with their values.
-The `test` command runs these scenarios only when the files that `build` writes are beside the contracts.
-Without these files, it reports that each example breaks `generated-files-present`.
+The commands that judge the scenarios need the generated files beside the contracts.
+Without these files, they report that each example breaks `generated-files-present`.
 
 These commands run the scenarios.
 The first command copies the `examples` folder to `my-examples`.
-The second command builds into `my-examples`, and the third command tests it:
+The second command writes the generated files into `my-examples`, and the third command grades it:
 
 ```sh
 cp -r examples my-examples
-node products/urn-smith/src/shell/cli.ts build --strict --out my-examples my-examples
-node products/urn-smith/src/shell/cli.ts test my-examples
+node products/urn-smith/src/shell/cli.ts generate code --out my-examples my-examples
+node products/urn-smith/src/shell/cli.ts verify my-examples
 ```
 
-The `test` command prints nothing and exits with 0, because the examples pass their scenarios, and a scenario catches each change to their implementations.
+The `verify` command prints nothing and exits with 0, because the examples pass each command.

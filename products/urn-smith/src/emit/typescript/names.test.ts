@@ -80,7 +80,7 @@ const CLASHES: [string, ContractFile, string, string][] = [
 ];
 
 for (const [taken, file, at, name] of CLASHES) {
-  test(`check refuses a part whose generated name is ${taken}, at the part to rename`, () => {
+  test(`check contract refuses a part whose generated name is ${taken}, at the part to rename`, () => {
     assert.deepEqual(problems(file), [`${at} ${RULE}: Must not give the generated name ${name} also gives`]);
   });
 }
@@ -89,7 +89,7 @@ const WORD = "is a word of JavaScript or TypeScript";
 const USED = "generated files already use";
 const taken = (at: string, name: string, why: string): string => `${at} ${RULE}: Must not give the generated name ${name}, which ${why}`;
 for (const [name, why] of [["delete", WORD], ["function", WORD], ["eval", WORD], ["arguments", WORD], ["keyof", WORD], ["v", USED], ["rt", USED], ["core", USED], ["implementation", USED], ["input", USED]] as const) {
-  test(`check refuses the name ${name} for an operation and a type parameter`, () => {
+  test(`check contract refuses the name ${name} for an operation and a type parameter`, () => {
     assert.deepEqual(problems(lab({}, { [name]: number })), [taken(`/operations/${name}`, name, why)]);
     assert.deepEqual(problems(lab({ crate: object({ item: name }, { [name]: "any" }) })), [taken(`/definitions/crate/type-parameters/${name}`, name, why)]);
   });
@@ -100,17 +100,17 @@ const domain = (name: string): ContractFile => {
   return { name: `${name}.contract.yaml`, text };
 };
 
-test("check refuses each of those names for a domain, and the domain core once", () => {
+test("check contract refuses each of those names for a domain, and the domain core once", () => {
   for (const name of ["class", "infer", "eval"]) assert.deepEqual(problems(domain(name)), [taken("/contract/domain", name, WORD)]);
   for (const name of ["v", "rt", "implementation", "input"]) assert.deepEqual(problems(domain(name)), [taken("/contract/domain", name, USED)]);
   assert.deepEqual(problems(domain("core")).filter((line) => line.includes(RULE)), []);
 });
 
-test("check takes a definition with one of those names, because its generated names are other words", () => {
+test("check contract takes a definition with one of those names, because its generated names are other words", () => {
   assert.deepEqual(problems(lab({ delete: object({ x: "decimal" }), input: object({ x: "decimal" }) })), []);
 });
 
-test("check refuses a part whose generated name is the domain of a contract that the file uses", () => {
+test("check contract refuses a part whose generated name is the domain of a contract that the file uses", () => {
   const using = (extra: Record<string, unknown>): ContractFile => {
     const file = lab({ priced: object({ amount: "urn:acme:money:definition:amount" }) }, extra);
     return { ...file, text: file.text.replace("uses:\n", "uses:\n  urn:acme:money: 1.0.0\n") };
@@ -120,12 +120,12 @@ test("check refuses a part whose generated name is the domain of a contract that
   assert.deepEqual(found(using({ cash: number })), []);
 });
 
-test("check refuses an operation named then, and takes one named next-step", () => {
+test("check contract refuses an operation named then, and takes one named next-step", () => {
   assert.deepEqual(problems(lab({}, { then: number })), [`/operations/then ${RULE}: Must not give the generated name then, because JavaScript reads a file with a function of that name as a promise`]);
   assert.deepEqual(problems(lab({}, { "next-step": number })), []);
 });
 
-test("check takes a type and a value with one name, because TypeScript keeps them apart", () => {
+test("check contract takes a type and a value with one name, because TypeScript keeps them apart", () => {
   assert.deepEqual(problems(lab({ "line-schema": object({ x: "decimal" }) })), []);
 });
 
@@ -155,7 +155,7 @@ test("the list of generated names holds each export of a generated file and no o
   }
 });
 
-test("check refuses a type parameter whose generated type is a type of its file, at the type parameter", () => {
+test("check contract refuses a type parameter whose generated type is a type of its file, at the type parameter", () => {
   const generic = (name: string, extra: Record<string, unknown> = {}): ContractFile => lab({ crate: object({ item: name, ...extra }, { [name]: "any" }) });
   assert.deepEqual(problems(generic("line", { other: LINE })), [taken("/definitions/crate/type-parameters/line", "Line", "the definition line also gives")]);
   assert.deepEqual(problems(generic("crate")), [taken("/definitions/crate/type-parameters/crate", "Crate", "the definition crate also gives")]);

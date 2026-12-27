@@ -6,15 +6,14 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { checkScenarios, everyCommand, everyCommandSince, generateAll } from "../shell/tally.ts";
 
-const cli = fileURLToPath(new URL("../shell/cli.ts", import.meta.url));
 const TOOLS = fileURLToPath(new URL("../../../../tools", import.meta.url));
 const DOCTOR = join(TOOLS, "doctor");
 const EXAMPLES = fileURLToPath(new URL("../../../../examples", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
-const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
 const filesUnder = (folder: string): string[] =>
   readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -95,7 +94,7 @@ test("each tool with a features folder passes its scenarios, its property run an
   for (const name of tools) {
     const key = suiteKey({ tool: join(TOOLS, name), baseTree: baseTreeOf(name), sources: [SOURCE], lockfile: readFileSync(LOCKFILE, "utf8"), node: process.version });
     if (SUITES !== undefined && existsSync(join(SUITES, key))) continue;
-    const result = run("test", "--base", BRANCH_BASE, join(TOOLS, name));
+    const result = everyCommandSince(BRANCH_BASE, join(TOOLS, name));
     assert.equal(result.stdout, "", name);
     assert.equal(result.status, 0, name);
     if (SUITES !== undefined) {
@@ -106,7 +105,7 @@ test("each tool with a features folder passes its scenarios, its property run an
 });
 
 test("doctor's scenarios cover each of its outputs, so check passes", () => {
-  const result = run("check", DOCTOR);
+  const result = checkScenarios(DOCTOR);
   assert.equal(result.stdout, "");
   assert.equal(result.status, 0);
 });
@@ -118,7 +117,7 @@ const gapsWithout = (file: string): string[] => {
       rmSync(join(folder, "doctor.features", file));
     },
     (folder) => {
-      const result = run("check", folder);
+      const result = checkScenarios(folder);
       assert.equal(result.status, 1);
       gaps = result.stdout
         .split("\n")
@@ -139,7 +138,7 @@ const withExamples = (change: (folder: string) => void, check: (folder: string) 
   try {
     cpSync(EXAMPLES, folder, { recursive: true, filter: (source) => !source.endsWith(".md") });
     change(folder);
-    const built = run("build", "--out", folder, folder);
+    const built = generateAll(folder, folder);
     assert.equal(built.status, 0, built.stdout);
     check(folder);
   } finally {
@@ -152,7 +151,7 @@ test("removing the scenarios of an example operation fails check at its output",
     () => undefined,
     (folder) => {
       rmSync(join(folder, "invoice-management.features/calculate-subtotal.feature"));
-      const result = run("check", folder);
+      const result = checkScenarios(folder);
       assert.equal(result.status, 1);
       const gaps = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`)).map((line) => line.replace(folder, "<folder>"));
       assert.deepEqual(gaps, [`<folder>/invoice-management.contract.yaml#/operations/calculate-subtotal/outputs/0 error: breaks ${RULE}covered-output`]);
@@ -164,10 +163,10 @@ test("the scenarios of the examples agree with each implementation and catch eac
   withExamples(
     () => undefined,
     (folder) => {
-      for (const command of ["check", "test"]) {
-        const result = run(command, folder);
-        assert.equal(result.stdout, "", command);
-        assert.equal(result.status, 0, command);
+      for (const command of [checkScenarios, everyCommand]) {
+        const result = command(folder);
+        assert.equal(result.stdout, "", command.name);
+        assert.equal(result.status, 0, command.name);
       }
     },
   );
@@ -183,7 +182,7 @@ test("a changed constant in the implementation of an example fails test at each 
     },
     (folder) => {
       const lines = scenarioLines(join(folder, "account-management.features", "evaluate-password-strength.feature"));
-      const result = run("test", folder);
+      const result = everyCommand(folder);
       assert.equal(result.status, 1);
       const failed = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`));
       assert.equal(lines.length, 4);
@@ -199,7 +198,7 @@ test("a doctor implementation that gives a wrong major number fails each scenari
       writeFileSync(core, readFileSync(core, "utf8").replace(/ \?\? "0"\)/u, ' ?? "1")'));
     },
     (folder) => {
-      const result = run("test", folder);
+      const result = everyCommand(folder);
       assert.equal(result.status, 1);
       const failed = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`)).map((line) => line.split(" ")[0]);
       const lines = scenarioLines(join(folder, "doctor.features", "major-of.feature"));
@@ -216,7 +215,7 @@ test("a doctor implementation that throws fails each scenario that reaches it", 
       writeFileSync(core, readFileSync(core, "utf8").replace(/hasMajor: .*$/mu, 'hasMajor: () => { throw new Error("broken"); },'));
     },
     (folder) => {
-      const result = run("test", folder);
+      const result = everyCommand(folder);
       const threw = result.stdout.split("\n").filter((line) => line.includes(`${RULE}implementation-returns`)).length;
       assert.equal(threw, 13, result.stdout);
     },
@@ -230,10 +229,10 @@ test("a wrong operation fails the scenarios of the operations that call it, and 
       writeFileSync(core, readFileSync(core, "utf8").replace(/hasMajor: .*$/mu, 'hasMajor: () => false,'));
     },
     (folder) => {
-      const result = run("test", folder);
+      const result = everyCommand(folder);
       const failed = result.stdout.split("\n").filter((line) => line.includes(`${RULE}passing-scenario`)).map((line) => line.split(" ")[0] ?? "");
       assert.ok(failed.some((place) => place.includes("node-ok.feature")), result.stdout);
-      assert.equal(run("check", folder).stdout, "");
+      assert.equal(checkScenarios(folder).stdout, "");
     },
   );
 });
@@ -247,7 +246,7 @@ const withSpans = (change: (feature: string) => string, check: (folder: string, 
     cpSync(REFUSALS, folder, { recursive: true });
     const feature = join(folder, "spans.features", "length.feature");
     writeFileSync(feature, change(readFileSync(feature, "utf8")));
-    assert.equal(run("build", "--out", folder, folder).status, 0);
+    assert.equal(generateAll(folder, folder).status, 0);
     check(folder, feature);
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -266,10 +265,10 @@ test("an input refused by its definition or by the rule of its operation, and a 
   withSpans(
     (text) => text,
     (folder) => {
-      for (const command of ["check", "test"]) {
-        const result = run(command, folder);
-        assert.equal(result.stdout, "", command);
-        assert.equal(result.status, 0, command);
+      for (const command of [checkScenarios, everyCommand]) {
+        const result = command(folder);
+        assert.equal(result.stdout, "", command.name);
+        assert.equal(result.status, 0, command.name);
       }
     },
   );
@@ -279,10 +278,10 @@ test("a number in a doc string keeps each digit of its source text", () => {
   withSpans(
     (text) => text.replace("      1.5\n", "      1.00000000000000000001\n"),
     (folder) => {
-      for (const command of ["check", "test"]) {
-        const result = run(command, folder);
-        assert.equal(result.stdout, "", command);
-        assert.equal(result.status, 0, command);
+      for (const command of [checkScenarios, everyCommand]) {
+        const result = command(folder);
+        assert.equal(result.stdout, "", command.name);
+        assert.equal(result.status, 0, command.name);
       }
     },
   );
@@ -293,8 +292,8 @@ test("a refusal by another rule than the one that refuses breaks the contract at
     (text) => text.replace('input is refused by "urn:urn-smith:core:rule:at-least-bound"', 'input is refused by "urn:urn-smith:core:rule:at-most-fraction-digits"').replace('value is refused by "urn:urn-smith:core:rule:at-most-fraction-digits"', 'value is refused by "urn:urn-smith:core:rule:at-least-bound"'),
     (folder, feature) => {
       const expected = [`${lineOf(feature, 'input is refused by "urn:urn-smith:core:rule:at-most-fraction-digits"')} step-value-fits-type`, `${lineOf(feature, 'value is refused by "urn:urn-smith:core:rule:at-least-bound"')} step-value-fits-type`];
-      assert.deepEqual(placesOf(run("check", folder).stdout), expected);
-      assert.deepEqual(placesOf(run("test", folder).stdout), expected);
+      assert.deepEqual(placesOf(checkScenarios(folder).stdout), expected);
+      assert.deepEqual(placesOf(everyCommand(folder).stdout), expected);
     },
   );
 });
@@ -304,7 +303,7 @@ test("a refusal of a value that the contract accepts breaks the contract at its 
     (text) => text.replace("start: -1", "start: 0").replace("      1.5\n", "      2\n"),
     (folder, feature) => {
       const expected = [`${lineOf(feature, 'refused by "urn:urn-smith:core:rule:at-least-bound"')} step-value-fits-type`, `${lineOf(feature, 'refused by "urn:urn-smith:core:rule:at-most-fraction-digits"')} step-value-fits-type`];
-      assert.deepEqual(placesOf(run("test", folder).stdout), expected);
+      assert.deepEqual(placesOf(everyCommand(folder).stdout).sort(), expected);
     },
   );
 });
@@ -313,8 +312,8 @@ test("only test checks a refusal that the rule of an operation makes, because on
   withSpans(
     (text) => text.replace("start: 3\n      end: 1", "start: 1\n      end: 3"),
     (folder, feature) => {
-      assert.deepEqual(placesOf(run("check", folder).stdout), []);
-      assert.deepEqual(placesOf(run("test", folder).stdout), [`${lineOf(feature, 'refused by "urn:acme:spans:rule:ordered"')} step-value-fits-type`]);
+      assert.deepEqual(placesOf(checkScenarios(folder).stdout), []);
+      assert.deepEqual(placesOf(everyCommand(folder).stdout), [`${lineOf(feature, 'refused by "urn:acme:spans:rule:ordered"')} step-value-fits-type`]);
     },
   );
 });

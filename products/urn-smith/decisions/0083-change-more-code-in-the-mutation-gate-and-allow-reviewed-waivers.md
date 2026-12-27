@@ -1,6 +1,6 @@
 # 0083: Change more code in the mutation gate, and allow reviewed waivers
 
-Status: accepted
+Status: amended by 0109
 
 Date: 2026-12-23
 

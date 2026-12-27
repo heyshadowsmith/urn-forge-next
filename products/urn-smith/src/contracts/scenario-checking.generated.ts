@@ -17,33 +17,33 @@ export const outputKeepsRulesRule: rt.Rule = {
 };
 
 /**
- * The folder of a domain with features holds the files that build writes for the domain
+ * The folder of a contract holds the files that generate code writes for it
  *
- * @intent Refuses to run scenarios against files that build has not written
+ * @intent Refuses to judge scenarios and code against files that are not there
  * @see urn:urn-smith:scenario-checking:rule:generated-files-present
  */
 export const generatedFilesPresentRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:generated-files-present",
   severity: "error",
-  message: ["Must have the files that build writes beside the contract"],
-  fix: ["Run urn-smith build with --out set to the folder of the contract"],
+  message: ["Must have the files that generate code writes beside the contract"],
+  fix: ["Run urn-smith generate code with --out set to the folder of the contract"],
 };
 
 /**
- * Each file that build writes for a domain with features is the file that build writes from the contract now
+ * Each file that generate code wrote for a contract is the file that it writes from the contract now
  *
- * @intent Finds a contract that changed after the last build, before an old file makes a correct scenario look wrong
+ * @intent Finds a contract that changed after its files, before an old file makes a correct scenario look wrong
  * @see urn:urn-smith:scenario-checking:rule:generated-files-current
  */
 export const generatedFilesCurrentRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:generated-files-current",
   severity: "error",
-  message: ["Must be the file that build writes from the contract now"],
-  fix: ["Run urn-smith build with --out set to the folder of the contract"],
+  message: ["Must be the file that generate code writes from the contract now"],
+  fix: ["Run urn-smith generate code with --out set to the folder of the contract"],
 };
 
 /**
- * Each file that build writes for a domain with features loads
+ * Each file that generate code writes for a contract loads
  *
  * @intent Refuses to skip the scenarios in silence when their files are broken
  * @see urn:urn-smith:scenario-checking:rule:generated-files-load
@@ -52,11 +52,37 @@ export const generatedFilesLoadRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:generated-files-load",
   severity: "error",
   message: ["Must load, so that the scenarios can run"],
-  fix: ["Correct the cause below, then run urn-smith build again"],
+  fix: ["Correct the cause below, then run urn-smith generate code again"],
 };
 
 /**
- * The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs
+ * The folder of a contract that needs scenarios holds a features folder with at least one feature file
+ *
+ * @intent Refuses to pass a contract that no scenario grades
+ * @see urn:urn-smith:scenario-checking:rule:scenarios-present
+ */
+export const scenariosPresentRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:scenarios-present",
+  severity: "error",
+  message: ["Must have a features folder with scenarios beside the contract"],
+  fix: ["Run urn-smith generate scenario-stubs with --out set to the folder of the contract"],
+};
+
+/**
+ * What a command reads passes the commands that come before it, such as check scenarios before test scenarios
+ *
+ * @intent Names the command to run first, in place of a repeated problem or a part that the command skips in silence
+ * @see urn:urn-smith:scenario-checking:rule:earlier-command-passes
+ */
+export const earlierCommandPassesRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:earlier-command-passes",
+  severity: "error",
+  message: ["Must pass the earlier commands"],
+  fix: ["Run the earlier command, and fix what it finds"],
+};
+
+/**
+ * The folder of a contract holds its implementation, and the implementation writes each operation that a command runs
  *
  * @intent Refuses to grade an implementation that is not there or not written yet
  * @see urn:urn-smith:scenario-checking:rule:implementation-present
@@ -65,7 +91,7 @@ export const implementationPresentRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:implementation-present",
   severity: "error",
   message: ["Must have an implementation that writes each operation"],
-  fix: ["Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation"],
+  fix: ["Write each operation that is not written yet, or run urn-smith generate implementation-stub to write the stub of the implementation"],
 };
 
 /**
@@ -95,9 +121,9 @@ export const sameOutputRule: rt.Rule = {
 };
 
 /**
- * Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly
+ * Each number in a doc string of a feature file is a plain decimal, so that a command reads it exactly
  *
- * @intent Refuses a number that test would read as a binary float, which can lose digits
+ * @intent Refuses a number that a command would read as a binary float, which can lose digits
  * @see urn:urn-smith:scenario-checking:rule:plain-number
  */
 export const plainNumberRule: rt.Rule = {
@@ -147,7 +173,7 @@ export const inputsInTimeRule: rt.Rule = {
 };
 
 /**
- * The implementation and each relative module that it imports use only the pure subset of TypeScript
+ * The implementation and each relative module that it imports use only the pure subset of its language
  *
  * @intent Refuses an implementation that can read the clock, randomness, files or the network, reach Function, or keep state between calls
  * @see urn:urn-smith:scenario-checking:rule:pure-implementation
@@ -160,7 +186,7 @@ export const pureImplementationRule: rt.Rule = {
 };
 
 /**
- * The implementation and each relative module that it imports fit the types that build writes from the contract
+ * The implementation and each relative module that it imports fit the types that generate code writes from the contract
  *
  * @intent Finds a wrong type at its line, before any scenario runs
  * @see urn:urn-smith:scenario-checking:rule:implementation-fits-types
@@ -168,7 +194,7 @@ export const pureImplementationRule: rt.Rule = {
 export const implementationFitsTypesRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:implementation-fits-types",
   severity: "error",
-  message: ["Must fit the types that build writes from the contract"],
+  message: ["Must fit the types that generate code writes from the contract"],
   fix: ["Change this line so that the value has the type that it needs"],
 };
 
@@ -318,7 +344,7 @@ export const filledInputRule: rt.Rule = {
 /**
  * The doc string of each output step is not empty
  *
- * @intent Makes the agent fill each expected value hole that the build left
+ * @intent Makes the agent fill each expected value hole that generate scenario-stubs left
  * @see urn:urn-smith:scenario-checking:rule:filled-scenario
  */
 export const filledScenarioRule: rt.Rule = {
@@ -331,7 +357,7 @@ export const filledScenarioRule: rt.Rule = {
 /**
  * The first line is a Feature line, and each step is one of the eight steps and names a part of the domain or of a contract it uses. The steps are: When I run "<operation URN>" with: | When I check a "<definition URN>" with: | Then the output is "<output>": | Then the output is "<output>" | Then the input is refused by "<rule URN>" | Then the value is refused by "<rule URN>" | Then the run fails | Then the run fails with the reason "<reason>"
  *
- * @intent Refuses a step that the test cannot run
+ * @intent Refuses a step that no command can run
  * @see urn:urn-smith:scenario-checking:rule:known-step
  */
 export const knownStepRule: rt.Rule = {
@@ -1424,7 +1450,7 @@ export interface ScenarioCheckingImplementation {
   /**
    * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario
    *
-   * @intent Lets a scenario read what test tells an author
+   * @intent Lets a scenario read what a command tells an author
    * @see urn:urn-smith:scenario-checking:operation:problems-of-features
    */
   problemsOfFeatures(input: FeatureCheckInputFields): UncheckedFoundProblems;
@@ -1618,7 +1644,7 @@ export function knownStepCheck$(input: FeatureCheckInputFields): boolean {
 /**
  * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario
  *
- * @intent Lets a scenario read what test tells an author
+ * @intent Lets a scenario read what a command tells an author
  * @see urn:urn-smith:scenario-checking:operation:problems-of-features
  */
 export function problemsOfFeatures(input: FeatureCheckInputFields): FoundProblems {

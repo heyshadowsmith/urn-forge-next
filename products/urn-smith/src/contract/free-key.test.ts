@@ -27,7 +27,7 @@ const lab = (names: { namespace?: string; domain?: string; property?: string; va
 
 const found = (names: Parameters<typeof lab>[0]): string[] => checkContractFile(`${names.domain ?? "lab"}.contract.yaml`, lab(names)).map(({ path, rule, message }) => `${path} ${rule}: ${message}`);
 
-test("check gives free-key for each name that is or holds a name of every object", () => {
+test("check contract gives free-key for each name that is or holds a name of every object", () => {
   for (const name of ["constructor", "prototype", "prototype-lab"]) {
     assert.deepEqual(found({ namespace: name }), [`/contract/namespace ${FREE_KEY}`]);
     assert.deepEqual(found({ domain: name }), [`/contract/domain ${FREE_KEY}`]);
@@ -43,7 +43,7 @@ test("a name that is near one of these names passes, and so does a definition th
   assert.deepEqual(found({ definition: "prototype-box" }), []);
 });
 
-test("check gives free-key for each choice of one-of-choices that holds a name of every object", () => {
+test("check contract gives free-key for each choice of one-of-choices that holds a name of every object", () => {
   const withChoices = (choices: (string | number)[], type: string): string =>
     stringify({
       contract: { namespace: "acme", domain: "lab", version: "1.0.0", description: "The lab of a customer", intent: "Gives the test a contract" },

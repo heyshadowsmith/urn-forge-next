@@ -5,7 +5,7 @@ import { after, before, test } from "node:test";
 import { stringify } from "yaml";
 import { differenceAt, gaveLines, pathText, shown } from "./difference.ts";
 import { Decimal } from "../contracts/runtime.ts";
-import { GENERATED, run } from "../shell/tally.ts";
+import { everyCommand, generateAll, GENERATED } from "../shell/tally.ts";
 
 const URN = "urn:acme:lamps";
 const CORE = "urn:urn-smith:core";
@@ -132,9 +132,9 @@ before(() => {
     features.set(`${name}.feature`, text);
     writeFileSync(join(folder, "lamps.features", `${name}.feature`), text);
   }
-  const built = run("build", "--out", folder, folder);
+  const built = generateAll(folder, folder);
   assert.equal(built.status, 0, built.stdout);
-  output = run("test", folder).stdout.split("\n");
+  output = everyCommand(folder).stdout.split("\n");
 });
 
 after(() => {
@@ -169,7 +169,7 @@ test("a value in a generic output is read with the types of its arguments, by na
 
 test("a check that gets a value that breaks its rule tells to write the scenario of the refusal", () => {
   assert.deepEqual(problemOf("rested-check.feature", "a check of a broken value", "When").slice(2), [
-    `  fix: Write the steps When I check a "${URN}:definition:lamp" with: and Then the value is refused by "${URN}:rule:rested", because the check never gets a value that breaks its rule`,
+    `  fix: Change restedCheck in the implementation, which decides the rule, or correct the scenario: Write the steps When I check a "${URN}:definition:lamp" with: and Then the value is refused by "${URN}:rule:rested", because the check never gets a value that breaks its rule`,
     "  cause: /value: Must be off after 100 hours",
   ]);
   assert.match(problemOf("rested-check.feature", "an empty property", "When")[2] ?? "", /fix: Change the doc string/u);

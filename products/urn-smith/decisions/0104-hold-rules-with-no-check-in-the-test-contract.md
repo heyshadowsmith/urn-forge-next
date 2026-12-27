@@ -1,6 +1,6 @@
 # 0104: Hold rules with no check in the test contract
 
-Status: amended by 0107
+Status: amended by 0109
 
 Date: 2026-12-26
 

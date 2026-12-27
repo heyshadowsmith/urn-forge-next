@@ -112,3 +112,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0106-let-an-implementation-return-an-unchecked-value.md`](0106-let-an-implementation-return-an-unchecked-value.md) decides that each definition also gives an unchecked type, and that an implementation returns it.
 - [`0107-check-the-types-of-an-implementation.md`](0107-check-the-types-of-an-implementation.md) decides that `test` compares the types of an implementation before it runs a scenario, and refuses each forced type.
 - [`0108-refuse-an-old-generated-file.md`](0108-refuse-an-old-generated-file.md) decides that `check` and `test` compare each generated file with what `build` writes now, and report an old one before they use it.
+- [`0109-give-each-command-one-job.md`](0109-give-each-command-one-job.md) decides that twelve commands each do one job in place of `build`, `check` and `test`, and that `verify` runs the nine that write nothing and stops at the first that fails.

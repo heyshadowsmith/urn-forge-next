@@ -88,7 +88,7 @@ const FORMS: { pattern: RegExp; told: (domain: TypedDomain, found: string[]) => 
     pattern: /'"?([^'"]+)"?' does not exist in type '([^']+)'/u,
     told: ({ model }, [name = "", type]) => ({
       message: `Must not have ${name}`,
-      fix: `Remove ${name}, or add it to the ${type === implementationInterface(model.contract.domain) ? "operations of the contract" : "definition in the contract"} and run urn-smith build`,
+      fix: `Remove ${name}, or add it to the ${type === implementationInterface(model.contract.domain) ? "operations of the contract" : "definition in the contract"} and run urn-smith generate code`,
     }),
   },
   { pattern: /[Tt]ype '(?:\w+\.)?(\w+)' is not assignable to (?:parameter of )?type '(?:\w+\.)?(\w+)'/u, told: (domain, [given = "", wanted = ""]) => namedTold(domain, given, wanted) },

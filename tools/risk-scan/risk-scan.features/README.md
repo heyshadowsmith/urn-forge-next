@@ -1,6 +1,6 @@
 # Risk Scan Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:risk-scan`, with the scenarios that `urn-smith test tools/risk-scan` runs against the implementation.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:risk-scan`, with the scenarios that `urn-smith verify tools/risk-scan` runs against the implementation.
 
 ## Contents
 

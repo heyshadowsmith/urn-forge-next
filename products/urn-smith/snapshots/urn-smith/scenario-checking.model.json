@@ -1472,7 +1472,7 @@
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:feature-check-input"
       },
-      "intent": "Lets a scenario read what test tells an author",
+      "intent": "Lets a scenario read what a command tells an author",
       "outputs": [
         {
           "name": "result",
@@ -1611,6 +1611,22 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:covered-rule"
     },
+    "earlier-command-passes": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "What a command reads passes the commands that come before it, such as check scenarios before test scenarios",
+      "failureMessage": [
+        "Must pass the earlier commands"
+      ],
+      "fix": [
+        "Run the earlier command, and fix what it finds"
+      ],
+      "intent": "Names the command to run first, in place of a repeated problem or a part that the command skips in silence",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:earlier-command-passes"
+    },
     "enough-generated-inputs": {
       "appliesTo": [],
       "check": "none",
@@ -1658,7 +1674,7 @@
       "fix": [
         "Write the value that the contract says the operation gives, as YAML in the doc string"
       ],
-      "intent": "Makes the agent fill each expected value hole that the build left",
+      "intent": "Makes the agent fill each expected value hole that generate scenario-stubs left",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:filled-scenario"
@@ -1667,14 +1683,14 @@
       "appliesTo": [],
       "check": "none",
       "deprecated": false,
-      "description": "Each file that build writes for a domain with features is the file that build writes from the contract now",
+      "description": "Each file that generate code wrote for a contract is the file that it writes from the contract now",
       "failureMessage": [
-        "Must be the file that build writes from the contract now"
+        "Must be the file that generate code writes from the contract now"
       ],
       "fix": [
-        "Run urn-smith build with --out set to the folder of the contract"
+        "Run urn-smith generate code with --out set to the folder of the contract"
       ],
-      "intent": "Finds a contract that changed after the last build, before an old file makes a correct scenario look wrong",
+      "intent": "Finds a contract that changed after its files, before an old file makes a correct scenario look wrong",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:generated-files-current"
@@ -1683,12 +1699,12 @@
       "appliesTo": [],
       "check": "none",
       "deprecated": false,
-      "description": "Each file that build writes for a domain with features loads",
+      "description": "Each file that generate code writes for a contract loads",
       "failureMessage": [
         "Must load, so that the scenarios can run"
       ],
       "fix": [
-        "Correct the cause below, then run urn-smith build again"
+        "Correct the cause below, then run urn-smith generate code again"
       ],
       "intent": "Refuses to skip the scenarios in silence when their files are broken",
       "parameters": {},
@@ -1699,14 +1715,14 @@
       "appliesTo": [],
       "check": "none",
       "deprecated": false,
-      "description": "The folder of a domain with features holds the files that build writes for the domain",
+      "description": "The folder of a contract holds the files that generate code writes for it",
       "failureMessage": [
-        "Must have the files that build writes beside the contract"
+        "Must have the files that generate code writes beside the contract"
       ],
       "fix": [
-        "Run urn-smith build with --out set to the folder of the contract"
+        "Run urn-smith generate code with --out set to the folder of the contract"
       ],
-      "intent": "Refuses to run scenarios against files that build has not written",
+      "intent": "Refuses to judge scenarios and code against files that are not there",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:generated-files-present"
@@ -1731,9 +1747,9 @@
       "appliesTo": [],
       "check": "none",
       "deprecated": false,
-      "description": "The implementation and each relative module that it imports fit the types that build writes from the contract",
+      "description": "The implementation and each relative module that it imports fit the types that generate code writes from the contract",
       "failureMessage": [
-        "Must fit the types that build writes from the contract"
+        "Must fit the types that generate code writes from the contract"
       ],
       "fix": [
         "Change this line so that the value has the type that it needs"
@@ -1747,12 +1763,12 @@
       "appliesTo": [],
       "check": "none",
       "deprecated": false,
-      "description": "The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs",
+      "description": "The folder of a contract holds its implementation, and the implementation writes each operation that a command runs",
       "failureMessage": [
         "Must have an implementation that writes each operation"
       ],
       "fix": [
-        "Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation"
+        "Write each operation that is not written yet, or run urn-smith generate implementation-stub to write the stub of the implementation"
       ],
       "intent": "Refuses to grade an implementation that is not there or not written yet",
       "parameters": {},
@@ -1820,7 +1836,7 @@
       "fix": [
         "Write the step as one of the eight steps, with the full URN of a known part"
       ],
-      "intent": "Refuses a step that the test cannot run",
+      "intent": "Refuses a step that no command can run",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:known-step"
@@ -1879,14 +1895,14 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:plain-number-check",
       "deprecated": false,
-      "description": "Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly",
+      "description": "Each number in a doc string of a feature file is a plain decimal, so that a command reads it exactly",
       "failureMessage": [
         "Must write each number as digits, such as 1000"
       ],
       "fix": [
         "Write the number as digits with an optional minus and fraction"
       ],
-      "intent": "Refuses a number that test would read as a binary float, which can lose digits",
+      "intent": "Refuses a number that a command would read as a binary float, which can lose digits",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:plain-number"
@@ -1895,7 +1911,7 @@
       "appliesTo": [],
       "check": "none",
       "deprecated": false,
-      "description": "The implementation and each relative module that it imports use only the pure subset of TypeScript",
+      "description": "The implementation and each relative module that it imports use only the pure subset of its language",
       "failureMessage": [
         "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state"
       ],
@@ -1940,6 +1956,22 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:scenario-shape"
+    },
+    "scenarios-present": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "The folder of a contract that needs scenarios holds a features folder with at least one feature file",
+      "failureMessage": [
+        "Must have a features folder with scenarios beside the contract"
+      ],
+      "fix": [
+        "Run urn-smith generate scenario-stubs with --out set to the folder of the contract"
+      ],
+      "intent": "Refuses to pass a contract that no scenario grades",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:scenarios-present"
     },
     "step-value-fits-type": {
       "appliesTo": [],

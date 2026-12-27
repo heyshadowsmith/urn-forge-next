@@ -20,14 +20,20 @@ const copy = (file: string, out: string): boolean => {
   return true;
 };
 
-export const buildContractSet = (files: ContractFile[], out: string, strict = false): BuildResult => {
-  const { lines, failed, domains, generated, stubs } = buildPlan(files, strict);
-  if (failed) return { lines, failed, written: [] };
-  const written = [
-    ...generated.filter(({ file, text }) => writeGenerated(join(out, file), text)),
-    ...stubs.filter(({ file, text }) => writeImplementationStub(join(out, file), text)),
-  ].map(({ file }) => file);
-  for (const file of COPIED_FILES) if (copy(file, out)) written.push(file);
+export const generateCode = (files: ContractFile[], out: string): string[] => {
+  const { domains, generated } = buildPlan(files, false);
+  const written = [...generated.filter(({ file, text }) => writeGenerated(join(out, file), text)).map(({ file }) => file), ...COPIED_FILES.filter((file) => copy(file, out))];
   if (folderUsesTimeZones(out, domains) ? copy(TIME_ZONE_FILE, out) : writeGenerated(join(out, TIME_ZONE_FILE), NO_TIME_ZONE_DATA)) written.push(TIME_ZONE_FILE);
-  return { lines, failed, written: written.sort().map((file) => join(out, file)) };
+  return written.sort().map((file) => join(out, file));
+};
+
+export const generateImplementationStubs = (files: ContractFile[], out: string): string[] =>
+  buildPlan(files, false)
+    .stubs.map(({ file, text }) => ({ path: join(out, file), text }))
+    .filter(({ path, text }) => writeImplementationStub(path, text))
+    .map(({ path }) => path);
+
+export const buildContractSet = (files: ContractFile[], out: string, strict = false): BuildResult => {
+  const { lines, failed } = buildPlan(files, strict);
+  return { lines, failed, written: failed ? [] : [...generateImplementationStubs(files, out), ...generateCode(files, out)].sort() };
 };

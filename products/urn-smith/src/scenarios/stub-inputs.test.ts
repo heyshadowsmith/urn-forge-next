@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { parse, stringify } from "yaml";
-import { GENERATED, run } from "../shell/tally.ts";
+import { checkScenarios, everyCommand, generateAll, GENERATED } from "../shell/tally.ts";
 
 const URN = "urn:acme:samples";
 const CORE = "urn:urn-smith:core";
@@ -82,7 +82,7 @@ const built = (implementation?: string): string => {
   const folder = mkdtempSync(join(GENERATED, "samples-"));
   writeFileSync(join(folder, "samples.contract.yaml"), stringify(CONTRACT).replace(/BOUND (\S+)/gu, "$1"));
   if (implementation !== undefined) writeFileSync(join(folder, "samples.implementation.ts"), implementation);
-  const result = run("build", "--out", folder, folder);
+  const result = generateAll(folder, folder);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   return folder;
 };
@@ -104,7 +104,7 @@ const examplesIn = (text: string): string[] => text.split("\n").filter((line) =>
 
 test("a stub writes each decimal of its input with its exact digits and no exponent", () => {
   assert.deepEqual(givenIn(stub(fresh, "total")), ["fine: 0.1000000000000000000001\nlarge: 123456789012345678901234567890\nsmall: 0.0000002"]);
-  assert.deepEqual(run("check", fresh).stdout.split("\n").filter((line) => line.includes("total.feature")).map((line) => line.split(":").at(-1)), ["filled-scenario"]);
+  assert.deepEqual(checkScenarios(fresh).stdout.split("\n").filter((line) => line.includes("total.feature")).map((line) => line.split(":").at(-1)), ["filled-scenario"]);
 });
 
 test("the stub of a generic operation gives each type parameter the first kind that has a sample", () => {
@@ -151,7 +151,7 @@ test("the stub of a rule says when the build found no value that the rule refuse
 test("the problem of a generated input shows each decimal with its exact digits", () => {
   const path = join(written, "samples.features", "total.feature");
   writeFileSync(path, readFileSync(path, "utf8").replace('"result":\n      """\n', '"result":\n      """\n      0.1000000000000000000001\n'));
-  const lines = run("test", written).stdout.split("\n");
+  const lines = everyCommand(written).stdout.split("\n");
   const at = lines.findIndex((line) => line.includes("#/operations/total error: breaks urn:urn-smith:scenario-checking:rule:generated-inputs-pass"));
   assert.match(lines[at + 3] ?? "", /^ {2}input: \{ fine: 0\.1\d{20,}, large: \d{30,}, small: 0\.0000\d+ \}$/u);
 });

@@ -68,7 +68,7 @@ const IMPOSSIBLE: Record<string, [Record<string, unknown>, string, string]> = {
 };
 
 for (const [name, [definitions, at, reason]] of Object.entries(IMPOSSIBLE)) {
-  test(`check refuses ${name}`, () => {
+  test(`check contract refuses ${name}`, () => {
     assert.deepEqual(found(definitions), [`/definitions/${at}/rules satisfiable-definition: Must have a value, but ${reason}`]);
   });
 }
@@ -99,7 +99,7 @@ const POSSIBLE: Record<string, Record<string, unknown>> = {
 };
 
 for (const [name, definitions] of Object.entries(POSSIBLE)) {
-  test(`check takes ${name}`, () => {
+  test(`check contract takes ${name}`, () => {
     assert.deepEqual(found(definitions), []);
   });
 }

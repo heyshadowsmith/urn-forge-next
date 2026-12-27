@@ -106,7 +106,7 @@ export type UncheckedToolCandidates = {
 export const ToolCandidatesSchema: v.GenericSchema<unknown, ToolCandidates> = rt.define<ToolCandidates>("urn:urn-smith-tools:tool-build:definition:tool-candidates", rt.object({ folders: FolderListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }));
 
 /**
- * A tool folder and what the build command printed to stdout and stderr when it failed
+ * A tool folder and what URN Smith printed to stdout and stderr when it failed
  *
  * @intent Gives build-failure the output it reports
  * @see urn:urn-smith-tools:tool-build:definition:build-output
@@ -118,14 +118,14 @@ export type BuildOutputFields = {
 };
 
 /**
- * A tool folder and what the build command printed to stdout and stderr when it failed
+ * A tool folder and what URN Smith printed to stdout and stderr when it failed
  *
  * @intent Gives build-failure the output it reports
  * @see urn:urn-smith-tools:tool-build:definition:build-output
  */
 export type BuildOutput = BuildOutputFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:build-output">;
 
-/** A tool folder and what the build command printed to stdout and stderr when it failed, before URN Smith checks it */
+/** A tool folder and what URN Smith printed to stdout and stderr when it failed, before URN Smith checks it */
 export type UncheckedBuildOutput = {
   folder: string;
   stdout: string;
@@ -133,7 +133,7 @@ export type UncheckedBuildOutput = {
 };
 
 /**
- * A tool folder and what the build command printed to stdout and stderr when it failed
+ * A tool folder and what URN Smith printed to stdout and stderr when it failed
  *
  * @intent Gives build-failure the output it reports
  * @see urn:urn-smith-tools:tool-build:definition:build-output
@@ -141,7 +141,7 @@ export type UncheckedBuildOutput = {
 export const BuildOutputSchema: v.GenericSchema<unknown, BuildOutput> = rt.define<BuildOutput>("urn:urn-smith-tools:tool-build:definition:build-output", rt.object({ folder: rt.string(), stdout: rt.string(), stderr: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "stdout", "stderr"] }));
 
 /**
- * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
+ * A file that URN Smith writes, whether the tool folder has it, and whether its copy there is the same as what URN Smith writes
  *
  * @intent Gives build-differences the facts about one written file
  * @see urn:urn-smith-tools:tool-build:definition:written-file
@@ -153,14 +153,14 @@ export type WrittenFileFields = {
 };
 
 /**
- * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
+ * A file that URN Smith writes, whether the tool folder has it, and whether its copy there is the same as what URN Smith writes
  *
  * @intent Gives build-differences the facts about one written file
  * @see urn:urn-smith-tools:tool-build:definition:written-file
  */
 export type WrittenFile = WrittenFileFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-file">;
 
-/** A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes, before URN Smith checks it */
+/** A file that URN Smith writes, whether the tool folder has it, and whether its copy there is the same as what URN Smith writes, before URN Smith checks it */
 export type UncheckedWrittenFile = {
   file: string;
   present: boolean;
@@ -168,7 +168,7 @@ export type UncheckedWrittenFile = {
 };
 
 /**
- * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
+ * A file that URN Smith writes, whether the tool folder has it, and whether its copy there is the same as what URN Smith writes
  *
  * @intent Gives build-differences the facts about one written file
  * @see urn:urn-smith-tools:tool-build:definition:written-file
@@ -176,18 +176,18 @@ export type UncheckedWrittenFile = {
 export const WrittenFileSchema: v.GenericSchema<unknown, WrittenFile> = rt.define<WrittenFile>("urn:urn-smith-tools:tool-build:definition:written-file", rt.object({ file: rt.string(), present: rt.boolean(), same: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file", "present", "same"] }));
 
 /**
- * The files that the build writes, with their facts
+ * The files that URN Smith writes, with their facts
  *
  * @intent Lists each file that build-differences compares
  * @see urn:urn-smith-tools:tool-build:definition:written-files
  */
 export type WrittenFiles = WrittenFile[] & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">;
 
-/** The files that the build writes, with their facts, before URN Smith checks it */
+/** The files that URN Smith writes, with their facts, before URN Smith checks it */
 export type UncheckedWrittenFiles = UncheckedWrittenFile[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">>;
 
 /**
- * The files that the build writes, with their facts
+ * The files that URN Smith writes, with their facts
  *
  * @intent Lists each file that build-differences compares
  * @see urn:urn-smith-tools:tool-build:definition:written-files
@@ -195,7 +195,7 @@ export type UncheckedWrittenFiles = UncheckedWrittenFile[] & Partial<v.Brand<"ur
 export const WrittenFilesSchema: v.GenericSchema<unknown, WrittenFiles> = rt.define<WrittenFiles>("urn:urn-smith-tools:tool-build:definition:written-files", rt.list(WrittenFileSchema));
 
 /**
- * A tool folder, the files that the build writes into it, and the names of the files it holds
+ * A tool folder, the files that URN Smith writes into it, and the names of the files it holds
  *
  * @intent Gives build-differences what it compares
  * @see urn:urn-smith-tools:tool-build:definition:difference-facts
@@ -207,14 +207,14 @@ export type DifferenceFactsFields = {
 };
 
 /**
- * A tool folder, the files that the build writes into it, and the names of the files it holds
+ * A tool folder, the files that URN Smith writes into it, and the names of the files it holds
  *
  * @intent Gives build-differences what it compares
  * @see urn:urn-smith-tools:tool-build:definition:difference-facts
  */
 export type DifferenceFacts = DifferenceFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:difference-facts">;
 
-/** A tool folder, the files that the build writes into it, and the names of the files it holds, before URN Smith checks it */
+/** A tool folder, the files that URN Smith writes into it, and the names of the files it holds, before URN Smith checks it */
 export type UncheckedDifferenceFacts = {
   folder: string;
   written: UncheckedWrittenFiles;
@@ -222,7 +222,7 @@ export type UncheckedDifferenceFacts = {
 };
 
 /**
- * A tool folder, the files that the build writes into it, and the names of the files it holds
+ * A tool folder, the files that URN Smith writes into it, and the names of the files it holds
  *
  * @intent Gives build-differences what it compares
  * @see urn:urn-smith-tools:tool-build:definition:difference-facts
@@ -268,21 +268,21 @@ export interface ToolBuildImplementation {
   /**
    * The paths of the folders that hold a file whose name ends with .contract.yaml, in order
    *
-   * @intent Finds each tool that the build must match
+   * @intent Finds each tool that URN Smith must match
    * @see urn:urn-smith-tools:tool-build:operation:tool-folders
    */
   toolFolders(input: ToolCandidatesFields): UncheckedValues;
   /**
-   * The lines of stdout that are not wrote lines, or one line with what the build printed to stderr
+   * The lines of stdout that are not wrote lines, or one line with what URN Smith printed to stderr
    *
-   * @intent Tells the author why the build of a tool failed
+   * @intent Tells the author why URN Smith failed for a tool
    * @see urn:urn-smith-tools:tool-build:operation:build-failure
    */
   buildFailure(input: BuildOutputFields): UncheckedValues;
   /**
-   * Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
+   * Each written file that the tool folder lacks or holds with other text, and each generated file that URN Smith no longer writes, in order
    *
-   * @intent Names each file of a tool that differs from what the build writes
+   * @intent Names each file of a tool that differs from what URN Smith writes
    * @see urn:urn-smith-tools:tool-build:operation:build-differences
    */
   buildDifferences(input: DifferenceFactsFields): UncheckedValues;
@@ -305,7 +305,7 @@ export interface ToolBuildImplementation {
 /**
  * The paths of the folders that hold a file whose name ends with .contract.yaml, in order
  *
- * @intent Finds each tool that the build must match
+ * @intent Finds each tool that URN Smith must match
  * @see urn:urn-smith-tools:tool-build:operation:tool-folders
  */
 export function toolFolders(input: ToolCandidatesFields): Values {
@@ -314,9 +314,9 @@ export function toolFolders(input: ToolCandidatesFields): Values {
 }
 
 /**
- * The lines of stdout that are not wrote lines, or one line with what the build printed to stderr
+ * The lines of stdout that are not wrote lines, or one line with what URN Smith printed to stderr
  *
- * @intent Tells the author why the build of a tool failed
+ * @intent Tells the author why URN Smith failed for a tool
  * @see urn:urn-smith-tools:tool-build:operation:build-failure
  */
 export function buildFailure(input: BuildOutputFields): Values {
@@ -325,9 +325,9 @@ export function buildFailure(input: BuildOutputFields): Values {
 }
 
 /**
- * Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
+ * Each written file that the tool folder lacks or holds with other text, and each generated file that URN Smith no longer writes, in order
  *
- * @intent Names each file of a tool that differs from what the build writes
+ * @intent Names each file of a tool that differs from what URN Smith writes
  * @see urn:urn-smith-tools:tool-build:operation:build-differences
  */
 export function buildDifferences(input: DifferenceFactsFields): Values {

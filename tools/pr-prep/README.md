@@ -9,7 +9,7 @@ This directory contains the checks that prepare a branch before it becomes a pul
 - [`commit-rules.ts`](commit-rules.ts) finds the type of a commit and the scripts of a change with the pr-prep contract.
 - [`creates-pr.ts`](creates-pr.ts) tells if a command makes a pull request and gives it a description, and finds its head branch, its base branch and its repository, through the pr-prep contract.
 - [`pr-prep.contract.yaml`](pr-prep.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-prep`, which reads commit subjects, changed paths and the commands that can make a pull request, picks the scripts of a change, and decides if a pull request can open.
-- [`pr-prep.features/`](pr-prep.features/README.md) holds the scenarios that `urn-smith test tools/pr-prep` runs against each operation of the pr-prep contract.
+- [`pr-prep.features/`](pr-prep.features/README.md) holds the scenarios that `urn-smith verify tools/pr-prep` runs against each operation of the pr-prep contract.
 - [`pr-prep.generated.ts`](pr-prep.generated.ts) holds the boundary parsers and the functions of the operations that URN Smith writes for the pr-prep contract.
 - [`pr-prep.implementation.ts`](pr-prep.implementation.ts) holds the implementation of each operation of the pr-prep contract, and the patterns that read a command.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that the pr-prep boundary imports.

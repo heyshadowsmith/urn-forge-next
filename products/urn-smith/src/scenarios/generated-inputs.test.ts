@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { stringify } from "yaml";
-import { GENERATED, run } from "../shell/tally.ts";
+import { everyCommand, generateAll, GENERATED, run } from "../shell/tally.ts";
 
 const URN = "urn:acme:inputs";
 const CORE = "urn:urn-smith:core";
@@ -147,7 +147,7 @@ const written = (contract: unknown, implementation: string, features: Record<str
   writeFileSync(join(made, "inputs.contract.yaml"), stringify(contract));
   writeFileSync(join(made, "inputs.implementation.ts"), implementation);
   for (const [name, text] of Object.entries(features)) writeFileSync(join(made, "inputs.features", `${name}.feature`), `Feature: ${name}\n${text}`);
-  const built = run("build", "--out", made, made);
+  const built = generateAll(made, made);
   assert.equal(built.status, 0, built.stdout + built.stderr);
   return made;
 };
@@ -157,7 +157,7 @@ let output = "";
 
 before(() => {
   folder = written(CONTRACT, IMPLEMENTATION, FEATURES);
-  output = run("test", folder).stdout;
+  output = everyCommand(folder).stdout;
 });
 
 after(() => rmSync(folder, { recursive: true, force: true }));
@@ -192,7 +192,7 @@ test("an operation whose input type has only a few values gets no warning", () =
   assert.deepEqual(problemsAt("flag"), []);
 });
 
-test("a warning about too few inputs fails test only with --strict", () => {
+test("a warning about too few inputs fails test inputs only with --strict", () => {
   const { "text-input": text, "secret-input": input, secret } = CONTRACT.definitions;
   const { "known-check": check, open } = CONTRACT.operations as Record<string, unknown>;
   const contract = { ...CONTRACT, definitions: { "text-input": text, "secret-input": input, secret }, rules: { known: CONTRACT.rules.known }, operations: { "known-check": check, open } };
@@ -206,8 +206,8 @@ export const implementation: InputsImplementation = {
 `;
   const thin = written(contract, implementation, { "known-check": FEATURES["known-check"] ?? "", open: FEATURES["open"] ?? "" });
   try {
-    const usual = run("test", thin);
-    const strict = run("test", "--strict", "--base", "HEAD", thin);
+    const usual = run("test", "inputs", thin);
+    const strict = run("test", "inputs", "--strict", thin);
     assert.deepEqual([usual.status, strict.status], [0, 1], usual.stdout + usual.stderr + strict.stderr);
     assert.match(usual.stdout, /#\/operations\/open warning: breaks urn:urn-smith:scenario-checking:rule:enough-generated-inputs\n/u);
     assert.equal(usual.stdout, strict.stdout);

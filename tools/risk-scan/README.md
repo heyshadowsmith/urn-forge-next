@@ -20,7 +20,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`logic-lines.ts`](logic-lines.ts) finds the code lines of a script with the TypeScript compiler, and the changed lines that hold logic through the risk-scan contract.
 - [`message.ts`](message.ts) reads a commit message and checks its trailers through the operations of the risk-scan contract.
 - [`risk-scan.contract.yaml`](risk-scan.contract.yaml) is the domain contract `urn:urn-smith-tools:risk-scan`, which defines `risk-map.yml` and the report, checks commits and Effects, sorts paths, reads changes, scores risk and says why, plans splits, and writes the comment and status.
-- [`risk-scan.features/`](risk-scan.features/README.md) holds the scenarios of each operation of the risk-scan contract, which `urn-smith test tools/risk-scan` runs against the implementation.
+- [`risk-scan.features/`](risk-scan.features/README.md) holds the scenarios of each operation of the risk-scan contract, which `urn-smith verify tools/risk-scan` runs against the implementation.
 - [`risk-scan.generated.ts`](risk-scan.generated.ts) holds the boundary parsers and the operations that URN Smith builds from the risk-scan contract.
 - [`risk-scan.implementation.ts`](risk-scan.implementation.ts) holds the implementation of the operations of the risk-scan contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `risk-scan.generated.ts` imports.

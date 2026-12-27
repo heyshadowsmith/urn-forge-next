@@ -1,5 +1,5 @@
 Feature: build-differences
-  Each file of a tool folder that differs from what the build writes, in order.
+  Each file of a tool folder that differs from what URN Smith writes, in order.
 
   Scenario: Nothing to compare
     When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
@@ -58,10 +58,10 @@ Feature: build-differences
       """
     Then the output is "result":
       """
-      ["/t/a/a.generated.ts differs from what the build writes"]
+      ["/t/a/a.generated.ts differs from what URN Smith writes"]
       """
 
-  Scenario: A generated file that the build no longer writes
+  Scenario: A generated file that URN Smith no longer writes
     When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
@@ -70,10 +70,10 @@ Feature: build-differences
       """
     Then the output is "result":
       """
-      ["/t/a/old.generated.ts is not written by the build"]
+      ["/t/a/old.generated.ts is not written by URN Smith"]
       """
 
-  Scenario: A hand file that the build does not write is fine
+  Scenario: A hand file that URN Smith does not write is fine
     When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
@@ -94,7 +94,7 @@ Feature: build-differences
       """
     Then the output is "result":
       """
-      ["/t/a/a.generated.ts is not written by the build", "/t/a/b.generated.ts differs from what the build writes", "/t/a/runtime.ts is missing"]
+      ["/t/a/a.generated.ts is not written by URN Smith", "/t/a/b.generated.ts differs from what URN Smith writes", "/t/a/runtime.ts is missing"]
       """
 
   Scenario: Missing files come back in order

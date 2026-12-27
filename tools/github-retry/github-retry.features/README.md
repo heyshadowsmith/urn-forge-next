@@ -1,6 +1,6 @@
 # GitHub Retry Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:github-retry`, with the scenarios that `urn-smith test tools/github-retry` runs.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:github-retry`, with the scenarios that `urn-smith verify tools/github-retry` runs.
 
 ## Contents
 

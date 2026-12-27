@@ -14,40 +14,49 @@ Thus no two files or namespaces share a name.
 A contract with an operation that gives a value also needs a file that you write, `<domain>.implementation.ts`.
 [The implementation](#the-implementation) tells what it holds.
 
-The `build` command writes these files, as [Build the files](#build-the-files) describes.
+Three commands write these files, as [Generate the files](#generate-the-files) describes.
 
-## Build the files
+## Generate the files
 
-The `build` command reads `--out` with the out folder, and then the files and folders of the domain contracts.
+Each file that URN Smith writes comes from one of three commands:
+
+- `generate code` writes the files that nobody edits.
+- `generate implementation-stub` writes the `<domain>.implementation.ts` file that you complete.
+- `generate scenario-stubs` writes the [scenario stubs](feature-files.md#scenario-stubs) that you complete.
+
+Run them in this order, because the scenario stubs need the other files.
+
+Each command reads `--out` with the out folder, and then the files and folders of the domain contracts.
 The out folder is usually the folder of the contract.
 In this example, the out folder is `generated`:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts build --out generated products/urn-smith/fixtures/test-contract-set
+node products/urn-smith/src/shell/cli.ts generate code --out generated products/urn-smith/fixtures/test-contract-set
+node products/urn-smith/src/shell/cli.ts generate implementation-stub --out generated products/urn-smith/fixtures/test-contract-set
+node products/urn-smith/src/shell/cli.ts generate scenario-stubs --out generated products/urn-smith/fixtures/test-contract-set
 ```
 
 A folder adds each `<domain>.contract.yaml` file in it and in its subfolders.
 When you give the name of a file, the command reads that file as a domain contract.
 
-The command checks all the domain contracts as one set, as the `check` command does.
-It prints each problem in the format of [the check command](domain-contracts.md#the-check-command).
-When a problem is an error, the command writes nothing and exits with 1.
-A warning does not stop the build, unless `--strict` comes first, as in `build --strict --out generated`.
-With `--strict`, a warning also stops the build, and the command writes nothing and exits with 1.
+Each command reads all the domain contracts as one set, as [`check contract`](domain-contracts.md#the-check-contract-command) does.
+When a contract has an error, the command names it, writes nothing and exits with 1.
+Run `check contract` to see the problem.
+A warning does not stop these commands.
+To stop at a warning, run `check contract --strict` first.
 When an option is unknown or not in its place, the command prints the usage, writes nothing and exits with 2.
 
-The command writes these files into the out folder:
+The `generate code` command writes these files into the out folder:
 
 - the `<domain>.generated.ts` file of each contract of the set.
 - a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts`, `i-regexp.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
 - `time-zone-data.generated.ts`, with [the data of the time zones](#pinned-data) or with only UTC.
-- a stub `<domain>.implementation.ts` file for each contract with an operation that gives a value, when the folder has no such file.
-- a [scenario stub](feature-files.md#scenario-stubs) for each operation and each rule, when the folder has no such file.
 
-The command prints `wrote` and the path of each file that it writes.
-It also prints a warning when it cannot make the input of a [scenario stub](feature-files.md#scenario-stubs), and `--strict` does not change this.
-It writes a file only when its text changes, so a second build of the same contracts writes nothing.
-It never replaces a `<domain>.implementation.ts` file that is in the out folder.
+The `generate implementation-stub` command writes a stub `<domain>.implementation.ts` file for each contract with an operation that gives a value.
+It writes the file only when the folder has no such file, so it never replaces your code.
+
+Each command prints `wrote` and the path of each file that it writes.
+The `generate code` command writes a file only when its text changes, so a second run on the same contracts writes nothing.
 On a terminal, `wrote` is green and the path is dim, as [Colors](domain-contracts.md#colors) tells.
 
 ## Names
@@ -238,7 +247,7 @@ A function also refuses an object with a key that its input does not list, altho
 A function throws a `Failure` with the URN of its operation when a value does not parse or breaks a rule, as [Failures](#failures) tells.
 
 The implementation gets the parsed input, which is a copy of the object that the caller gave.
-The function freezes this copy, so an implementation that changes its input throws a `TypeError`, in `test` and in your app.
+The function freezes this copy, so an implementation that changes its input throws a `TypeError`, in `test scenarios` and in your app.
 To change a list or an object of the input, make a copy of it first, such as `[...input.lines]`.
 The object of the caller and the output of the function are not frozen.
 A value of a type parameter parses as a JSON value of one of the types that the parameter lists.
@@ -275,11 +284,11 @@ export const implementation: OrdersImplementation = {
 };
 ```
 
-When the out folder has no such file, the build writes the stub of the implementation.
+When the out folder has no such file, `generate implementation-stub` writes the stub of the implementation.
 In the stub of the implementation, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
 Replace each member with your code.
-The build never writes the file again.
-Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `test` reports that your code breaks `pure-implementation`.
+The command never writes the file again.
+Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `check purity` reports that your code breaks `pure-implementation`.
 It must also keep [no state between calls](feature-files.md#no-state-between-calls), and have [types that fit](feature-files.md#types-that-fit).
 
 Each member gives a value of an unchecked type, which is the type of a value before the generated code checks it:
@@ -350,7 +359,7 @@ relight: (input) => implementation.switchOn(input),
 
 ## The core files
 
-The core contract has two TypeScript files, which [the build](#build-the-files) copies into each out folder.
+The core contract has two TypeScript files, which [`generate code`](#generate-the-files) copies into each out folder.
 The emitter writes `core.generated.ts`, and `core.implementation.ts` holds the implementation of the core operations.
 
 The core operations work as follows:
@@ -366,37 +375,37 @@ The [contract-checking contract](domain-contracts.md#the-contract-checking-contr
 The emitter writes `contract-checking.generated.ts`, and the check parses each contract file with its `DomainContractSchema`.
 `contract-checking.implementation.ts` holds the implementation of each check.
 The check of a set rule holds unless the check of the whole set finds a problem of that rule.
-The contract-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
+The contract-checking contract belongs to URN Smith itself, so `generate code` never copies these two files into an out folder.
 
 ## The scenario-checking files
 
 The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `scenario-checking.generated.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
 `scenario-checking.implementation.ts` holds the implementation of each check.
-A folder rule has no check, because the `test` command enforces it.
+A folder rule has no check, because [the commands](feature-files.md#the-commands-of-a-domain) enforce it.
 URN Smith grades the checks and the other operations with its own scenarios and its own mutation gate.
-The scenario-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
+The scenario-checking contract belongs to URN Smith itself, so `generate code` never copies these two files into an out folder.
 
 ## Pinned data
 
 Some core operations use data that changes with time, so URN Smith pins the version of the data.
 
 `case-fold` maps each code point by simple case folding from Unicode 17.0.0.
-The table is in `case-folding.generated.ts`, which [the build](#build-the-files) copies into each out folder.
+The table is in `case-folding.generated.ts`, which [`generate code`](#generate-the-files) copies into each out folder.
 
 The zone operations `date`, `parts`, `from-parts`, `resolve-time`, `offset-at` and `format-time` read the time zones from `time-zone-data.generated.ts`.
 The data is version `2026c` of the tz database, which `TZ_VERSION` in `tz-version.ts` names.
 The operations never read the time zones of the machine, so they give the same answer in each browser and each Node.js version.
 
-The data adds about 107 kB to a folder, so the build writes it only into a folder that uses time zones.
+The data adds about 107 kB to a folder, so `generate code` writes it only into a folder that uses time zones.
 A folder uses time zones when one of these is true:
 
 - A contract names `urn:urn-smith:core:definition:zone` or `urn:urn-smith:core:definition:time-parts`.
 - An implementation, or a module that it imports, calls a zone operation of the core.
 
 In a different folder, the file holds only UTC, and a zone operation throws a `Failure` for each other named zone.
-When an implementation gets its first call of a zone operation, run `build` again.
-Until then, `check` and `test` report that the file breaks `generated-files-current`, and `test` does not run the scenarios of the domain.
+When an implementation gets its first call of a zone operation, run `generate code` again.
+Until then, each command that needs the generated files reports that the file breaks `generated-files-current`.
 
 A zone is an IANA name, such as `Europe/Paris`, or a fixed offset, such as `+02:00`.
 

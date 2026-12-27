@@ -177,7 +177,7 @@ test("a folder with no time zone data takes UTC and a fixed offset, and tells ho
     const start = { seconds: Local.of("0") } as unknown as core.Timestamp;
     assert.equal(implementation.formatTime({ at: start, zone: zone("+02:00") }), "1970-01-01T02:00:00+02:00");
     assert.equal(implementation.formatTime({ at: start, zone: zone("UTC") }), "1970-01-01T00:00:00Z");
-    assert.throws(() => implementation.formatTime({ at: start, zone: zone("Asia/Tokyo") }), /Asia\/Tokyo needs the time zone data, which this folder does not have; .* run urn-smith build again/);
+    assert.throws(() => implementation.formatTime({ at: start, zone: zone("Asia/Tokyo") }), /Asia\/Tokyo needs the time zone data, which this folder does not have; .* run urn-smith generate code again/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

@@ -212,15 +212,15 @@ export const finiteDefinitionRule: rt.Rule = {
 };
 
 /**
- * No domain has the name of a file that build ships, such as case-folding
+ * No domain has the name of a file that URN Smith ships, such as case-folding
  *
- * @intent Keeps build from writing the file of a domain over a file that it ships
+ * @intent Keeps generate code from writing the file of a domain over a file that it ships
  * @see urn:urn-smith:contract-checking:rule:free-domain-name
  */
 export const freeDomainNameRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:free-domain-name",
   severity: "error",
-  message: ["Must not be the name of a file that build ships, such as case-folding"],
+  message: ["Must not be the name of a file that URN Smith ships, such as case-folding"],
   fix: ["Rename the domain"],
 };
 
@@ -422,7 +422,7 @@ export const oneFilePerContractRule: rt.Rule = {
 /**
  * Only the core and scenario-checking contracts of URN Smith hold a rule with no check and no places
  *
- * @intent Keeps the rules that the parse or the test command enforces in the contracts of URN Smith, so each other rule has a check that a scenario can grade
+ * @intent Keeps the rules that the parse or a command enforces in the contracts of URN Smith, so each other rule has a check that a scenario can grade
  * @see urn:urn-smith:contract-checking:rule:parse-rule-in-core
  */
 export const parseRuleInCoreRule: rt.Rule = {
@@ -591,7 +591,7 @@ export const validYamlRule: rt.Rule = {
 /**
  * No two contracts of the set have the same domain
  *
- * @intent Keeps build from writing the files of two contracts to the same names
+ * @intent Keeps generate code from writing the files of two contracts to the same names
  * @see urn:urn-smith:contract-checking:rule:unique-domain
  */
 export const uniqueDomainRule: rt.Rule = {

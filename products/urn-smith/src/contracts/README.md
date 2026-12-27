@@ -1,6 +1,6 @@
 # URN Smith Own Contracts
 
-This directory contains the own contracts of URN Smith, with their feature files, generated files, implementations and the files that the build copies.
+This directory contains the own contracts of URN Smith, with their feature files, generated files, implementations and the files that `generate code` copies.
 
 ## Contents
 
@@ -9,7 +9,7 @@ This directory contains the own contracts of URN Smith, with their feature files
 - [`scenario-checking.contract.yaml`](scenario-checking.contract.yaml) is the scenario-checking contract, `urn:urn-smith:scenario-checking`, with each definition of a parsed feature file and each rule that a scenario or an implementation can break.
 - [`command-line.contract.yaml`](command-line.contract.yaml) is the command-line contract, `urn:urn-smith:command-line`, with what the commands take, how each one ends and how a printed problem looks.
 - [`core.features/`](core.features/README.md) holds the scenarios of each operation in `core.implementation.ts`.
-- [`contract-checking.features/`](contract-checking.features/README.md) holds the scenarios of each rule of the contract-checking contract, and of the messages that `check` gives.
+- [`contract-checking.features/`](contract-checking.features/README.md) holds the scenarios of each rule of the contract-checking contract, and of the messages that `check contract` gives.
 - [`scenario-checking.features/`](scenario-checking.features/README.md) holds the scenarios of the operations of the scenario-checking contract.
 - [`command-line.features/`](command-line.features/README.md) holds the scenarios of the operations of the command-line contract.
 - [`core.generated.ts`](core.generated.ts) is the file that the emitter writes from the core contract.

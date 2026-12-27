@@ -1,6 +1,6 @@
 {
   "contract": {
-    "description": "What the build, check and test commands take, how each one ends, and how a problem looks when it is printed",
+    "description": "What each command takes, how it ends, and how a problem looks when it is printed",
     "domain": "command-line",
     "intent": "Promises the people and the agents who run urn-smith that the commands stay the same",
     "namespace": "urn-smith",
@@ -8,10 +8,140 @@
     "version": "0.1.0"
   },
   "definitions": {
-    "build-command": {
+    "base-command": {
       "deprecated": false,
-      "description": "A build command, written as build [--strict] --out <contract folder> <file or folder>...",
-      "intent": "Writes the files of each contract into the contract folder",
+      "description": "A command that looks at what changed, written as its name, then [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD",
+      "intent": "Types the command that changes only the code that is new since a Git ref",
+      "kind": "object",
+      "properties": {
+        "base": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "paths": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "base"
+                },
+                {
+                  "string": "paths"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:base-command"
+    },
+    "command": {
+      "deprecated": false,
+      "description": "One of the twelve commands that each do one job, or verify, with its options and its paths",
+      "intent": "Tells the program what to do",
+      "kind": "union",
+      "rules": [],
+      "tag": "kind",
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:command",
+      "variants": {
+        "challenge-scenarios": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:base-command"
+          }
+        },
+        "check-contract": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:strict-command"
+          }
+        },
+        "check-coverage": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths-command"
+          }
+        },
+        "check-purity": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths-command"
+          }
+        },
+        "check-scenarios": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths-command"
+          }
+        },
+        "check-types": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths-command"
+          }
+        },
+        "check-waivers": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths-command"
+          }
+        },
+        "generate-code": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:out-command"
+          }
+        },
+        "generate-implementation-stub": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:out-command"
+          }
+        },
+        "generate-scenario-stubs": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:out-command"
+          }
+        },
+        "test-inputs": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:strict-command"
+          }
+        },
+        "test-scenarios": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths-command"
+          }
+        },
+        "verify": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:verify-command"
+          }
+        }
+      }
+    },
+    "out-command": {
+      "deprecated": false,
+      "description": "A command that writes files, written as its name, then --out <contract folder> <file or folder>...",
+      "intent": "Types the commands that write the files of a contract into a folder",
       "kind": "object",
       "properties": {
         "out": {
@@ -26,12 +156,6 @@
             "arguments": {},
             "ref": "urn:urn-smith:command-line:definition:paths"
           }
-        },
-        "strict": {
-          "required": true,
-          "type": {
-            "kind": "boolean"
-          }
         }
       },
       "rules": [
@@ -39,9 +163,6 @@
           "arguments": {
             "properties": {
               "list": [
-                {
-                  "string": "strict"
-                },
                 {
                   "string": "out"
                 },
@@ -55,77 +176,7 @@
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-smith:command-line:definition:build-command"
-    },
-    "check-command": {
-      "deprecated": false,
-      "description": "A check command, written as check [--strict] <file or folder>...",
-      "intent": "Finds each problem that needs no run",
-      "kind": "object",
-      "properties": {
-        "paths": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:command-line:definition:paths"
-          }
-        },
-        "strict": {
-          "required": true,
-          "type": {
-            "kind": "boolean"
-          }
-        }
-      },
-      "rules": [
-        {
-          "arguments": {
-            "properties": {
-              "list": [
-                {
-                  "string": "strict"
-                },
-                {
-                  "string": "paths"
-                }
-              ]
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:required-properties"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:command-line:definition:check-command"
-    },
-    "command": {
-      "deprecated": false,
-      "description": "One of the three commands, with its options and its paths",
-      "intent": "Tells the program what to do",
-      "kind": "union",
-      "rules": [],
-      "tag": "kind",
-      "typeParameters": {},
-      "urn": "urn:urn-smith:command-line:definition:command",
-      "variants": {
-        "build": {
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:command-line:definition:build-command"
-          }
-        },
-        "check": {
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:command-line:definition:check-command"
-          }
-        },
-        "test": {
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:command-line:definition:test-command"
-          }
-        }
-      }
+      "urn": "urn:urn-smith:command-line:definition:out-command"
     },
     "paths": {
       "deprecated": false,
@@ -147,6 +198,37 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:command-line:definition:paths"
+    },
+    "paths-command": {
+      "deprecated": false,
+      "description": "A command with no option, written as its name, then <file or folder>...",
+      "intent": "Types the commands that need only the contracts",
+      "kind": "object",
+      "properties": {
+        "paths": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "paths"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:paths-command"
     },
     "printed-lines": {
       "deprecated": false,
@@ -272,7 +354,7 @@
     },
     "run-result": {
       "deprecated": false,
-      "description": "What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings",
+      "description": "What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them.",
       "intent": "Gives the exit code all that it depends on",
       "kind": "object",
       "properties": {
@@ -327,10 +409,50 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:command-line:definition:run-result"
     },
-    "test-command": {
+    "strict-command": {
       "deprecated": false,
-      "description": "A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD",
-      "intent": "Finds what check finds, and grades each implementation",
+      "description": "A command that can also fail for a warning, written as its name, then [--strict] <file or folder>...",
+      "intent": "Types the commands that can print a warning",
+      "kind": "object",
+      "properties": {
+        "paths": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths"
+          }
+        },
+        "strict": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "strict"
+                },
+                {
+                  "string": "paths"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:strict-command"
+    },
+    "verify-command": {
+      "deprecated": false,
+      "description": "The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD",
+      "intent": "Types the command that runs each check, each test and the challenge in their order",
       "kind": "object",
       "properties": {
         "base": {
@@ -374,7 +496,7 @@
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-smith:command-line:definition:test-command"
+      "urn": "urn:urn-smith:command-line:definition:verify-command"
     },
     "words": {
       "deprecated": false,
@@ -423,7 +545,7 @@
   "operations": {
     "asks-for-help": {
       "deprecated": false,
-      "description": "True when --help is the first word, or the word after build, check or test",
+      "description": "True when --help is the first word, or comes right after a command or the first word of one, such as check --help and check types --help",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:command-line:definition:words-input"
@@ -512,7 +634,7 @@
     },
     "read-command": {
       "deprecated": false,
-      "description": "What the words ask for. help and wrong-usage give the usage text. The text goes to the standard output for help, and to the standard error for wrong usage",
+      "description": "What the words ask for. help and wrong-usage give the usage of each command that starts with the same words, or of all commands. The text goes to the standard output for help, and to the standard error for wrong usage",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:command-line:definition:words-input"

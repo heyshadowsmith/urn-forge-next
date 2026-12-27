@@ -1,6 +1,6 @@
 # Why Ledger Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:why-ledger`, with the scenarios that `urn-smith test tools/why-ledger` runs against the implementation.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:why-ledger`, with the scenarios that `urn-smith verify tools/why-ledger` runs against the implementation.
 
 ## Contents
 

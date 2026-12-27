@@ -1,15 +1,14 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
-import { camel } from "../emit/typescript/names.ts";
 import { impureTold } from "../scenarios/impure.ts";
 import { problemLines } from "../contract/problem-lines.ts";
-import { generatedFilesCurrentRule, generatedFilesLoadRule, generatedFilesPresentRule, implementationFitsTypesRule, implementationPresentRule, implementationReturnsRule, pureImplementationRule, unforcedTypesRule } from "../contracts/scenario-checking.generated.ts";
-import { partName } from "../emit/typescript/names.ts";
+import { generatedFilesLoadRule, implementationFitsTypesRule, implementationReturnsRule, pureImplementationRule, unforcedTypesRule } from "../contracts/scenario-checking.generated.ts";
+import { implementationStubText } from "../emit/typescript/emit.ts";
 import type { DomainModel } from "../model/model.ts";
 import { type ContractWithFeatures, factsOf, readFeatures } from "../scenarios/domains.ts";
-import { moduleOf, propertyLines, type Run, runOf, scenarioOutcome } from "../scenarios/judge.ts";
+import { type Engine, moduleOf, runOf, scenarioOutcome } from "../scenarios/judge.ts";
 import { failedFirst } from "../scenarios/nearest.ts";
 import { foundMutants, type GradedFile, type MutantTask, mutantTasks, survivorLines } from "../scenarios/mutant-jobs.ts";
 import type { Sources } from "../scenarios/purity.ts";
@@ -17,10 +16,9 @@ import { forcedTypesIn, misfitsIn, type TypePlace } from "../scenarios/types.ts"
 import type { Rule } from "../contracts/runtime.ts";
 import { causeLine } from "../scenarios/cause.ts";
 import { problem } from "../scenarios/read.ts";
-import { INPUT_BUDGET, timeLimit } from "./clock.ts";
-import { generatedFilesIn } from "./generated-files.ts";
+import type { Waiver } from "../scenarios/waivers.ts";
 import { changedLines, changedSince } from "./git-base.ts";
-import { readByGate, readWaivers, sourcesFrom } from "./implementation-files.ts";
+import { type GateRead, readByGate, sourcesFrom } from "./implementation-files.ts";
 import { domainIn, engineFor, sandboxFor } from "./sandbox.ts";
 
 export interface MutantSetup {
@@ -28,6 +26,7 @@ export interface MutantSetup {
   urn: string;
   models: DomainModel[];
   paths: string[];
+  skipped: string[];
 }
 
 export type MutantJob = { turns: string[][]; changed?: { path: string; source: string } };
@@ -55,18 +54,19 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   const domain: ContractWithFeatures = { ...own, features: readFeatures(setup.paths.map((path) => ({ path, text: readFileSync(path, "utf8") })), factsOf(own)) };
   const folder = dirname(setup.contract);
   const run = runOf(engineFor(folder), domain);
+  const skipped = new Set(setup.skipped);
   let { features } = domain;
   await moduleOf(run, model.contract.domain);
   return async ({ turns, changed }) => {
     if (changed === undefined) {
-      const outcome = await scenarioOutcome(run, domain, true, new Set(turns.flat()));
+      const outcome = await scenarioOutcome(run, domain, { callImplementation: true, scope: new Set(turns.flat()), skipped });
       return outcome.lines.length > 0 || run.unwritten.size > 0;
     }
     try {
       const mutated = runOf(engineFor(folder, new Map([[changed.path, changed.source]])), domain);
       await moduleOf(mutated, model.contract.domain);
       for (const turn of turns) {
-        const { lines: [failed] } = await scenarioOutcome(mutated, { ...domain, features }, true, new Set(turn), true);
+        const { lines: [failed] } = await scenarioOutcome(mutated, { ...domain, features }, { callImplementation: true, scope: new Set(turn), firstOnly: true, skipped });
         if (failed === undefined) continue;
         features = failedFirst(features, failed);
         return true;
@@ -98,12 +98,6 @@ const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promi
     worker.on("exit", onExit);
     worker.postMessage(job);
   });
-
-export interface ScenarioRun {
-  lines: string[];
-  warnings: string[];
-  notes: string[];
-}
 
 const survivalOf = async (tasks: MutantTask[], setup: MutantSetup): Promise<boolean[]> => {
   const spawn = (): Worker => new Worker(WORKER, { workerData: setup, resourceLimits: { maxOldGenerationSizeMb: MOST_HEAP_MB } });
@@ -137,23 +131,27 @@ const survivalOf = async (tasks: MutantTask[], setup: MutantSetup): Promise<bool
   return survived;
 };
 
-const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>, implementation: string, files: string[], sources: Sources, base: string): Promise<Omit<ScenarioRun, "warnings">> => {
+export interface Challenge {
+  errors: string[];
+  notes: string[];
+  changed: boolean;
+}
+
+export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipped }: { leftOut: Set<string>; skipped: string[] }, implementation: ImplementationRead, waivers: Waiver[], base: string): Promise<Challenge> => {
   const { model } = domain;
-  const start = resolve(implementation);
-  const waiversPath = join(dirname(implementation), `${model.contract.domain}.waivers.yaml`);
-  const gradedFiles = files.map((path): GradedFile => {
-    const own = path === start;
-    return { path, own, shown: shownFrom(implementation)(path), text: sources.get(path) ?? "" };
-  });
-  const found = foundMutants(domain, troubled, gradedFiles, start, readWaivers(waiversPath), waiversPath);
-  if (found.graded.size === 0 || found.mutants.length === 0) return { lines: found.lines, notes: [] };
-  const changed = changedSince(domain, implementation, sources, base);
-  const touched = new Map(gradedFiles.map(({ path, own, text }) => [path, own ? changed.helperLines : changedLines(path, text, base)]));
-  const tasks = mutantTasks(found, sources.get(start) ?? "", changed, touched);
-  if (tasks.length === 0) return { lines: found.lines, notes: [] };
-  const survived = await survivalOf(tasks, { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map(({ path }) => path) });
+  const { path, sources, gate } = implementation;
+  const start = resolve(path);
+  const waiversPath = waiversPathOf(domain);
+  const gradedFiles = gate().files.map((file): GradedFile => ({ path: file, own: file === start, shown: shownFrom(path)(file), text: sources.get(file) ?? "" }));
+  const found = foundMutants(domain, leftOut, gradedFiles, start, waivers, waiversPath);
+  const scope = changedSince(domain, path, sources, base);
+  const touched = new Map(gradedFiles.map(({ path: file, own, text }) => [file, own ? scope.helperLines : changedLines(file, text, base)]));
+  const changed = scope.operations.size > 0 || [...touched.values()].some((lines) => lines.size > 0);
+  const tasks = found.graded.size === 0 ? [] : mutantTasks(found, sources.get(start) ?? "", scope, touched);
+  if (tasks.length === 0) return { errors: found.lines, notes: [], changed };
+  const survived = await survivalOf(tasks, { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map((feature) => feature.path), skipped });
   const { lines, notes } = survivorLines(tasks, survived, found.waived, waiversPath);
-  return { lines: [...found.lines, ...lines], notes };
+  return { errors: [...found.lines, ...lines], notes, changed: true };
 };
 
 const throws = (load: () => unknown): { error: unknown } | undefined => {
@@ -171,19 +169,34 @@ const usedFirst = (domain: ContractWithFeatures, model: DomainModel, seen = new 
   return [...Object.keys(model.uses).flatMap((urn) => usedFirst(domain, domain.byUrn.get(urn) ?? model, seen)), model];
 };
 
-const loadProblem = (folder: string, domain: ContractWithFeatures): string[] => {
-  const used = usedFirst(domain, domain.model).map((model) => model.contract.domain).filter((name) => name !== "core");
-  const implementations = used.map((name) => join(folder, `${name}.implementation.ts`));
-  const alone = sandboxFor(folder, new Map(implementations.map((path) => [path, "export const implementation = {};"])));
-  for (const path of [join(folder, "runtime.ts"), ...used.map((name) => join(folder, `${name}.generated.ts`))]) {
+export const implementationPathOf = (folder: string, model: DomainModel): string => join(folder, `${model.contract.domain}.implementation.ts`);
+
+export const waiversPathOf = ({ contract, model }: ContractWithFeatures): string => join(dirname(contract), `${model.contract.domain}.waivers.yaml`);
+
+export const usedBy = (domain: ContractWithFeatures): DomainModel[] => usedFirst(domain, domain.model).filter(({ contract }) => contract.domain !== "core");
+
+export const needsImplementation = (model: DomainModel): boolean => implementationStubText(model) !== undefined;
+
+export const standInEngine = (folder: string, used: DomainModel[]): Engine =>
+  engineFor(folder, new Map(used.flatMap((model): [string, string][] => {
+    const text = implementationStubText(model);
+    return text === undefined ? [] : [[implementationPathOf(folder, model), text]];
+  })));
+
+export const generatedLoadProblem = (folder: string, used: DomainModel[]): string[] => {
+  const alone = sandboxFor(folder, new Map(used.map((model) => [implementationPathOf(folder, model), "export const implementation = {};"])));
+  for (const path of [join(folder, "runtime.ts"), ...used.map((model) => join(folder, `${model.contract.domain}.generated.ts`))]) {
     const broken = throws(() => alone.load(path));
     if (broken !== undefined) return [...problemLines(path, problem(0, generatedFilesLoadRule)), causeLine(broken.error)];
   }
+  return [];
+};
+
+export const implementationLoadProblem = (folder: string, used: DomainModel[]): string[] => {
   const sandbox = sandboxFor(folder);
-  for (const [index, name] of used.entries()) {
-    const broken = throws(() => domainIn(sandbox, folder, name));
-    const path = implementations[index] ?? "";
-    if (broken !== undefined) return [...problemLines(path, problem(0, existsSync(path) ? implementationReturnsRule : implementationPresentRule)), causeLine(broken.error)];
+  for (const model of used) {
+    const broken = throws(() => domainIn(sandbox, folder, model.contract.domain));
+    if (broken !== undefined) return [...problemLines(implementationPathOf(folder, model), problem(0, implementationReturnsRule)), causeLine(broken.error)];
   }
   return [];
 };
@@ -193,73 +206,24 @@ const typeLines = (places: TypePlace[], rule: Rule, shown: (path: string) => str
 
 const shownFrom = (implementation: string) => (path: string): string => join(dirname(implementation), relative(dirname(resolve(implementation)), path));
 
-const generatedFileLines = (domain: ContractWithFeatures, folder: string, paths: string[], callImplementation: boolean, reported: Set<string>): string[] | undefined => {
-  const { model, byUrn } = domain;
-  const own = join(folder, `${model.contract.domain}.generated.ts`);
-  const used = usedFirst(domain, model).toReversed().filter(({ contract }) => contract.domain !== "core");
-  const { missing, old } = generatedFilesIn(folder, used, [...byUrn.values(), model]);
-  if (!callImplementation && missing.some((path) => path === own || path === join(folder, "runtime.ts"))) return [];
-  const [rule, wrong] = missing.length > 0 ? [generatedFilesPresentRule, missing] : [generatedFilesCurrentRule, old];
-  const [first] = wrong;
-  if (first === undefined) return undefined;
-  if (reported.has(first)) return [];
-  reported.add(first);
-  return problemLines(first, { ...problem(0, rule), ...(missing.length > 0 || old.length < 2 ? {} : { found: `${String(old.length)} old files: ${old.map((path) => basename(path)).join(", ")}` }), fix: `Run urn-smith build --out ${folder} ${paths.join(" ")}` });
+export interface ImplementationRead {
+  path: string;
+  sources: Sources;
+  gate: () => GateRead;
+}
+
+export const implementationRead = (domain: ContractWithFeatures): ImplementationRead => {
+  const path = implementationPathOf(dirname(domain.contract), domain.model);
+  const sources = sourcesFrom(path);
+  let read: GateRead | undefined;
+  return { path, sources, gate: () => (read ??= readByGate(path, sources)) };
 };
 
-const unwrittenTold = (urns: string[]): { found: string; fix: string } => ({ found: `not written: ${urns.join(", ")}`, fix: `Write ${urns.map((urn) => camel(partName(urn).name)).join(", ")} in the implementation` });
-
-const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number, paths: string[], reported: Set<string>, warnings: string[], notes: string[]): Promise<string[]> => {
-  const folder = dirname(domain.contract);
-  const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
-  const outdated = generatedFileLines(domain, folder, paths, callImplementation, reported);
-  if (outdated !== undefined) return outdated;
-  const sources = callImplementation ? sourcesFrom(implementation) : new Map<string, string>();
-  const read = callImplementation ? readByGate(implementation, sources) : undefined;
-  const shown = shownFrom(implementation);
-  const written = read?.written.filter((path) => sources.has(path)) ?? [];
-  const misfits = read === undefined || written.length === 0 ? [] : misfitsIn({ model: domain.model, byUrn: domain.byUrn, start: resolve(implementation), generated: read.generated }, written, read.program());
-  const forced = typeLines(forcedTypesIn(written, sources), unforcedTypesRule, shown);
-  const impure = (read?.impure ?? []).flatMap(({ place, found }) => [...problemLines(place, { ...problem(0, pureImplementationRule), ...impureTold(found) }), causeLine(found)]);
-  const refused = [...forced, ...impure];
-  if (misfits.length > 0) return [...typeLines(misfits, implementationFitsTypesRule, shown), ...refused];
-  let run: Run;
-  try {
-    run = runOf(engineFor(folder), domain);
-    await moduleOf(run, domain.model.contract.domain);
-  } catch {
-    return [...refused, ...loadProblem(folder, domain)];
-  }
-  const outcome = await scenarioOutcome(run, domain, callImplementation);
-  const { troubled } = outcome;
-  if (!callImplementation) return outcome.lines;
-  const lines = [...refused, ...outcome.lines];
-  const found = await propertyLines(run, domain, troubled, () => timeLimit(budget));
-  lines.push(...found.lines);
-  warnings.push(...found.warnings);
-  for (const urn of found.failed) troubled.add(urn);
-  const pathOf = (urn: string): string => join(folder, `${partName(urn).domain}.implementation.ts`);
-  for (const path of new Set([...run.unwritten].map(pathOf))) {
-    if (reported.has(path)) continue;
-    reported.add(path);
-    lines.push(...problemLines(path, { ...problem(0, implementationPresentRule), ...unwrittenTold([...run.unwritten].filter((urn) => pathOf(urn) === path)) }));
-  }
-  const mutation = await mutationLines(domain, troubled, implementation, read?.files ?? [], sources, base);
-  lines.push(...mutation.lines);
-  notes.push(...mutation.notes);
-  return lines;
+export const typeProblems = (domain: ContractWithFeatures, { path, sources, gate }: ImplementationRead): string[] => {
+  const { written, generated, program } = gate();
+  const files = written.filter((file) => sources.has(file));
+  const misfits = files.length === 0 ? [] : misfitsIn({ model: domain.model, byUrn: domain.byUrn, start: resolve(path), generated }, files, program());
+  return [...typeLines(misfits, implementationFitsTypesRule, shownFrom(path)), ...typeLines(forcedTypesIn(files, sources), unforcedTypesRule, shownFrom(path))];
 };
 
-export const scenarioRun = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD", budget = INPUT_BUDGET, paths = domains.map(({ contract }) => contract)): Promise<ScenarioRun> => {
-  const reported = new Set<string>();
-  const found = await Promise.all(
-    domains.map(async (domain) => {
-      const warnings: string[] = [];
-      const notes: string[] = [];
-      return { lines: await runDomain(domain, callImplementation, base, budget, paths, reported, warnings, notes), warnings, notes };
-    }),
-  );
-  return { lines: found.flatMap(({ lines }) => lines), warnings: found.flatMap(({ warnings }) => warnings), notes: found.flatMap(({ notes }) => notes) };
-};
-
-export const scenarioRunLines = async (...given: Parameters<typeof scenarioRun>): Promise<string[]> => (await scenarioRun(...given)).lines;
+export const purityProblems = ({ gate }: ImplementationRead): string[] => gate().impure.flatMap(({ place, found }) => [...problemLines(place, { ...problem(0, pureImplementationRule), ...impureTold(found) }), causeLine(found)]);

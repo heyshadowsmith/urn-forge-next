@@ -123,7 +123,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     const first = domains.get(domain);
     if (first === undefined) domains.set(domain, read.urn);
     else if (first !== read.urn) read.problems.push({ ...problem("/contract/domain", "unique-domain", `Must be a domain that no other contract of the set has, because the domain names the generated files, and ${first} has this one`), fix: first === CORE_READ.urn ? "Rename the domain of this contract" : `Rename the domain of this contract or of ${first}` });
-    if (read.urn !== CORE_READ.urn && RESERVED_DOMAINS.includes(domain)) read.problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that build ships, such as ${domain}`));
+    if (read.urn !== CORE_READ.urn && RESERVED_DOMAINS.includes(domain)) read.problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that URN Smith ships, such as ${domain}`));
   }
   const reaches = (from: string, to: string, seen = new Set<string>()): boolean => {
     if (from === to) return true;

@@ -1,6 +1,6 @@
 # pr-summary Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:pr-summary`, with the scenarios that `urn-smith test tools/pr-summary` runs against the implementation.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:pr-summary`, with the scenarios that `urn-smith verify tools/pr-summary` runs against the implementation.
 
 ## Contents
 

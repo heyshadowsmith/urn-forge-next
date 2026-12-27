@@ -148,7 +148,7 @@ const isUnwritten = (run: Run, error: unknown): boolean => {
 
 interface Refused {
   ok: false;
-  issues: Pick<Runtime.RuleIssue, "rule" | "path" | "message" | "fix">[];
+  issues: (Pick<Runtime.RuleIssue, "rule" | "path" | "message" | "fix"> & { unwritten?: string | undefined })[];
   unwritten?: boolean;
 }
 
@@ -217,6 +217,8 @@ const operationOf = (domain: ContractWithFeatures, urn: string): OperationModel 
 
 const refsOf = (type: TypeModel | undefined): string[] => (type === undefined ? [] : [...JSON.stringify(type).matchAll(/"ref":"([^"]*)"/gu)].map((found) => found[1] ?? ""));
 
+const checkOf = (domain: ContractWithFeatures, rule: string): string | undefined => modelOf(domain, partName(rule).contract)?.rules[partName(rule).name]?.check;
+
 const checksOf = (domain: ContractWithFeatures, definition: string): Set<string> => {
   const checks = new Set<string>();
   const seen = new Set<string>();
@@ -238,6 +240,28 @@ const checksOf = (domain: ContractWithFeatures, definition: string): Set<string>
   return checks;
 };
 
+type ScenarioRead = NonNullable<ContractWithFeatures["features"][number]["read"]["feature"]>["scenarios"][number];
+
+const textOfFix = ({ fix }: Rule): string => fix.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
+
+const isOwnCheck = (check: string): boolean => check !== "none" && partName(check).domain !== "core";
+
+const checksByRule = (domain: ContractWithFeatures): Map<string, string> => new Map([domain.model, ...domain.byUrn.values()].flatMap(({ rules }) => Object.values(rules).flatMap(({ urn, check }): [string, string][] => (isOwnCheck(check) ? [[urn, camel(partName(check).name)]] : []))));
+
+const eitherFix = (domain: ContractWithFeatures, rules: string[], fix: string): string => {
+  const checks = checksByRule(domain);
+  const [name] = rules.flatMap((rule) => checks.get(rule) ?? []);
+  return name === undefined ? fix : `Change ${name} in the implementation, which decides the rule, or correct the scenario: ${fix}`;
+};
+
+const thrownTold = (run: Run, domain: ContractWithFeatures, error: unknown): Told => {
+  if (typeof error !== "object" || error === null) return {};
+  const thrower = [domain.model, ...domain.byUrn.values()]
+    .flatMap(({ rules }) => Object.values(rules).filter(({ check }) => isOwnCheck(check)).map(({ check }) => partName(check)))
+    .find((check) => run.engine.refusedBy(error, check.domain, camel(check.name)));
+  return thrower === undefined ? {} : { fix: `Fix the error that ${camel(thrower.name)} throws in the implementation` };
+};
+
 const PROPERTY_INPUTS = 100;
 const ENOUGH_INPUTS = 20;
 
@@ -255,16 +279,25 @@ const scenariosOf = (run: Run, domain: ContractWithFeatures): Map<string, Scenar
   return found;
 };
 
-const syncChecker = (run: Run): Checker => (type, value) => {
+const parsedOrNoted = (run: Run, schema: Parameters<typeof Runtime.parse>[0], value: unknown, thrown: unknown[]): ReturnType<typeof Runtime.parse> => {
+  try {
+    return run.rt.parse(schema, value);
+  } catch (error) {
+    thrown.push(error);
+    throw error;
+  }
+};
+
+const syncChecker = (run: Run, thrown: unknown[]): Checker => (type, value) => {
   const schema = loadedSchema(run, type);
   if (schema === undefined) return undefined;
-  const parsed = run.rt.parse(schema, run.engine.enter(plainOf(value, (decimal) => run.rt.Decimal.of(decimal))));
+  const parsed = parsedOrNoted(run, schema, run.engine.enter(plainOf(value, (decimal) => run.rt.Decimal.of(decimal))), thrown);
   if (parsed.ok) return [];
   noteUnwritten(run, parsed.issues);
   return parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
 
-export const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>, startLimit: () => TimeLimit): Promise<{ lines: string[]; warnings: string[]; failed: string[] }> => {
+export const propertyLines = async (run: Run, domain: ContractWithFeatures, startLimit: () => TimeLimit): Promise<{ lines: string[]; warnings: string[] }> => {
   const { model } = domain;
   for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
   const module = await moduleOf(run, model.contract.domain);
@@ -272,19 +305,21 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, trou
   const warnings: string[] = [];
   const failed: string[] = [];
   const scenarios = scenariosOf(run, domain);
-  for (const [name, operation] of Object.entries(model.operations)) {
-    if (troubled.has(operation.urn)) continue;
+  const runInputs = async (name: string, operation: OperationModel): Promise<void> => {
     const call = callOf(run, model.contract.domain, name);
     const pick = module[`${camel(name)}OutputName`];
     const random = seeded(`${model.contract.urn}@${model.contract.version}#${name}`);
     const filled = (type: TypeModel): TypeModel => filledType(type, operation.typeParameters);
     const given = scenarios.get(operation.urn);
     await schemaOf(run, filled(operation.input));
-    const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, filled(operation.input), syncChecker(run), random, PROPERTY_INPUTS, given));
+    const thrown: unknown[] = [];
+    const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, filled(operation.input), syncChecker(run, thrown), random, PROPERTY_INPUTS, given));
     if (generated === undefined) {
       lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, inputsInTimeRule)));
-      continue;
+      return;
     }
+    const broken = thrown.find((error) => thrownTold(run, domain, error).fix !== undefined);
+    if (broken !== undefined) throw broken;
     const { inputs, refused, own } = generated.made;
     let called = 0;
     for (const input of inputs) {
@@ -322,160 +357,194 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, trou
     if (!failed.includes(operation.urn) && own + called < ENOUGH_INPUTS && refused + inputs.length - called >= ENOUGH_INPUTS) {
       warnings.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, enoughGeneratedInputsRule), severity: "warning" }), `  inputs: ${String(own + called)}`);
     }
+  };
+  for (const [name, operation] of Object.entries(model.operations)) {
+    try {
+      await runInputs(name, operation);
+    } catch (error) {
+      failed.push(operation.urn);
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, implementationReturnsRule), ...thrownTold(run, domain, error) }), causeLine(error));
+    }
   }
-  return { lines, warnings, failed };
+  return { lines, warnings };
 };
 
-interface Outcome {
+export interface Outcome {
   lines: string[];
   troubled: Set<string>;
+  refused: Set<string>;
 }
 
-export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImplementation: boolean, scope?: Set<string>, firstOnly = false): Promise<Outcome> => {
+export interface Judged {
+  callImplementation: boolean;
+  scope?: Set<string>;
+  firstOnly?: boolean;
+  skipped?: ReadonlySet<string>;
+}
+
+export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { callImplementation, scope, firstOnly = false, skipped = new Set() }: Judged): Promise<Outcome> => {
   const lines: string[] = [];
   const troubled = new Set<string>();
-  let current: string | undefined;
+  const refused = new Set<string>();
+  let current: { place: string; reached: string[] } | undefined;
+  const trouble = (): void => {
+    for (const operation of current?.reached ?? []) troubled.add(operation);
+  };
   const report = (place: string, rule: Rule, details: string[], told: string | Told = {}): void => {
     lines.push(...problemLines(place, { ...problem(0, rule), ...(typeof told === "string" ? { fix: told } : told) }), ...details);
-    if (current !== undefined) troubled.add(current);
+    trouble();
+    if (current !== undefined) refused.add(current.place);
   };
   const reportThrown = (place: string, error: unknown): void => {
     const rule = brokenBy(run, error);
     const [refusal] = refusalsOf(run, error);
-    report(place, rule, rule === sameOutputRule ? [] : [causeLine(refusal === undefined ? error : causeOf([refusal]))]);
+    report(place, rule, rule === sameOutputRule ? [] : [causeLine(refusal === undefined ? error : causeOf([refusal]))], rule === implementationReturnsRule && refusal === undefined ? thrownTold(run, domain, error) : {});
   };
   const reportUnread = (place: string, { rule, cause }: { rule: Rule; cause: string }): void => report(place, rule, [causeLine(cause)]);
-  const reportMisfit = (place: string, cause: string, told?: string | Told): void => report(place, stepValueFitsTypeRule, [causeLine(cause)], told);
+  const reportMisfit = (place: string, cause: string, told: string | Told = {}, rules: string[] = []): void => {
+    const known = typeof told === "string" ? { fix: told } : told;
+    report(place, stepValueFitsTypeRule, [causeLine(cause)], callImplementation ? { ...known, fix: eitherFix(domain, rules, known.fix ?? textOfFix(stepValueFitsTypeRule)) } : known);
+  };
   const waits = (found: { ok: boolean; unwritten?: boolean }): boolean => {
-    if (found.unwritten === true && current !== undefined) troubled.add(current);
+    if (found.unwritten === true && callImplementation) trouble();
     return found.unwritten === true;
+  };
+  const judge = async ({ when, then, line }: ScenarioRead, at: (line: Runtime.Decimal) => string): Promise<void> => {
+    if (when.kind === "check") {
+      const value = yamlOf(run, when.value ?? "");
+      if (!value.ok) return reportUnread(at(when.line), value);
+      const result = await checked(run, { ref: when.definition, arguments: {} }, value.value);
+      if (waits(result)) return;
+      const issues = result.ok ? [] : result.issues;
+      if (then.kind === "value-refused" && !issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, issues), refusedFix(then.rule, issues), [then.rule]);
+      return;
+    }
+    const operation = operationOf(domain, when.operation);
+    if (operation === undefined) return;
+    const input = yamlOf(run, when.input ?? "");
+    if (!input.ok) return reportUnread(at(when.line), input);
+    const given = await checked(run, operation.input, input.value);
+    if (waits(given) && callImplementation) return;
+    const broken = given.ok ? [] : given.issues.filter(({ unwritten }) => unwritten === undefined);
+    if (broken.length > 0) {
+      if (waits(given) && then.kind === "input-refused") return;
+      if (then.kind !== "input-refused") reportMisfit(at(when.line), causeOf(broken), checkFix(domain, operation, broken) ?? issueFix(broken), broken.map(({ rule }) => rule));
+      else if (!broken.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, broken), refusedFix(then.rule, broken), [then.rule]);
+      return;
+    }
+    const { domain: owner, name } = partName(when.operation);
+    const pick = (await moduleOf(run, owner))[`${camel(name)}OutputName`];
+    if (then.kind === "input-refused") {
+      if (!given.ok) return;
+      const call = callImplementation ? callOf(run, owner, name) : pick;
+      if (typeof call !== "function") {
+        if (Object.keys(operation.typeParameters).length === 0) reportMisfit(at(then.line), notRefusedBy(then.rule, []), refusedFix(then.rule, []), [then.rule]);
+        return;
+      }
+      try {
+        (call as (input: unknown) => unknown)(given.value);
+        reportMisfit(at(then.line), notRefusedBy(then.rule, []), refusedFix(then.rule, []), [then.rule]);
+      } catch (error) {
+        const issues = refusalsOf(run, error);
+        if (!callImplementation && (issues.some(({ unwritten }) => unwritten !== undefined) || (error instanceof run.rt.Failure && error.issues.length === 0 && error.reason !== NOT_WRITTEN))) return;
+        if (callImplementation && isUnwritten(run, error)) trouble();
+        else if (error instanceof OutputChanged) report(at(line), sameOutputRule, []);
+        else if (!issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, issues), refusedFix(then.rule, issues), [then.rule]);
+      }
+      return;
+    }
+    if (then.kind === "fails") {
+      if (!callImplementation || !given.ok) return;
+      const call = callOf(run, owner, name);
+      try {
+        const result = call(given.value);
+        const gave = answerOf(() => shown(result));
+        report(at(line), passingScenarioRule, "value" in gave ? [`  gave: ${String(gave.value)}`] : [], passingFix(when.operation));
+      } catch (error) {
+        if (isUnwritten(run, error)) trouble();
+        else if (!failedAs(run, error, when.operation)) reportThrown(at(line), error);
+        else if (then.reason !== undefined && then.reason !== (error as Runtime.Failure).reason) report(at(line), passingScenarioRule, [`  gave: the reason ${shown((error as Runtime.Failure).reason)}`], passingFix(when.operation));
+      }
+      return;
+    }
+    if (then.kind !== "output" && then.kind !== "no-value-output") return;
+    const declared = operation.outputs.find((output) => output.name === then.output);
+    if (declared === undefined) {
+      reportMisfit(at(then.line), `The operation has no output ${then.output}`, choiceTold(then.output, operation.outputs.map((output) => output.name)));
+      return;
+    }
+    const expectedText = yamlOf(run, then.kind === "output" ? (then.expected ?? "") : "");
+    if (!expectedText.ok) {
+      reportUnread(at(then.line), expectedText);
+      return;
+    }
+    const expected: Checked = declared.value === undefined ? { ok: true, value: undefined } : await checked(run, declared.value, expectedText.value);
+    if (waits(expected) && callImplementation) return;
+    if (!expected.ok) {
+      const misfits = expected.issues.filter(({ unwritten }) => unwritten === undefined);
+      if (misfits.length > 0) reportMisfit(at(then.line), causeOf(misfits), issueFix(misfits), misfits.map(({ rule }) => rule));
+      return;
+    }
+    if (!given.ok) return;
+    const fixed = conditionsOf(operation).length === 0;
+    if (typeof pick === "function") {
+      let picked: unknown;
+      try {
+        picked = (pick as (input: unknown) => unknown)(given.value);
+      } catch (error) {
+        if (isUnwritten(run, error)) waits({ ok: false, unwritten: true });
+        else if (fixed || (error instanceof run.rt.Failure && error.operation === operation.urn)) reportMisfit(at(when.line), refusalsOf(run, error).length > 0 ? causeOf(refusalsOf(run, error)) : messageOf(error), {}, refusalsOf(run, error).map(({ rule }) => rule));
+        else if (callImplementation) reportThrown(at(line), error);
+        return;
+      }
+      if (!callImplementation) return;
+      if (picked !== then.output) {
+        report(at(line), passingScenarioRule, [`  gave: the output ${String(picked)}`], outputFix(operation));
+        return;
+      }
+    }
+    if (!callImplementation) return;
+    const call = callOf(run, owner, name);
+    let result: unknown;
+    try {
+      result = call(given.value);
+    } catch (error) {
+      if (isUnwritten(run, error)) trouble();
+      else reportThrown(at(line), error);
+      return;
+    }
+    const [only] = operation.outputs;
+    const actual = (operation.outputs.length === 1 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
+    if (actual.output !== then.output) {
+      report(at(line), passingScenarioRule, [`  gave: the output ${String(actual.output)}`], outputFix(operation));
+      return;
+    }
+    if (declared.value === undefined) return;
+    const gave = await checked(run, declared.value, actual.value);
+    if (waits(gave)) return;
+    if (!gave.ok) {
+      report(at(line), outputKeepsRulesRule, [causeLine(causeOf(gave.issues))]);
+      return;
+    }
+    const difference = differenceAt(gave.value, expected.value);
+    if (difference !== undefined) report(at(line), passingScenarioRule, gaveLines(gave.value, expected.value, difference), passingFix(when.operation));
   };
   for (const { path, read } of domain.features) {
     if (read.problems.length > 0) troubled.add(`${domain.model.contract.urn}:operation:${basename(path, ".feature")}`);
     for (const scenario of read.feature?.scenarios ?? []) {
-      if (firstOnly && lines.length > 0) return { lines, troubled };
+      if (firstOnly && lines.length > 0) return { lines, troubled, refused };
       const { when, then } = scenario;
-      const reached = when.kind === "check" ? [...checksOf(domain, when.definition)] : [when.operation];
-      if (scope !== undefined && !reached.some((operation) => scope.has(operation))) continue;
-      current = when.kind === "check" ? undefined : when.operation;
       const at = (line: Runtime.Decimal): string => `${path}:${line.toString()}`;
-      if (when.kind === "check") {
-        const value = yamlOf(run, when.value ?? "");
-        if (!value.ok) {
-          reportUnread(at(when.line), value);
-          continue;
-        }
-        const result = await checked(run, { ref: when.definition, arguments: {} }, value.value);
-        if (waits(result)) continue;
-        const refused = result.ok ? [] : result.issues;
-        if (then.kind === "value-refused" && !refused.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, refused), refusedFix(then.rule, refused));
-        continue;
-      }
-      const operation = operationOf(domain, when.operation);
-      if (operation === undefined) continue;
-      const input = yamlOf(run, when.input ?? "");
-      if (!input.ok) {
-        reportUnread(at(when.line), input);
-        continue;
-      }
-      const given = await checked(run, operation.input, input.value);
-      if (waits(given)) continue;
-      if (!given.ok) {
-        if (then.kind !== "input-refused") reportMisfit(at(when.line), causeOf(given.issues), checkFix(domain, operation, given.issues) ?? issueFix(given.issues));
-        else if (!given.issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, given.issues), refusedFix(then.rule, given.issues));
-        continue;
-      }
-      if (then.kind === "input-refused") {
-        if (!callImplementation) continue;
-        const { domain: owner, name } = partName(when.operation);
-        const call = callOf(run, owner, name);
-        try {
-          call(given.value);
-          reportMisfit(at(then.line), notRefusedBy(then.rule, []), refusedFix(then.rule, []));
-        } catch (error) {
-          if (isUnwritten(run, error)) troubled.add(when.operation);
-          else if (error instanceof OutputChanged) report(at(scenario.line), sameOutputRule, []);
-          else if (!refusalsOf(run, error).some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, refusalsOf(run, error)), refusedFix(then.rule, refusalsOf(run, error)));
-        }
-        continue;
-      }
-      if (then.kind === "fails") {
-        if (!callImplementation) continue;
-        const { domain: owner, name } = partName(when.operation);
-        const call = callOf(run, owner, name);
-        try {
-          const result = call(given.value);
-          const gave = answerOf(() => shown(result));
-          report(at(scenario.line), passingScenarioRule, "value" in gave ? [`  gave: ${String(gave.value)}`] : [], passingFix(when.operation));
-        } catch (error) {
-          if (isUnwritten(run, error)) troubled.add(when.operation);
-          else if (!failedAs(run, error, when.operation)) reportThrown(at(scenario.line), error);
-          else if (then.reason !== undefined && then.reason !== (error as Runtime.Failure).reason) report(at(scenario.line), passingScenarioRule, [`  gave: the reason ${shown((error as Runtime.Failure).reason)}`], passingFix(when.operation));
-        }
-        continue;
-      }
-      if (then.kind !== "output" && then.kind !== "no-value-output") continue;
-      const declared = operation.outputs.find((output) => output.name === then.output);
-      if (declared === undefined) {
-        reportMisfit(at(then.line), `The operation has no output ${then.output}`, choiceTold(then.output, operation.outputs.map((output) => output.name)));
-        continue;
-      }
-      const expectedText = yamlOf(run, then.kind === "output" ? (then.expected ?? "") : "");
-      if (!expectedText.ok) {
-        reportUnread(at(then.line), expectedText);
-        continue;
-      }
-      const expected: Checked = declared.value === undefined ? { ok: true, value: undefined } : await checked(run, declared.value, expectedText.value);
-      if (waits(expected)) continue;
-      if (!expected.ok) {
-        reportMisfit(at(then.line), causeOf(expected.issues), issueFix(expected.issues));
-        continue;
-      }
-      const { domain: owner, name } = partName(when.operation);
-      const pick = (await moduleOf(run, owner))[`${camel(name)}OutputName`];
-      const fixed = conditionsOf(operation).length === 0;
-      if (!fixed && !callImplementation) continue;
-      if (typeof pick === "function") {
-        let picked: unknown;
-        try {
-          picked = (pick as (input: unknown) => unknown)(given.value);
-        } catch (error) {
-          if (isUnwritten(run, error)) troubled.add(when.operation);
-          else if (fixed || (error instanceof run.rt.Failure && error.operation === operation.urn)) reportMisfit(at(when.line), refusalsOf(run, error).length > 0 ? causeOf(refusalsOf(run, error)) : messageOf(error));
-          else reportThrown(at(scenario.line), error);
-          continue;
-        }
-        if (picked !== then.output) {
-          report(at(scenario.line), passingScenarioRule, [`  gave: the output ${String(picked)}`], outputFix(operation));
-          continue;
-        }
-      }
-      const call = callOf(run, owner, name);
-      if (!callImplementation) continue;
-      let result: unknown;
+      const reached = when.kind === "check" ? [...checksOf(domain, when.definition)] : [when.operation];
+      if (skipped.has(at(scenario.line)) || (scope !== undefined && !reached.some((operation) => scope.has(operation)))) continue;
+      const tested = then.kind === "value-refused" ? reached.filter((operation) => checkOf(domain, then.rule) === operation) : [];
+      current = { place: at(scenario.line), reached: tested.length > 0 ? tested : reached };
       try {
-        result = call(given.value);
+        await judge(scenario, at);
       } catch (error) {
-        if (isUnwritten(run, error)) troubled.add(when.operation);
-        else reportThrown(at(scenario.line), error);
-        continue;
+        report(current.place, implementationReturnsRule, [causeLine(error)], thrownTold(run, domain, error));
       }
-      const [only] = operation.outputs;
-      const actual = (operation.outputs.length === 1 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
-      if (actual.output !== then.output) {
-        report(at(scenario.line), passingScenarioRule, [`  gave: the output ${String(actual.output)}`], outputFix(operation));
-        continue;
-      }
-      if (declared.value === undefined) continue;
-      const gave = await checked(run, declared.value, actual.value);
-      if (waits(gave)) continue;
-      if (!gave.ok) {
-        report(at(scenario.line), outputKeepsRulesRule, [causeLine(causeOf(gave.issues))]);
-        continue;
-      }
-      const difference = differenceAt(gave.value, expected.value);
-      if (difference !== undefined) report(at(scenario.line), passingScenarioRule, gaveLines(gave.value, expected.value, difference), passingFix(when.operation));
     }
   }
-  return { lines, troubled };
+  return { lines, troubled, refused };
 };

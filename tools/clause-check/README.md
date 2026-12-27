@@ -10,7 +10,7 @@ This directory contains the [clause check](../../knowledge/clause-check.md), whi
 - [`stop.ts`](stop.ts) stops a command with a text and the clause that the refusal comes from.
 - [`without-clause.yaml`](without-clause.yaml) lists the places that do not name a clause of a contract yet.
 - [`clause-check.contract.yaml`](clause-check.contract.yaml) is the domain contract `urn:urn-smith-tools:clause-check`, which decides which places are problems.
-- [`clause-check.features/`](clause-check.features/README.md) holds the scenarios that `urn-smith test tools/clause-check` runs against the implementation.
+- [`clause-check.features/`](clause-check.features/README.md) holds the scenarios that `urn-smith verify tools/clause-check` runs against the implementation.
 - [`clause-check.generated.ts`](clause-check.generated.ts) holds the boundary parsers and the function that URN Smith builds from the clause-check contract.
 - [`clause-check.implementation.ts`](clause-check.implementation.ts) holds the implementation of the operation of the clause-check contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `clause-check.generated.ts` imports.

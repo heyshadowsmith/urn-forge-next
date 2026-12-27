@@ -38,7 +38,7 @@ const contract = (definitions: string[], rules: string[] = [], operations: strin
 
 const found = (text: string): string[] => checkContractFile("billing.contract.yaml", text).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-test("check refuses a choice that holds a name of every object, at the choice", () => {
+test("check contract refuses a choice that holds a name of every object, at the choice", () => {
   const choices = (...given: string[]): string => contract(definition("state", "string", [{ [`${CORE}:one-of-choices`]: { choices: given } }]));
   const at = (index: number): string => `/definitions/state/rules/0/${CORE}:one-of-choices/choices/${String(index)} ${RULE}:free-key: Must not hold constructor, prototype or __proto__`;
   assert.deepEqual(found(choices("prototype", "open", "the constructor", "__proto__")), [at(0), at(2), at(3)]);

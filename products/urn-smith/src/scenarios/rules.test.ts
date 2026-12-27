@@ -1,15 +1,13 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { checkScenarios, everyCommand, generateAll } from "../shell/tally.ts";
 
-const cli = fileURLToPath(new URL("../shell/cli.ts", import.meta.url));
 const at = (path: string): string => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const GENERATED = at("generated");
 const RULE = "urn:urn-smith:scenario-checking:rule:";
-const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 const errorPlaces = (output: string): string[] => output.split("\n").filter((line) => line.includes(" error: ")).map((line) => line.split(" ").slice(0, 4).join(" "));
 
 const withFixture = (fixture: string, check: (folder: string) => void): void => {
@@ -24,11 +22,11 @@ const withFixture = (fixture: string, check: (folder: string) => void): void => 
 };
 
 const build = (folder: string): void => {
-  const built = run("build", "--out", folder, folder);
+  const built = generateAll(folder, folder);
   assert.equal(built.status, 0, built.stdout + built.stderr);
 };
 
-const problems = (command: string, folder: string): string[] => errorPlaces(run(command, folder).stdout);
+const problems = (command: typeof everyCommand, folder: string): string[] => errorPlaces(command(folder).stdout);
 
 const scenario = (...steps: string[]): string => `\n  Scenario: A case of the test\n${steps.join("\n")}\n`;
 const doc = (text: string): string => `      """\n      ${text}\n      """`;
@@ -37,10 +35,10 @@ test("a rule that no scenario breaks is refused at the rule, by check and by tes
   withFixture("gated", (folder) => {
     build(folder);
     const uncovered = `${join(folder, "parity.contract.yaml")}#/rules/even error: breaks ${RULE}covered-rule`;
-    assert.deepEqual(problems("check", folder), []);
+    assert.deepEqual(problems(checkScenarios, folder), []);
     rmSync(join(folder, "parity.features", "even-number.feature"));
-    assert.deepEqual(problems("check", folder), [uncovered]);
-    assert.deepEqual(problems("test", folder), [uncovered]);
+    assert.deepEqual(problems(checkScenarios, folder), [uncovered]);
+    assert.deepEqual(problems(everyCommand, folder), [uncovered]);
   });
 });
 
@@ -51,7 +49,7 @@ test("a scenario in which the check of the rule gives false covers the rule", ()
       join(folder, "parity.features", "even-number.feature"),
       `Feature: even-number\n${scenario('    When I run "urn:acme:parity:operation:even-check" with:', doc("value: 3"), '    Then the output is "result":', doc("false"))}`,
     );
-    assert.deepEqual(problems("test", folder), []);
+    assert.deepEqual(problems(everyCommand, folder), []);
   });
 });
 
@@ -76,7 +74,7 @@ const lengthProblem = (then: string, step: string): string[] => {
     const lines = changed.split("\n");
     const start = lines.findIndex((line) => line.includes("A start after the end"));
     const line = lines.findIndex((candidate, index) => index > start && candidate.trimStart().startsWith(step));
-    found = problemAt(run("test", folder).stdout, `${path}:${String(line + 1)}`);
+    found = problemAt(everyCommand(folder).stdout, `${path}:${String(line + 1)}`);
   });
   return found;
 };
@@ -117,7 +115,7 @@ test("the stub of a rule has a value of its definition that the rule refuses", (
   });
 });
 
-test("the stub of a rule on an operation has an input that the rule refuses, and build writes no stub for a rule that has its scenario", () => {
+test("the stub of a rule on an operation has an input that the rule refuses, and generate scenario-stubs writes no stub for a rule that has its scenario", () => {
   withFixture("refusals", (folder) => {
     const features = join(folder, "spans.features");
     rmSync(join(features, "ordered-check.feature"));
@@ -128,7 +126,7 @@ test("the stub of a rule on an operation has an input that the rule refuses, and
     const stub = readFileSync(join(features, "ordered-check.feature"), "utf8");
     assert.match(stub, /When I run "urn:acme:spans:operation:length" with:\n {6}"""\n {6}\S/u);
     assert.match(stub, /Then the input is refused by "urn:acme:spans:rule:ordered"\n$/u);
-    assert.deepEqual(problems("check", folder).filter((line) => line.includes("ordered")), []);
+    assert.deepEqual(problems(checkScenarios, folder).filter((line) => line.includes("ordered")), []);
   });
 });
 
@@ -139,7 +137,7 @@ test("the stub of a rule whose check is not written yet leaves the value as a ho
     build(folder);
     const stub = join(folder, "parity.features", "even-check.feature");
     assert.match(readFileSync(stub, "utf8"), /When I check a "urn:acme:parity:definition:even-number" with:\n {6}"""\n {6}"""\n {4}Then the value is refused by "urn:acme:parity:rule:even"\n$/u);
-    assert.deepEqual(problems("check", folder), [`${stub}:7 error: breaks ${RULE}filled-input`]);
+    assert.deepEqual(problems(checkScenarios, folder), [`${stub}:7 error: breaks ${RULE}filled-input`]);
   });
 });
 
@@ -148,8 +146,8 @@ test("a check of a rule that is not written yet is named by test, and not taken 
     const implementation = join(folder, "parity.implementation.ts");
     rmSync(implementation);
     build(folder);
-    assert.deepEqual(problems("check", folder), []);
-    assert.deepEqual(problems("test", folder), [`${implementation} error: breaks ${RULE}implementation-present`]);
+    assert.deepEqual(problems(checkScenarios, folder), []);
+    assert.deepEqual(problems(everyCommand, folder), [`${implementation} error: breaks ${RULE}implementation-present`]);
   });
 });
 
@@ -199,16 +197,16 @@ const writeHalves = (folder: string): void => {
   );
 };
 
-test("test names the implementation of the used contract whose check is not written yet, once, and check names nothing", () => {
+test("test scenarios names the implementation of the used contract whose check is not written yet, once, and check scenarios names nothing", () => {
   withFixture("gated", (folder) => {
     const implementation = join(folder, "parity.implementation.ts");
     rmSync(implementation);
     writeHalves(folder);
     build(folder);
-    assert.deepEqual(problems("check", folder), []);
-    assert.deepEqual(problems("test", folder), [`${implementation} error: breaks ${RULE}implementation-present`]);
+    assert.deepEqual(problems(checkScenarios, folder), []);
+    assert.deepEqual(problems(everyCommand, folder), [`${implementation} error: breaks ${RULE}implementation-present`]);
     cpSync(at("fixtures/gated/parity.implementation.ts"), implementation);
-    assert.deepEqual(problems("test", folder), []);
+    assert.deepEqual(problems(everyCommand, folder), []);
   });
 });
 
@@ -225,11 +223,11 @@ test("the stub of a rule that only warns runs its check with its input as a hole
     build(folder);
     const stub = readFileSync(join(folder, "tally.features", "small-check.feature"), "utf8");
     assert.match(stub, /When I run "urn:acme:tally:operation:small-check" with:\n {6}"""\n {6}"""\n {4}Then the output is "result":\n {6}"""\n {6}false\n/u);
-    assert.deepEqual(problems("check", folder).filter((line) => line.includes("small")), [`${join(folder, "tally.features", "small-check.feature")}:6 error: breaks ${RULE}filled-input`]);
+    assert.deepEqual(problems(checkScenarios, folder).filter((line) => line.includes("small")), [`${join(folder, "tally.features", "small-check.feature")}:6 error: breaks ${RULE}filled-input`]);
   });
 });
 
-test("test names a check of a used contract that is not written yet when its rule only warns", () => {
+test("test scenarios names a check of a used contract that is not written yet when its rule only warns", () => {
   withFixture("gated", (folder) => {
     warnOnly(join(folder, "parity.contract.yaml"));
     const implementation = join(folder, "parity.implementation.ts");
@@ -237,6 +235,6 @@ test("test names a check of a used contract that is not written yet when its rul
     writeHalves(folder);
     build(folder);
     rmSync(join(folder, "parity.features"), { recursive: true });
-    assert.deepEqual(problems("test", folder), [`${implementation} error: breaks ${RULE}implementation-present`]);
+    assert.deepEqual(problems(everyCommand, folder), [`${join(folder, "parity.features")} error: breaks ${RULE}scenarios-present`, `${implementation} error: breaks ${RULE}implementation-present`]);
   });
 });
