@@ -207,15 +207,15 @@ export const implementation: NightsImplementation = {
 };
 `;
 
-test("a folder that build did not write into is reported as built-files-present at each generated file, not as implementation-present", () => {
+test("a folder that build did not write into is reported as generated-files-present at each generated file, not as implementation-present", () => {
   const bare = mkdtempSync(join(GENERATED, "unbuilt-"));
   try {
     cpSync(at("fixtures/scenarios"), bare, { recursive: true });
     rmSync(join(bare, "grading.implementation.ts"));
     const result = run("test", bare);
     assert.equal(result.status, 1);
-    reports(result.stdout, join(bare, "grading.generated.ts"), "built-files-present");
-    assert.match(result.stdout, new RegExp(`^ {2}fix: Run urn-smith build --out ${escaped(bare)} ${escaped(join(bare, "grading.contract.yaml"))}$`, "mu"));
+    reports(result.stdout, join(bare, "grading.generated.ts"), "generated-files-present");
+    assert.match(result.stdout, new RegExp(`^ {2}fix: Run urn-smith build --out ${escaped(bare)} ${escaped(bare)}$`, "mu"));
     assert.doesNotMatch(result.stdout, /implementation-present/u);
   } finally {
     rmSync(bare, { recursive: true, force: true });
@@ -233,7 +233,7 @@ test("a domain that calls a zone operation in a folder with no time zone data is
     writeFileSync(join(folder, "nights.features/midnight.feature"), MIDNIGHT);
     writeFileSync(join(folder, "nights.implementation.ts"), PRAGUE);
     const before = run("test", folder);
-    assert.equal(before.stdout, `${data} error: breaks ${RULE}:built-files-present\n  Must have the files that build writes beside the contract\n  fix: Run urn-smith build --out ${folder} ${join(folder, "nights.contract.yaml")}\n`);
+    assert.equal(before.stdout, `${data} error: breaks ${RULE}:generated-files-current\n  Must be the file that build writes from the contract now\n  fix: Run urn-smith build --out ${folder} ${folder}\n`);
     assert.equal(run("build", "--out", folder, folder).stdout, `wrote ${data}\n`);
     assert.ok(statSync(data).size > 50_000);
     const after = run("test", folder);
@@ -249,9 +249,9 @@ test("the examples, copied and built into their own folder, pass test with no ou
     cpSync(at("../../examples"), copy, { recursive: true });
     const before = run("test", copy);
     assert.deepEqual(before.stdout.split("\n").filter((line) => line.includes(" error: ")).map((line) => line.split(" ")[3]), [
-      `${RULE}:built-files-present`,
-      `${RULE}:built-files-present`,
-      `${RULE}:built-files-present`,
+      `${RULE}:generated-files-present`,
+      `${RULE}:generated-files-present`,
+      `${RULE}:generated-files-present`,
     ]);
     assert.equal(run("build", "--strict", "--out", copy, copy).status, 0);
     const after = run("test", copy);

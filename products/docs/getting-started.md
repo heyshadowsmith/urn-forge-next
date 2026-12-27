@@ -43,7 +43,7 @@ This folder holds a feature file for each operation and each rule.
 Each example also has a `<domain>.implementation.ts` file, with the code for each operation that the contract does not decide.
 The Then steps of these scenarios hold the outputs that the descriptions of the operations give, with their values.
 The `test` command runs these scenarios only when the files that `build` writes are beside the contracts.
-Without these files, it reports that each example breaks `built-files-present`.
+Without these files, it reports that each example breaks `generated-files-present`.
 
 These commands run the scenarios.
 The first command copies the `examples` folder to `my-examples`.

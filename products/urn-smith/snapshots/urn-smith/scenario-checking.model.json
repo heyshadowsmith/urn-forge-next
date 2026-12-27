@@ -1557,38 +1557,6 @@
     }
   },
   "rules": {
-    "built-files-load": {
-      "appliesTo": [],
-      "check": "none",
-      "deprecated": false,
-      "description": "Each file that build writes for a domain with features loads",
-      "failureMessage": [
-        "Must load, so that the scenarios can run"
-      ],
-      "fix": [
-        "Correct the cause below, then run urn-smith build again"
-      ],
-      "intent": "Refuses to skip the scenarios in silence when their files are broken",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:built-files-load"
-    },
-    "built-files-present": {
-      "appliesTo": [],
-      "check": "none",
-      "deprecated": false,
-      "description": "The folder of a domain with features holds the files that build writes for the domain",
-      "failureMessage": [
-        "Must have the files that build writes beside the contract"
-      ],
-      "fix": [
-        "Run urn-smith build with --out set to the folder of the contract"
-      ],
-      "intent": "Refuses to run scenarios against files that build has not written",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:built-files-present"
-    },
     "covered-condition": {
       "appliesTo": [
         "object"
@@ -1694,6 +1662,54 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:filled-scenario"
+    },
+    "generated-files-current": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "Each file that build writes for a domain with features is the file that build writes from the contract now",
+      "failureMessage": [
+        "Must be the file that build writes from the contract now"
+      ],
+      "fix": [
+        "Run urn-smith build with --out set to the folder of the contract"
+      ],
+      "intent": "Finds a contract that changed after the last build, before an old file makes a correct scenario look wrong",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:generated-files-current"
+    },
+    "generated-files-load": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "Each file that build writes for a domain with features loads",
+      "failureMessage": [
+        "Must load, so that the scenarios can run"
+      ],
+      "fix": [
+        "Correct the cause below, then run urn-smith build again"
+      ],
+      "intent": "Refuses to skip the scenarios in silence when their files are broken",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:generated-files-load"
+    },
+    "generated-files-present": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "The folder of a domain with features holds the files that build writes for the domain",
+      "failureMessage": [
+        "Must have the files that build writes beside the contract"
+      ],
+      "fix": [
+        "Run urn-smith build with --out set to the folder of the contract"
+      ],
+      "intent": "Refuses to run scenarios against files that build has not written",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:generated-files-present"
     },
     "generated-inputs-pass": {
       "appliesTo": [],

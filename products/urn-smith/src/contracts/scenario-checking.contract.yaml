@@ -439,7 +439,7 @@ rules:
     failure-message: Must give an output that passes the rules of the output
     fix: Change the implementation so that the output passes its rules
     severity: error
-  built-files-present:
+  generated-files-present:
     description: The folder of a domain with features holds the files that build writes for the domain
     intent: Refuses to run scenarios against files that build has not written
     applies-to: none
@@ -447,7 +447,15 @@ rules:
     failure-message: Must have the files that build writes beside the contract
     fix: Run urn-smith build with --out set to the folder of the contract
     severity: error
-  built-files-load:
+  generated-files-current:
+    description: Each file that build writes for a domain with features is the file that build writes from the contract now
+    intent: Finds a contract that changed after the last build, before an old file makes a correct scenario look wrong
+    applies-to: none
+    check: none
+    failure-message: Must be the file that build writes from the contract now
+    fix: Run urn-smith build with --out set to the folder of the contract
+    severity: error
+  generated-files-load:
     description: Each file that build writes for a domain with features loads
     intent: Refuses to skip the scenarios in silence when their files are broken
     applies-to: none

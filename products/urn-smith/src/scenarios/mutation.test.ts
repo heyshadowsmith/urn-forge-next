@@ -179,6 +179,7 @@ test("an operation whose part of the contract changed since the base is mutated"
   withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
     committed(folder);
     edit(join(folder, "tally.contract.yaml"), "description: Two times the count", "description: The count added to itself");
+    assert.equal(run("build", "--out", folder, folder).status, 0);
     const result = run("test", "--base", "HEAD", folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));
@@ -187,8 +188,11 @@ test("an operation whose part of the contract changed since the base is mutated"
 
 test("a change to a file that the implementation imports mutates each operation", () => {
   withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+    const runtime = join(folder, "runtime.ts");
+    const text = readFileSync(runtime, "utf8");
+    writeFileSync(runtime, `${text}\n`);
     committed(folder);
-    writeFileSync(join(folder, "runtime.ts"), `${readFileSync(join(folder, "runtime.ts"), "utf8")}\n`);
+    writeFileSync(runtime, text);
     const result = run("test", "--base", "HEAD", folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));

@@ -1,6 +1,6 @@
 # 0096: Ship the time zone data with the core
 
-Status: accepted
+Status: amended by 0108
 
 Date: 2026-12-24
 

@@ -103,7 +103,7 @@ test("a build into a folder that cannot load valibot still writes each stub, wit
     const built = run("build", "--out", folder, STUBS);
     assert.equal(built.status, 0, built.stdout + built.stderr);
     assert.deepEqual(built.stdout.split("\n").filter((line) => line !== "" && !line.startsWith("wrote ")), [
-      `${join(folder, "runtime.ts")} warning: breaks ${RULE}built-files-load`,
+      `${join(folder, "runtime.ts")} warning: breaks ${RULE}generated-files-load`,
       "  Must load, so that the scenarios can run",
       "  fix: Correct the cause below, then run urn-smith build again",
       `  cause: Cannot find package 'valibot' imported from ${join(folder, "runtime.ts")}`,

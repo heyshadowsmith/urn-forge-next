@@ -69,7 +69,7 @@ The `build` command runs the implementation only for the rules that a value or a
 The When step also holds an empty doc string in these two cases, and `build` prints a warning for each:
 
 - The generated files or `runtime.ts` in the out folder do not load, for example when Node.js cannot find Valibot from that folder.
-  The warning says that the file breaks `built-files-load`, and its last line starts with `  cause:` and gives the error.
+  The warning says that the file breaks `generated-files-load`, and its last line starts with `  cause:` and gives the error.
 - The build cannot make the inputs of the operation within the [time budget](#the-time-budget).
   The warning says that `<contract>#/operations/<name>` or `<contract>#/rules/<name>` breaks `inputs-in-time`.
 
@@ -232,26 +232,48 @@ Then `test` runs the scenario, as [A run that fails](#a-run-that-fails) tells.
 
 To check a value, the commands load the `<Name>Schema` and `<name>OutputName` exports of the `<domain>.generated.ts` files and the `runtime.ts` file beside the contract.
 Thus, these checks work only when the files that `build` writes are beside the contract.
-When the generated file of the domain or `runtime.ts` is not there, `check` skips the checks, and `test` reports that the generated file breaks `built-files-present`.
+When the generated file of the domain or `runtime.ts` is not there, `check` skips the checks, and `test` reports that this file breaks `generated-files-present`.
+When a file is there but is not the one that `build` writes now, the two commands report it, as [Old generated files](#old-generated-files) tells.
 When the files are there but do not load, the two commands report a problem, as [Files that do not load](#files-that-do-not-load) tells.
+
+## Old generated files
+
+After a change to a contract, the generated files are old until you run `build` again.
+An old file can make a correct scenario look wrong.
+Thus, `check` and `test` compare each generated file beside the contract with the text that `build` writes now.
+They compare the `<domain>.generated.ts` file of the contract and of each contract that it uses, and each file that `build` copies, such as `runtime.ts`.
+When a file is not the same, the commands report one problem for the domain:
+
+```text
+shop/bill.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:generated-files-current
+  Must be the file that build writes from the contract now
+  fix: Run urn-smith build --out shop shop
+```
+
+When more than one file is old, a `found:` line lists them.
+The commands then skip the value checks and the runs of that domain, but they still check the steps and the [coverage](#coverage).
+
+The commands also report a generated file that someone changed, and the files of another version of URN Smith.
+So a formatter must leave these files alone.
+A file with the line ends of Windows is not old.
 
 ## Files that do not load
 
-The `check` and `test` commands load the built files and the implementation of each domain that has a features folder.
+The `check` and `test` commands load the generated files and the implementation of each domain that has a features folder.
 They also load the files of each contract that the domain uses, directly or through other contracts.
 When a file does not load, they report the first such file for each domain:
 
-- The path of `runtime.ts` or of a `<domain>.generated.ts` file breaks `built-files-load` when that file does not load.
+- The path of `runtime.ts` or of a `<domain>.generated.ts` file breaks `generated-files-load` when that file does not load.
 - The `<domain>.implementation.ts` path breaks `implementation-returns` when the implementation is there but does not load.
 - The `<domain>.implementation.ts` path breaks `implementation-present` when the generated file imports the implementation and it is not there.
 
 Each of these problems is an error, with a last line that gives the cause:
 
 ```text
-billing.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:built-files-load
+billing.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:generated-files-load
   Must load, so that the scenarios can run
   fix: Correct the cause below, then run urn-smith build again
-  cause: a broken file
+  cause: Cannot find package 'valibot' imported from billing.generated.ts
 ```
 
 The commands then skip the value checks and the runs of that domain, but they still check its [coverage](#coverage).
@@ -294,7 +316,8 @@ The `test` command reports these problems:
 - The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
   It also breaks `implementation-present` when a scenario or the property run needs the check of a rule that is not written yet.
   `<domain>` is the domain of the operation that is not written yet, which can be a contract that this one uses.
-- The `<domain>.generated.ts` path breaks `built-files-present` when that file or `runtime.ts` is not in the folder of the contract.
+- The path of a file that `build` writes breaks `generated-files-present` when that file is not in the folder of the contract.
+- The path of such a file breaks `generated-files-current` when it is an [old generated file](#old-generated-files).
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error.
   The problem has a last line that starts with `  cause:` and gives the error.
@@ -786,7 +809,7 @@ products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: b
 
 A problem at the `<domain>.implementation.ts` path has no line number.
 The exceptions are `killed-mutant`, which has the line of the change, and `pure-implementation`, `implementation-fits-types` and `unforced-types`, which have the line that breaks the rule.
-A `built-files-load` or `built-files-present` problem also has no line number.
+A `generated-files-load`, `generated-files-present` or `generated-files-current` problem also has no line number.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
 A `generated-inputs-pass`, `enough-generated-inputs`, `inputs-in-time` or `same-output` problem of the property run has the path of the operation in the contract.
-Each command exits with 1 when a feature file, a built file, an implementation, a waiver, an operation or the coverage has a problem.
+Each command exits with 1 when a feature file, a generated file, an implementation, a waiver, an operation or the coverage has a problem.
