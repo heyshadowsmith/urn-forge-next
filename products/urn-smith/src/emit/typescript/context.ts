@@ -21,8 +21,8 @@ export const key = (name: string): string => (/^[A-Za-z_$][\w$]*$/.test(name) ? 
 
 const line = (text: string): string => text.replace(/\s+/g, " ").replaceAll("*/", "*\\/").trim();
 
-export const doc = (part: { urn: string; description: string; intent: string; deprecated: boolean }, indent = ""): string[] =>
-  ["/**", ` * ${line(part.description)}`, " *", ` * @intent ${line(part.intent)}`, ` * @see ${part.urn}`, ...(part.deprecated ? [" * @deprecated"] : []), " */"].map((text) => `${indent}${text}`);
+export const doc = (part: { urn: string; description: string; intent: string; deprecated: boolean }, indent = "", tags: string[] = []): string[] =>
+  ["/**", ` * ${line(part.description)}`, " *", ` * @intent ${line(part.intent)}`, ` * @see ${part.urn}`, ...tags.map((tag) => ` * ${line(tag)}`), ...(part.deprecated ? [" * @deprecated"] : []), " */"].map((text) => `${indent}${text}`);
 
 export const uncheckedDoc = (part: { description: string }): string => `/** ${line(part.description)}, before URN Smith checks it */`;
 

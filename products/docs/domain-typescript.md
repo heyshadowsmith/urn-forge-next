@@ -90,6 +90,27 @@ Some parts give a second name:
 Each part has a doc comment with its description, its intent after `@intent`, and its URN after `@see`.
 A deprecated part also has `@deprecated`.
 
+An operation in the `transitions` of a [lifecycle](domain-contracts.md#lifecycles) and each condition of its guards have more lines:
+
+```ts
+/**
+ * True when the account is not active
+ *
+ * @intent Tells a caller why suspend-account refuses an account
+ * @see urn:acme:account-management:operation:cannot-suspend-account
+ * @transition suspend-account: from active, to suspended
+ * @refuse pending-verification, suspended, deactivated
+ */
+cannotSuspendAccount(input: AccountFields): boolean;
+```
+
+- `@transition` gives one entry of the operation in `transitions`.
+- `@refuse` gives each state that no entry of the operation has in `from`.
+  A condition has this line only when it is the only condition of the operation and picks an output that does not give the subject.
+- `@initial` gives the initial states, above an operation that makes a new value of the subject.
+
+When the contract has two or more lifecycles, each line also names the state property.
+
 ## Definitions
 
 Each definition gives a written-out type and a branded Valibot schema.
@@ -302,6 +323,7 @@ export const implementation: OrdersImplementation = {
 
 When the out folder has no such file, `generate implementation-stub` writes the stub of the implementation.
 In the stub of the implementation, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
+A member of an operation with `@transition`, `@refuse` or `@initial` lines shows them too, after the URN, as [Names](#names) tells.
 Replace each member with your code.
 The command never writes the file again.
 Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `check purity` reports that your code breaks `pure-implementation`.
