@@ -6,6 +6,7 @@ import { problemLines, problemPlace } from "../contract/problem-lines.ts";
 import { paint, usesColor } from "../paint.ts";
 import { coverageLines, featureProblemLines } from "../scenarios/domains.ts";
 import { buildContractSet } from "./build.ts";
+import { INPUT_BUDGET } from "./clock.ts";
 import { contractsIn } from "./contract-files.ts";
 import { readDomains } from "./feature-files.ts";
 import { scenarioRun } from "./run.ts";
@@ -29,7 +30,7 @@ const check = async (command: Exclude<Command, { kind: "build" }>): Promise<Foun
     }
   }
   const domains = readDomains(files);
-  const ran = await scenarioRun(domains, command.kind === "test", command.kind === "test" ? command.base : "HEAD");
+  const ran = await scenarioRun(domains, command.kind === "test", command.kind === "test" ? command.base : "HEAD", INPUT_BUDGET, command.paths);
   const features = [...featureProblemLines(domains), ...ran.lines, ...coverageLines(domains)];
   lines.push(...features, ...ran.warnings, ...ran.notes);
   for (const line of lines) print(line);

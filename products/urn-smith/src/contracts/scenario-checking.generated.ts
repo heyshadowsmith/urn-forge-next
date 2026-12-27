@@ -20,12 +20,25 @@ export const outputKeepsRulesRule: rt.Rule = {
  * The folder of a domain with features holds the files that build writes for the domain
  *
  * @intent Refuses to run scenarios against files that build has not written
- * @see urn:urn-smith:scenario-checking:rule:built-files-present
+ * @see urn:urn-smith:scenario-checking:rule:generated-files-present
  */
-export const builtFilesPresentRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:built-files-present",
+export const generatedFilesPresentRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:generated-files-present",
   severity: "error",
   message: ["Must have the files that build writes beside the contract"],
+  fix: ["Run urn-smith build with --out set to the folder of the contract"],
+};
+
+/**
+ * Each file that build writes for a domain with features is the file that build writes from the contract now
+ *
+ * @intent Finds a contract that changed after the last build, before an old file makes a correct scenario look wrong
+ * @see urn:urn-smith:scenario-checking:rule:generated-files-current
+ */
+export const generatedFilesCurrentRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:generated-files-current",
+  severity: "error",
+  message: ["Must be the file that build writes from the contract now"],
   fix: ["Run urn-smith build with --out set to the folder of the contract"],
 };
 
@@ -33,10 +46,10 @@ export const builtFilesPresentRule: rt.Rule = {
  * Each file that build writes for a domain with features loads
  *
  * @intent Refuses to skip the scenarios in silence when their files are broken
- * @see urn:urn-smith:scenario-checking:rule:built-files-load
+ * @see urn:urn-smith:scenario-checking:rule:generated-files-load
  */
-export const builtFilesLoadRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:built-files-load",
+export const generatedFilesLoadRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:generated-files-load",
   severity: "error",
   message: ["Must load, so that the scenarios can run"],
   fix: ["Correct the cause below, then run urn-smith build again"],

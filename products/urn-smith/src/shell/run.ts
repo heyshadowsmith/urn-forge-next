@@ -1,13 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { camel } from "../emit/typescript/names.ts";
 import { impureTold } from "../scenarios/impure.ts";
 import { problemLines } from "../contract/problem-lines.ts";
-import { builtFilesLoadRule, builtFilesPresentRule, implementationFitsTypesRule, implementationPresentRule, implementationReturnsRule, pureImplementationRule, unforcedTypesRule } from "../contracts/scenario-checking.generated.ts";
+import { generatedFilesCurrentRule, generatedFilesLoadRule, generatedFilesPresentRule, implementationFitsTypesRule, implementationPresentRule, implementationReturnsRule, pureImplementationRule, unforcedTypesRule } from "../contracts/scenario-checking.generated.ts";
 import { partName } from "../emit/typescript/names.ts";
-import { TIME_ZONE_FILE } from "../emit/typescript/time-zone-use.ts";
 import type { DomainModel } from "../model/model.ts";
 import { type ContractWithFeatures, factsOf, readFeatures } from "../scenarios/domains.ts";
 import { moduleOf, propertyLines, type Run, runOf, scenarioOutcome } from "../scenarios/judge.ts";
@@ -19,10 +18,10 @@ import type { Rule } from "../contracts/runtime.ts";
 import { causeLine } from "../scenarios/cause.ts";
 import { problem } from "../scenarios/read.ts";
 import { INPUT_BUDGET, timeLimit } from "./clock.ts";
+import { generatedFilesIn } from "./generated-files.ts";
 import { changedLines, changedSince } from "./git-base.ts";
 import { readByGate, readWaivers, sourcesFrom } from "./implementation-files.ts";
 import { domainIn, engineFor, sandboxFor } from "./sandbox.ts";
-import { lacksTimeZoneData } from "./time-zone-files.ts";
 
 export interface MutantSetup {
   contract: string;
@@ -178,7 +177,7 @@ const loadProblem = (folder: string, domain: ContractWithFeatures): string[] => 
   const alone = sandboxFor(folder, new Map(implementations.map((path) => [path, "export const implementation = {};"])));
   for (const path of [join(folder, "runtime.ts"), ...used.map((name) => join(folder, `${name}.generated.ts`))]) {
     const broken = throws(() => alone.load(path));
-    if (broken !== undefined) return [...problemLines(path, problem(0, builtFilesLoadRule)), causeLine(broken.error)];
+    if (broken !== undefined) return [...problemLines(path, problem(0, generatedFilesLoadRule)), causeLine(broken.error)];
   }
   const sandbox = sandboxFor(folder);
   for (const [index, name] of used.entries()) {
@@ -194,16 +193,27 @@ const typeLines = (places: TypePlace[], rule: Rule, shown: (path: string) => str
 
 const shownFrom = (implementation: string) => (path: string): string => join(dirname(implementation), relative(dirname(resolve(implementation)), path));
 
-const buildFix = (domain: ContractWithFeatures, folder: string): string => `Run urn-smith build --out ${folder} ${domain.contract}`;
+const generatedFileLines = (domain: ContractWithFeatures, folder: string, paths: string[], callImplementation: boolean, reported: Set<string>): string[] | undefined => {
+  const { model, byUrn } = domain;
+  const own = join(folder, `${model.contract.domain}.generated.ts`);
+  const used = usedFirst(domain, model).toReversed().filter(({ contract }) => contract.domain !== "core");
+  const { missing, old } = generatedFilesIn(folder, used, [...byUrn.values(), model]);
+  if (!callImplementation && missing.some((path) => path === own || path === join(folder, "runtime.ts"))) return [];
+  const [rule, wrong] = missing.length > 0 ? [generatedFilesPresentRule, missing] : [generatedFilesCurrentRule, old];
+  const [first] = wrong;
+  if (first === undefined) return undefined;
+  if (reported.has(first)) return [];
+  reported.add(first);
+  return problemLines(first, { ...problem(0, rule), ...(missing.length > 0 || old.length < 2 ? {} : { found: `${String(old.length)} old files: ${old.map((path) => basename(path)).join(", ")}` }), fix: `Run urn-smith build --out ${folder} ${paths.join(" ")}` });
+};
 
 const unwrittenTold = (urns: string[]): { found: string; fix: string } => ({ found: `not written: ${urns.join(", ")}`, fix: `Write ${urns.map((urn) => camel(partName(urn).name)).join(", ")} in the implementation` });
 
-const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number, reported: Set<string>, warnings: string[], notes: string[]): Promise<string[]> => {
+const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number, paths: string[], reported: Set<string>, warnings: string[], notes: string[]): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
-  const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
-  if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, { ...problem(0, builtFilesPresentRule), fix: buildFix(domain, folder) }) : [];
-  if (callImplementation && lacksTimeZoneData(folder, domain.model.contract.domain)) return problemLines(join(folder, TIME_ZONE_FILE), { ...problem(0, builtFilesPresentRule), fix: buildFix(domain, folder) });
+  const outdated = generatedFileLines(domain, folder, paths, callImplementation, reported);
+  if (outdated !== undefined) return outdated;
   const sources = callImplementation ? sourcesFrom(implementation) : new Map<string, string>();
   const read = callImplementation ? readByGate(implementation, sources) : undefined;
   const shown = shownFrom(implementation);
@@ -240,13 +250,13 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
   return lines;
 };
 
-export const scenarioRun = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD", budget = INPUT_BUDGET): Promise<ScenarioRun> => {
+export const scenarioRun = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD", budget = INPUT_BUDGET, paths = domains.map(({ contract }) => contract)): Promise<ScenarioRun> => {
   const reported = new Set<string>();
   const found = await Promise.all(
     domains.map(async (domain) => {
       const warnings: string[] = [];
       const notes: string[] = [];
-      return { lines: await runDomain(domain, callImplementation, base, budget, reported, warnings, notes), warnings, notes };
+      return { lines: await runDomain(domain, callImplementation, base, budget, paths, reported, warnings, notes), warnings, notes };
     }),
   );
   return { lines: found.flatMap(({ lines }) => lines), warnings: found.flatMap(({ warnings }) => warnings), notes: found.flatMap(({ notes }) => notes) };

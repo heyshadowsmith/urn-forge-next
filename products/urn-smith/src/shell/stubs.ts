@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import type { ContractFile } from "../contract/check-set.ts";
 import { problemLines } from "../contract/problem-lines.ts";
 import type * as Runtime from "../contracts/runtime.ts";
-import { builtFilesLoadRule } from "../contracts/scenario-checking.generated.ts";
+import { generatedFilesLoadRule } from "../contracts/scenario-checking.generated.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels } from "../model/normalize.ts";
 import type { GeneratedModule } from "../scenarios/judge.ts";
@@ -25,7 +25,7 @@ const load = async (set: DomainModel[], out: string): Promise<BuiltModules | { l
     }
     return { rt, modules };
   } catch (error) {
-    return { lines: [...problemLines(path, { ...problem(0, builtFilesLoadRule), severity: "warning" }), causeLine(error)] };
+    return { lines: [...problemLines(path, { ...problem(0, generatedFilesLoadRule), severity: "warning" }), causeLine(error)] };
   }
 };
 

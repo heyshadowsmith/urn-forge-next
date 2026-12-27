@@ -396,7 +396,7 @@ A folder uses time zones when one of these is true:
 
 In a different folder, the file holds only UTC, and a zone operation throws a `Failure` for each other named zone.
 When an implementation gets its first call of a zone operation, run `build` again.
-Until then, `test` reports that the file breaks `built-files-present`, and does not run the scenarios of the domain.
+Until then, `check` and `test` report that the file breaks `generated-files-current`, and `test` does not run the scenarios of the domain.
 
 A zone is an IANA name, such as `Europe/Paris`, or a fixed offset, such as `+02:00`.
 

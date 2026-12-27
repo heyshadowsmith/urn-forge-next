@@ -11,8 +11,9 @@ const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 const VALUE_RULES = ["scenario-shape", "filled-input", "filled-scenario"];
 const TEXT_RULES = ["plain-number", "well-formed-waiver", "covered-condition", "covered-output", "covered-rule", "known-step"];
 const FOLDER_RULES = [
-  "built-files-present",
-  "built-files-load",
+  "generated-files-present",
+  "generated-files-current",
+  "generated-files-load",
   "output-keeps-rules",
   "implementation-present",
   "implementation-returns",
@@ -81,9 +82,9 @@ test("pure-implementation names the pure subset and tells what to use instead", 
   ]);
 });
 
-test("built-files-present tells to build into the folder of the contract", () => {
+test("generated-files-present tells to build into the folder of the contract", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
-  assert.deepEqual([rules["built-files-present"]?.["failure-message"], rules["built-files-present"]?.["fix"]], [
+  assert.deepEqual([rules["generated-files-present"]?.["failure-message"], rules["generated-files-present"]?.["fix"]], [
     "Must have the files that build writes beside the contract",
     "Run urn-smith build with --out set to the folder of the contract",
   ]);

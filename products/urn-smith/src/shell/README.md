@@ -10,8 +10,9 @@ This directory contains all code of URN Smith that has effects, such as the code
 - [`implementation-files.ts`](implementation-files.ts) reads an implementation with each file that it imports, makes the TypeScript program that `test` checks them with, and reads the waivers beside it.
 - [`time-zone-files.ts`](time-zone-files.ts) tells whether a folder uses time zones, and whether a domain lacks the time zone data that it needs.
 - [`build.ts`](build.ts) writes the files of a build into a folder, with the copies of the files that each build needs.
+- [`generated-files.ts`](generated-files.ts) tells which generated files of a domain are missing, and which are not what `build` writes now.
 - [`write.ts`](write.ts) writes only files with a `gen` marker, and writes an implementation file only when no file is at its path.
-- [`stubs.ts`](stubs.ts) loads the built files and writes each missing scenario stub.
+- [`stubs.ts`](stubs.ts) loads the generated files and writes each missing scenario stub.
 - [`run.ts`](run.ts) runs the scenarios, the property run and the mutation gate of each domain, with a pool of workers for the mutants.
 - [`mutant-worker.ts`](mutant-worker.ts) is the worker thread that runs each mutant, so that `run.ts` can stop a mutant at its time limit.
 - [`sandbox.ts`](sandbox.ts) runs each implementation with its runtime and generated files in a `node:vm` sandbox of pure globals, and loads it again for each scenario and each generated input.

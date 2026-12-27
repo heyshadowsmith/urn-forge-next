@@ -152,7 +152,7 @@ test("an operation whose inputs take longer than the time budget breaks inputs-i
   });
 });
 
-test("a built file that does not load is refused by check and test at that file, with the cause", async () => {
+test("a generated file that someone broke is refused by check and test at that file, before it loads", async () => {
   await withTrouble({ expected: "{ name: b, kids: [] }" }, (folder) => {
     const path = join(folder, "trouble.generated.ts");
     writeFileSync(path, `${readFileSync(path, "utf8")}\nthrow new Error("a broken file");\n`);
@@ -160,10 +160,10 @@ test("a built file that does not load is refused by check and test at that file,
       const result = run(command, folder);
       assert.equal(result.status, 1, command);
       assert.deepEqual(result.stdout.split("\n").slice(0, 4), [
-        `${path} error: breaks ${RULE}built-files-load`,
-        "  Must load, so that the scenarios can run",
-        "  fix: Correct the cause below, then run urn-smith build again",
-        "  cause: a broken file",
+        `${path} error: breaks ${RULE}generated-files-current`,
+        "  Must be the file that build writes from the contract now",
+        `  fix: Run urn-smith build --out ${folder} ${folder}`,
+        "",
       ]);
     }
   });
@@ -209,7 +209,7 @@ operations: none
     assert.deepEqual(problems(run("check", folder).stdout), []);
     const path = join(folder, "leaf.generated.ts");
     writeFileSync(path, 'throw new Error("a broken file");\n');
-    assert.deepEqual(problems(run("check", folder).stdout), [`${path} error: breaks ${RULE}built-files-load`]);
+    assert.deepEqual(problems(run("check", folder).stdout), [`${path} error: breaks ${RULE}generated-files-current`]);
   });
 });
 

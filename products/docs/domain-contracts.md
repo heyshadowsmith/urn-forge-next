@@ -345,7 +345,7 @@ The rules of this contract are of four sorts:
   The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output` and `covered-rule`.
   The input of its check has the lines of each feature file, and what the scenarios need from the contract, such as its operations and rules.
 - The waiver rule `well-formed-waiver` checks the text of the [waivers](feature-files.md#waivers) file.
-- A folder rule, such as `built-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, needs the files of a domain folder or a run of the implementation.
+- A folder rule, such as `generated-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, needs the files of a domain folder or a run of the implementation.
   Each has `applies-to: none` and `check: none`, because no operation can run an implementation.
   The [`check` and `test` commands](feature-files.md#the-check-and-test-commands) find these problems.
 
