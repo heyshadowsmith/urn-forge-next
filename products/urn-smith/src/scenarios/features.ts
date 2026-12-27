@@ -1,5 +1,5 @@
 import type { Decimal } from "../contracts/runtime.ts";
-import { plainNumberRule, type Scenario } from "../contracts/scenario-checking.generated.ts";
+import { plainNumberRule, type UncheckedScenario } from "../contracts/scenario-checking.generated.ts";
 import { readYaml } from "../contracts/yaml.ts";
 import { coverageGaps, type Gap } from "./coverage.ts";
 import type { FeatureFile, FeatureText } from "./domains.ts";
@@ -7,7 +7,7 @@ import type { DomainFacts } from "./facts.ts";
 import { notPlainIn } from "./numbers.ts";
 import { readFeature, ruleTold } from "./read.ts";
 
-const docStrings = ({ when, then }: Scenario): { line: Decimal; text: string }[] => [
+const docStrings = ({ when, then }: UncheckedScenario): { line: Decimal; text: string }[] => [
   { line: when.line, text: (when.kind === "run" ? when.input : when.value)! },
   { line: then.line, text: then.kind === "output" ? then.expected! : "" },
 ];

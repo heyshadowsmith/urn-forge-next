@@ -101,7 +101,7 @@ export const written = (value: unknown, indent: string): string[] => {
   const inner = `${indent}  `;
   const isNested = (item: unknown): boolean => Array.isArray(item) || isRecord(item);
   if (Array.isArray(value)) return value.flatMap((item) => (isNested(item) ? written(item, inner).map((line, index) => (index === 0 ? `${indent}- ${line.trim()}` : line)) : [`${indent}- ${scalar(item)}`]));
-  return Object.entries(value as object).flatMap(([key, item]) => {
+  return Object.entries<unknown>(Object(value)).flatMap(([key, item]) => {
     if (!isNested(item)) return [`${indent}${key}: ${scalar(item)}`];
     const below = written(item, inner);
     return below.length === 0 ? [`${indent}${key}: none`] : [`${indent}${key}:`, ...below];

@@ -143,7 +143,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
       const parameters = scopeOf(operation, "parameter");
       return [
         ...resolveArgument(contract, parameters, valueOf(operation, "input"), `${path}/input`),
-        ...Object.values(valueOf(operation, "outputs") as object).flatMap((output, index) =>
+        ...Object.values<unknown>(Object(valueOf(operation, "outputs"))).flatMap((output, index) =>
           entries(output).flatMap(([outputName, fields]) => {
             const at = `${path}/outputs/${index}/${outputName}`;
             const type = valueOf(fields, "value");

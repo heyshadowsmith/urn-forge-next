@@ -520,6 +520,22 @@ rules:
     failure-message: "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state"
     fix: Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls
     severity: error
+  implementation-fits-types:
+    description: The implementation and each relative module that it imports fit the types that build writes from the contract
+    intent: Finds a wrong type at its line, before any scenario runs
+    applies-to: none
+    check: none
+    failure-message: Must fit the types that build writes from the contract
+    fix: Change this line so that the value has the type that it needs
+    severity: error
+  unforced-types:
+    description: The implementation and each relative module that it imports force no type, with no cast, no any, no comment that hides a type problem and no function that promises a type
+    intent: Keeps each type mistake in sight, because a forced type hides it
+    applies-to: none
+    check: none
+    failure-message: Must not force a type, because then nothing finds a value that does not fit
+    fix: Return the plain value without the cast, because URN Smith checks it for you
+    severity: error
   step-value-fits-type:
     description: The doc string of each step is a value of the type that its step needs, and keeps the rules of that type and of the operation
     intent: Refuses a scenario whose input or expected value the contract does not allow

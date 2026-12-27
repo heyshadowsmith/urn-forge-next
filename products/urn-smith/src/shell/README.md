@@ -7,7 +7,7 @@ This directory contains all code of URN Smith that has effects, such as the code
 - [`cli.ts`](cli.ts) is the `urn-smith` command, with its `check`, `test` and `build` commands: it prints the problems and the written files, and sets the exit code.
 - [`contract-files.ts`](contract-files.ts) reads the contract files of each path that a command gets.
 - [`feature-files.ts`](feature-files.ts) reads the feature files beside each contract.
-- [`implementation-files.ts`](implementation-files.ts) reads an implementation with each file that it imports, and the waivers beside it.
+- [`implementation-files.ts`](implementation-files.ts) reads an implementation with each file that it imports, makes the TypeScript program that `test` checks them with, and reads the waivers beside it.
 - [`time-zone-files.ts`](time-zone-files.ts) tells whether a folder uses time zones, and whether a domain lacks the time zone data that it needs.
 - [`build.ts`](build.ts) writes the files of a build into a folder, with the copies of the files that each build needs.
 - [`write.ts`](write.ts) writes only files with a `gen` marker, and writes an implementation file only when no file is at its path.

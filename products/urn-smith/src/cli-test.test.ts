@@ -198,11 +198,12 @@ const MIDNIGHT = `Feature: midnight
       seconds: 1814392800
       """
 `;
-const PRAGUE = `import { date, type Zone } from "./core.generated.ts";
+const PRAGUE = `import { date, ZoneSchema } from "./core.generated.ts";
 import type { NightsImplementation } from "./nights.generated.ts";
+import { parseOrFail } from "./runtime.ts";
 
 export const implementation: NightsImplementation = {
-  midnight: ({ summer }) => date({ text: summer ? "2027-07-01" : "2027-01-01", zone: "Europe/Prague" as Zone }),
+  midnight: ({ summer }) => date({ text: summer ? "2027-07-01" : "2027-01-01", zone: parseOrFail(ZoneSchema, "Europe/Prague", "urn:acme:nights:operation:midnight") }),
 };
 `;
 
@@ -286,12 +287,12 @@ test("an implementation that hides a value from one call for the next breaks sam
     cpSync(at("fixtures/scenarios"), kept, { recursive: true });
     const core = join(kept, "grading.implementation.ts");
     const text = readFileSync(core, "utf8");
-    const plain = '  double: ({ n }) => count(n.multiply(of("2"))),';
+    const plain = '  double: ({ n }) => n.multiply(of("2")),';
     assert.ok(text.includes(plain));
     const hidden = [
       '  double: ({ n }) => {',
       '    calls().set("calls", (calls().get("calls") ?? 0) + 1);',
-      '    return count(n.multiply(of(calls().get("calls") === 1 ? "2" : "3")));',
+      '    return n.multiply(of(calls().get("calls") === 1 ? "2" : "3"));',
       "  },",
     ].join("\n");
     writeFileSync(core, text.replace(plain, hidden).replace("export const implementation", "const seen = new Map<string, number>();\nconst calls = (): Map<string, number> => seen;\n\nexport const implementation"));

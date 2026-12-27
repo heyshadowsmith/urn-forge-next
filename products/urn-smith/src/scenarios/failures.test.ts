@@ -53,7 +53,7 @@ test("an implementation that fails where its scenario expects the run to fail pa
 });
 
 test("an implementation that gives an output where the scenario expects the run to fail fails that scenario", () => {
-  withSplit(halve('    return input.n.divide(Decimal.of("2"), 0, "down") as never;'), (folder) => {
+  withSplit(halve('    return input.n.divide(Decimal.of("2"), 0, "down");'), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
     assert.equal(result.stdout.split("\n").slice(0, 2).join("\n"), `${oddScenario(folder)} error: breaks ${RULE}passing-scenario\n  Must give the output and the value that the scenario expects`);
@@ -81,7 +81,7 @@ test("a scenario that names the reason of a refusal passes only for exactly that
 });
 
 test("a reason can hold quotes", () => {
-  const throwing = halve(`    if (input.n.compare(Decimal.of("7")) === 0) throw new Failure("urn:acme:split:operation:halve", 'the amount "7" is odd');\n    return input.n.divide(Decimal.of("2"), 0, "down") as never;`);
+  const throwing = halve(`    if (input.n.compare(Decimal.of("7")) === 0) throw new Failure("urn:acme:split:operation:halve", 'the amount "7" is odd');\n    return input.n.divide(Decimal.of("2"), 0, "down");`);
   withSplit(
     (folder) => {
       throwing(folder);
@@ -121,7 +121,7 @@ test("an implementation that fails in the name of another operation throws, so t
 test("an implementation that fails in the name of another operation for a generated input fails the property run", () => {
   const body = [
     '    const half = input.n.divide(Decimal.of("2"), 0, "down");',
-    '    if (half.multiply(Decimal.of("2")).compare(input.n) === 0) return half as never;',
+    '    if (half.multiply(Decimal.of("2")).compare(input.n) === 0) return half;',
     '    if (input.n.compare(Decimal.of("7")) === 0) throw new Failure("urn:acme:split:operation:halve", "the amount is odd");',
     '    throw new Failure("urn:acme:split:operation:total", "the amount is odd");',
   ].join("\n");

@@ -5,7 +5,7 @@ import { Worker } from "node:worker_threads";
 import { camel } from "../emit/typescript/names.ts";
 import { impureTold } from "../scenarios/impure.ts";
 import { problemLines } from "../contract/problem-lines.ts";
-import { builtFilesLoadRule, builtFilesPresentRule, implementationPresentRule, implementationReturnsRule, pureImplementationRule } from "../contracts/scenario-checking.generated.ts";
+import { builtFilesLoadRule, builtFilesPresentRule, implementationFitsTypesRule, implementationPresentRule, implementationReturnsRule, pureImplementationRule, unforcedTypesRule } from "../contracts/scenario-checking.generated.ts";
 import { partName } from "../emit/typescript/names.ts";
 import { TIME_ZONE_FILE } from "../emit/typescript/time-zone-use.ts";
 import type { DomainModel } from "../model/model.ts";
@@ -14,6 +14,8 @@ import { moduleOf, propertyLines, type Run, runOf, scenarioOutcome } from "../sc
 import { failedFirst } from "../scenarios/nearest.ts";
 import { foundMutants, type GradedFile, type MutantTask, mutantTasks, survivorLines } from "../scenarios/mutant-jobs.ts";
 import type { Sources } from "../scenarios/purity.ts";
+import { forcedTypesIn, misfitsIn, type TypePlace } from "../scenarios/types.ts";
+import type { Rule } from "../contracts/runtime.ts";
 import { causeLine } from "../scenarios/cause.ts";
 import { problem } from "../scenarios/read.ts";
 import { INPUT_BUDGET, timeLimit } from "./clock.ts";
@@ -142,7 +144,7 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
   const waiversPath = join(dirname(implementation), `${model.contract.domain}.waivers.yaml`);
   const gradedFiles = files.map((path): GradedFile => {
     const own = path === start;
-    return { path, own, shown: own ? implementation : join(dirname(implementation), relative(dirname(start), path)), text: sources.get(path) ?? "" };
+    return { path, own, shown: shownFrom(implementation)(path), text: sources.get(path) ?? "" };
   });
   const found = foundMutants(domain, troubled, gradedFiles, start, readWaivers(waiversPath), waiversPath);
   if (found.graded.size === 0 || found.mutants.length === 0) return { lines: found.lines, notes: [] };
@@ -187,6 +189,11 @@ const loadProblem = (folder: string, domain: ContractWithFeatures): string[] => 
   return [];
 };
 
+const typeLines = (places: TypePlace[], rule: Rule, shown: (path: string) => string): string[] =>
+  places.flatMap(({ path, line, cause, ...told }) => [...problemLines(`${shown(path)}:${String(line)}`, { ...problem(0, rule), ...told }), ...(cause === undefined ? [] : [`  cause: ${cause}`])]);
+
+const shownFrom = (implementation: string) => (path: string): string => join(dirname(implementation), relative(dirname(resolve(implementation)), path));
+
 const buildFix = (domain: ContractWithFeatures, folder: string): string => `Run urn-smith build --out ${folder} ${domain.contract}`;
 
 const unwrittenTold = (urns: string[]): { found: string; fix: string } => ({ found: `not written: ${urns.join(", ")}`, fix: `Write ${urns.map((urn) => camel(partName(urn).name)).join(", ")} in the implementation` });
@@ -198,19 +205,25 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
   if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, { ...problem(0, builtFilesPresentRule), fix: buildFix(domain, folder) }) : [];
   if (callImplementation && lacksTimeZoneData(folder, domain.model.contract.domain)) return problemLines(join(folder, TIME_ZONE_FILE), { ...problem(0, builtFilesPresentRule), fix: buildFix(domain, folder) });
   const sources = callImplementation ? sourcesFrom(implementation) : new Map<string, string>();
-  const read = callImplementation ? readByGate(implementation, sources) : { files: [], impure: [] };
-  const impure = read.impure.flatMap(({ place, found }) => [...problemLines(place, { ...problem(0, pureImplementationRule), ...impureTold(found) }), causeLine(found)]);
+  const read = callImplementation ? readByGate(implementation, sources) : undefined;
+  const shown = shownFrom(implementation);
+  const written = read?.written.filter((path) => sources.has(path)) ?? [];
+  const misfits = read === undefined || written.length === 0 ? [] : misfitsIn({ model: domain.model, byUrn: domain.byUrn, start: resolve(implementation), generated: read.generated }, written, read.program());
+  const forced = typeLines(forcedTypesIn(written, sources), unforcedTypesRule, shown);
+  const impure = (read?.impure ?? []).flatMap(({ place, found }) => [...problemLines(place, { ...problem(0, pureImplementationRule), ...impureTold(found) }), causeLine(found)]);
+  const refused = [...forced, ...impure];
+  if (misfits.length > 0) return [...typeLines(misfits, implementationFitsTypesRule, shown), ...refused];
   let run: Run;
   try {
     run = runOf(engineFor(folder), domain);
     await moduleOf(run, domain.model.contract.domain);
   } catch {
-    return [...impure, ...loadProblem(folder, domain)];
+    return [...refused, ...loadProblem(folder, domain)];
   }
   const outcome = await scenarioOutcome(run, domain, callImplementation);
   const { troubled } = outcome;
   if (!callImplementation) return outcome.lines;
-  const lines = [...impure, ...outcome.lines];
+  const lines = [...refused, ...outcome.lines];
   const found = await propertyLines(run, domain, troubled, () => timeLimit(budget));
   lines.push(...found.lines);
   warnings.push(...found.warnings);
@@ -221,7 +234,7 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
     reported.add(path);
     lines.push(...problemLines(path, { ...problem(0, implementationPresentRule), ...unwrittenTold([...run.unwritten].filter((urn) => pathOf(urn) === path)) }));
   }
-  const mutation = await mutationLines(domain, troubled, implementation, read.files, sources, base);
+  const mutation = await mutationLines(domain, troubled, implementation, read?.files ?? [], sources, base);
   lines.push(...mutation.lines);
   notes.push(...mutation.notes);
   return lines;

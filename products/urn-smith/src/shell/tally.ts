@@ -16,8 +16,8 @@ ${helpers}
 export const implementation: TallyImplementation = {
   double: ${double},
   sign: {
-    negative: (input) => input.n.negate() as never,
-    positive: (input) => input.n as never,
+    negative: (input) => input.n.negate(),
+    positive: (input) => input.n,
   },
   isZero: (input) => input.n.toString() === "0",
 ${isNegative}  smallCheck: (input) => input.value.toString().length < 3,

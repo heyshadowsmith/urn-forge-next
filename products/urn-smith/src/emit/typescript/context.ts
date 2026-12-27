@@ -1,5 +1,5 @@
 import { conditionsOf, type DefinitionModel, type DomainModel, type TypeKind, type RuleModel, type RuleUseModel, type TypeModel, type ValueModel } from "../../model/model.ts";
-import { camel, fieldsName, functionName, partName, pascal, ruleName, schemaName } from "./names.ts";
+import { camel, fieldsName, functionName, partName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
 
 export interface Context {
   model: DomainModel;
@@ -23,6 +23,8 @@ const line = (text: string): string => text.replace(/\s+/g, " ").replaceAll("*/"
 
 export const doc = (part: { urn: string; description: string; intent: string; deprecated: boolean }, indent = ""): string[] =>
   ["/**", ` * ${line(part.description)}`, " *", ` * @intent ${line(part.intent)}`, ` * @see ${part.urn}`, ...(part.deprecated ? [" * @deprecated"] : []), " */"].map((text) => `${indent}${text}`);
+
+export const uncheckedDoc = (part: { description: string }): string => `/** ${line(part.description)}, before URN Smith checks it */`;
 
 const prefix = (context: Context, urn: string): string => {
   const { contract, domain } = partName(urn);
@@ -50,9 +52,9 @@ const schemaOf = (context: Context, urn: string): string => `${prefix(context, u
 
 export const listOf = (text: string): string => (/^[\w.]+$/.test(text) ? `${text}[]` : `(${text})[]`);
 
-const named = (context: Context, type: { ref: string; arguments: Record<string, TypeModel> }, name: (part: string) => string): string => {
+const named = (context: Context, type: { ref: string; arguments: Record<string, TypeModel> }, name: (part: string) => string, text = typeText): string => {
   const values = ordered(context, type.ref, type.arguments);
-  return `${prefix(context, type.ref)}${name(partName(type.ref).name)}${values.length === 0 ? "" : `<${values.map((value) => typeText(context, value)).join(", ")}>`}`;
+  return `${prefix(context, type.ref)}${name(partName(type.ref).name)}${values.length === 0 ? "" : `<${values.map((value) => text(context, value)).join(", ")}>`}`;
 };
 
 export const typeText = (context: Context, type: TypeModel): string => {
@@ -60,6 +62,8 @@ export const typeText = (context: Context, type: TypeModel): string => {
   if ("ref" in type) return named(context, type, pascal);
   return pascal(type.parameter);
 };
+
+export const uncheckedText = (context: Context, type: TypeModel): string => ("ref" in type ? named(context, type, uncheckedName, uncheckedText) : typeText(context, type));
 
 export const fieldsText = (context: Context, type: TypeModel): string =>
   "ref" in type && definitionOf(context, type.ref)?.properties !== undefined ? named(context, type, fieldsName) : typeText(context, type);

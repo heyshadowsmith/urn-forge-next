@@ -30,15 +30,15 @@ interface Case {
 }
 
 const BROKEN = 'throw new Error("broken")';
-const failing = (input: string, test: string, given: string): Case => ({ input, code: `({ v }) => { if (${test}) ${BROKEN}; return Decimal.of("1") as never; }`, given, gives: "1" });
+const failing = (input: string, test: string, given: string): Case => ({ input, code: `({ v }) => { if (${test}) ${BROKEN}; return Decimal.of("1"); }`, given, gives: "1" });
 
 const MISSED: Record<string, Case> = {
-  tip: { input: "decimal", output: "cents", code: '({ v }) => v.multiply(Decimal.of("0.15")) as never', given: "100", gives: "15" },
-  share: { input: "share", output: "whole", code: '({ v }) => v.multiply(Decimal.of("100")) as never', given: "0.5", gives: "50" },
+  tip: { input: "decimal", output: "cents", code: '({ v }) => v.multiply(Decimal.of("0.15"))', given: "100", gives: "15" },
+  share: { input: "share", output: "whole", code: '({ v }) => v.multiply(Decimal.of("100"))', given: "0.5", gives: "50" },
   far: failing("cents", 'v.compare(Decimal.of("100000")) > 0', "1"),
-  "next-letters": { input: "lower", output: "lower", code: '({ v }) => [...v].map((c) => String.fromCodePoint((c.codePointAt(0) ?? 0) + 1)).join("") as never', given: "a", gives: "b" },
-  tomorrow: { input: "day", output: "day", code: '({ v }) => `${v.slice(0, 8)}${(Number(v.slice(8)) + 1).toString().padStart(2, "0")}` as never', given: "2000-01-05", gives: '"2000-01-06"' },
-  pad: { input: "string", output: "five", code: '({ v }) => v.slice(0, 5).padEnd(5, ".") as never', given: "ab", gives: "ab..." },
+  "next-letters": { input: "lower", output: "lower", code: '({ v }) => [...v].map((c) => String.fromCodePoint((c.codePointAt(0) ?? 0) + 1)).join("")', given: "a", gives: "b" },
+  tomorrow: { input: "day", output: "day", code: '({ v }) => `${v.slice(0, 8)}${(Number(v.slice(8)) + 1).toString().padStart(2, "0")}`', given: "2000-01-05", gives: '"2000-01-06"' },
+  pad: { input: "string", output: "five", code: '({ v }) => v.slice(0, 5).padEnd(5, ".")', given: "ab", gives: "ab..." },
   wordy: failing("string", "v.length > 20", "a"),
   january: failing("january", 'v !== "2026-01-15"', "2026-01-15"),
   afternoon: failing("afternoon", 'v !== "13:00:00Z"', '"13:00:00Z"'),
@@ -112,7 +112,7 @@ export const implementation: InputsImplementation = {
   knownCheck: ({ value }) => value === "sesame" || value === "a",
   earlyCheck: ({ value }) => value.length === 1 && "abcdefghijkl".includes(value),
   isMember: ({ code }) => code === "VIP",
-  pay: { member: ({ price }) => price.add(Decimal.of("-30")) as never, full: ({ price }) => price },
+  pay: { member: ({ price }) => price.add(Decimal.of("-30")), full: ({ price }) => price },
   countAny: ({ list }) => { if (list.length === 0) ${BROKEN}; return Decimal.of(String(list.length)); },
   open: () => Decimal.of("1"),
   spell: () => Decimal.of("1"),

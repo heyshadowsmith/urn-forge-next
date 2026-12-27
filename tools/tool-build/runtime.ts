@@ -586,4 +586,6 @@ export const checkOrFail = <T>(value: T, operation: string, ...checks: v.Generic
   return value;
 };
 
+export const isRecord = (value: unknown): value is Record<string, unknown> => jsonType(value) === "object";
+
 export const valueOf = (record: unknown, key: string): unknown => (jsonType(record) === "object" && Object.hasOwn(record as object, key) ? (record as Record<string, unknown>)[key] : undefined);

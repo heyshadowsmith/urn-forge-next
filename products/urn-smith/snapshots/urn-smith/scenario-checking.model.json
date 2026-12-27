@@ -1711,6 +1711,22 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:generated-inputs-pass"
     },
+    "implementation-fits-types": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "The implementation and each relative module that it imports fit the types that build writes from the contract",
+      "failureMessage": [
+        "Must fit the types that build writes from the contract"
+      ],
+      "fix": [
+        "Change this line so that the value has the type that it needs"
+      ],
+      "intent": "Finds a wrong type at its line, before any scenario runs",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:implementation-fits-types"
+    },
     "implementation-present": {
       "appliesTo": [],
       "check": "none",
@@ -1924,6 +1940,22 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:step-value-fits-type"
+    },
+    "unforced-types": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "The implementation and each relative module that it imports force no type, with no cast, no any, no comment that hides a type problem and no function that promises a type",
+      "failureMessage": [
+        "Must not force a type, because then nothing finds a value that does not fit"
+      ],
+      "fix": [
+        "Return the plain value without the cast, because URN Smith checks it for you"
+      ],
+      "intent": "Keeps each type mistake in sight, because a forced type hides it",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:unforced-types"
     },
     "well-formed-waiver": {
       "appliesTo": [

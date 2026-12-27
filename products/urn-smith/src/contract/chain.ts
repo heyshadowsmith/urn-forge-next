@@ -22,9 +22,9 @@ const usesOf = (part: unknown): Use[] =>
   list(valueOf(part, "rules")).flatMap((use) => entries(use).map(([urn, given]) => ({ rule: urn.replace(CORE_RULE, ""), given })));
 
 export const keeps = (value: unknown, { rule, given }: Use): boolean => {
-  const check = valueOf(core, `${rule.replace(/-(.)/gu, (_match, letter: string) => letter.toUpperCase())}Check`) as (input: unknown) => boolean;
+  const check: (input: unknown) => boolean = Object(valueOf(core, `${rule.replace(/-(.)/gu, (_match, letter: string) => letter.toUpperCase())}Check`));
   try {
-    return check({ ...(given as object), value });
+    return check({ ...Object(given), value });
   } catch {
     return true;
   }

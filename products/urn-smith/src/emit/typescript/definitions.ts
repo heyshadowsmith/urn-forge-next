@@ -1,7 +1,7 @@
 import type { DefinitionModel, DomainModel, RuleModel, RuleUseModel, TypeModel } from "../../model/model.ts";
 import { requiredNames } from "../../model/required.ts";
-import { type Context, definitionOf, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
-import { fieldsName, partName, pascal, ruleName, schemaName } from "./names.ts";
+import { type Context, definitionOf, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedDoc, uncheckedText } from "./context.ts";
+import { fieldsName, partName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
 
@@ -11,37 +11,45 @@ const requiredIn = (context: Context, type: TypeModel): string[] => {
   return [...requiredNames(definition.rules), ...(definition.narrows === undefined ? [] : requiredIn(context, definition.narrows))];
 };
 
-const narrowedText = (context: Context, narrows: TypeModel, rules: RuleUseModel[]): string => {
-  const text = typeText(context, narrows);
+type Text = (context: Context, type: TypeModel) => string;
+
+const narrowedText = (context: Context, narrows: TypeModel, rules: RuleUseModel[], textOf: Text): string => {
+  const text = textOf(context, narrows);
   const known = requiredIn(context, narrows);
   const added = requiredNames(rules).filter((name) => !known.includes(name));
   return added.length === 0 ? text : `${text} & Required<Pick<${text}, ${added.map(quote).join(" | ")}>>`;
 };
 
-const shape = (context: Context, definition: DefinitionModel): { type: string; schema: string } => {
-  if (definition.narrows !== undefined) return { type: narrowedText(context, definition.narrows, definition.rules), schema: schemaText(context, definition.narrows) };
-  if (definition.properties !== undefined) {
-    const properties = Object.entries(definition.properties);
-    return {
-      type: ["{", ...properties.map(([name, property]) => `  ${key(name)}${property.required ? "" : "?"}: ${typeText(context, property.type)};`), "}"].join("\n"),
-      schema: `rt.object({ ${properties.map(([name, property]) => `${key(name)}: ${schemaText(context, property.type)}`).join(", ")} })`,
-    };
-  }
-  if (definition.items !== undefined) return { type: listOf(typeText(context, definition.items)), schema: `rt.list(${schemaText(context, definition.items)})` };
-  if (definition.values !== undefined) {
-    const keys = definition.keys ?? { kind: "string" };
-    return { type: `{ [key: string]: ${typeText(context, definition.values)} }`, schema: `rt.map(${schemaText(context, keys)}, ${schemaText(context, definition.values)})` };
-  }
-  const { tag } = definition;
-  if (definition.variants !== undefined && tag !== undefined) {
-    const variants = Object.entries(definition.variants);
-    return {
-      type: `(${variants.map(([name, variant]) => `({ ${key(tag)}: ${quote(name)} } & ${typeText(context, variant.type)})`).join(" | ")})`,
-      schema: `rt.unionByTag(${quote(tag)}, { ${variants.map(([name, variant]) => `${key(name)}: ${schemaText(context, variant.type)}`).join(", ")} })`,
-    };
-  }
-  const kind = { kind: definition.kind as "decimal" };
-  return { type: typeText(context, kind), schema: schemaText(context, kind) };
+const shapeText = (context: Context, definition: DefinitionModel, textOf: Text): string => {
+  const { narrows, properties, items, values, variants, tag } = definition;
+  if (narrows !== undefined) return narrowedText(context, narrows, definition.rules, textOf);
+  if (properties !== undefined) return ["{", ...Object.entries(properties).map(([name, property]) => `  ${key(name)}${property.required ? "" : "?"}: ${textOf(context, property.type)};`), "}"].join("\n");
+  if (items !== undefined) return listOf(textOf(context, items));
+  if (values !== undefined) return `{ [key: string]: ${textOf(context, values)} }`;
+  if (variants !== undefined && tag !== undefined) return `(${Object.entries(variants).map(([name, variant]) => `({ ${key(tag)}: ${quote(name)} } & ${textOf(context, variant.type)})`).join(" | ")})`;
+  return textOf(context, { kind: definition.kind as "decimal" });
+};
+
+const shapeSchema = (context: Context, definition: DefinitionModel): string => {
+  const { narrows, properties, items, values, variants, tag } = definition;
+  if (narrows !== undefined) return schemaText(context, narrows);
+  if (properties !== undefined) return `rt.object({ ${Object.entries(properties).map(([name, property]) => `${key(name)}: ${schemaText(context, property.type)}`).join(", ")} })`;
+  if (items !== undefined) return `rt.list(${schemaText(context, items)})`;
+  if (values !== undefined) return `rt.map(${schemaText(context, definition.keys ?? { kind: "string" })}, ${schemaText(context, values)})`;
+  if (variants !== undefined && tag !== undefined) return `rt.unionByTag(${quote(tag)}, { ${Object.entries(variants).map(([name, variant]) => `${key(name)}: ${schemaText(context, variant.type)}`).join(", ")} })`;
+  return schemaText(context, { kind: definition.kind as "decimal" });
+};
+
+const uncheckedType = (context: Context, name: string, definition: DefinitionModel): string => {
+  const declared = `${uncheckedName(name)}${typeParameters(definition.typeParameters)}`;
+  const type = shapeText(context, definition, uncheckedText);
+  const label = `Partial<${brand(definition.urn)}>`;
+  const generic = Object.keys(definition.typeParameters).length > 0;
+  const { narrows, properties, items, values, variants } = definition;
+  if (narrows !== undefined || variants !== undefined) return `export type ${declared} = ${type};`;
+  if (properties !== undefined || values !== undefined) return generic ? `export interface ${declared} ${type}` : `export type ${declared} = ${type};`;
+  if (generic && items !== undefined) return `export interface ${declared} extends Array<${uncheckedText(context, items)}>, ${label} {}`;
+  return `export type ${declared} = ${type} & ${label};`;
 };
 
 const genericType = (context: Context, definition: DefinitionModel, declared: string, own: string, fields: string, type: string): string => {
@@ -53,7 +61,8 @@ const genericType = (context: Context, definition: DefinitionModel, declared: st
 
 export const emitDefinition = (context: Context, name: string, definition: DefinitionModel): string[] => {
   const parameters = Object.keys(definition.typeParameters);
-  const { type, schema } = shape(context, definition);
+  const type = shapeText(context, definition, typeText);
+  const schema = shapeSchema(context, definition);
   const checks = definition.rules.map((use) => ruleCheckText(context, use));
   const Name = pascal(name);
   const declared = typeParameters(definition.typeParameters);
@@ -71,7 +80,7 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
     ...(definition.properties === undefined ? [] : [`export type ${fieldsName(name)}${declared} = ${type};`, "", ...doc(definition)]),
     parameters.length > 0 ? genericType(context, definition, branded, own, fields, type) : `export type ${branded} = ${definition.properties === undefined ? type : fields} & ${own};`,
   ];
-  return [...doc(definition), ...types, "", ...doc(definition), value];
+  return [...doc(definition), ...types, "", uncheckedDoc(definition), uncheckedType(context, name, definition), "", ...doc(definition), value];
 };
 
 const references = (type: TypeModel | undefined): string[] => {

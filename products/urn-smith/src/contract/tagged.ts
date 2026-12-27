@@ -97,7 +97,7 @@ export const taggedContract = (contract: unknown): TaggedContract => {
   const written = (path: readonly PropertyKey[]): PropertyKey[] => {
     let at: unknown = value;
     return path.filter((key) => {
-      const holder = Object(at) as object;
+      const holder: object = Object(at);
       at = new Map(Object.entries(holder)).get(String(key));
       return !wrappers.has(holder);
     });
