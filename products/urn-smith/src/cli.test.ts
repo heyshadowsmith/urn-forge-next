@@ -53,6 +53,8 @@ test("the three generate commands write the files of the examples, a stub of eac
       "account-management.features/active-verified-check.feature",
       "account-management.features/verify-email.feature",
       "account-management.features/cannot-verify-email.feature",
+      "account-management.features/record-failed-login.feature",
+      "account-management.features/cannot-record-failed-login.feature",
       "account-management.features/suspend-account.feature",
       "account-management.features/cannot-suspend-account.feature",
       "account-management.features/restore-account.feature",

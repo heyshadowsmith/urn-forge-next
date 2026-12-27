@@ -38,6 +38,14 @@ const baseTreeOf = (tool: string): string => {
   return found.status === 0 ? found.stdout.trim() : "none";
 };
 
+const unchangedNote = (tool: string): string => {
+  const [name] = readdirSync(join(TOOLS, tool)).filter((each) => each.endsWith(".implementation.ts") && !each.startsWith("core."));
+  assert.ok(name !== undefined, tool);
+  const file = join(TOOLS, tool, name);
+  const { status } = spawnSync("git", ["diff", "--quiet", BRANCH_BASE, "--", file], { cwd: TOOLS });
+  return status === 0 ? `${file} has no change since ${BRANCH_BASE}, so challenge scenarios changed no code in it\n` : "";
+};
+
 const scenarioLines = (path: string): string[] =>
   readFileSync(path, "utf8")
     .split("\n")
@@ -95,7 +103,7 @@ test("each tool with a features folder passes its scenarios, its property run an
     const key = suiteKey({ tool: join(TOOLS, name), baseTree: baseTreeOf(name), sources: [SOURCE], lockfile: readFileSync(LOCKFILE, "utf8"), node: process.version });
     if (SUITES !== undefined && existsSync(join(SUITES, key))) continue;
     const result = everyCommandSince(BRANCH_BASE, join(TOOLS, name));
-    assert.equal(result.stdout, "", name);
+    assert.equal(result.stdout, unchangedNote(name), name);
     assert.equal(result.status, 0, name);
     if (SUITES !== undefined) {
       mkdirSync(SUITES, { recursive: true });

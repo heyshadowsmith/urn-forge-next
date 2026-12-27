@@ -134,7 +134,7 @@ operations:
           when: always
     rules: none
   dispatch-shipment:
-    description: Hands a manifested shipment with a weight and both postal codes to the carrier. The caller sets the status to in-transit
+    description: Hands a manifested shipment with a weight and both postal codes to the carrier. Gives the shipment in-transit
     intent: Gives the shipment to a carrier only after its weight and route are known
     type-parameters: none
     input: urn:acme:shipment-management:definition:shipment
@@ -144,7 +144,7 @@ operations:
           rules: none
           when: urn:acme:shipment-management:operation:cannot-dispatch-shipment
       - done:
-          value: none
+          value: urn:acme:shipment-management:definition:shipment
           rules: none
           when: otherwise
     rules: none
@@ -160,7 +160,7 @@ operations:
           when: always
     rules: none
   start-local-delivery:
-    description: Gives a shipment in transit to the local courier. The caller sets the status to out-for-delivery
+    description: Gives a shipment in transit to the local courier. Gives the shipment out-for-delivery
     intent: Marks the hand-off to the courier of the last mile
     type-parameters: none
     input: urn:acme:shipment-management:definition:shipment
@@ -170,7 +170,7 @@ operations:
           rules: none
           when: urn:acme:shipment-management:operation:cannot-start-local-delivery
       - done:
-          value: none
+          value: urn:acme:shipment-management:definition:shipment
           rules: none
           when: otherwise
     rules: none
@@ -186,7 +186,7 @@ operations:
           when: always
     rules: none
   confirm-delivery:
-    description: Records that the recipient has the shipment. The caller sets the status to delivered
+    description: Records that the recipient has the shipment. Gives the shipment delivered
     intent: Ends the shipment once it reaches the recipient
     type-parameters: none
     input: urn:acme:shipment-management:definition:shipment
@@ -196,7 +196,7 @@ operations:
           rules: none
           when: urn:acme:shipment-management:operation:cannot-confirm-delivery
       - done:
-          value: none
+          value: urn:acme:shipment-management:definition:shipment
           rules: none
           when: otherwise
     rules: none
@@ -212,7 +212,7 @@ operations:
           when: always
     rules: none
   report-exception:
-    description: Flags a problem with a shipment in transit or out for delivery, such as a failed attempt or damage. The caller sets the status to exception
+    description: Flags a problem with a shipment in transit or out for delivery, such as a failed attempt or damage. Gives the shipment with the status exception
     intent: Stops the normal steps until someone resolves the problem
     type-parameters: none
     input: urn:acme:shipment-management:definition:shipment
@@ -222,7 +222,7 @@ operations:
           rules: none
           when: urn:acme:shipment-management:operation:cannot-report-exception
       - done:
-          value: none
+          value: urn:acme:shipment-management:definition:shipment
           rules: none
           when: otherwise
     rules: none
@@ -238,7 +238,7 @@ operations:
           when: always
     rules: none
   resolve-exception:
-    description: Returns a shipment to transit once its problem is resolved. The caller sets the status to in-transit
+    description: Returns a shipment to transit once its problem is resolved. Gives the shipment in-transit
     intent: Lets a shipment with a problem that someone can fix go back to the normal steps
     type-parameters: none
     input: urn:acme:shipment-management:definition:shipment
@@ -248,7 +248,7 @@ operations:
           rules: none
           when: urn:acme:shipment-management:operation:cannot-resolve-exception
       - done:
-          value: none
+          value: urn:acme:shipment-management:definition:shipment
           rules: none
           when: otherwise
     rules: none

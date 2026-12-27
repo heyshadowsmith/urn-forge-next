@@ -8,12 +8,13 @@ import { buildContractSet } from "./shell/build.ts";
 import { GENERATED, lintErrors, typeErrors } from "./shell/gate.ts";
 import { EXAMPLES } from "./shell/snapshots.ts";
 
-type Verdict = { output: string };
+type Verdict = { output: string; value?: unknown };
 type Parse = { "~standard": { validate: (value: unknown) => { issues?: unknown[] } } };
 
 interface Account {
   evaluatePasswordStrength: (input: string) => rt.Decimal;
   verifyEmail: (input: unknown) => Verdict;
+  recordFailedLogin: (input: unknown) => Verdict;
   suspendAccount: (input: unknown) => Verdict;
   restoreAccount: (input: unknown) => Verdict;
   deactivateAccount: (input: unknown) => Verdict;
@@ -74,6 +75,8 @@ const record = (fields: Record<string, unknown>): Record<string, unknown> => ({
   ...fields,
 });
 
+const done = (value: Record<string, unknown>, fields: Record<string, unknown>): Verdict => ({ output: "done", value: { ...value, ...fields } });
+
 const valid = (fields: Record<string, unknown>): boolean => (account.AccountSchema["~standard"].validate(record(fields)).issues ?? []).length === 0;
 
 test("the examples build with --strict and no problems, and their code passes the type check and the linter", async () => {
@@ -114,15 +117,25 @@ test("each account transition is done from its states and refused from the other
   const active = record({});
   const suspended = record({ "account-status": "suspended" });
   const deactivated = record({ "account-status": "deactivated" });
-  assert.deepEqual(account.verifyEmail(pending), { output: "done" });
+  assert.deepEqual(account.verifyEmail(pending), done(pending, { "account-status": "active", "email-verified": true }));
   assert.deepEqual(account.verifyEmail(noEmail), { output: "refused" });
   assert.deepEqual(account.verifyEmail(active), { output: "refused" });
-  assert.deepEqual(account.suspendAccount(active), { output: "done" });
+  assert.deepEqual(account.suspendAccount(active), done(active, { "account-status": "suspended" }));
   assert.deepEqual(account.suspendAccount(suspended), { output: "refused" });
-  assert.deepEqual(account.restoreAccount(suspended), { output: "done" });
+  assert.deepEqual(account.restoreAccount(suspended), done(suspended, { "account-status": "active" }));
   assert.deepEqual(account.restoreAccount(active), { output: "refused" });
-  for (const from of [pending, active, suspended]) assert.deepEqual(account.deactivateAccount(from), { output: "done" });
+  for (const from of [pending, active, suspended]) assert.deepEqual(account.deactivateAccount(from), done(from, { "account-status": "deactivated" }));
   assert.deepEqual(account.deactivateAccount(deactivated), { output: "refused" });
+});
+
+test("the fifth failed login suspends an account, and a restored account starts to count again", () => {
+  const fourth = record({ "failed-login-attempts": decimal("4") });
+  const suspended = record({ "account-status": "suspended", "failed-login-attempts": decimal("5") });
+  assert.deepEqual(account.recordFailedLogin(record({})), done(record({}), { "failed-login-attempts": decimal("1") }));
+  assert.deepEqual(account.recordFailedLogin(fourth), { output: "done", value: suspended });
+  assert.deepEqual(account.recordFailedLogin(suspended), { output: "refused" });
+  assert.deepEqual(account.restoreAccount(suspended), { output: "done", value: record({}) });
+  assert.deepEqual(account.restoreAccount(record({ "account-status": "suspended", "email-verified": false })), { output: "refused" });
 });
 
 const line = (quantity: string, price: string): Record<string, unknown> => ({ "item-id": "5d1c3a52-7f0e-4b8a-9c1d-2e3f4a5b6c7d", description: "A line", quantity: decimal(quantity), "unit-price-cents": decimal(price) });
@@ -183,14 +196,14 @@ test("each invoice transition is done from its states and refused from the other
   const empty = bill({ status: "draft", "line-items": [], "subtotal-cents": decimal("0") });
   const untaxed = bill({ status: "draft" });
   delete untaxed["tax-rate-percent"];
-  assert.deepEqual(invoice.issueInvoice(draft), { output: "done" });
+  assert.deepEqual(invoice.issueInvoice(draft), done(draft, { status: "issued" }));
   assert.deepEqual(invoice.issueInvoice(empty), { output: "refused" });
   assert.deepEqual(invoice.issueInvoice(untaxed), { output: "refused" });
   assert.deepEqual(invoice.issueInvoice(bill({})), { output: "refused" });
-  assert.deepEqual(invoice.settleInvoice(bill({})), { output: "done" });
+  assert.deepEqual(invoice.settleInvoice(bill({})), done(bill({}), { status: "paid" }));
   assert.deepEqual(invoice.settleInvoice(draft), { output: "refused" });
-  assert.deepEqual(invoice.voidInvoice(draft), { output: "done" });
-  assert.deepEqual(invoice.voidInvoice(bill({})), { output: "done" });
+  assert.deepEqual(invoice.voidInvoice(draft), done(draft, { status: "voided" }));
+  assert.deepEqual(invoice.voidInvoice(bill({})), done(bill({}), { status: "voided" }));
   assert.deepEqual(invoice.voidInvoice(bill({ status: "paid" })), { output: "refused" });
 });
 
@@ -234,16 +247,16 @@ test("a shipment keeps inv-log-02 by the pattern of a postal code: five digits, 
 
 test("each shipment transition is done from its states and refused from the others", () => {
   const manifested = parcel({ "shipping-status": "manifested" });
-  assert.deepEqual(shipment.dispatchShipment(manifested), { output: "done" });
+  assert.deepEqual(shipment.dispatchShipment(manifested), done(manifested, { "shipping-status": "in-transit" }));
   assert.deepEqual(shipment.dispatchShipment(without(manifested, "weight-kg")), { output: "refused" });
   assert.deepEqual(shipment.dispatchShipment(without(manifested, "destination-postal-code")), { output: "refused" });
   assert.deepEqual(shipment.dispatchShipment(parcel({})), { output: "refused" });
-  assert.deepEqual(shipment.startLocalDelivery(parcel({})), { output: "done" });
+  assert.deepEqual(shipment.startLocalDelivery(parcel({})), done(parcel({}), { "shipping-status": "out-for-delivery" }));
   assert.deepEqual(shipment.startLocalDelivery(manifested), { output: "refused" });
-  assert.deepEqual(shipment.confirmDelivery(parcel({ "shipping-status": "out-for-delivery" })), { output: "done" });
+  assert.deepEqual(shipment.confirmDelivery(parcel({ "shipping-status": "out-for-delivery" })), done(parcel({ "shipping-status": "out-for-delivery" }), { "shipping-status": "delivered" }));
   assert.deepEqual(shipment.confirmDelivery(parcel({})), { output: "refused" });
-  for (const status of ["in-transit", "out-for-delivery"]) assert.deepEqual(shipment.reportException(parcel({ "shipping-status": status })), { output: "done" });
+  for (const status of ["in-transit", "out-for-delivery"]) assert.deepEqual(shipment.reportException(parcel({ "shipping-status": status })), done(parcel({ "shipping-status": status }), { "shipping-status": "exception" }));
   assert.deepEqual(shipment.reportException(manifested), { output: "refused" });
-  assert.deepEqual(shipment.resolveException(parcel({ "shipping-status": "exception" })), { output: "done" });
+  assert.deepEqual(shipment.resolveException(parcel({ "shipping-status": "exception" })), done(parcel({ "shipping-status": "exception" }), { "shipping-status": "in-transit" }));
   assert.deepEqual(shipment.resolveException(parcel({})), { output: "refused" });
 });

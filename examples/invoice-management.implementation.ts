@@ -14,7 +14,10 @@ export const implementation: InvoiceManagementImplementation = {
     const tax = subtotal.multiply(rate).divide(HUNDRED, 0, "half-up");
     return subtotal.add(tax);
   },
+  issueInvoice: { done: (invoice) => ({ ...invoice, status: "issued" }) },
   cannotIssueInvoice: ({ status, "line-items": lines, "tax-rate-percent": rate }) => status !== "draft" || lines.length === 0 || rate === undefined,
+  settleInvoice: { done: (invoice) => ({ ...invoice, status: "paid" }) },
   cannotSettleInvoice: ({ status }) => status !== "issued",
+  voidInvoice: { done: (invoice) => ({ ...invoice, status: "voided" }) },
   cannotVoidInvoice: ({ status }) => status !== "draft" && status !== "issued",
 };
