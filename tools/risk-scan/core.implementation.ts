@@ -45,7 +45,7 @@ const OFFSET = "([Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)";
 const TIME = `([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d|60)(\\.\\d+)?${OFFSET}`;
 const DATE_TIME = new RegExp(`^${DATE}[Tt]${TIME}$`);
 
-const validDate = (year: number, month: number, day: number): boolean => day <= daysFromCivil(year, month + 1, 1) - daysFromCivil(year, month, 1);
+const validDate = (year: number, month: number, day: number): boolean => year >= 1 && day <= daysFromCivil(year, month + 1, 1) - daysFromCivil(year, month, 1);
 
 const DATE_ONLY = new RegExp(`^${DATE}$`);
 
@@ -58,7 +58,7 @@ const dateOf = (text: string): [number, number, number] | undefined => {
 
 const dayOf = (name: string, text: string): number => {
   const date = dateOf(text);
-  return date === undefined ? fail(name, `${text} is not an RFC 3339 full-date`) : daysFromCivil(...date);
+  return date === undefined ? fail(name, `${text} is not a date from 0001-01-01 to 9999-12-31`) : daysFromCivil(...date);
 };
 
 const datePart = (text: string): boolean => dateOf(text) !== undefined;
@@ -120,7 +120,7 @@ const civilFromDays = (days: number): [number, number, number, number] => {
   return [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), ((date.getUTCDay() + 6) % 7) + 1];
 };
 
-const [FIRST_DAY, LAST_DAY] = [daysFromCivil(0, 1, 1), daysFromCivil(9999, 12, 31)];
+const [FIRST_DAY, LAST_DAY] = [daysFromCivil(1, 1, 1), daysFromCivil(9999, 12, 31)];
 
 const MISSING_DAY = ["last-day", "first-of-next-month", "reject"];
 
@@ -293,7 +293,7 @@ export const implementation: CoreImplementation = {
   timestampOf: (input) => {
     const found = DATE_TIME.exec(input.text);
     const date = dateOf(input.text.slice(0, 10));
-    if (found === null || date === undefined) return fail("timestamp-of", `${input.text} is not an RFC 3339 date-time`);
+    if (found === null || date === undefined) return fail("timestamp-of", `${input.text} is not an RFC 3339 date-time in the years 0001 to 9999`);
     if (found[6] === "60") return fail("timestamp-of", "a leap second has no timestamp");
     const shift = /^[Zz]$/.test(found[8]!) ? 0 : fixedOffset(found[8]!)!;
     const seconds = daysFromCivil(...date) * DAY + Number(found[4]) * HOUR + Number(found[5]) * MINUTE + Number(found[6]) - shift;
@@ -315,11 +315,11 @@ export const implementation: CoreImplementation = {
     const start = dayOf("add-days", input.date);
     if (input.days.scaleOf() > 0) return fail("add-days", `${input.days.toString()} is not a whole number of days`);
     const day = start + whole(input.days);
-    if (day < FIRST_DAY || day > LAST_DAY) return fail("add-days", `${input.date} and ${input.days.toString()} days give a date outside the years 0000 to 9999`);
+    if (day < FIRST_DAY || day > LAST_DAY) return fail("add-days", `${input.date} and ${input.days.toString()} days give a date outside the years 0001 to 9999`);
     return dateText(day);
   },
   addMonths: ({ date, months, "missing-day": missing }) => {
-    const [year, month, day] = dateOf(date) ?? fail("add-months", `${date} is not an RFC 3339 full-date`);
+    const [year, month, day] = dateOf(date) ?? fail("add-months", `${date} is not a date from 0001-01-01 to 9999-12-31`);
     if (months.scaleOf() > 0) return fail("add-months", `${months.toString()} is not a whole number of months`);
     if (!MISSING_DAY.includes(missing)) return fail("add-months", `${missing} is not last-day, first-of-next-month or reject`);
     const index = month + whole(months);
@@ -327,7 +327,7 @@ export const implementation: CoreImplementation = {
     const wanted = daysFromCivil(year, index, 1) + day - 1;
     if (wanted >= next && missing === "reject") return fail("add-months", `${date} and ${months.toString()} months give a day that the month does not have`);
     const found = wanted < next ? wanted : missing === "last-day" ? next - 1 : next;
-    if (Number.isNaN(found) || found < FIRST_DAY || found > LAST_DAY) return fail("add-months", `${date} and ${months.toString()} months give a date outside the years 0000 to 9999`);
+    if (Number.isNaN(found) || found < FIRST_DAY || found > LAST_DAY) return fail("add-months", `${date} and ${months.toString()} months give a date outside the years 0001 to 9999`);
     return dateText(found);
   },
   parts: (input) => {

@@ -114,11 +114,11 @@ Feature: add-months
   Scenario: Back to the first date
     When I run "urn:urn-smith:core:operation:add-months" with:
       """
-      {"date": "0001-01-01", "months": -12, "missing-day": "last-day"}
+      {"date": "0002-01-01", "months": -12, "missing-day": "last-day"}
       """
     Then the output is "result":
       """
-      "0000-01-01"
+      "0001-01-01"
       """
 
   Scenario: A day that the month does not have, with reject
@@ -140,7 +140,7 @@ Feature: add-months
       """
       {"date": "2027-01-31", "months": 9000000000, "missing-day": "last-day"}
       """
-    Then the run fails with the reason "2027-01-31 and 9000000000 months give a date outside the years 0000 to 9999"
+    Then the run fails with the reason "2027-01-31 and 9000000000 months give a date outside the years 0001 to 9999"
 
   Scenario: A part of a month
     When I run "urn:urn-smith:core:operation:add-months" with:
@@ -154,14 +154,14 @@ Feature: add-months
       """
       {"date": "9999-12-31", "months": 1, "missing-day": "last-day"}
       """
-    Then the run fails with the reason "9999-12-31 and 1 months give a date outside the years 0000 to 9999"
+    Then the run fails with the reason "9999-12-31 and 1 months give a date outside the years 0001 to 9999"
 
   Scenario: Before the first date
     When I run "urn:urn-smith:core:operation:add-months" with:
       """
-      {"date": "0000-01-01", "months": -1, "missing-day": "last-day"}
+      {"date": "0001-01-01", "months": -1, "missing-day": "last-day"}
       """
-    Then the run fails with the reason "0000-01-01 and -1 months give a date outside the years 0000 to 9999"
+    Then the run fails with the reason "0001-01-01 and -1 months give a date outside the years 0001 to 9999"
 
   Scenario: Another choice
     When I run "urn:urn-smith:core:operation:add-months" with:
@@ -175,4 +175,11 @@ Feature: add-months
       """
       {"date": "2026-02-29", "months": 1, "missing-day": "last-day"}
       """
-    Then the run fails with the reason "2026-02-29 is not an RFC 3339 full-date"
+    Then the run fails with the reason "2026-02-29 is not a date from 0001-01-01 to 9999-12-31"
+
+  Scenario: A date in the year 0000
+    When I run "urn:urn-smith:core:operation:add-months" with:
+      """
+      {"date": "0000-12-31", "months": 1, "missing-day": "last-day"}
+      """
+    Then the run fails with the reason "0000-12-31 is not a date from 0001-01-01 to 9999-12-31"

@@ -290,3 +290,33 @@ Feature: standard-format-check
       """
       false
       """
+
+  Scenario: The first date
+    When I run "urn:urn-smith:core:operation:standard-format-check" with:
+      """
+      {"value": "0001-01-01", "format": "date"}
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A date in the year 0000
+    When I run "urn:urn-smith:core:operation:standard-format-check" with:
+      """
+      {"value": "0000-12-31", "format": "date"}
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A date-time in the year 0000
+    When I run "urn:urn-smith:core:operation:standard-format-check" with:
+      """
+      {"value": "0000-12-31T23:59:59Z", "format": "date-time"}
+      """
+    Then the output is "result":
+      """
+      false
+      """

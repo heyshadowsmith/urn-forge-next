@@ -23,7 +23,7 @@ const between = (random: Random, low: number, high: number): number => low + Mat
 const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
 
 const TEXTS: Record<string, { seeds: string[]; alphabet: string[] }> = {
-  date: { seeds: ["2024-02-29", "2023-02-28", "1900-02-28", "2000-12-31", "0000-01-01"], alphabet: [..."0123459-T "] },
+  date: { seeds: ["2024-02-29", "2023-02-28", "1900-02-28", "2000-12-31", "0000-12-31", "0001-01-01"], alphabet: [..."0123459-T "] },
   "date-time": { seeds: ["1985-04-12T23:20:50.52Z", "1996-12-19t16:39:57-08:00", "1990-12-31T23:59:60z"], alphabet: [..."0123569:.-+TtZz "] },
   time: { seeds: ["23:20:50+01:00", "00:00:00.123Z", "12:59:60-23:59"], alphabet: [..."0123569:.-+Zz "] },
   uuid: { seeds: ["f81d4fae-7dec-11d0-a765-00a0c91e6bf6", "F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6"], alphabet: [..."09afAFgG-"] },
@@ -147,7 +147,7 @@ const durationQuestion = (random: Random): Question => {
   return { shown: text, core: (core) => core.durationOf({ text }), second: () => ({ seconds: time.durationOf(text) }) };
 };
 
-const DATES = ["0000-01-01", "0000-02-29", "0099-12-31", "1899-12-31", "1900-02-28", "2000-02-29", "2023-02-28", "2024-02-29", "2100-02-28", "9999-12-31"];
+const DATES = ["0000-12-31", "0001-01-01", "0099-12-31", "1899-12-31", "1900-02-28", "2000-02-29", "2023-02-28", "2024-02-29", "2100-02-28", "9999-12-31"];
 
 const dateText = (random: Random): string => {
   if (random() < 0.4) return changed(random, pick(random, DATES), random() < 0.8 ? [""] : ["0", "1", "-"]);

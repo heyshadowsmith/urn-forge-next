@@ -406,6 +406,7 @@ The core operations work as follows:
 - `at-least-characters-check` and `at-most-characters-check` count code points.
 - `matches-pattern-check` reads [an I-Regexp](domain-contracts.md#patterns) with the matcher in `i-regexp.ts`, so no pattern can make a short text slow.
 - `standard-format-check` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
+  A `date` and a `date-time` are in the years 0001 to 9999, because a timestamp has no year 0000.
 - `sha256` computes the digest itself, so the files also run in a browser.
 
 ## Dates
@@ -427,7 +428,7 @@ addMonths({ date: "2028-02-29", months: Decimal.of("12"), "missing-day": "last-d
   Its input `missing-day` applies only when that month does not have the day, as [the table below](#a-day-that-the-month-does-not-have) shows.
 
 Each operation fails on a text that is not a date.
-`add-days` and `add-months` also fail on a part of a day or a month, and on a result outside the years 0000 to 9999.
+`add-days` and `add-months` also fail on a part of a day or a month, and on a result outside the years 0001 to 9999.
 
 To find a weekday, count the days from `0001-01-01`, which is a Monday, and divide by 7.
 The remainder is 0 for a Monday and 6 for a Sunday.

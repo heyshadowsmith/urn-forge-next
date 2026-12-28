@@ -68,3 +68,10 @@ Feature: timestamp-of
       {"text": "2024-02-29T25:00:00Z"}
       """
     Then the run fails
+
+  Scenario: A date in the year 0000
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
+      """
+      {"text": "0000-12-31T23:59:59-01:00"}
+      """
+    Then the run fails with the reason "0000-12-31T23:59:59-01:00 is not an RFC 3339 date-time in the years 0001 to 9999"

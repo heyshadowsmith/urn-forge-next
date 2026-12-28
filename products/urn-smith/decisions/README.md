@@ -124,3 +124,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0118-count-with-dates-in-the-core.md`](0118-count-with-dates-in-the-core.md) decides that the core counts days, adds days and adds months to a date, so an implementation needs no calendar code.
 - [`0119-ask-each-object-which-properties-are-required.md`](0119-ask-each-object-which-properties-are-required.md) decides that `check contract` warns about an object that does not say which of its properties are required.
 - [`0120-show-each-problem-one-time-in-one-run.md`](0120-show-each-problem-one-time-in-one-run.md) decides that one run shows each problem of a contract, that a problem at many places shows one time, and that slow code fails `test inputs`.
+- [`0121-start-dates-at-the-year-0001.md`](0121-start-dates-at-the-year-0001.md) decides that a date and a date-time are in the years 0001 to 9999, as a timestamp is.
