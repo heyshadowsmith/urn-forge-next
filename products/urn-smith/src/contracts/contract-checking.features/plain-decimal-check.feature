@@ -61,7 +61,7 @@ Feature: plain-decimal-check
       true
       """
 
-  Scenario: A version in exponent form breaks plain-decimal
+  Scenario: A version in exponent form keeps plain-decimal, because a version is no number
     When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
@@ -79,7 +79,7 @@ Feature: plain-decimal-check
       """
     Then the output is "result":
       """
-      false
+      true
       """
 
   Scenario: A bound of .5 breaks plain-decimal

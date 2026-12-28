@@ -704,7 +704,7 @@ Feature: problems-of-features
       - place: shop.features/price.feature:21
         rule: urn:urn-smith:scenario-checking:rule:known-step
         message: Must name an operation that exists
-        fix: Write urn:acme:shop:operation:price in place of urn:acme:shop:operation:prise
+        fix: Write urn:acme:shop:operation:price in place of urn:acme:shop:operation:prise, or delete this scenario when the contract no longer has the operation
         found: urn:acme:shop:operation:prise
       """
 
@@ -774,7 +774,7 @@ Feature: problems-of-features
       - place: shop.features/price.feature:21
         rule: urn:urn-smith:scenario-checking:rule:known-step
         message: Must name an operation that exists
-        fix: Write one of the allowed names
+        fix: Write one of the allowed names, or delete this scenario when the contract no longer has the operation
         found: urn:acme:shop:operation:tomorrow
         allowed: urn:acme:shop:operation:price, urn:acme:shop:operation:add
       """
@@ -839,7 +839,7 @@ Feature: problems-of-features
       - place: shop.features/price.feature:21
         rule: urn:urn-smith:scenario-checking:rule:known-step
         message: Must name an operation that exists
-        fix: Write urn:acme:shop:operation:price in place of urn:acme:store:operation:price
+        fix: Write urn:acme:shop:operation:price in place of urn:acme:store:operation:price, or delete this scenario when the contract no longer has the operation
         found: urn:acme:store:operation:price
       """
 
@@ -967,7 +967,7 @@ Feature: problems-of-features
       - place: shop.features/price.feature:21
         rule: urn:urn-smith:scenario-checking:rule:known-step
         message: Must name a definition that exists
-        fix: Write urn:acme:shop:definition:amount in place of urn:acme:shop:definition:amounts
+        fix: Write urn:acme:shop:definition:amount in place of urn:acme:shop:definition:amounts, or delete this scenario when the contract no longer has the definition
         found: urn:acme:shop:definition:amounts
       """
 
@@ -1030,9 +1030,9 @@ Feature: problems-of-features
       - place: shop.features/price.feature:25
         rule: urn:urn-smith:scenario-checking:rule:known-step
         message: Must name a rule that exists
-        fix: Write one of the allowed names
+        fix: Write one of the allowed names, or delete this scenario when the contract no longer has the rule
         found: urn:acme:shop:rule:positive
-        allowed: urn:acme:shop:rule:even, urn:urn-smith:core:rule:at-least-bound
+        allowed: urn:acme:shop:rule:even
       """
 
   Scenario: A refused value and a refused input with known rules have no problem
@@ -6294,4 +6294,380 @@ Feature: problems-of-features
         rule: urn:urn-smith:scenario-checking:rule:listed-transition
         message: Must not lead from removed to open, because the lifecycle status lists only closed to open
         fix: Expect the output refused, or change status in the When step to closed, or add removed to a from list of nudge-door when the contract must allow it
+      """
+
+  Scenario: An operation of the contract that does not exist gets no operation of the core
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: shop.contract.yaml
+          operations:
+            - urn: urn:acme:shop:operation:price
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          used:
+            - urn: urn:urn-smith:core:operation:add-days
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          shop.features/price.feature:
+            - 'Feature: price'
+            - ''
+            - '  Scenario: Runs price'
+            - '    When I run "urn:acme:shop:operation:price" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+            - '  Scenario: Runs tomorrow'
+            - '    When I run "urn:acme:shop:operation:tomorrow" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: shop.features/price.feature:14
+        rule: urn:urn-smith:scenario-checking:rule:known-step
+        message: Must name an operation that exists
+        fix: Write one of the allowed names, or delete this scenario when the contract no longer has the operation
+        found: urn:acme:shop:operation:tomorrow
+        allowed: urn:acme:shop:operation:price
+      """
+
+  Scenario: An operation of the core that does not exist gets the nearest operation of the core
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: shop.contract.yaml
+          operations:
+            - urn: urn:acme:shop:operation:price
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          used:
+            - urn: urn:urn-smith:core:operation:add-days
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          shop.features/price.feature:
+            - 'Feature: price'
+            - ''
+            - '  Scenario: Runs price'
+            - '    When I run "urn:acme:shop:operation:price" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+            - '  Scenario: Runs add-day'
+            - '    When I run "urn:urn-smith:core:operation:add-day" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: shop.features/price.feature:14
+        rule: urn:urn-smith:scenario-checking:rule:known-step
+        message: Must name an operation that exists
+        fix: Write urn:urn-smith:core:operation:add-days in place of urn:urn-smith:core:operation:add-day, or delete this scenario when the contract no longer has the operation
+        found: urn:urn-smith:core:operation:add-day
+      """
+
+  Scenario: A contract with no operations gets each operation of the core
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: shop.contract.yaml
+          operations: []
+          used:
+            - urn: urn:urn-smith:core:operation:add-days
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          shop.features/price.feature:
+            - 'Feature: price'
+            - ''
+            - '  Scenario: Runs tomorrow'
+            - '    When I run "urn:acme:shop:operation:tomorrow" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: shop.features/price.feature:4
+        rule: urn:urn-smith:scenario-checking:rule:known-step
+        message: Must name an operation that exists
+        fix: Write one of the allowed names, or delete this scenario when the contract no longer has the operation
+        found: urn:acme:shop:operation:tomorrow
+        allowed: urn:urn-smith:core:operation:add-days
+      """
+
+  Scenario: A short name is no typo of another short name that starts with another letter
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: shop.contract.yaml
+          operations:
+            - urn: urn:acme:shop:operation:day
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          shop.features/price.feature:
+            - 'Feature: price'
+            - ''
+            - '  Scenario: Runs day'
+            - '    When I run "urn:acme:shop:operation:day" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+            - '  Scenario: Runs pay'
+            - '    When I run "urn:acme:shop:operation:pay" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: shop.features/price.feature:14
+        rule: urn:urn-smith:scenario-checking:rule:known-step
+        message: Must name an operation that exists
+        fix: Write one of the allowed names, or delete this scenario when the contract no longer has the operation
+        found: urn:acme:shop:operation:pay
+        allowed: urn:acme:shop:operation:day
+      """
+
+  Scenario: A short name is a typo of a longer name with another first letter
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: shop.contract.yaml
+          operations:
+            - urn: urn:acme:shop:operation:many
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          shop.features/price.feature:
+            - 'Feature: price'
+            - ''
+            - '  Scenario: Runs many'
+            - '    When I run "urn:acme:shop:operation:many" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+            - '  Scenario: Runs any'
+            - '    When I run "urn:acme:shop:operation:any" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: shop.features/price.feature:14
+        rule: urn:urn-smith:scenario-checking:rule:known-step
+        message: Must name an operation that exists
+        fix: Write urn:acme:shop:operation:many in place of urn:acme:shop:operation:any, or delete this scenario when the contract no longer has the operation
+        found: urn:acme:shop:operation:any
+      """
+
+  Scenario: A longer name is a typo of a short name with another first letter
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: shop.contract.yaml
+          operations:
+            - urn: urn:acme:shop:operation:day
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          shop.features/price.feature:
+            - 'Feature: price'
+            - ''
+            - '  Scenario: Runs day'
+            - '    When I run "urn:acme:shop:operation:day" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+            - '  Scenario: Runs xday'
+            - '    When I run "urn:acme:shop:operation:xday" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: shop.features/price.feature:14
+        rule: urn:urn-smith:scenario-checking:rule:known-step
+        message: Must name an operation that exists
+        fix: Write urn:acme:shop:operation:day in place of urn:acme:shop:operation:xday, or delete this scenario when the contract no longer has the operation
+        found: urn:acme:shop:operation:xday
+      """
+
+  Scenario: A short name is a typo of another short name with the same first letter
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: shop.contract.yaml
+          operations:
+            - urn: urn:acme:shop:operation:day
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          shop.features/price.feature:
+            - 'Feature: price'
+            - ''
+            - '  Scenario: Runs day'
+            - '    When I run "urn:acme:shop:operation:day" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+            - '  Scenario: Runs dax'
+            - '    When I run "urn:acme:shop:operation:dax" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: shop.features/price.feature:14
+        rule: urn:urn-smith:scenario-checking:rule:known-step
+        message: Must name an operation that exists
+        fix: Write urn:acme:shop:operation:day in place of urn:acme:shop:operation:dax, or delete this scenario when the contract no longer has the operation
+        found: urn:acme:shop:operation:dax
       """

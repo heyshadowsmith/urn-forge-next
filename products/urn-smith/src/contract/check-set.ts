@@ -65,11 +65,21 @@ const identityOf = (value: unknown): { urn?: string; version: unknown; domain: u
   return { ...(typeof namespace === "string" && typeof domain === "string" ? { urn: `urn:${namespace}:${domain}` } : {}), version, domain };
 };
 
+const isEmptyAt = (value: unknown, path: string): boolean => {
+  const found = path.split("/").slice(1).reduce((held, name) => (Array.isArray(held) ? held[Number(name)] : valueOf(held, name)), value);
+  return Object.keys(Object(found)).length === 0;
+};
+
+const onePerPlace = (value: unknown, forms: LinedProblem[], others: LinedProblem[]): LinedProblem[] => {
+  const kept = others.filter(({ path }) => !forms.some((form) => form.path === path && isEmptyAt(value, path)));
+  return [...forms.filter(({ path }) => !kept.some((other) => other.path === path)), ...kept];
+};
+
 const readContract = ({ name, text }: ContractFile): ContractRead => {
   const stem = name.slice(name.lastIndexOf("/") + 1, -SUFFIX.length);
   if (!name.endsWith(SUFFIX) || stem === "") return { problems: [{ ...problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`), found: name, fix: `Rename the file to ${String(identityOf(readYaml(text).value).domain ?? "<domain>")}${SUFFIX}` }] };
-  const { value, problems: unread, lineOf } = readYaml(text);
-  if (unread.length > 0) return { problems: unread, value, lineOf, unread: stem };
+  const { value, problems: unread, readable, lineOf } = readYaml(text);
+  if (!readable) return { problems: unread, value, lineOf, unread: stem };
   const tagged = taggedContract(value);
   const parsed = parse(DomainContractSchema, tagged.value);
   const problems: ProblemWithoutSeverity[] = parsed.ok ? [] : parsed.issues.map((issue) => explained(issue, value, tagged));
@@ -77,7 +87,7 @@ const readContract = ({ name, text }: ContractFile): ContractRead => {
   const misnamed = typeof domain === "string" && domain !== stem;
   const shaped = problems.length === 0 && !misnamed;
   if (misnamed) problems.push({ ...problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`), fix: `Write ${stem} in place of ${domain}, or rename the file to ${domain}${SUFFIX}` });
-  return { problems, value, lineOf, ...(shaped ? { contract: Object(value) } : {}), urn, version };
+  return { problems: onePerPlace(value, unread, problems), value, lineOf, ...(shaped ? { contract: Object(value) } : {}), urn, version };
 };
 
 const REQUIRED = "urn:urn-smith:core:rule:required-properties";

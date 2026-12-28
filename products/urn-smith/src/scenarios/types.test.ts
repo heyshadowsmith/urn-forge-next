@@ -108,7 +108,7 @@ const PLAIN: Record<string, string> = {
   owe: "({ total }) => ({ ann: total })",
 };
 
-const TYPES = 'import type { BillImplementation, Cents, Paid, SplitFields, UncheckedCents, UncheckedLine, UncheckedPaid } from "./bill.generated.ts";';
+const TYPES = 'import type { BillImplementation, Cents, Note, Paid, People, SplitFields, UncheckedCents, UncheckedLine, UncheckedPaid } from "./bill.generated.ts";';
 
 const written = (changed: Record<string, string> = {}, helpers = "", declared = ": BillImplementation"): string =>
   [TYPES, 'import { Decimal, isRecord } from "./runtime.ts";', helpers, `export const implementation${declared} = {`, ...Object.entries({ ...PLAIN, ...changed }).map(([name, code]) => `  ${name}: ${code},`), "};", ""].join("\n");
@@ -153,19 +153,17 @@ test("a copy of an object or a map fits another type, and the labels in it still
 test("each mistake has its message, its fix, and the text of TypeScript", () => {
   const { path, ...label } = misfit(written({ share: "({ people }) => people" }));
   assert.equal(path, join(folder, FILE));
-  assert.match(label.cause ?? "", /^Property '"urn:demo:bill:definition:cents"' is missing/u);
-  delete label.cause;
   assert.deepEqual(label, {
     line: 5,
     message: "Must be cents, not people",
     found: "Type 'People' is not assignable to type 'UncheckedCents'.",
-    fix: "Give a value of cents, or check this one with parseOrFail(CentsSchema, value, operation)",
+    fix: 'Give a value of cents, or check this one with parseOrFail(CentsSchema, people, "urn:demo:bill:operation:share")',
   });
   const told = (...given: Parameters<typeof found>): unknown[] => {
     const { line, message, fix } = misfit(...given);
     return [line, message, fix];
   };
-  assert.deepEqual(told(written({}, "const twice = (value: Decimal): Cents => value.add(value);")), [3, "Must be a checked cents, and nothing has checked this value yet", "Write UncheckedCents as the type here, or check the value with parseOrFail(CentsSchema, value, operation)"]);
+  assert.deepEqual(told(written({}, "const twice = (value: Decimal): Cents => value.add(value);")), [3, "Must be a checked cents, and nothing has checked this value yet", "Check the value with parseOrFail(CentsSchema, value.add(value), operation), or write UncheckedCents as the type of a function that gets it"]);
   assert.deepEqual(told(written({ price: "({ total, people }) => ({ total, people })" })), [10, "Must have price", "Add price"]);
   assert.deepEqual(told(written({ price: "() => ({})" })), [10, "Must have total, people, price", "Add total, people, price"]);
   assert.deepEqual(told(written({}, "const line = (total: Cents, people: SplitFields[\"people\"]): UncheckedLine => ({ total, people, colour: 1 });")), [3, "Must not have colour", "Remove colour, or add it to the definition in the contract and run urn-smith generate code"]);
@@ -174,9 +172,25 @@ test("each mistake has its message, its fix, and the text of TypeScript", () => 
   assert.deepEqual(told(written({}, "const a = <const>[1];")).at(-1), "Write as const after the value in place of <const>");
   assert.deepEqual(told(written({}, "const a = (x: Decimal) => <Cents>x;")).at(-1), "Remove the cast");
   assert.deepEqual(told(written({}, "namespace Kinds { export const a = 1; }")).at(-1), "Write plain functions and constants in its place");
-  assert.deepEqual(told(written({}, "const not = (value: UncheckedPaid): Paid => !value;")).slice(1), ["Must be a checked paid, and nothing has checked this value yet", "Write UncheckedPaid as the type here, or check the value with parseOrFail(PaidSchema, value, operation)"]);
+  assert.deepEqual(told(written({}, "const not = (value: UncheckedPaid): Paid => !value;")).slice(1), ["Must be a checked paid, and nothing has checked this value yet", "Check the value with parseOrFail(PaidSchema, !value, operation), or write UncheckedPaid as the type of a function that gets it"]);
   assert.deepEqual(told(written({ share: "({ total }) => nothing(total)" })), [5, undefined, undefined]);
   assert.deepEqual(told(written({ share: '() => "1"' })), [5, undefined, undefined]);
+  assert.deepEqual(told(written({}, 'const text = (): Note => "a";')).slice(1), ["Must be a checked note, and nothing has checked this value yet", 'Check the value with parseOrFail(NoteSchema, "a", operation), or write UncheckedNote as the type of a function that gets it']);
+});
+
+test("the call that checks a value names a long value and a place outside an operation in general words", () => {
+  const long = "people.add(people).add(people).add(people).add(people)";
+  const fixOf = (...given: Parameters<typeof found>): string => misfit(...given).fix ?? "";
+  assert.match(fixOf(written({ share: `({ people }) => { const all = people; return all; }` })), /parseOrFail\(CentsSchema, all, "urn:demo:bill:operation:share"\)/u);
+  assert.match(fixOf(written({ price: "({ total, people }) => ({ total: people, people, price: total })" })), /parseOrFail\(CentsSchema, people, "urn:demo:bill:operation:price"\)/u);
+  assert.match(fixOf(written({}, `const all = (people: People): Cents => ${long};`)), /parseOrFail\(CentsSchema, value, operation\)/u);
+});
+
+test("the call of the fix, pasted over the value, makes the line fit", () => {
+  const fix = misfit(written({ share: "({ people }) => people" })).fix ?? "";
+  const call = /parseOrFail\(.*\)$/u.exec(fix)?.[0] ?? "";
+  const pasted = written({ share: `({ people }) => ${call}` }).replace('import { ', 'import { parseOrFail } from "./runtime.ts";\nimport { CentsSchema } from "./bill.generated.ts";\nimport { ');
+  assert.deepEqual(found(pasted), { misfits: [], forced: [] }, pasted);
 });
 
 test("the text of TypeScript is cut at 200 characters", () => {
@@ -196,7 +210,7 @@ test("an implementation without its declared type is refused when it does not fi
 });
 
 test("each form of a forced type is refused with its fix, once for each line", () => {
-  const plain = "Return the plain value without the cast, because URN Smith checks it for you";
+  const plain = "Write the plain value without the cast, and run check types again. When the value has another type, it gives the call that checks the value";
   const typed = "Write the type of the value, or unknown";
   const comment = "Remove the comment, and fix the line that it hides";
   const promise = "Remove the promise, and read an unknown value with isRecord and valueOf from the runtime";

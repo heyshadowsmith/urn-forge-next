@@ -1311,24 +1311,12 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /definitions/cash-pay/properties/flag
         rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must not be empty, because flag has a value
+        message: Must not be empty, because flag needs a value
         fix: Write a value for flag, as the example does
         severity: error
         line: 3
         found: '{}'
         example: 'flag: string'
-      - file: shop.contract.yaml
-        path: /definitions/cash-pay/properties/more
-        rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must be written in block style, one entry on each line
-        fix: Write each entry on its own line, as the example does
-        severity: error
-        line: 3
-        example: |-
-          more:
-            - - a
-              - b
-            - - c
       - file: shop.contract.yaml
         path: /definitions/cash-pay/properties/more/0
         rule: urn:urn-smith:contract-checking:rule:block-style
@@ -1350,6 +1338,93 @@ Feature: problems-of-set
         example: |-
           1:
             - c
+      - file: shop.contract.yaml
+        path: /definitions/cash-pay/properties/more
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the name of a type, or a definition with its type arguments
+        fix: Write a kind such as string, or the URN of a definition
+        severity: error
+        line: 3
+        found: a list
+        example: 'more: string'
+      - file: shop.contract.yaml
+        path: /definitions/cash-pay/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because a definition needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 2
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /definitions/cash-pay/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because a definition needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 2
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /definitions/cash-pay/type
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type, because a definition needs it
+        fix: Add type, as the example does
+        severity: error
+        line: 2
+        example: 'type: string'
+      - file: shop.contract.yaml
+        path: /definitions/cash-pay/type-parameters
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type-parameters, because a definition needs it
+        fix: Add type-parameters, as the example does
+        severity: error
+        line: 2
+        example: 'type-parameters: none'
+      - file: shop.contract.yaml
+        path: /definitions/cash-pay/rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a definition needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 2
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Contract namespace is nothing
@@ -3361,6 +3436,44 @@ Feature: problems-of-set
         severity: error
         line: 1
         found: '{}'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /definitions
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have definitions, because a contract file needs it
+        fix: Add definitions, as the example does
+        severity: error
+        line: 1
+        example: 'definitions: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Definitions cash-pay properties flag is the word dict
@@ -5005,14 +5118,12 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /definitions/code/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
-        message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
-        fix: Write a colon after the URN, then none
+        message: Must be the URN of a rule that exists
+        fix: Write one of the allowed URNs, or declare a rule under rules
         severity: error
         line: 16
         found: urn:acme:shop:definition:zebra
-        example: |-
-          rules:
-            - urn:acme:shop:definition:zebra: none
+        allowed: urn:urn-smith:core:rule:one-of-choices, urn:urn-smith:core:rule:at-least-characters, urn:urn-smith:core:rule:at-most-characters, urn:urn-smith:core:rule:matches-pattern, urn:urn-smith:core:rule:standard-format
       """
 
   Scenario: Definitions code rules item 1 is a rule
@@ -5569,6 +5680,78 @@ Feature: problems-of-set
             version: 1.0.0
             description: The orders of a shop
             intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /contract/namespace
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have namespace, because the header of a contract needs it
+        fix: Add namespace, as the example does
+        severity: error
+        line: 1
+        example: 'namespace: acme'
+      - file: shop.contract.yaml
+        path: /contract/domain
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have domain, because the header of a contract needs it
+        fix: Add domain, as the example does
+        severity: error
+        line: 1
+        example: 'domain: shop'
+      - file: shop.contract.yaml
+        path: /contract/version
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have version, because the header of a contract needs it
+        fix: Add version, as the example does
+        severity: error
+        line: 1
+        example: 'version: 1.0.0'
+      - file: shop.contract.yaml
+        path: /contract/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because the header of a contract needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 1
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /contract/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because the header of a contract needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 1
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /definitions
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have definitions, because a contract file needs it
+        fix: Add definitions, as the example does
+        severity: error
+        line: 1
+        example: 'definitions: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Contract domain is a text with a space
@@ -9274,6 +9457,76 @@ Feature: problems-of-set
           rules:
             - urn:urn-smith:core:rule:at-most-characters:
                 count: 10
+      - file: shop.contract.yaml
+        path: /definitions/code/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because a definition needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 2
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /definitions/code/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because a definition needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 2
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /definitions/code/type
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type, because a definition needs it
+        fix: Add type, as the example does
+        severity: error
+        line: 2
+        example: 'type: string'
+      - file: shop.contract.yaml
+        path: /definitions/code/type-parameters
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type-parameters, because a definition needs it
+        fix: Add type-parameters, as the example does
+        severity: error
+        line: 2
+        example: 'type-parameters: none'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Uses core is an empty map
@@ -9289,7 +9542,7 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /uses/urn:urn-smith:core
         rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must not be empty, because urn:urn-smith:core has a value
+        message: Must not be empty, because urn:urn-smith:core needs a value
         fix: Write a value for urn:urn-smith:core, as the example does
         severity: error
         line: 2
@@ -9297,6 +9550,44 @@ Feature: problems-of-set
         example: |-
           uses:
             urn:urn-smith:core: 0.1.0
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /definitions
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have definitions, because a contract file needs it
+        fix: Add definitions, as the example does
+        severity: error
+        line: 1
+        example: 'definitions: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Definitions low-in properties limit is missing
@@ -9526,6 +9817,76 @@ Feature: problems-of-set
           rules:
             - urn:urn-smith:core:rule:at-most-characters:
                 count: 10
+      - file: shop.contract.yaml
+        path: /definitions/code/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because a definition needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 2
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /definitions/code/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because a definition needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 2
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /definitions/code/type
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type, because a definition needs it
+        fix: Add type, as the example does
+        severity: error
+        line: 2
+        example: 'type: string'
+      - file: shop.contract.yaml
+        path: /definitions/code/type-parameters
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type-parameters, because a definition needs it
+        fix: Add type-parameters, as the example does
+        severity: error
+        line: 2
+        example: 'type-parameters: none'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Definitions box properties all list-of is an empty map
@@ -9553,6 +9914,84 @@ Feature: problems-of-set
           all:
             urn:urn-smith:core:definition:list-of:
               t: string
+      - file: shop.contract.yaml
+        path: /definitions/box/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because a definition needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 2
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /definitions/box/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because a definition needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 2
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /definitions/box/type
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type, because a definition needs it
+        fix: Add type, as the example does
+        severity: error
+        line: 2
+        example: 'type: string'
+      - file: shop.contract.yaml
+        path: /definitions/box/type-parameters
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type-parameters, because a definition needs it
+        fix: Add type-parameters, as the example does
+        severity: error
+        line: 2
+        example: 'type-parameters: none'
+      - file: shop.contract.yaml
+        path: /definitions/box/rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a definition needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 2
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Definitions code rules item 2 one-of-choices choices item 1 is an empty map
@@ -9578,6 +10017,88 @@ Feature: problems-of-set
         severity: error
         line: 7
         found: '{}'
+      - file: shop.contract.yaml
+        path: /definitions/code/rules/0/urn:urn-smith:core:rule:at-most-characters
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be none, or a map from the name of each parameter of the rule to its value
+        fix: Give a value for count
+        severity: error
+        line: 4
+        found: nothing
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-characters:
+                count: 10
+      - file: shop.contract.yaml
+        path: /definitions/code/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because a definition needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 2
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /definitions/code/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because a definition needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 2
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /definitions/code/type
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type, because a definition needs it
+        fix: Add type, as the example does
+        severity: error
+        line: 2
+        example: 'type: string'
+      - file: shop.contract.yaml
+        path: /definitions/code/type-parameters
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type-parameters, because a definition needs it
+        fix: Add type-parameters, as the example does
+        severity: error
+        line: 2
+        example: 'type-parameters: none'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Definitions low-in properties value is an empty map
@@ -9595,12 +10116,90 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /definitions/low-in/properties/value
         rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must not be empty, because value has a value
+        message: Must not be empty, because value needs a value
         fix: Write a value for value, as the example does
         severity: error
         line: 4
         found: '{}'
         example: 'value: string'
+      - file: shop.contract.yaml
+        path: /definitions/low-in/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because a definition needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 2
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /definitions/low-in/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because a definition needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 2
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /definitions/low-in/type
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type, because a definition needs it
+        fix: Add type, as the example does
+        severity: error
+        line: 2
+        example: 'type: string'
+      - file: shop.contract.yaml
+        path: /definitions/low-in/type-parameters
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type-parameters, because a definition needs it
+        fix: Add type-parameters, as the example does
+        severity: error
+        line: 2
+        example: 'type-parameters: none'
+      - file: shop.contract.yaml
+        path: /definitions/low-in/rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a definition needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 2
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Contract namespace is an empty map
@@ -9616,12 +10215,76 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /contract/namespace
         rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must not be empty, because namespace has a value
+        message: Must not be empty, because namespace needs a value
         fix: Write a value for namespace, as the example does
         severity: error
         line: 2
         found: '{}'
         example: 'namespace: acme'
+      - file: shop.contract.yaml
+        path: /contract/domain
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have domain, because the header of a contract needs it
+        fix: Add domain, as the example does
+        severity: error
+        line: 1
+        example: 'domain: shop'
+      - file: shop.contract.yaml
+        path: /contract/version
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have version, because the header of a contract needs it
+        fix: Add version, as the example does
+        severity: error
+        line: 1
+        example: 'version: 1.0.0'
+      - file: shop.contract.yaml
+        path: /contract/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because the header of a contract needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 1
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /contract/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because the header of a contract needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 1
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /definitions
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have definitions, because a contract file needs it
+        fix: Add definitions, as the example does
+        severity: error
+        line: 1
+        example: 'definitions: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Kind that is an empty map
@@ -9644,6 +10307,92 @@ Feature: problems-of-set
         severity: error
         line: 4
         found: '{}'
+      - file: shop.contract.yaml
+        path: /rules/is-low/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because a rule needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 2
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /rules/is-low/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because a rule needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 2
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /rules/is-low/check
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have check, because a rule needs it
+        fix: Add check, as the example does
+        severity: error
+        line: 2
+        example: 'check: urn:acme:shop:operation:paid-with-payment-check'
+      - file: shop.contract.yaml
+        path: /rules/is-low/failure-message
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have failure-message, because a rule needs it
+        fix: Add failure-message, as the example does
+        severity: error
+        line: 2
+        example: 'failure-message: An order that is paid must have a payment'
+      - file: shop.contract.yaml
+        path: /rules/is-low/fix
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have fix, because a rule needs it
+        fix: Add fix, as the example does
+        severity: error
+        line: 2
+        example: 'fix: Add the payment to the order'
+      - file: shop.contract.yaml
+        path: /rules/is-low/severity
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have severity, because a rule needs it
+        fix: Add severity, as the example does
+        severity: error
+        line: 2
+        example: 'severity: error'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /definitions
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have definitions, because a contract file needs it
+        fix: Add definitions, as the example does
+        severity: error
+        line: 1
+        example: 'definitions: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Property named rules that is empty
@@ -9661,12 +10410,90 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /definitions/sale/properties/rules
         rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must not be empty, because rules has a value
+        message: Must not be empty, because rules needs a value
         fix: Write a value for rules, as the example does
         severity: error
         line: 4
         found: '{}'
         example: 'rules: string'
+      - file: shop.contract.yaml
+        path: /definitions/sale/description
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have description, because a definition needs it
+        fix: Add description, as the example does
+        severity: error
+        line: 2
+        example: 'description: The code of an order'
+      - file: shop.contract.yaml
+        path: /definitions/sale/intent
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have intent, because a definition needs it
+        fix: Add intent, as the example does
+        severity: error
+        line: 2
+        example: 'intent: Names one order in each program'
+      - file: shop.contract.yaml
+        path: /definitions/sale/type
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type, because a definition needs it
+        fix: Add type, as the example does
+        severity: error
+        line: 2
+        example: 'type: string'
+      - file: shop.contract.yaml
+        path: /definitions/sale/type-parameters
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have type-parameters, because a definition needs it
+        fix: Add type-parameters, as the example does
+        severity: error
+        line: 2
+        example: 'type-parameters: none'
+      - file: shop.contract.yaml
+        path: /definitions/sale/rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a definition needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 2
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /uses
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have uses, because a contract file needs it
+        fix: Add uses, as the example does
+        severity: error
+        line: 1
+        example: 'uses: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Unknown contract with an empty version
@@ -9682,7 +10509,7 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /uses/urn:acme:none
         rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must not be empty, because urn:acme:none has a value
+        message: Must not be empty, because urn:acme:none needs a value
         fix: Write a value for urn:acme:none, as the example does
         severity: error
         line: 2
@@ -9690,6 +10517,44 @@ Feature: problems-of-set
         example: |-
           uses:
             urn:acme:none: 1.0.0
+      - file: shop.contract.yaml
+        path: /contract
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have contract, because a contract file needs it
+        fix: Add contract, as the example does
+        severity: error
+        line: 1
+        example: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+      - file: shop.contract.yaml
+        path: /definitions
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have definitions, because a contract file needs it
+        fix: Add definitions, as the example does
+        severity: error
+        line: 1
+        example: 'definitions: none'
+      - file: shop.contract.yaml
+        path: /rules
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have rules, because a contract file needs it
+        fix: Add rules, as the example does
+        severity: error
+        line: 1
+        example: 'rules: none'
+      - file: shop.contract.yaml
+        path: /operations
+        rule: urn:urn-smith:core:rule:required-properties
+        message: Must have operations, because a contract file needs it
+        fix: Add operations, as the example does
+        severity: error
+        line: 1
+        example: 'operations: none'
       """
 
   Scenario: Number in quotes for a bound
@@ -10828,7 +11693,7 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /contract/description
         rule: urn:urn-smith:core:rule:value-fits-type
-        message: Must not be empty, because description has a value
+        message: Must not be empty, because description needs a value
         fix: Write what this part is or does, in one line
         found: nothing
         example: "description: The code of an order"
@@ -10837,7 +11702,7 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /definitions/code/intent
         rule: urn:urn-smith:core:rule:value-fits-type
-        message: Must not be empty, because intent has a value
+        message: Must not be empty, because intent needs a value
         fix: Write why this part exists, in one line
         found: nothing
         example: "intent: Names one order in each program"

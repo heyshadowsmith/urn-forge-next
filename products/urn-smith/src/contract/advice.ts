@@ -95,12 +95,18 @@ const isRuleUse = (keys: string[]): boolean => keys[0] !== "rules" && keys.at(-3
 
 const ownPart = ({ known, keys }: Place): string => `${known.own}:${keys[0]!.slice(0, -1)}:${keys[1]!}`;
 
+const wantedRule = ({ partsOf }: Known, given: string): string | undefined => {
+  const word = wordFor(RULE_WORDS, nameOf(given));
+  return word === undefined ? nearestPart(given, partsOf("rule").filter((urn) => !PARSE_RULES.includes(nameOf(urn)))) : `${CORE}:rule:${word}`;
+};
+
 const ruleAdvice = ({ known, keys, last }: Place): Advice => {
-  const urns = known.partsOf("rule").filter((urn) => !PARSE_RULES.includes(nameOf(urn)));
-  const word = wordFor(RULE_WORDS, nameOf(last));
-  const wanted = word === undefined ? nearestPart(last, urns) : `${CORE}:rule:${word}`;
+  const wanted = wantedRule(known, last);
   const told = { message: "Must be the URN of a rule that exists", found: last };
+  const format = wordFor(TEXT_FORMATS, nameOf(last).replace(/^is-/u, ""));
   if (wanted !== undefined) return { ...told, fix: inPlaceOf(wanted, last) };
+  if (WHOLE.test(nameOf(last))) return { ...told, fix: `Write ${CORE}:rule:at-most-fraction-digits in place of ${last}, as the example does`, example: ruleExample(`${CORE}:rule:at-most-fraction-digits`, ["digits"], Decimal.of("0")) };
+  if (format !== undefined) return { ...told, fix: `Write ${CORE}:rule:standard-format in place of ${last}, as the example does`, example: ruleExample(`${CORE}:rule:standard-format`, ["format"], format) };
   return { ...told, ...ruleChoice(known, kindAt(known, keys), "Write one of the allowed URNs, or declare a rule under rules") };
 };
 
@@ -125,9 +131,18 @@ const kindAdvice = (kind: string, given: string): Advice => {
   return { fix: `Declare a definition with type: ${kind} under definitions, and write its URN in place of ${given}` };
 };
 
-const textAdvice = (given: string): Advice => {
+const ruledAdvice = (type: string, given: string, field: string, rule: string, example: string): Advice => {
+  if (field === "type") return { fix: `Write ${type} in place of ${given}, and add the rule ${rule}`, example };
+  return { fix: `Declare a definition with type: ${type} and the rule ${rule}, and write its URN in place of ${given}`, example: [`type: ${type}`, example].join("\n") };
+};
+
+const WHOLE = /^(?:big)?int(?:eger)?$|^long$|^whole-?number$/iu;
+
+const wholeAdvice = (given: string, field: string): Advice => ruledAdvice("decimal", given, field, "at-most-fraction-digits", ruleExample(`${CORE}:rule:at-most-fraction-digits`, ["digits"], Decimal.of("0")));
+
+const textAdvice = (given: string, field: string): Advice => {
   const format = wordFor(TEXT_FORMATS, given);
-  if (format !== undefined) return { fix: `Write string in place of ${given}, and add the rule standard-format`, example: ruleExample(`${CORE}:rule:standard-format`, ["format"], format) };
+  if (format !== undefined) return ruledAdvice("string", given, field, "standard-format", ruleExample(`${CORE}:rule:standard-format`, ["format"], format));
   if (given !== "enum") return { fix: inPlaceOf("string", given) };
   return { fix: "Write string in place of enum, and list the choices in the rule one-of-choices", example: ruleExample(`${CORE}:rule:one-of-choices`, ["choices"]) };
 };
@@ -143,7 +158,8 @@ const typeAdvice = (place: Place): Advice => {
   const message = "Must be a type that exists";
   const exact = urns.find((urn) => nameOf(urn) === nameOf(given));
   const word = exact === undefined ? (wordFor(TYPE_WORDS, given) ?? closest(given, [...PLAIN_KINDS, ...DEFINED_KINDS, ...parameters])) : undefined;
-  if (word === "string") return { message, ...textAdvice(given) };
+  if (word === "string") return { message, ...textAdvice(given, field) };
+  if (WHOLE.test(given)) return { message, ...wholeAdvice(given, field) };
   if (word !== undefined) return kinds.includes(word) || parameters.includes(word) ? { message, fix: inPlaceOf(word, given) } : { message, ...kindAdvice(word, given) };
   const wanted = exact ?? nearestPart(given, urns);
   if (wanted !== undefined) return { message, fix: inPlaceOf(wanted, given) };
@@ -174,13 +190,22 @@ const lifecycleAdvice = ({ known, last, value }: Place): Advice => {
 
 const REFERENCES = ["check", "when", "input", "items", "keys", "values", "value", "type"];
 
+const versionFor = (given: string): string => {
+  const parts = given.trim().replace(/^v/iu, "").split(".");
+  return parts.length <= 3 && parts.every((part) => /^\d{1,9}$/u.test(part)) ? [...parts, "0", "0"].slice(0, 3).map((part) => Number(part)).join(".") : "";
+};
+
 const patternAdvice = (place: Place): Advice => {
   const { keys, last, field, message, known } = place;
   const isReference = keys[0] === "lifecycles" || isRuleUse(keys) || REFERENCES.includes(last) || ["properties", "variants"].includes(keys.at(-2)!);
   if (isReference) return referenceAdvice(place);
   if (message.startsWith("Key ")) return { message: "Must be the URN of a contract", found: last, fix: "Write urn, the namespace and the domain of the contract, joined by colons", example: usesExample(CORE, known.versionOf(CORE)) };
   if (known.versionOf(last) !== undefined) return versionAdvice(place);
-  if (field === "version" || keys[0] === "uses") return { message: "Must be a version of three numbers joined by points", fix: "Write a version such as 1.0.0", example: `${last}: 1.0.0` };
+  if (field === "version" || keys[0] === "uses") {
+    const version = versionFor(String(place.value));
+    const told = { message: "Must be a version of three numbers joined by points", example: `${last}: ${version || "1.0.0"}` };
+    return version === "" ? { ...told, fix: "Write a version such as 1.0.0" } : { ...told, fix: `Write ${version}` };
+  }
   if (field === "identifies") return { message: "Must be the URN of a contract", ...identifiesAdvice(place) };
   return { message: "Must be the URN of a part", fix: `Write the URN of a part, such as ${known.own}:definition:order` };
 };
@@ -252,8 +277,16 @@ const oneTypeAdvice = ({ known, keys, value }: Place): Advice => {
   return { message: "Must be one type, and not a map with other names", found: `a map with ${listed(namesIn(written_))}`, fix: type === undefined ? "Declare a definition with these properties, and write its URN in place of the map" : `Write ${keys.at(-2)!}: ${type}, on one line, in place of the map` };
 };
 
-const ruleUseAdvice = ({ known, value }: Place): Advice => {
+const ruleUseAdvice = (place: Place): Advice => {
+  const { known, value } = place;
   if (typeof value === "string") {
+    const loaded = known.versionOf(value.split(":rule:")[0]!) !== undefined || value.startsWith(`${known.own}:`);
+    if (FULL_URN.test(value) && loaded && known.partOf(value) === undefined) {
+      const wanted = wantedRule(known, value);
+      const told = ruleAdvice({ ...place, last: value });
+      if (wanted === undefined) return { example: "", ...told };
+      return { ...told, fix: `${inPlaceOf(wanted, value)}, as the example does`, example: ruleExample(wanted, parametersOf(known, wanted)) };
+    }
     const urn = FULL_URN.test(value) ? value : nearestPart(value, known.partsOf("rule"));
     if (urn === undefined) return {};
     const parameters = parametersOf(known, urn);
@@ -269,16 +302,23 @@ const EMPTY_TEXTS = new Map([
   ["intent", "Write why this part exists, in one line"],
 ]);
 
+const choicesAdvice = ({ known, keys, value }: Place): Advice => {
+  const type = String(valueOf(at(known.file, keys.slice(0, -1)), "type"));
+  const [retyped, choices] = PLAIN_KINDS.includes(type) ? ["", value] : [`Write type: string in place of type: ${type}. `, itemsOf(value).map((each) => String(each))];
+  return { message: "Must be the type of the values of a map, and not a list of choices", found: "a list", fix: `${retyped}Remove values, and list the choices in the rule one-of-choices`, example: ruleExample(`${CORE}:rule:one-of-choices`, ["choices"], choices) };
+};
+
 const formAdvice = (place: Place): Advice => {
   const { keys, value, last, field, known, message } = place;
   if (message.startsWith("Must not have type arguments")) return oneTypeAdvice(place);
   const form = formAt(keys);
   if (field === "when" && value === true) return { message: "Must be always, otherwise or the URN of an operation", fix: `Write ${guardFor(place)} in place of true` };
+  if (last === "values" && Array.isArray(value) && value.every(isScalar)) return choicesAdvice(place);
   if (message.startsWith("Must be the name of a type")) return { found: shown(value), example: `${last}: string` };
   if (message.startsWith("Must be a map that gives")) return { found: shown(value), example: [`${keys.at(-2)!}:`, `  ${last}:`, ...namesIn(valueOf(known.partOf(last), "type-parameters")).map((name) => `    ${name}: string`)].join("\n") };
   if (field === "when" && isRecord(value)) return { found: shown(value), example: `when: ${known.own}:operation:is-refused` };
   const text = value === null ? EMPTY_TEXTS.get(field) : undefined;
-  if (text !== undefined) return { message: `Must not be empty, because ${field} has a value`, fix: text, example: FIELD_EXAMPLES.get(field)! };
+  if (text !== undefined) return { message: `Must not be empty, because ${field} needs a value`, fix: text, example: FIELD_EXAMPLES.get(field)! };
   if (message.startsWith("Must be a string")) return { fix: isScalar(value) && value !== null ? `Write "${String(value)}" with quotes` : "Write one text" };
   if (form === undefined) {
     const use = keys.find((key) => FULL_URN.test(key));
@@ -286,7 +326,10 @@ const formAdvice = (place: Place): Advice => {
   }
   const told = { message: `Must be ${form.form}`, found: shown(value), fix: "Write it in the form of the example", example: exampleFor(form, keys, value) };
   if (field === "properties") return { ...told, fix: `Write each property as the example does, or use ${CORE}:definition:map-of for a value whose keys are not known` };
-  if (keys.at(-2) === "rules") return { ...told, ...ruleUseAdvice(place) };
+  if (keys.at(-2) === "rules") {
+    const { example, ...use } = { ...told, ...ruleUseAdvice(place) };
+    return example === "" ? use : { ...use, example };
+  }
   if (keys[0] === "lifecycles" || known.partOf(last) === undefined) return told;
   const parameters = parametersOf(known, last);
   if (parameters.length === 0) return { ...told, fix: "Write none, because the rule takes no parameters", example: ruleExample(last, []) };
@@ -404,7 +447,8 @@ const choiceAdvice = ({ value, message }: Place): Advice => {
   const choices = message.split(CHOICES)[1]!.split(", ");
   const given = String(value);
   const word = wordFor(VALUE_WORDS, given);
-  const wanted = choices.find((choice) => choice === word) ?? closest(given, choices);
+  const kind = wordFor(TYPE_WORDS, given);
+  const wanted = choices.find((choice) => choice === word || choice === kind) ?? closest(given, choices);
   return { message: "Must be one of the allowed values", allowed: allowedOf(choices), fix: wanted === undefined ? `Write one of the allowed values in place of ${given}` : inPlaceOf(wanted, given) };
 };
 
@@ -452,7 +496,7 @@ const emptyAdvice = (place: Place): Advice => {
   if (keys[0] !== "uses" && URN.test(last)) return { message: "Must be a map that gives each type parameter its type", fix: asExample, ...argumentsAdvice(place) };
   if (!Number.isNaN(Number(last))) return { message: "Must not be empty", fix: "Write a value, or remove it" };
   const example = keys[0] === "uses" ? usesExample(last, known.versionOf(last) ?? "1.0.0") : ((isField(keys) ? FIELD_EXAMPLES.get(last) : undefined) ?? `${last}: string`);
-  return { message: `Must not be empty, because ${last} has a value`, fix: `Write a value for ${last}, as the example does`, example };
+  return { message: `Must not be empty, because ${last} needs a value`, fix: `Write a value for ${last}, as the example does`, example };
 };
 
 const blockAdvice = (place: Place): Advice => {

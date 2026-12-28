@@ -2427,7 +2427,7 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /definitions/n/type
         rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must not be empty, because type has a value
+        message: Must not be empty, because type needs a value
         fix: Write a value for type, as the example does
         severity: error
         line: 14
@@ -3366,4 +3366,1218 @@ Feature: problems-of-set
                   - name
                   - owner
                   - size
+      """
+
+  Scenario: A version of two numbers gets a version of three
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /contract/version
+        rule: urn:urn-smith:core:rule:matches-pattern
+        message: Must be a version of three numbers joined by points
+        fix: Write 1.0.0
+        severity: error
+        line: 4
+        found: '1.0'
+        example: 'version: 1.0.0'
+      """
+
+  Scenario: A version of one number after a v gets a version of three
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: v2
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /contract/version
+        rule: urn:urn-smith:core:rule:matches-pattern
+        message: Must be a version of three numbers joined by points
+        fix: Write 2.0.0
+        severity: error
+        line: 4
+        found: v2
+        example: 'version: 2.0.0'
+      """
+
+  Scenario: A version with a word gets a version to copy
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.beta
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /contract/version
+        rule: urn:urn-smith:core:rule:matches-pattern
+        message: Must be a version of three numbers joined by points
+        fix: Write a version such as 1.0.0
+        severity: error
+        line: 4
+        found: 1.beta
+        example: 'version: 1.0.0'
+      """
+
+  Scenario: A version of four numbers gets a version to copy
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.2.3.4
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /contract/version
+        rule: urn:urn-smith:core:rule:matches-pattern
+        message: Must be a version of three numbers joined by points
+        fix: Write a version such as 1.0.0
+        severity: error
+        line: 4
+        found: 1.2.3.4
+        example: 'version: 1.0.0'
+      """
+
+  Scenario: A used version of two numbers gets its version
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1
+          definitions: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /uses/urn:urn-smith:core
+        rule: urn:urn-smith:core:rule:matches-pattern
+        message: Must be the version of urn:urn-smith:core that is given
+        fix: Write 0.1.0 in place of 0.1
+        severity: error
+        line: 8
+        found: '0.1'
+      """
+
+  Scenario: A type integer gets the rule for whole numbers
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: integer
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/type
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be a type that exists
+        fix: Write decimal in place of integer, and add the rule at-most-fraction-digits
+        severity: error
+        line: 14
+        found: integer
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-fraction-digits:
+                digits: 0
+      """
+
+  Scenario: A type date gets the rule for a format
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: date
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/type
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be a type that exists
+        fix: Write string in place of date, and add the rule standard-format
+        severity: error
+        line: 14
+        found: date
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:standard-format:
+                format: date
+      """
+
+  Scenario: A property of the type integer gets a definition to declare
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            sale:
+              description: One sale
+              intent: Holds what was sold
+              type-parameters: none
+              type: object
+              properties:
+                count: integer
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/sale/properties/count
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be a type that exists
+        fix: 'Declare a definition with type: decimal and the rule at-most-fraction-digits, and write its URN in place of integer'
+        severity: error
+        line: 16
+        found: integer
+        example: |-
+          type: decimal
+          rules:
+            - urn:urn-smith:core:rule:at-most-fraction-digits:
+                digits: 0
+      """
+
+  Scenario: A property of the type date gets a definition to declare
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            sale:
+              description: One sale
+              intent: Holds what was sold
+              type-parameters: none
+              type: object
+              properties:
+                on: date
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/sale/properties/on
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be a type that exists
+        fix: 'Declare a definition with type: string and the rule standard-format, and write its URN in place of date'
+        severity: error
+        line: 16
+        found: date
+        example: |-
+          type: string
+          rules:
+            - urn:urn-smith:core:rule:standard-format:
+                format: date
+      """
+
+  Scenario: A type any is not a typo of another short name
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            day:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: any
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/day/type
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be a type that exists
+        fix: Write one of the allowed types, or declare a definition and write its URN
+        severity: error
+        line: 14
+        found: any
+        allowed: string, decimal, boolean, object, array, map, union
+      """
+
+  Scenario: A list in flow style hides no other problem
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: enum
+              values: [small, large]
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /contract/version
+        rule: urn:urn-smith:core:rule:matches-pattern
+        message: Must be a version of three numbers joined by points
+        fix: Write 1.0.0
+        severity: error
+        line: 4
+        found: '1.0'
+        example: 'version: 1.0.0'
+      - file: shop.contract.yaml
+        path: /definitions/size/values
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the type of the values of a map, and not a list of choices
+        fix: 'Write type: string in place of type: enum. Remove values, and list the choices in the rule one-of-choices'
+        severity: error
+        line: 15
+        found: a list
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:one-of-choices:
+                choices:
+                  - small
+                  - large
+      """
+
+  Scenario: Choices under values of a string get the rule for choices
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              values:
+                - small
+                - large
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/values
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the type of the values of a map, and not a list of choices
+        fix: Remove values, and list the choices in the rule one-of-choices
+        severity: error
+        line: 15
+        found: a list
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:one-of-choices:
+                choices:
+                  - small
+                  - large
+      """
+
+  Scenario: Values that hold a map are not choices
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: map
+              keys: string
+              values:
+                - small
+                - a: b
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/values
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the name of a type, or a definition with its type arguments
+        fix: Write a kind such as string, or the URN of a definition
+        severity: error
+        line: 16
+        found: a list
+        example: 'values: string'
+      """
+
+  Scenario: A rule that does not exist gets an example with rules that do
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules:
+                - whole-number
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
+        fix: Write it in the form of the example
+        severity: error
+        line: 16
+        found: whole-number
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-characters:
+                count: 200
+            - urn:urn-smith:core:rule:distinct-items: none
+      """
+
+  Scenario: A rule named after a whole number gets the rule for fraction digits
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: decimal
+              rules:
+                - urn:urn-smith:core:rule:integer: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0/urn:urn-smith:core:rule:integer
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be the URN of a rule that exists
+        fix: Write urn:urn-smith:core:rule:at-most-fraction-digits in place of urn:urn-smith:core:rule:integer, as the example does
+        severity: error
+        line: 16
+        found: urn:urn-smith:core:rule:integer
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-fraction-digits:
+                digits: 0
+      """
+
+  Scenario: A rule named after a format gets the rule for formats
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules:
+                - urn:urn-smith:core:rule:is-email: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0/urn:urn-smith:core:rule:is-email
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be the URN of a rule that exists
+        fix: Write urn:urn-smith:core:rule:standard-format in place of urn:urn-smith:core:rule:is-email, as the example does
+        severity: error
+        line: 16
+        found: urn:urn-smith:core:rule:is-email
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:standard-format:
+                format: email
+      """
+
+  Scenario: A rule text with no colon that is nearly a rule gets that rule
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules:
+                - urn:urn-smith:core:rule:at-most-character
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the URN of a rule that exists
+        fix: Write urn:urn-smith:core:rule:at-most-characters in place of urn:urn-smith:core:rule:at-most-character, as the example does
+        severity: error
+        line: 16
+        found: urn:urn-smith:core:rule:at-most-character
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-characters:
+                count: 10
+      """
+
+  Scenario: A rule text named after a limit gets the rule for it
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: decimal
+              rules:
+                - urn:urn-smith:core:rule:max-value
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the URN of a rule that exists
+        fix: Write urn:urn-smith:core:rule:at-most-bound in place of urn:urn-smith:core:rule:max-value, as the example does
+        severity: error
+        line: 16
+        found: urn:urn-smith:core:rule:max-value
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-bound:
+                bound: 10
+      """
+
+  Scenario: A rule text named after a whole number gets the rule for fraction digits
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: decimal
+              rules:
+                - urn:urn-smith:core:rule:integer
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the URN of a rule that exists
+        fix: Write urn:urn-smith:core:rule:at-most-fraction-digits in place of urn:urn-smith:core:rule:integer, as the example does
+        severity: error
+        line: 16
+        found: urn:urn-smith:core:rule:integer
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-fraction-digits:
+                digits: 0
+      """
+
+  Scenario: A rule text that names no rule gets the allowed rules
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules:
+                - urn:acme:shop:rule:zebra
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the URN of a rule that exists
+        fix: Write one of the allowed URNs, or declare a rule under rules
+        severity: error
+        line: 16
+        found: urn:acme:shop:rule:zebra
+        allowed: urn:urn-smith:core:rule:one-of-choices, urn:urn-smith:core:rule:at-least-characters, urn:urn-smith:core:rule:at-most-characters, urn:urn-smith:core:rule:matches-pattern, urn:urn-smith:core:rule:standard-format
+      """
+
+  Scenario: A rule for lists on a list gets the kind array
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules: none
+          rules:
+            is-long:
+              description: The list is long
+              intent: Refuses a short list
+              applies-to:
+                - list
+              check: none
+              failure-message: Must be long
+              fix: Add an item
+              severity: error
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /rules/is-long/applies-to/0
+        rule: urn:urn-smith:core:rule:one-of-choices
+        message: Must be one of the allowed values
+        fix: Write array in place of list
+        severity: error
+        line: 21
+        found: list
+        allowed: boolean, decimal, string, object, array, map, union, operation, output
+      """
+
+  Scenario: A version of three numbers after a v gets the numbers
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: v1.2.3
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /contract/version
+        rule: urn:urn-smith:core:rule:matches-pattern
+        message: Must be a version of three numbers joined by points
+        fix: Write 1.2.3
+        severity: error
+        line: 4
+        found: v1.2.3
+        example: 'version: 1.2.3'
+      """
+
+  Scenario: An empty text stays a problem next to a list in flow style
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description:
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules: []
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules
+        rule: urn:urn-smith:contract-checking:rule:block-style
+        message: Must be none when it is empty
+        fix: 'Write rules: none'
+        severity: error
+        line: 15
+        found: '[]'
+      - file: shop.contract.yaml
+        path: /definitions/size/description
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must not be empty, because description needs a value
+        fix: Write what this part is or does, in one line
+        severity: error
+        line: 11
+        found: nothing
+        example: 'description: The code of an order'
+      """
+
+  Scenario: A rule text that names a rule of a contract that is not in the set gets a colon
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules:
+                - urn:acme:other:rule:zebra
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
+        fix: Write a colon after the URN, then none
+        severity: error
+        line: 16
+        found: urn:acme:other:rule:zebra
+        example: |-
+          rules:
+            - urn:acme:other:rule:zebra: none
+      """
+
+  Scenario: A rule text with no section gets the form of a rule use
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules:
+                - urn:acme:shop:small
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
+        fix: Write it in the form of the example
+        severity: error
+        line: 16
+        found: urn:acme:shop:small
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-characters:
+                count: 200
+            - urn:urn-smith:core:rule:distinct-items: none
+      """
+
+  Scenario: A rule text that is nearly a rule of the contract gets that rule, and not the rule for whole numbers
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: decimal
+              rules:
+                - urn:acme:shop:rule:whole-number
+          rules:
+            whole-numbers:
+              description: The number is whole
+              intent: Refuses a part of a number
+              applies-to:
+                - decimal
+              check: urn:acme:shop:operation:whole-numbers-check
+              failure-message: Must be whole
+              fix: Write a whole number
+              severity: error
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the URN of a rule that exists
+        fix: Write urn:acme:shop:rule:whole-numbers in place of urn:acme:shop:rule:whole-number, as the example does
+        severity: error
+        line: 16
+        found: urn:acme:shop:rule:whole-number
+        example: |-
+          rules:
+            - urn:acme:shop:rule:whole-numbers: none
+      """
+
+  Scenario: Choices under values of a decimal get the rule for choices
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: decimal
+              values:
+                - 1
+                - 2
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/values
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the type of the values of a map, and not a list of choices
+        fix: Remove values, and list the choices in the rule one-of-choices
+        severity: error
+        line: 15
+        found: a list
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:one-of-choices:
+                choices:
+                  - 1
+                  - 2
+      """
+
+  Scenario: Values with nothing after the colon get the name of a type
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: map
+              keys: string
+              values:
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/values
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the name of a type, or a definition with its type arguments
+        fix: Write a kind such as string, or the URN of a definition
+        severity: error
+        line: 16
+        found: nothing
+        example: 'values: string'
+      """
+
+  Scenario: A short type is a typo of a longer name with another first letter
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            sale:
+              description: One sale
+              intent: Holds what was sold
+              type-parameters: none
+              type: object
+              properties:
+                count: any
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
+            many:
+              description: A count
+              intent: Counts the boxes
+              type-parameters: none
+              type: decimal
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/sale/properties/count
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be a type that exists
+        fix: Write urn:acme:shop:definition:many in place of any
+        severity: error
+        line: 16
+        found: any
+      """
+
+  Scenario: A longer type is a typo of a short name with another first letter
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            day:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: xday
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/day/type
+        rule: urn:urn-smith:contract-checking:rule:known-part
+        message: Must be a type that exists
+        fix: Write urn:urn-smith:core:definition:day in place of xday
+        severity: error
+        line: 14
+        found: xday
+      """
+
+  Scenario: A rule in a list of flow style gets the problem of the rule
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: The orders of a shop
+            intent: Prices each order in the same way
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            size:
+              description: The size of a box
+              intent: Names each size once
+              type-parameters: none
+              type: string
+              rules:
+                - [whole-number]
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
+        fix: Write it in the form of the example
+        severity: error
+        line: 16
+        found: a list
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-characters:
+                count: 200
+            - urn:urn-smith:core:rule:distinct-items: none
       """

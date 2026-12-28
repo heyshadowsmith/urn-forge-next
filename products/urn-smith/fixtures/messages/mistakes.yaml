@@ -794,3 +794,36 @@
     - after: "  order-line:"
       find: "    rules:\n      - urn:urn-smith:core:rule:required-properties:\n          properties:\n            - item\n            - price\n            - quantity\n"
       write: "    rules: none\n"
+- name: version-two-numbers
+  edits:
+    - find: "version: 1.0.0"
+      write: "version: 1.0"
+- name: uses-version-two-numbers
+  edits:
+    - find: "urn:acme:people: 2.1.0"
+      write: "urn:acme:people: 2.1"
+- name: definition-type-integer
+  edits:
+    - after: "  price:"
+      find: "type: decimal"
+      write: "type: integer"
+- name: property-type-date
+  edits:
+    - after: "  order-line:"
+      find: "note: urn:acme:shop:definition:note"
+      write: "note: date"
+- name: definition-type-enum
+  edits:
+    - after: "  note:"
+      find: "    type: string\n    type-parameters: none\n"
+      write: "    type: enum\n    type-parameters: none\n    values:\n      - small\n      - large\n"
+- name: rule-text-not-a-rule
+  edits:
+    - after: "  note:"
+      find: "      - urn:urn-smith:core:rule:at-most-characters:\n          count: 200\n"
+      write: "      - whole-number\n"
+- name: property-type-any
+  edits:
+    - after: "  order-line:"
+      find: "note: urn:acme:shop:definition:note"
+      write: "note: any"

@@ -10,7 +10,29 @@ export const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.u
 export const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
 const EVERY = fileURLToPath(new URL("every-command.ts", import.meta.url));
-const runGroup = (group: string, base: string, words: string[]) => spawnSync(process.execPath, [EVERY, group, base, ...words], { encoding: "utf8", timeout: 300_000 });
+const ALSO = "  also: ";
+
+export const atEachPlace = (stdout: string): string => {
+  const blocks: string[][] = [];
+  for (const line of stdout.split("\n")) {
+    const block = blocks.at(-1);
+    if (block !== undefined && line.startsWith("  ")) block.push(line);
+    else blocks.push([line]);
+  }
+  return blocks
+    .flatMap(([first = "", ...rest]) => {
+      const told = rest.filter((line) => !line.startsWith(ALSO));
+      const places = rest.filter((line) => line.startsWith(ALSO)).map((line) => line.slice(ALSO.length));
+      return [[first, ...told], ...places.map((place) => [first.replace(/^.*(?= (?:error|warning): breaks )/u, () => place), ...told])];
+    })
+    .flat()
+    .join("\n");
+};
+
+const runGroup = (group: string, base: string, words: string[]) => {
+  const result = spawnSync(process.execPath, [EVERY, group, base, ...words], { encoding: "utf8", timeout: 300_000 });
+  return { ...result, stdout: atEachPlace(result.stdout) };
+};
 
 export const generateAll = (out: string, ...paths: string[]) => runGroup("generate", "HEAD", ["--out", out, ...paths]);
 export const checkScenarios = (...paths: string[]) => runGroup("scenarios", "HEAD", paths);

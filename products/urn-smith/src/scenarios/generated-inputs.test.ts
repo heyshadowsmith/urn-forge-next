@@ -184,6 +184,10 @@ test("an operation whose rules refuse nearly each input gets a warning with the 
   assert.match(output, /#\/operations\/open warning: /u);
 });
 
+test("the warning about too few inputs names the rule that refused most of them", () => {
+  assert.match(output, new RegExp(`#/operations/open warning: .+\\n.+\\n.+\\n {2}inputs: 2\\n {2}refused by: ${URN}:rule:known\\n`, "u"));
+});
+
 test("an operation that runs on 12 different inputs still gets the warning, because it needs 20", () => {
   assert.deepEqual([problemsAt("spell")[0], problemsAt("spell")[3]], ["enough-generated-inputs", "  inputs: 12"]);
 });
@@ -211,6 +215,9 @@ export const implementation: InputsImplementation = {
     assert.deepEqual([usual.status, strict.status], [0, 1], usual.stdout + usual.stderr + strict.stderr);
     assert.match(usual.stdout, /#\/operations\/open warning: breaks urn:urn-smith:scenario-checking:rule:enough-generated-inputs\n/u);
     assert.equal(usual.stdout, strict.stdout);
+    writeFileSync(join(thin, "inputs.implementation.ts"), implementation.replace(' || value === "a"', ""));
+    const none = run("test", "inputs", thin).stdout;
+    assert.ok(none.includes("\n  fix: Add scenarios with different inputs that keep known, because it refused each input that the generator made. When known is about what an operation works out, put it on that output, in place of the definition\n  inputs: 1\n  refused by: "), none);
   } finally {
     rmSync(thin, { recursive: true, force: true });
   }

@@ -499,7 +499,7 @@ rules:
     fix: Run urn-smith generate code with --out set to the folder of the contract
     severity: error
   generated-files-current:
-    description: Each file that generate code wrote for a contract is the file that it writes from the contract now
+    description: Each file that generate code wrote for a contract is the file that it writes from the contract now, with the time zones when the code uses them
     intent: Finds a contract that changed after its files, before an old file makes a correct scenario look wrong
     applies-to: none
     check: none
@@ -588,8 +588,8 @@ rules:
     fix: Add scenarios with different inputs, because the generator changes them into more inputs
     severity: warning
   inputs-in-time:
-    description: The generator makes the inputs of each operation within its time budget
-    intent: Shows an operation whose inputs take too long, in place of a command that stalls
+    description: The generator makes the inputs of each operation within its time budget, and the operation answers them within another
+    intent: Shows an operation whose inputs or answers take too long, in place of a command that stalls
     applies-to: none
     check: none
     failure-message: Must have an input type whose values can be made within the time budget
@@ -617,7 +617,7 @@ rules:
     applies-to: none
     check: none
     failure-message: Must not force a type, because then nothing finds a value that does not fit
-    fix: Return the plain value without the cast, because URN Smith checks it for you
+    fix: Write the plain value without the cast, and run check types again. When the value has another type, it gives the call that checks the value
     severity: error
   step-value-fits-type:
     description: The doc string of each step is a value of the type that its step needs, and keeps the rules of that type and of the operation

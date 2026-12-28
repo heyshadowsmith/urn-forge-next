@@ -4027,7 +4027,7 @@
       ],
       "check": "urn:urn-smith:contract-checking:operation:plain-decimal-check",
       "deprecated": false,
-      "description": "Each number is written in its shortest plain form",
+      "description": "Each number is written in its shortest plain form, and a version is no number",
       "failureMessage": [
         "Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits"
       ],

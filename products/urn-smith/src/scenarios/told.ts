@@ -38,7 +38,7 @@ export const nearestOf = (given: string, names: readonly string[]): string | und
   return names.find((name) => name === near || nameOf(name) === near);
 };
 
-export const choiceTold = (given: string, names: readonly string[]): Told => {
+export const choiceTold = (given: string, names: readonly string[]): Told & { fix: string } => {
   const near = nearestOf(given, names);
   return near === undefined ? { found: given, allowed: names.join(", "), fix: "Write one of the allowed names" } : { found: given, fix: `Write ${near} in place of ${given}` };
 };
@@ -53,7 +53,14 @@ export const stepTold = (line: string): Told => {
   return { message: "Must be one of the eight steps", found: line, allowed: (alike.length === 0 ? STEP_FORMS : alike).join(" | "), fix: form === undefined ? "Write the line as one of the allowed steps" : `Write the line in the form ${form}` };
 };
 
-export const partTold = (section: string, given: string, urns: readonly string[]): Told => ({ message: `Must name ${section === "operations" ? "an operation" : `a ${section.slice(0, -1)}`} that exists`, ...choiceTold(given, urns) });
+const CORE = "urn:urn-smith:core:";
+
+export const partTold = (section: string, given: string, urns: readonly string[]): Told => {
+  const part = section.slice(0, -1);
+  const own = urns.filter((urn) => !urn.startsWith(CORE));
+  const told = choiceTold(given, given.startsWith(CORE) || own.length === 0 ? urns : own);
+  return { message: `Must name ${section === "operations" ? "an operation" : `a ${part}`} that exists`, ...told, fix: `${told.fix}, or delete this scenario when the contract no longer has the ${part}` };
+};
 
 export const runScenario = (title: string, operation: OperationFact, output: string, expected: string | undefined): string =>
   scenario(title, `When I run "${operation.urn}" with:`, operation.input, `Then the output is "${output}"${expected === undefined ? "" : ":"}`, expected === undefined ? undefined : [expected]);

@@ -313,6 +313,15 @@ shop/bill.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:genera
 ```
 
 When more than one file is old, a `found:` line lists them.
+When the code starts to use [time zones](domain-typescript.md#pinned-data), only `time-zone-data.generated.ts` is old, and the message says why:
+
+```text
+shop/time-zone-data.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:generated-files-current
+  Must hold the data of every time zone, because the contract or its implementation now uses time zones
+  found: only UTC
+  fix: Run urn-smith generate code --out shop shop
+```
+
 The command then judges nothing else in that domain, but `check scenarios` still checks the steps.
 
 The commands also report a generated file that someone changed, and the files of another version of URN Smith.
@@ -466,6 +475,22 @@ products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks
 
 [Dates](domain-typescript.md#dates) shows how to use these operations.
 
+A function that you pass on as a value, such as `list.map(Number)`, gets the call to write:
+
+```text
+  Must call Number, not pass it on as a value
+  fix: Write (value) => Number(value)
+  cause: Number
+```
+
+`localeCompare` and each member whose name starts with `toLocale` get their own reason:
+
+```text
+  Must not order or write a value by the language of the computer, because the same input must always give the same output
+  fix: Compare two texts with < and >, and write a date or an amount in one fixed form
+  cause: key(a).localeCompare
+```
+
 The last line names the code that `check purity` found.
 When an operation must have the time or a random value, add it to the input of the operation.
 To use a value in a subsequent call, put it in the output of the operation.
@@ -519,12 +544,15 @@ For each line that does not fit, `check types` reports that the line breaks `imp
 bill.implementation.ts:9 error: breaks urn:urn-smith:scenario-checking:rule:implementation-fits-types
   Must be cents, not people
   found: Type 'People' is not assignable to type 'UncheckedCents'.
-  fix: Give a value of cents, or check this one with parseOrFail(CentsSchema, value, operation)
-  cause: Property '"urn:demo:bill:definition:cents"' is missing in type '{ "urn:demo:bill:definition:people": "urn:demo:bill:definition:people"; }' but required in type '{ "urn:demo:bill:definition:cents": "u…
+  fix: Give a value of cents, or check this one with parseOrFail(CentsSchema, people, "urn:demo:bill:operation:share")
 ```
 
 The `found:` line has the first line of the message of TypeScript, up to 200 characters.
-The `cause:` line has its last line, when the message has more than one.
+The `fix:` line has a call that you can paste over the value.
+The call names the value and the operation of the line.
+A value of more than 40 characters stays `value`, and a line outside an operation keeps `operation`.
+
+When no message of URN Smith fits, a `cause:` line has the last line of the message of TypeScript.
 A type that does not fit does not stop `test scenarios`, but it stops `verify` before the scenarios.
 
 The result is the same on each computer, because `check types` uses its own TypeScript options and never reads your `tsconfig.json`.
@@ -546,6 +574,8 @@ The `check types` command reports that each of these breaks `unforced-types`:
 
 You can still use `as const`, `satisfies`, a new name in an import, and `!`, as in `list[0]!`.
 A forced type does not stop the scenarios.
+To remove a cast, write the plain value and run `check types` again.
+When the value has another type, the message gives the call that checks it.
 
 To read an unknown value, use `isRecord` and `valueOf` from `runtime.ts`.
 
@@ -675,6 +705,8 @@ products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink e
   input: { n: 0 }
 ```
 
+When the check of a rule throws, the operation breaks `implementation-returns`, and the problem has the input and the cause.
+
 ### Too few inputs
 
 The rules of an input type can refuse nearly each input that the generator makes.
@@ -686,7 +718,14 @@ shop.contract.yaml#/operations/open warning: breaks urn:urn-smith:scenario-check
   Must run on at least 20 different inputs
   fix: Add scenarios with different inputs, because the generator changes them into more inputs
   inputs: 2
+  refused by: urn:acme:shop:rule:known
 ```
+
+The `refused by:` line names the rule of your contracts that refused the most values.
+When the generator could make no input at all, the fix names that rule too.
+Then add scenarios with inputs that keep the rule.
+Some rules are about what an operation works out, such as a total that must add up.
+Put such a rule on that output, in place of the definition.
 
 An input type with only a few values, such as one boolean, gives no warning.
 The warning does not fail `test inputs`, unless `--strict` comes first.
@@ -698,6 +737,19 @@ Only the time that the processor works on them counts, so a busy computer does n
 When the property run spends the budget, `test inputs` reports that `<contract>#/operations/<name>` breaks `inputs-in-time`.
 It does not call the implementation in the property run of that operation, and goes to the next operation.
 To correct the problem, make the counts or the pattern of the input type smaller.
+
+The implementation has a second budget of 10 seconds to answer the inputs of each operation.
+When it spends that budget, the operation breaks `inputs-in-time` too, and the problem says how many inputs it answered:
+
+```text
+lodge.contract.yaml#/operations/count-nights error: breaks urn:urn-smith:scenario-checking:rule:inputs-in-time
+  Must answer its generated inputs within the time budget
+  fix: Give the answer without a loop that grows with the input, such as one step for each day between two dates
+  inputs: 46 of 100
+  input: { from: "1966-11-30", to: "2027-03-15" }
+```
+
+The budget cannot stop one call that never ends.
 The `generate scenario-stubs` command has the same budget for each [scenario stub](#scenario-stubs), but it only prints a warning.
 
 ## The mutation gate
@@ -902,7 +954,7 @@ It prints what each command prints, and then the command that failed:
 ```text
 shop/bill.implementation.ts:2 error: breaks urn:urn-smith:scenario-checking:rule:implementation-fits-types
   Must be cents, not people
-  fix: Give a value of cents, or check this one with parseOrFail(CentsSchema, value, operation)
+  fix: Give a value of cents, or check this one with parseOrFail(CentsSchema, people, "urn:demo:bill:operation:share")
 stopped at urn-smith check types
 ```
 
@@ -927,6 +979,9 @@ products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: b
   allowed: When I run "<operation URN>" with: | When I check a "<definition URN>" with:
   fix: Write the line as one of the allowed steps
 ```
+
+A command prints a problem that occurs at many places one time, with an `also:` line for each other place.
+Crashes with the same cause are one problem, also when their inputs differ.
 
 A problem at the `<domain>.implementation.ts` path has no line number.
 The exceptions are `killed-mutant`, which has the line of the change, and `pure-implementation`, `implementation-fits-types` and `unforced-types`, which have the line that breaks the rule.

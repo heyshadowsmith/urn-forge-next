@@ -9,6 +9,7 @@ import { lacksTimeZoneData } from "./time-zone-files.ts";
 export interface GeneratedFiles {
   missing: string[];
   old: string[];
+  lacksTimeZones: boolean;
 }
 
 const unixLines = (text: string): string => text.replaceAll("\r\n", "\n");
@@ -16,7 +17,8 @@ const unixLines = (text: string): string => text.replaceAll("\r\n", "\n");
 const shippedText = (file: string): string => textAt(join(RUNTIME_DIRECTORY, file)) ?? "";
 
 export const generatedFilesIn = (folder: string, models: DomainModel[], set: DomainModel[]): GeneratedFiles => {
-  const zoneTexts = [shippedText(TIME_ZONE_FILE), ...(models.some(({ contract }) => lacksTimeZoneData(folder, contract.domain)) ? [] : [NO_TIME_ZONE_DATA])];
+  const lacksTimeZones = models.some(({ contract }) => lacksTimeZoneData(folder, contract.domain));
+  const zoneTexts = [shippedText(TIME_ZONE_FILE), ...(lacksTimeZones ? [] : [NO_TIME_ZONE_DATA])];
   const wanted: [string, string[]][] = [
     ...models.map((model) => generatedFile(model, set)).map(({ file, text }): [string, string[]] => [file, [text]]),
     ...COPIED_FILES.map((file): [string, string[]] => [file, [shippedText(file)]]),
@@ -27,5 +29,6 @@ export const generatedFilesIn = (folder: string, models: DomainModel[], set: Dom
     const text = textAt(path);
     return { path, missing: text === undefined, old: text !== undefined && !texts.includes(unixLines(text)) };
   });
-  return { missing: found.filter(({ missing }) => missing).map(({ path }) => path), old: found.filter(({ old }) => old).map(({ path }) => path) };
+  const old = found.filter((each) => each.old).map(({ path }) => path);
+  return { missing: found.filter(({ missing }) => missing).map(({ path }) => path), old, lacksTimeZones: lacksTimeZones && old.length === 1 };
 };

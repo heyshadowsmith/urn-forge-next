@@ -5,7 +5,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { commandOf } from "../command.ts";
 import { type Found, runCommand } from "../shell/commands.ts";
+import { contractsIn } from "../shell/contract-files.ts";
+import { domainsIn } from "../shell/feature-files.ts";
+import { engineFor } from "../shell/sandbox.ts";
 import { checkScenarios, everyCommand, generateAll, run } from "../shell/tally.ts";
+import { propertyLines, runOf } from "./judge.ts";
 
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
@@ -146,6 +150,27 @@ test("an operation whose inputs take longer than the time budget breaks inputs-i
     assert.deepEqual(stubs.written, [join(features, "size-of.feature")]);
     assert.deepEqual(problems(stubs.warnings.join("\n")), [`${contract}#/operations/size-of warning: breaks ${RULE}inputs-in-time`]);
     assert.match(readFileSync(join(features, "size-of.feature"), "utf8"), /with:\n {6}"""\n {6}"""\n/u);
+  });
+});
+
+test("an operation that answers its inputs too slowly ends with a problem, the number of inputs that it answered and the last input", async () => {
+  await withTrouble({}, async (folder) => {
+    const [domain] = domainsIn(contractsIn([folder]).files);
+    let started = 0;
+    const startLimit = () => {
+      started += 1;
+      const answers = started % 2 === 0;
+      let asked = 0;
+      return () => {
+        asked += 1;
+        return answers && asked > 3;
+      };
+    };
+    const { lines } = await propertyLines(runOf(engineFor(folder), domain!), domain!, startLimit);
+    const place = `${join(folder, "trouble.contract.yaml")}#/operations/grow`;
+    assert.deepEqual(lines.slice(0, 3), [`${place} error: breaks ${RULE}inputs-in-time`, "  Must answer its generated inputs within the time budget", "  fix: Give the answer without a loop that grows with the input, such as one step for each day between two dates"]);
+    assert.match(lines[3] ?? "", /^ {2}inputs: 4 of \d+$/u);
+    assert.match(lines[4] ?? "", /^ {2}input: \{ .+ \}$/u);
   });
 });
 

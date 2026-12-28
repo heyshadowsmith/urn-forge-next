@@ -30,7 +30,7 @@ export const generatedFilesPresentRule: rt.Rule = {
 };
 
 /**
- * Each file that generate code wrote for a contract is the file that it writes from the contract now
+ * Each file that generate code wrote for a contract is the file that it writes from the contract now, with the time zones when the code uses them
  *
  * @intent Finds a contract that changed after its files, before an old file makes a correct scenario look wrong
  * @see urn:urn-smith:scenario-checking:rule:generated-files-current
@@ -173,9 +173,9 @@ export const enoughGeneratedInputsRule: rt.Rule = {
 };
 
 /**
- * The generator makes the inputs of each operation within its time budget
+ * The generator makes the inputs of each operation within its time budget, and the operation answers them within another
  *
- * @intent Shows an operation whose inputs take too long, in place of a command that stalls
+ * @intent Shows an operation whose inputs or answers take too long, in place of a command that stalls
  * @see urn:urn-smith:scenario-checking:rule:inputs-in-time
  */
 export const inputsInTimeRule: rt.Rule = {
@@ -221,7 +221,7 @@ export const unforcedTypesRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:unforced-types",
   severity: "error",
   message: ["Must not force a type, because then nothing finds a value that does not fit"],
-  fix: ["Return the plain value without the cast, because URN Smith checks it for you"],
+  fix: ["Write the plain value without the cast, and run check types again. When the value has another type, it gives the call that checks the value"],
 };
 
 /**

@@ -14,7 +14,10 @@ const notPlain = (path: string, source: string): ProblemWithoutSeverity => {
   return source.length > MOST_SHOWN || !PLAIN.test(plain) ? told : { ...told, found: source, fix: `Write ${plain}` };
 };
 
+const isVersion = (path: string): boolean => path === "/contract/version" || /^\/uses\/[^/]+$/u.test(path);
+
 const decimals = (value: unknown, path: string, problems: ProblemWithoutSeverity[]): unknown => {
+  if (value instanceof YamlNumber && isVersion(path)) return value.source;
   if (value instanceof YamlNumber) {
     const decimal = readDecimal(value.source);
     if (decimal === undefined) problems.push(notPlain(path, value.source));
@@ -61,16 +64,18 @@ const faultProblem = (fault: YamlFault, text: string): ProblemWithoutSeverity & 
 export interface ContractYaml {
   value: unknown;
   problems: (ProblemWithoutSeverity & { line?: number })[];
+  readable: boolean;
   lineOf: (path: readonly string[]) => number | undefined;
 }
 
 export const readYaml = (text: string): ContractYaml => {
   const tree = readTree(text);
   const [fault] = tree.faults;
-  if (fault !== undefined) return { value: undefined, problems: [faultProblem(fault, text)], lineOf: tree.lineOf };
+  if (fault !== undefined) return { value: undefined, problems: [faultProblem(fault, text)], readable: false, lineOf: tree.lineOf };
   const problems: ProblemWithoutSeverity[] = [
     ...tree.flows.map((path) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:block-style`, message: "Must be written in block style, one entry on each line, and none when empty" })),
     ...tree.keys.map((path) => ({ path, rule: "urn:urn-smith:core:rule:value-fits-type", message: "Must be a string", fix: "Use a string" })),
   ];
-  return { value: decimals(tree.value, "", problems), problems, lineOf: tree.lineOf };
+  const styled = tree.flows.length;
+  return { value: decimals(tree.value, "", problems), problems, readable: problems.length === styled, lineOf: tree.lineOf };
 };

@@ -5,7 +5,7 @@ import { checkContractFiles, type ContractFile, type Problem } from "../contract
 import { contractStubText } from "../contract/contract-stub.ts";
 import { problemLines, problemPlace } from "../contract/problem-lines.ts";
 import type { Rule } from "../contracts/runtime.ts";
-import { earlierCommandPassesRule, generatedFilesCurrentRule, generatedFilesPresentRule, implementationPresentRule, scenariosPresentRule } from "../contracts/scenario-checking.generated.ts";
+import { earlierCommandPassesRule, generatedFilesCurrentRule, generatedFilesPresentRule, implementationPresentRule, implementationReturnsRule, scenariosPresentRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName } from "../emit/typescript/names.ts";
 import type { DomainModel } from "../model/model.ts";
 import { type JobCommand, nextCommandOf, type ProjectFact } from "../next-command.ts";
@@ -14,6 +14,7 @@ import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines,
 import { type Engine, type Outcome, propertyLines, type Run, runOf, scenarioOutcome } from "../scenarios/judge.ts";
 import { problem } from "../scenarios/read.ts";
 import { missingStubs } from "../scenarios/stubs.ts";
+import type { Told } from "../scenarios/told.ts";
 import { generateCode, generateImplementationStubs } from "./build.ts";
 import { INPUT_BUDGET, timeLimit } from "./clock.ts";
 import { contractsIn } from "./contract-files.ts";
@@ -109,13 +110,15 @@ const folderOf = ({ contract }: ContractWithFeatures): string => dirname(contrac
 
 const generatedIn = (domain: ContractWithFeatures, folder: string): GeneratedFiles => generatedFilesIn(folder, usedBy(domain).toReversed(), [...domain.byUrn.values(), domain.model]);
 
-const generatedLines = (set: ContractSet, kind: JobCommand, folder: string, rule: Rule, wrong: string[], found?: string): string[] =>
-  wrong.slice(0, 1).flatMap((path) => stopsAt(kind, "generated-files-old", (before) => problemLines(path, { ...problem(0, rule), ...(found === undefined ? {} : { found }), fix: generateFix(set, before, folder) })));
+const generatedLines = (set: ContractSet, kind: JobCommand, folder: string, rule: Rule, wrong: string[], told: Told = {}): string[] =>
+  wrong.slice(0, 1).flatMap((path) => stopsAt(kind, "generated-files-old", (before) => problemLines(path, { ...problem(0, rule), ...told, fix: generateFix(set, before, folder) })));
+
+const TIME_ZONES_NEEDED: Told = { message: "Must hold the data of every time zone, because the contract or its implementation now uses time zones", found: "only UTC" };
 
 const outdated = (set: ContractSet, kind: JobCommand, domain: ContractWithFeatures, folder: string): string[] => {
-  const { missing, old } = generatedIn(domain, folder);
+  const { missing, old, lacksTimeZones } = generatedIn(domain, folder);
   if (missing.length > 0) return generatedLines(set, kind, folder, generatedFilesPresentRule, missing);
-  return generatedLines(set, kind, folder, generatedFilesCurrentRule, old, old.length < 2 ? undefined : `${String(old.length)} old files: ${old.map((path) => basename(path)).join(", ")}`);
+  return generatedLines(set, kind, folder, generatedFilesCurrentRule, old, lacksTimeZones ? TIME_ZONES_NEEDED : old.length < 2 ? {} : { found: `${String(old.length)} old files: ${old.map((path) => basename(path)).join(", ")}` });
 };
 
 const unimplemented = (set: ContractSet, kind: JobCommand, models: DomainModel[], folder: string): string[] =>
@@ -347,9 +350,19 @@ const jobOf = (kind: JudgeKind, { base = "HEAD", budget = INPUT_BUDGET }: Limits
 
 export type Print = (line: string) => void;
 
+const placeOf = (line: string): string => line.replace(/ (?:error|warning): breaks \S+$/u, "");
+
+const grouped = (lines: string[]): string[] => {
+  const groups = Map.groupBy(blocksIn(lines), ([first = "", ...rest]) => {
+    const isCrash = first.endsWith(implementationReturnsRule.urn);
+    return [first.slice(placeOf(first).length), ...(isCrash ? rest.filter((line) => !line.startsWith("  input: ")) : rest)].join("\n");
+  });
+  return [...groups.values()].flatMap(([block = [], ...others]) => [...block, ...others.map(([first = ""]) => `  also: ${placeOf(first)}`)]);
+};
+
 const shown = (found: Found, print: Print): Found => {
   for (const path of found.written) print(`wrote ${path}`);
-  for (const line of [...found.errors, ...found.warnings, ...found.notes]) print(line);
+  for (const line of [...grouped(found.errors), ...grouped(found.warnings), ...found.notes]) print(line);
   return found;
 };
 
