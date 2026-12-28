@@ -17,6 +17,7 @@ This directory contains the code that reads a domain contract file.
 - [`generated-names.ts`](generated-names.ts) refuses each generated name that another part, the domain or the domain of a used contract gives, or that generated code cannot use.
 - [`identity.ts`](identity.ts) checks the identifier of each object, the contract that each definition identifies, and the variants of each union.
 - [`lifecycles.ts`](lifecycles.ts) checks the subject, the states and the transitions of each lifecycle, and gives the states and the transitions to the model.
+- [`patterns.ts`](patterns.ts) tells whether a contract can have a pattern, and writes a JavaScript pattern in the form that it can have.
 - [`problem-lines.ts`](problem-lines.ts) writes the printed lines of a problem and the place of a problem in its file.
 - [`problem.ts`](problem.ts) holds the shape of a problem without its severity, the URN of contract checking, the word `none` and a test for a map value.
 - [`read.ts`](read.ts) reads the YAML of a contract file, refuses flow style, and reads each number from its source text as a runtime `Decimal`.

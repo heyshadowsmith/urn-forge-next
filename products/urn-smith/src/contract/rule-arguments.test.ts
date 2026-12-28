@@ -45,11 +45,15 @@ test("check contract refuses a choice that holds a name of every object, at the 
   assert.deepEqual(found(choices("proto", "Prototype")), []);
 });
 
-test("a pattern that is not an I-Regexp is refused at the pattern, with the message of i-regexp-pattern", () => {
+test("a pattern that is not an I-Regexp or has an anchor at an end is refused at the pattern", () => {
   const pattern = (text: string): string[] => found(contract(definition("code", "string", [{ [`${CORE}:matches-pattern`]: { pattern: text } }])));
-  const refused = `/definitions/code/rules/0/${CORE}:matches-pattern/pattern ${RULE}:i-regexp-pattern: Must be an I-Regexp (RFC 9485) with at most 2000 steps`;
-  for (const text of ["(", "(?=a)a", "a*?", "(?<n>a)", "\\s", "a{2001}"]) assert.deepEqual(pattern(text), [refused], text);
-  for (const text of ["^a$", "[a-z]+", ""]) assert.deepEqual(pattern(text), [], text);
+  const refused = `/definitions/code/rules/0/${CORE}:matches-pattern/pattern ${RULE}:i-regexp-pattern: Must be an I-Regexp (RFC 9485)`;
+  for (const text of ["(", "(?=a)a", "a*?", "(?<n>a)", "\\s", "a{2001}", "^a$", "^a", "a$", "$"]) {
+    const lines = pattern(text);
+    assert.equal(lines.length, 1, text);
+    assert.ok(lines[0]!.startsWith(refused), lines[0]);
+  }
+  for (const text of ["\\^a", "a[$]", "a^$a", "[^a]", "[a-z]+", ""]) assert.deepEqual(pattern(text), [], text);
 });
 
 test("a pattern that a rule of the contract itself takes is held to I-Regexp", () => {
@@ -160,4 +164,16 @@ test("a list of names or choices has at least one, each once", () => {
   const names = (properties: unknown): string[] => lab({ v: { type: "object", properties: { x: "string" }, rules: [{ [`${CORE}:required-properties`]: { properties } }] } });
   assert.deepEqual([names("none"), names(["x", "x"]), names(["x"])], [refused("required-properties", "properties", "Must have 1 or more items"), refused("required-properties", "properties", "Must not have an item two times"), []]);
   assert.deepEqual(lab({ v: { type: "string", rules: [{ [`${CORE}:one-of-choices`]: { choices: ["a", "a"] } }] } }), refused("one-of-choices", "choices", "Must not have an item two times"));
+});
+
+test("a rule whose check gets one value and no object is refused at its use, and a check that is missing gives only its own problem", () => {
+  const text = (input: string, check = "is-good-check"): string =>
+    contract(
+      [...definition("code", "string", [{ "urn:acme:billing:rule:is-good": "none" }]), ...definition("codes", "array", [], { items: "string" }), ...definition("notes", "map", [], { keys: "string", values: "string" })],
+      ["  is-good:", "    description: The value is good", "    intent: States what is good", "    applies-to:", "      - string", `    check: urn:acme:billing:operation:${check}`, "    failure-message: Must be good", "    fix: Use a good value", "    severity: error"],
+      ["  is-good-check:", "    description: True when the value is good", "    intent: Checks the rule is-good", "    type-parameters: none", `    input: ${input}`, "    outputs:", "      - result:", "          value: boolean", "          rules: none", "          when: always", "    rules: none"],
+    );
+  const at = `/definitions/code/rules/0/urn:acme:billing:rule:is-good ${RULE}:listed-place: Must be a rule whose check gets value, with the types of this place`;
+  for (const input of ["string", "decimal", "boolean", "urn:acme:billing:definition:code", "urn:acme:billing:definition:codes", "urn:acme:billing:definition:notes"]) assert.deepEqual(found(text(input)), [at], input);
+  for (const broken of [text("urn:acme:billing:definition:gone"), text("string", "gone-check")]) assert.deepEqual(found(broken).map((line) => line.split(" ")[1]!.split(":").at(-2)), ["known-part"]);
 });

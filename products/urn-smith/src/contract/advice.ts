@@ -1,9 +1,9 @@
-import { readPattern } from "../contracts/i-regexp.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { closest } from "./closest.ts";
 import { listed, nameFor } from "./explain.ts";
 import { exampleFor, FIELD_EXAMPLES, formAt, LIST_OF, MAP_OF, ruleExample, usesExample, written } from "./forms.ts";
 import { LIFECYCLE_RULES } from "./lifecycles.ts";
+import { partWithNoForm, passingPattern } from "./patterns.ts";
 import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
 import { DEFINED_KINDS, KEY_WORDS, PLAIN_KINDS, RULE_WORDS, sectionAt, STRUCTURES, TEXT_FORMATS, TYPE_WORDS, VALUE_WORDS, wordFor } from "./vocabulary.ts";
 
@@ -212,7 +212,8 @@ const keyAdvice = ({ known, keys, last, value }: Place): Advice => {
   const rule = parent[0] === "definitions" ? wordFor(RULE_WORDS, last) : undefined;
   if (rule === undefined) return { message, allowed: allowedOf(allowed), fix: `Remove ${last}` };
   const urn = `${CORE}:rule:${rule}`;
-  return { message, fix: `Remove ${last}, and use the rule ${rule} under rules`, example: ruleExample(urn, parametersOf(known, urn), value) };
+  const given = rule === "matches-pattern" ? passingPattern(String(value)) : value;
+  return { message, fix: `Remove ${last}, and use the rule ${rule} under rules`, example: ruleExample(urn, parametersOf(known, urn), given) };
 };
 
 const entriesAdvice = (place: Place): Advice => {
@@ -263,6 +264,11 @@ const ruleUseAdvice = ({ known, value }: Place): Advice => {
   return { fix: "Write a dash before each rule", example: ["rules:", ...urns.flatMap((urn) => written({ [urn]: valueOf(value, urn) }, "    ").map((line, index) => (index === 0 ? `  - ${line.trim()}` : line)))].join("\n") };
 };
 
+const EMPTY_TEXTS = new Map([
+  ["description", "Write what this part is or does, in one line"],
+  ["intent", "Write why this part exists, in one line"],
+]);
+
 const formAdvice = (place: Place): Advice => {
   const { keys, value, last, field, known, message } = place;
   if (message.startsWith("Must not have type arguments")) return oneTypeAdvice(place);
@@ -271,6 +277,8 @@ const formAdvice = (place: Place): Advice => {
   if (message.startsWith("Must be the name of a type")) return { found: shown(value), example: `${last}: string` };
   if (message.startsWith("Must be a map that gives")) return { found: shown(value), example: [`${keys.at(-2)!}:`, `  ${last}:`, ...namesIn(valueOf(known.partOf(last), "type-parameters")).map((name) => `    ${name}: string`)].join("\n") };
   if (field === "when" && isRecord(value)) return { found: shown(value), example: `when: ${known.own}:operation:is-refused` };
+  const text = value === null ? EMPTY_TEXTS.get(field) : undefined;
+  if (text !== undefined) return { message: `Must not be empty, because ${field} has a value`, fix: text, example: FIELD_EXAMPLES.get(field)! };
   if (message.startsWith("Must be a string")) return { fix: isScalar(value) && value !== null ? `Write "${String(value)}" with quotes` : "Write one text" };
   if (form === undefined) {
     const use = keys.find((key) => FULL_URN.test(key));
@@ -324,7 +332,22 @@ const structureAdvice = (place: Place): Advice => {
 
 const COUNTERPARTS = new Map(["least", "most"].map((side) => [side, new Map([["decimal", "bound"], ["string", "characters"], ["array", "items"], ["map", "entries"]])] as const));
 
-const placeAdvice = ({ known, keys, last }: Place): Advice => {
+const checkAdvice = (place: Place, kind: string): Advice => {
+  const { known, keys, last } = place;
+  const check = String(valueOf(known.partOf(last), "check"));
+  const part = at(known.file, keys.slice(0, 2));
+  const given = valueOf(at(known.file, keys.slice(0, 5)), "value");
+  const wanted: Record<string, unknown> = keys[0] === "definitions" ? { value: ownPart(place) } : { input: valueOf(part, "input"), ...(kind === "output" ? { output: given } : {}) };
+  const input = urnOfType(valueOf(known.partOf(check), "input"));
+  const properties = valueOf(known.partOf(input), "properties");
+  const names = namesIn(wanted);
+  const hasEach = names.every((name) => valueOf(properties, name) !== undefined);
+  const gets = hasEach ? listed(names.map((name) => `${name} as ${urnOfType(valueOf(properties, name))}`)) : shown(properties ?? input);
+  return { message: `Must be a rule whose check gets ${listed(names)}, with the types of this place`, found: `${check} gets ${gets}`, fix: `Declare an object with the properties of the example, name ${listed(names)} in its required-properties, and write its URN as the input of ${check}`, example: written({ properties: wanted }, "").join("\n") };
+};
+
+const placeAdvice = (place: Place): Advice => {
+  const { known, keys, last } = place;
   const kind = String(kindAt(known, keys));
   const places = itemsOf(valueOf(known.partOf(last), "applies-to")).map((each) => String(each));
   const side = String(/-(least|most)-/u.exec(nameOf(last))?.[1]);
@@ -334,11 +357,7 @@ const placeAdvice = ({ known, keys, last }: Place): Advice => {
     const urn = `${CORE}:rule:at-${side}-${counterpart}`;
     return { ...told, fix: `Write ${urn} in place of ${last}`, example: ruleExample(urn, parametersOf(known, urn), Object.values<unknown>(Object(at(known.file, keys)))[0]) };
   }
-  if (places.includes(kind)) {
-    const input = valueOf(known.partOf(String(valueOf(known.partOf(last), "check"))), "input");
-    const read = valueOf(valueOf(known.partOf(String(input)), "properties"), "value");
-    return { message: "Must be a rule whose check can read the value of this place", found: `${last}, whose check reads ${shown(read)}`, fix: `Remove ${last} here, or give its check an input whose value has the type of this place` };
-  }
+  if (places.includes(kind)) return checkAdvice(place, kind);
   return { ...told, ...ruleChoice(known, kind, "Use one of the allowed rules, or use this rule at another place") };
 };
 
@@ -402,13 +421,10 @@ const guardsAdvice = ({ value }: Place): Advice => {
 const reservedAdvice = ({ last }: Place): Advice => ({ fix: `Write another name in place of ${last}, such as builder` });
 
 const patternFix = ({ value }: Place): Advice => {
-  const pattern = String(value)
-    .replace(/^\^|\$$/gu, "")
-    .replaceAll("\\d", "[0-9]")
-    .replaceAll("\\w", "[A-Za-z0-9_]")
-    .replaceAll("(?:", "(");
-  if (readPattern(pattern) === undefined) return {};
-  return { message: "Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \\d or \\w", fix: `Write "${pattern}"` };
+  const pattern = passingPattern(String(value));
+  if (pattern !== undefined) return { message: "Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \\d or \\w", fix: `Write ${JSON.stringify(pattern)}` };
+  const part = partWithNoForm(String(value));
+  return part === undefined ? {} : { message: `Must be an I-Regexp (RFC 9485), which has no ${part}`, fix: `Write the pattern without ${part}, or check that part with a rule of your own` };
 };
 
 const CAN_BE_NONE = ["uses", "definitions", "rules", "operations", "lifecycles", "final", "type-parameters"];

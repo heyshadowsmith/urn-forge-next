@@ -593,14 +593,16 @@ It does not run the rules of a contract on an argument, and does not look inside
 
 A contract uses a rule only at a place that the `applies-to` of the rule lists.
 On a definition, the place is the kind of the definition, after each narrowing.
-The reserved inputs of the check must also take the values of the place.
+The reserved inputs of the check must also take the values of the place, so the input of the check is always an object.
 The check refuses another place under `urn:urn-smith:contract-checking:rule:listed-place`.
 
 ### Patterns
 
 A pattern is an I-Regexp ([RFC 9485](https://www.rfc-editor.org/rfc/rfc9485)), a small form of regular expression that has the same meaning in each language.
 It always matches the whole text, so it has no anchors.
-The characters `^` and `$` are plain characters, except for a `^` at the start of a class.
+A `^` at the start or a `$` at the end is an error, because it can only be an anchor from another language.
+To start with a real `^`, write `\^`, and to end with a real `$`, write `[$]`.
+At each other place, `^` and `$` are plain characters, except for a `^` at the start of a class.
 A dot matches each character that is not a line break.
 
 These parts of a JavaScript regular expression are not in the standard:
@@ -611,7 +613,7 @@ These parts of a JavaScript regular expression are not in the standard:
 | `\d` | `[0-9]` |
 | `\w` | `[A-Za-z0-9_]` |
 | `\s` | `[ \t\n\r]`, or `[\p{Z}\t\n\r]` for each Unicode space |
-| `\$` | `$` |
+| `\$` | `[$]` |
 | `(?:ab)` | `(ab)` |
 | `a+?` and `(?=a)` | none |
 
@@ -621,6 +623,7 @@ For example, `[a-z]{2000}` has 2000 steps, and so does `[a-z]{0,1000}`, because 
 To limit the length of a long text, use `at-most-characters`.
 
 The check refuses other patterns under `urn:urn-smith:contract-checking:rule:i-regexp-pattern`.
+Its fix gives the pattern in a correct form, when there is one.
 This is true for each parameter of a rule whose type is `urn:urn-smith:core:definition:regex`.
 
 ## Rules

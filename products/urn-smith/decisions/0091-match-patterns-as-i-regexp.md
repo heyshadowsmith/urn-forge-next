@@ -1,6 +1,6 @@
 # 0091: Match patterns as I-Regexp
 
-Status: accepted
+Status: amended by 0117
 
 Date: 2026-12-23
 

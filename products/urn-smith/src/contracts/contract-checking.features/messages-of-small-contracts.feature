@@ -3148,11 +3148,14 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /definitions/card-pay/rules/1/urn:acme:shop:rule:is-low
         rule: urn:urn-smith:contract-checking:rule:listed-place
-        message: Must be a rule whose check can read the value of this place
-        fix: Remove urn:acme:shop:rule:is-low here, or give its check an input whose value has the type of this place
+        message: Must be a rule whose check gets value, with the types of this place
+        fix: Declare an object with the properties of the example, name value in its required-properties, and write its URN as the input of urn:acme:shop:operation:is-low-check
         severity: error
         line: 29
-        found: urn:acme:shop:rule:is-low, whose check reads nothing
+        found: urn:acme:shop:operation:is-low-check gets a map with vaue and limit
+        example: |-
+          properties:
+            value: urn:acme:shop:definition:card-pay
       - file: shop.contract.yaml
         path: /definitions/low-in/rules/0/urn:urn-smith:core:rule:required-properties/properties/0
         rule: urn:urn-smith:contract-checking:rule:known-property
@@ -5481,7 +5484,7 @@ Feature: problems-of-set
         path: /definitions/sku/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
         rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
         message: Must be an I-Regexp (RFC 9485) with at most 2000 steps
-        fix: Write the pattern with only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
+        fix: Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
         severity: error
         line: 17
         found: '[a-z'
@@ -6365,7 +6368,7 @@ Feature: problems-of-set
         path: /definitions/sku/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
         rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
         message: Must be an I-Regexp (RFC 9485) with at most 2000 steps
-        fix: Write the pattern with only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
+        fix: Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
         severity: error
         line: 17
         found: ^[a-z
@@ -9962,4 +9965,824 @@ Feature: problems-of-set
         fix: Use is-big
         severity: error
         line: 43
+      """
+
+  Scenario: Patterns of JavaScript get a fix that passes
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: A part of the shop
+            intent: Gives the scenario a part
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            anchored:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '^[A-Z]{2}[0-9]{4}$'
+            ends-only:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: 'a^b$'
+            starts-only:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '^a$b'
+            short:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '^GC-\d{8}$'
+            short-in-class:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '[\d\s-]\w'
+            branches:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '(?:^a$|^b$)'
+            literal:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '[(?:^$|](?:a)\d'
+            signs:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '\$5\/\.\d'
+            signs-in-class:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '[\$\/]\d[a]\$'
+            after-class:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '[a](^b\d$)'
+            one-sign:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '$'
+            middle:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: 'a$b|a^b\d'
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/anchored/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: ^[A-Z]{2}[0-9]{4}$
+        fix: Write "[A-Z]{2}[0-9]{4}"
+        line: 17
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/ends-only/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: a^b$
+        fix: Write "a^b"
+        line: 25
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/starts-only/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: ^a$b
+        fix: Write "a$b"
+        line: 33
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/short/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: ^GC-\d{8}$
+        fix: Write "GC-[0-9]{8}"
+        line: 41
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/short-in-class/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: "[\\d\\s-]\\w"
+        fix: Write "[0-9 \\t\\n\\r-][A-Za-z0-9_]"
+        line: 49
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/branches/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: (?:^a$|^b$)
+        fix: Write "(a|b)"
+        line: 57
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/literal/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: "[(?:^$|](?:a)\\d"
+        fix: Write "[(?:^$|](a)[0-9]"
+        line: 65
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/signs/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: \$5\/\.\d
+        fix: Write "[$]5/\\.[0-9]"
+        line: 73
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/signs-in-class/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: "[\\$\\/]\\d[a]\\$"
+        fix: Write "[$/][0-9][a][$]"
+        line: 81
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/after-class/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: "[a](^b\\d$)"
+        fix: Write "[a](b[0-9])"
+        line: 89
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/one-sign/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: $
+        fix: Write ""
+        line: 97
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/middle/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which matches the whole text and has no ^, $, \d or \w
+        found: a$b|a^b\d
+        fix: Write "a$b|a^b[0-9]"
+        line: 105
+        severity: error
+      """
+
+  Scenario: Patterns with no such form get the part to remove
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: A part of the shop
+            intent: Gives the scenario a part
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            ahead:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '(?=a)a'
+            lazy:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: 'a+?'
+            word-end:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '\d\bfoo'
+            not-digit:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '[\D]'
+            open:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '\+?('
+            open-after-class:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '[+?]('
+            open-group:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:matches-pattern:
+                    pattern: '\p{L}\n('
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/ahead/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which has no (?=
+        found: (?=a)a
+        fix: Write the pattern without (?=, or check that part with a rule of your own
+        line: 17
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/lazy/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which has no +?
+        found: a+?
+        fix: Write the pattern without +?, or check that part with a rule of your own
+        line: 25
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/word-end/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which has no \b
+        found: \d\bfoo
+        fix: Write the pattern without \b, or check that part with a rule of your own
+        line: 33
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/not-digit/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485), which has no \D
+        found: "[\\D]"
+        fix: Write the pattern without \D, or check that part with a rule of your own
+        line: 41
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/open/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485) with at most 2000 steps
+        found: \+?(
+        fix: Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
+        line: 49
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/open-after-class/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485) with at most 2000 steps
+        found: "[+?]("
+        fix: Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
+        line: 57
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/open-group/rules/0/urn:urn-smith:core:rule:matches-pattern/pattern
+        rule: urn:urn-smith:contract-checking:rule:i-regexp-pattern
+        message: Must be an I-Regexp (RFC 9485) with at most 2000 steps
+        found: \p{L}\n(
+        fix: Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
+        line: 65
+        severity: error
+      """
+
+  Scenario: A key pattern and a key max-length move to rules
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: A part of the shop
+            intent: Gives the scenario a part
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            code:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              pattern: ^[A-Z]\d$
+              rules: none
+            name:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              maxLength: 40
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/code/pattern
+        rule: urn:urn-smith:core:rule:known-key
+        message: Must not be here, because a definition has no key pattern
+        fix: Remove pattern, and use the rule matches-pattern under rules
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:matches-pattern:
+                pattern: "[A-Z][0-9]"
+        line: 15
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/name/maxLength
+        rule: urn:urn-smith:core:rule:known-key
+        message: Must not be here, because a definition has no key maxLength
+        fix: Remove maxLength, and use the rule at-most-characters under rules
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:at-most-characters:
+                count: 40
+        line: 22
+        severity: error
+      """
+
+  Scenario: The checks of rules do not get the value, the input or the output
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description: A part of the shop
+            intent: Gives the scenario a part
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            name:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:acme:shop:rule:on-text: none
+            price:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: decimal
+              type-parameters: none
+              rules: none
+            code:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: string
+              type-parameters: none
+              rules:
+                - urn:acme:shop:rule:other-type: none
+            size:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: decimal
+              type-parameters: none
+              rules:
+                - urn:acme:shop:rule:no-value: none
+            order:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                total: urn:acme:shop:definition:price
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - total
+                - urn:acme:shop:rule:on-order: none
+            price-in:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                value: urn:acme:shop:definition:price
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - value
+            total-in:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                total: urn:acme:shop:definition:price
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - total
+            input-in:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                input: urn:acme:shop:definition:order
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - input
+          rules:
+            on-text:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              applies-to:
+                - string
+              check: urn:acme:shop:operation:on-text-check
+              failure-message: Must keep the rule
+              fix: Change the value
+              severity: error
+            other-type:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              applies-to:
+                - string
+              check: urn:acme:shop:operation:other-type-check
+              failure-message: Must keep the rule
+              fix: Change the value
+              severity: error
+            no-value:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              applies-to:
+                - decimal
+              check: urn:acme:shop:operation:no-value-check
+              failure-message: Must keep the rule
+              fix: Change the value
+              severity: error
+            on-order:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              applies-to:
+                - object
+              check: urn:acme:shop:operation:on-order-check
+              failure-message: Must keep the rule
+              fix: Change the value
+              severity: error
+            on-output:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              applies-to:
+                - output
+              check: urn:acme:shop:operation:on-output-check
+              failure-message: Must keep the rule
+              fix: Change the value
+              severity: error
+            on-operation:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              applies-to:
+                - operation
+              check: urn:acme:shop:operation:on-operation-check
+              failure-message: Must keep the rule
+              fix: Change the value
+              severity: error
+          operations:
+            on-text-check:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: urn:acme:shop:definition:name
+              outputs:
+                - result:
+                    value: boolean
+                    rules: none
+                    when: always
+              rules: none
+            other-type-check:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: urn:acme:shop:definition:price-in
+              outputs:
+                - result:
+                    value: boolean
+                    rules: none
+                    when: always
+              rules: none
+            no-value-check:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: urn:acme:shop:definition:total-in
+              outputs:
+                - result:
+                    value: boolean
+                    rules: none
+                    when: always
+              rules: none
+            on-order-check:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: urn:acme:shop:definition:order
+              outputs:
+                - result:
+                    value: boolean
+                    rules: none
+                    when: always
+              rules: none
+            on-output-check:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: urn:acme:shop:definition:input-in
+              outputs:
+                - result:
+                    value: boolean
+                    rules: none
+                    when: always
+              rules: none
+            on-operation-check:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: decimal
+              outputs:
+                - result:
+                    value: boolean
+                    rules: none
+                    when: always
+              rules: none
+            pay:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: urn:acme:shop:definition:order
+              outputs:
+                - result:
+                    value: urn:acme:shop:definition:price
+                    rules:
+                      - urn:acme:shop:rule:on-output: none
+                    when: always
+              rules: none
+            close:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: urn:acme:shop:definition:order
+              outputs:
+                - result:
+                    value: urn:acme:shop:definition:price
+                    rules: none
+                    when: always
+              rules:
+                - urn:acme:shop:rule:on-operation: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /definitions/name/rules/0/urn:acme:shop:rule:on-text
+        rule: urn:urn-smith:contract-checking:rule:listed-place
+        message: Must be a rule whose check gets value, with the types of this place
+        found: urn:acme:shop:operation:on-text-check gets urn:acme:shop:definition:name
+        fix: Declare an object with the properties of the example, name value in its required-properties, and write its URN as the input of urn:acme:shop:operation:on-text-check
+        example: |-
+          properties:
+            value: urn:acme:shop:definition:name
+        line: 16
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/code/rules/0/urn:acme:shop:rule:other-type
+        rule: urn:urn-smith:contract-checking:rule:listed-place
+        message: Must be a rule whose check gets value, with the types of this place
+        found: urn:acme:shop:operation:other-type-check gets value as urn:acme:shop:definition:price
+        fix: Declare an object with the properties of the example, name value in its required-properties, and write its URN as the input of urn:acme:shop:operation:other-type-check
+        example: |-
+          properties:
+            value: urn:acme:shop:definition:code
+        line: 29
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/size/rules/0/urn:acme:shop:rule:no-value
+        rule: urn:urn-smith:contract-checking:rule:listed-place
+        message: Must be a rule whose check gets value, with the types of this place
+        found: urn:acme:shop:operation:no-value-check gets a map with total
+        fix: Declare an object with the properties of the example, name value in its required-properties, and write its URN as the input of urn:acme:shop:operation:no-value-check
+        example: |-
+          properties:
+            value: urn:acme:shop:definition:size
+        line: 36
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/order/rules/1/urn:acme:shop:rule:on-order
+        rule: urn:urn-smith:contract-checking:rule:listed-place
+        message: Must be a rule whose check gets value, with the types of this place
+        found: urn:acme:shop:operation:on-order-check gets a map with total
+        fix: Declare an object with the properties of the example, name value in its required-properties, and write its URN as the input of urn:acme:shop:operation:on-order-check
+        example: |-
+          properties:
+            value: urn:acme:shop:definition:order
+        line: 48
+        severity: error
+      - file: shop.contract.yaml
+        path: /operations/pay/outputs/0/result/rules/0/urn:acme:shop:rule:on-output
+        rule: urn:urn-smith:contract-checking:rule:listed-place
+        message: Must be a rule whose check gets input and output, with the types of this place
+        found: urn:acme:shop:operation:on-output-check gets a map with input
+        fix: Declare an object with the properties of the example, name input and output in its required-properties, and write its URN as the input of urn:acme:shop:operation:on-output-check
+        example: |-
+          properties:
+            input: urn:acme:shop:definition:order
+            output: urn:acme:shop:definition:price
+        line: 213
+        severity: error
+      - file: shop.contract.yaml
+        path: /operations/close/rules/0/urn:acme:shop:rule:on-operation
+        rule: urn:urn-smith:contract-checking:rule:listed-place
+        message: Must be a rule whose check gets input, with the types of this place
+        found: urn:acme:shop:operation:on-operation-check gets decimal
+        fix: Declare an object with the properties of the example, name input in its required-properties, and write its URN as the input of urn:acme:shop:operation:on-operation-check
+        example: |-
+          properties:
+            input: urn:acme:shop:definition:order
+        line: 227
+        severity: error
+      """
+
+  Scenario: Empty descriptions and intents get what to write
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |-
+          contract:
+            namespace: acme
+            domain: shop
+            version: 1.0.0
+            description:
+            intent: Gives the scenario a part
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            value-in:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                value: decimal
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - value
+            code:
+              description: A part of the shop
+              intent:
+              type: string
+              type-parameters: none
+              rules: none
+            order:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                total: decimal
+                description:
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - total
+          rules:
+            kept:
+              description: A part of the shop
+              intent: Gives the scenario a part
+              applies-to:
+                - decimal
+              check: urn:acme:shop:operation:kept-check
+              failure-message: 
+              fix: Change the value
+              severity: error
+          operations:
+            kept-check:
+              description: 5
+              intent: Gives the scenario a part
+              type-parameters: none
+              input: urn:acme:shop:definition:value-in
+              outputs:
+                - result:
+                    value: boolean
+                    rules: none
+                    when: always
+              rules: none
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: /contract/description
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must not be empty, because description has a value
+        fix: Write what this part is or does, in one line
+        found: nothing
+        example: "description: The code of an order"
+        line: 5
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/code/intent
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must not be empty, because intent has a value
+        fix: Write why this part exists, in one line
+        found: nothing
+        example: "intent: Names one order in each program"
+        line: 23
+        severity: error
+      - file: shop.contract.yaml
+        path: /definitions/order/properties/description
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be the name of a type, or a definition with its type arguments
+        fix: Write a kind such as string, or the URN of a definition
+        found: nothing
+        example: "description: string"
+        line: 34
+        severity: error
+      - file: shop.contract.yaml
+        path: /rules/kept/failure-message
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be a string
+        fix: Write one text
+        found: nothing
+        line: 46
+        severity: error
+      - file: shop.contract.yaml
+        path: /operations/kept-check/description
+        rule: urn:urn-smith:core:rule:value-fits-type
+        message: Must be a string
+        fix: Write "5" with quotes
+        found: "5"
+        line: 51
+        severity: error
       """

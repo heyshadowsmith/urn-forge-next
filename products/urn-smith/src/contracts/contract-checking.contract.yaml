@@ -853,13 +853,13 @@ rules:
     fix: Name the part that replaces it
     severity: warning
   i-regexp-pattern:
-    description: Each pattern of a rule use is an I-Regexp (RFC 9485) with at most 2000 steps
+    description: Each pattern of a rule use is an I-Regexp (RFC 9485) with at most 2000 steps, no ^ at its start and no $ at its end
     intent: Keeps each pattern the same in every language, and its match fast
     applies-to:
       - map
     check: urn:urn-smith:contract-checking:operation:i-regexp-pattern-check
     failure-message: Must be an I-Regexp (RFC 9485) with at most 2000 steps
-    fix: Write the pattern with only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
+    fix: Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
     severity: error
   string-keys:
     description: The keys of each map are string, or a definition that narrows string
