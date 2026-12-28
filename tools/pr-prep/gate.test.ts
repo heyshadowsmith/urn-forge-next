@@ -30,6 +30,15 @@ test("a new pull request with an empty description goes on to the next check", (
   }
 });
 
+test("a new pull request with a variable for its repository is refused when it has a description or a variable for its head branch", () => {
+  const described = gate("Bash", { command: "gh api repos/$R/pulls -f title=x -f head=a -F body=@body.md" });
+  assert.equal(described.status, 2);
+  assert.match(described.stderr, /Leave the description of a new pull request empty/);
+  const hidden = gate("Bash", { command: 'gh api repos/$R/pulls -f title=x -f head="$B" -f base=main' });
+  assert.equal(hidden.status, 2);
+  assert.match(hidden.stderr, /Write the name of the head branch itself/);
+});
+
 test("a call that creates no pull request passes with a body", () => {
   assert.equal(gate("Bash", { command: "gh api repos/o/r/issues/1/comments -f body=Hi" }).status, 0);
 });

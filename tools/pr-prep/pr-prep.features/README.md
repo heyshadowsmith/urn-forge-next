@@ -12,6 +12,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`has-description.feature`](has-description.feature) runs `has-description` on each way to give a new pull request a description, and on calls that leave it empty.
 - [`has-head.feature`](has-head.feature) runs `has-head` on a head field, a `--head` flag and a command with no head.
 - [`has-repo.feature`](has-repo.feature) runs `has-repo` on a command with a pulls path and on one without.
+- [`has-variable-head.feature`](has-variable-head.feature) runs `has-variable-head` on a shell variable, a command in backticks, the name of a branch and a command with no head.
 - [`head-branch.feature`](head-branch.feature) runs `head-branch` on a head field, a `--head` flag and a command that names no head.
 - [`is-blocked.feature`](is-blocked.feature) runs `is-blocked` on each fact that blocks a pull request, and on pull requests that can open.
 - [`is-typed.feature`](is-typed.feature) runs `is-typed` on two typed subjects, a merge subject, a type with no colon and a colon with no type.

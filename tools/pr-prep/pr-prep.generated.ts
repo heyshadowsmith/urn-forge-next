@@ -490,7 +490,7 @@ export interface PrPrepImplementation {
    */
   checksOfFiles(input: ChangedFilesFields): UncheckedScripts;
   /**
-   * True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
+   * True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository, also with a shell variable for its owner and name, that is not a GET
    *
    * @intent Catches every way an agent can create a pull request, and lets every read through
    * @see urn:urn-smith-tools:pr-prep:operation:creates-pull-request
@@ -510,6 +510,13 @@ export interface PrPrepImplementation {
    * @see urn:urn-smith-tools:pr-prep:operation:has-head
    */
   hasHead(input: CommandTextFields): boolean;
+  /**
+   * True when the head field or the --head flag of the command holds a $ or a backtick, so the shell fills it in later
+   *
+   * @intent Lets the gate refuse a branch name that it cannot read
+   * @see urn:urn-smith-tools:pr-prep:operation:has-variable-head
+   */
+  hasVariableHead(input: CommandTextFields): boolean;
   /**
    * The value of the head field or the --head flag
    *
@@ -632,7 +639,7 @@ export function checksOfFiles(input: ChangedFilesFields): Scripts {
 }
 
 /**
- * True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
+ * True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository, also with a shell variable for its owner and name, that is not a GET
  *
  * @intent Catches every way an agent can create a pull request, and lets every read through
  * @see urn:urn-smith-tools:pr-prep:operation:creates-pull-request
@@ -670,6 +677,17 @@ export function hasHead(input: CommandTextFields): boolean {
  */
 export function hasHead$(input: CommandTextFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.hasHead(input), "urn:urn-smith-tools:pr-prep:operation:has-head");
+}
+
+/**
+ * True when the head field or the --head flag of the command holds a $ or a backtick, so the shell fills it in later
+ *
+ * @intent Lets the gate refuse a branch name that it cannot read
+ * @see urn:urn-smith-tools:pr-prep:operation:has-variable-head
+ */
+export function hasVariableHead(input: CommandTextFields): boolean {
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-variable-head"));
+  return rt.parseOrFail(rt.boolean(), implementation.hasVariableHead(input), "urn:urn-smith-tools:pr-prep:operation:has-variable-head");
 }
 
 /**
