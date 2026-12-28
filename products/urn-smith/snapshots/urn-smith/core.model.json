@@ -1033,21 +1033,13 @@
     },
     "property-names": {
       "deprecated": false,
-      "description": "The names of properties of an object, each once",
+      "description": "The names of properties of an object, each once, or none when each property is optional",
       "intent": "Types the properties of required",
       "items": {
         "kind": "string"
       },
       "kind": "array",
       "rules": [
-        {
-          "arguments": {
-            "count": {
-              "decimal": "1"
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:at-least-items"
-        },
         {
           "arguments": {},
           "rule": "urn:urn-smith:core:rule:distinct-items"

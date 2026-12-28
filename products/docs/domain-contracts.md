@@ -571,6 +571,23 @@ So a definition that passes can still have no value.
 When `generate scenario-stubs` finds no input for a [scenario stub](feature-files.md#scenario-stubs), the stub says so.
 
 The `required-properties` of an object name only properties that the object has.
+
+### Required properties
+
+A property of an object is optional until the rule `required-properties` names it.
+Each object states which properties it always has:
+
+```yaml
+rules:
+  - urn:urn-smith:core:rule:required-properties:
+      properties:
+        - name
+        - owner
+```
+
+An object whose properties can all be missing says so with `properties: none`.
+An object without this rule gets a warning under `urn:urn-smith:contract-checking:rule:stated-required-properties`.
+A definition that narrows an object needs no such rule, because the object has it.
 The check refuses another name under `urn:urn-smith:contract-checking:rule:known-property`.
 
 ### Parameters
@@ -833,7 +850,10 @@ A number in quotes, such as `'007'`, is a string.
 ## Problems
 
 Each problem has the path of the value, the URN of what it breaks, a message and a severity.
-Each problem is an `error`, except `urn:urn-smith:contract-checking:rule:deprecated-part`, which is a `warning`.
+Each problem is an `error`, except these two, which are a `warning`:
+
+- `urn:urn-smith:contract-checking:rule:deprecated-part`
+- [`urn:urn-smith:contract-checking:rule:stated-required-properties`](#required-properties)
 
 A part may have `deprecated: true`.
 A contract that names a deprecated part of another contract gets a warning under `urn:urn-smith:contract-checking:rule:deprecated-part`.

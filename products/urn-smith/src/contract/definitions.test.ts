@@ -43,7 +43,7 @@ test("a definition of each kind with its structure has no problems", () => {
     definition("payment", `type: union\nvariants:\n  card: ${own("line")}\n  cash: ${own("line")}`),
     definition("price", `type: ${own("amount")}\ndeprecated: true\nidentifies: urn:acme:billing`),
     definition("list-of", "type: array\ntype-parameters:\n  t: any\nitems: t"),
-    definition("pair", `type: object\ntype-parameters:\n  t: any\n  k:\n    - decimal\n    - string\nproperties:\n  left: t\n  right:\n    ${own("list-of")}:\n      t: k`),
+    definition("pair", `type: object\ntype-parameters:\n  t: any\n  k:\n    - decimal\n    - string\nproperties:\n  left: t\n  right:\n    ${own("list-of")}:\n      t: k\nrules:\n  - urn:urn-smith:core:rule:required-properties:\n      properties: none`),
   ].join("\n");
   assert.deepEqual(rules(all), []);
 });
@@ -53,7 +53,7 @@ test("a reserved name is refused at its path, with the message of not-reserved",
 });
 
 test("a function type is refused at its property, and a definition can have the name function", () => {
-  const text = definition("run", "type: object\nproperties:\n  step:\n    function:\n      takes:\n        total: decimal\n      gives: decimal");
+  const text = definition("run", "type: object\nproperties:\n  step:\n    function:\n      takes:\n        total: decimal\n      gives: decimal\nrules:\n  - urn:urn-smith:core:rule:required-properties:\n      properties: none");
   assert.deepEqual(rules(`${text}\n${definition("list", "type:\n  urn:urn-smith:core:definition:list-of:\n    t: string")}`), [`/definitions/run/properties/step/function ${CONTRACT_CHECKING_URN}:rule:known-part`]);
   assert.deepEqual(rules(definition("function", 'type: decimal\nrules:\n  - urn:urn-smith:core:rule:at-least-bound:\n      bound: 0')), []);
 });

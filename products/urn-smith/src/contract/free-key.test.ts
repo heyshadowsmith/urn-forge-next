@@ -7,15 +7,17 @@ const FREE_KEY = "urn:urn-smith:contract-checking:rule:free-key: Must not hold c
 const FREE_NAME = FREE_KEY.replace(": Must", (found) => `: Key "NAME"${found}`);
 const about = { description: "A part of the lab", intent: "Gives the test a part" };
 
+const required = (name: string) => [{ "urn:urn-smith:core:rule:required-properties": { properties: [name] } }];
+
 const lab = (names: { namespace?: string; domain?: string; property?: string; variant?: string; output?: string; operation?: string; definition?: string }): string => {
   const { namespace = "acme", domain = "lab", property = "label", variant = "one", output = "result", operation = "measure", definition = "box" } = names;
   const own = `urn:${namespace}:${domain}:definition`;
   return stringify({
     contract: { namespace, domain, version: "1.0.0", description: "The lab of a customer", intent: "Gives the test a contract" },
-    uses: "none",
+    uses: { "urn:urn-smith:core": "0.1.0" },
     definitions: {
-      [definition]: { ...about, type: "object", "type-parameters": "none", properties: { [property]: "string" }, rules: "none" },
-      pair: { ...about, type: "object", "type-parameters": "none", properties: { left: "string" }, rules: "none" },
+      [definition]: { ...about, type: "object", "type-parameters": "none", properties: { [property]: "string" }, rules: required(property) },
+      pair: { ...about, type: "object", "type-parameters": "none", properties: { left: "string" }, rules: required("left") },
       either: { ...about, type: "union", "type-parameters": "none", variants: { [variant]: `${own}:pair`, other: `${own}:pair` }, rules: "none" },
     },
     rules: "none",

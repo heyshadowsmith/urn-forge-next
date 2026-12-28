@@ -22,6 +22,8 @@ definitions:
     type-parameters: none
     properties:
       amount: urn:acme:money:definition:amount
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties: none
 rules: none
 operations: none

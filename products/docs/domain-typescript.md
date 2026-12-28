@@ -217,11 +217,12 @@ The rules of a definition that narrows a different one run only when the value p
 
 When the parts have no errors, the parse runs each rule of the definition and gives an issue for each one that breaks.
 For example, `abcd` breaks both a pattern of three capital letters and a limit of three characters, so it gives two issues.
-The issues are in the order of the rules in the contract.
+The issues are in the order of the rules in the contract, after any missing property.
 
 The `urn:urn-smith:core:rule:required-properties` rule is the one exception: it runs even when a property of its object has an error.
 It gives one issue for each missing property, at the path of that property, such as `Must have id` at `["id"]`.
-The rules after it in the contract then do not run, because the object is not complete.
+It runs before the other rules of the object, wherever the contract lists it.
+When a property is missing, those rules do not run, because the object is not complete.
 
 When a list breaks `urn:urn-smith:core:rule:distinct-items`, the issue is at the first item that repeats an earlier one.
 Its message gives the index of the earlier item, such as `Must not have an item two times: this item is also at index 1` at `[3]`.

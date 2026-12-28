@@ -1270,7 +1270,9 @@ Feature: problems-of-set
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 x: urn:urn-smith:core:definition:list-of
@@ -1285,7 +1287,7 @@ Feature: problems-of-set
         message: Must give a type for t, because urn:urn-smith:core:definition:list-of takes t
         fix: Give a type for t
         severity: error
-        line: 17
+        line: 19
         found: urn:urn-smith:core:definition:list-of
         example: |-
           x:
@@ -1311,7 +1313,9 @@ Feature: problems-of-set
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 x:
@@ -1328,7 +1332,7 @@ Feature: problems-of-set
         message: Must give a type for t and not give u, because urn:urn-smith:core:definition:list-of takes only t
         fix: Rename u to t
         severity: error
-        line: 18
+        line: 20
         example: |-
           x:
             urn:urn-smith:core:definition:list-of:
@@ -1353,7 +1357,9 @@ Feature: problems-of-set
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 x:
@@ -1371,7 +1377,7 @@ Feature: problems-of-set
         message: Must not give u, because urn:urn-smith:core:definition:list-of takes only t
         fix: Remove u
         severity: error
-        line: 18
+        line: 20
         example: |-
           x:
             urn:urn-smith:core:definition:list-of:
@@ -1389,13 +1395,16 @@ Feature: problems-of-set
             version: 1.0.0
             description: A part of the shop
             intent: Gives the scenario a part
-          uses: none
+          uses:
+            urn:urn-smith:core: 0.1.0
           definitions:
             u:
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 x:
@@ -1412,7 +1421,7 @@ Feature: problems-of-set
         message: Must not give t, because decimal takes no type parameters
         fix: Write only decimal, with no type arguments
         severity: error
-        line: 17
+        line: 20
       """
 
   Scenario: A type parameter cannot be a variant
@@ -1426,13 +1435,16 @@ Feature: problems-of-set
             version: 1.0.0
             description: A part of the shop
             intent: Gives the scenario a part
-          uses: none
+          uses:
+            urn:urn-smith:core: 0.1.0
           definitions:
             a:
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 a: string
@@ -1458,7 +1470,7 @@ Feature: problems-of-set
         message: Must not be the type parameter t, because its type can have a property kind, and the union writes the name of the variant there
         fix: Name an object definition in place of t
         severity: error
-        line: 27
+        line: 30
         found: t
       """
 
@@ -1473,13 +1485,16 @@ Feature: problems-of-set
             version: 1.0.0
             description: A part of the shop
             intent: Gives the scenario a part
-          uses: none
+          uses:
+            urn:urn-smith:core: 0.1.0
           definitions:
             a:
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 a: string
@@ -1503,7 +1518,7 @@ Feature: problems-of-set
         message: Must be an object definition, and the type of this is decimal
         fix: Declare an object definition with a property that holds the decimal, and write its URN here
         severity: error
-        line: 25
+        line: 28
         found: decimal
       """
 
@@ -2468,13 +2483,16 @@ Feature: problems-of-set
             version: 1.0.0
             description: A part of the shop
             intent: Gives the scenario a part
-          uses: none
+          uses:
+            urn:urn-smith:core: 0.1.0
           definitions:
             a:
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 b: none
@@ -2489,7 +2507,7 @@ Feature: problems-of-set
         message: Must be a type, and none is not one
         fix: Write the type of b, as the example does
         severity: error
-        line: 16
+        line: 19
         found: none
         example: 'b: string'
       """
@@ -2505,13 +2523,16 @@ Feature: problems-of-set
             version: 1.0.0
             description: A part of the shop
             intent: Gives the scenario a part
-          uses: none
+          uses:
+            urn:urn-smith:core: 0.1.0
           definitions:
             a:
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 properties: none
@@ -2526,7 +2547,7 @@ Feature: problems-of-set
         message: Must be a type, and none is not one
         fix: Write the type of properties, as the example does
         severity: error
-        line: 16
+        line: 19
         found: none
         example: 'properties: string'
       """
@@ -3221,13 +3242,16 @@ Feature: problems-of-set
             version: 1.0.0
             description: A part of the shop
             intent: Gives the scenario a part
-          uses: none
+          uses:
+            urn:urn-smith:core: 0.1.0
           definitions:
             a:
               description: A part of the shop
               intent: Gives the scenario a part
               type-parameters: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
               type: object
               properties:
                 x: string
@@ -3252,7 +3276,7 @@ Feature: problems-of-set
         message: Must not be the type parameter t, because its type can have a property kind, and the union writes the name of the variant there
         fix: Name an object definition in place of t
         severity: error
-        line: 26
+        line: 29
         found: t
       """
 
@@ -3297,4 +3321,49 @@ Feature: problems-of-set
         fix: Write another key in place of prototype, such as builder
         severity: error
         line: 15
+      """
+
+  Scenario: An object that does not say which properties are required gets a warning with an example of three
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        kennel.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: kennel
+            version: 1.0.0
+            description: The dogs of a kennel
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            dog:
+              description: A dog of the kennel
+              intent: Gives the scenario an object
+              type: object
+              type-parameters: none
+              properties:
+                name: string
+                owner: string
+                size: string
+                note: string
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      - file: kennel.contract.yaml
+        path: /definitions/dog
+        rule: urn:urn-smith:contract-checking:rule:stated-required-properties
+        message: Must say which properties are required, because a property is optional until required-properties names it
+        fix: Add required-properties with each property that dog always has, or with none when each one can be missing
+        severity: warning
+        line: 9
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:required-properties:
+                properties:
+                  - name
+                  - owner
+                  - size
       """

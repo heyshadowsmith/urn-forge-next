@@ -28,7 +28,7 @@ const FIXES = new Map(
 
 export const fixOf = (rule: string): string => FIXES.get(rule) ?? "";
 
-const WARNINGS = [`${CONTRACT_CHECKING_URN}:rule:deprecated-part`];
+const WARNINGS = [`${CONTRACT_CHECKING_URN}:rule:deprecated-part`, `${CONTRACT_CHECKING_URN}:rule:stated-required-properties`];
 
 export const RESERVED_DOMAINS = ["core", "case-folding", "time-zone-data"];
 
@@ -79,6 +79,23 @@ const readContract = ({ name, text }: ContractFile): ContractRead => {
   if (misnamed) problems.push({ ...problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`), fix: `Write ${stem} in place of ${domain}, or rename the file to ${domain}${SUFFIX}` });
   return { problems, value, lineOf, ...(shaped ? { contract: Object(value) } : {}), urn, version };
 };
+
+const REQUIRED = "urn:urn-smith:core:rule:required-properties";
+const REQUIRED_SHOWN = 3;
+
+const unstatedRequired = (contract: Record<string, unknown>): ProblemWithoutSeverity[] =>
+  Object.entries(Object(valueOf(contract, "definitions"))).flatMap(([name, definition]) => {
+    const [properties, rules] = [valueOf(definition, "properties"), valueOf(definition, "rules")];
+    if (!isRecord(properties) || (Array.isArray(rules) && rules.some((use) => valueOf(use, REQUIRED) !== undefined))) return [];
+    const names = Object.keys(properties).slice(0, REQUIRED_SHOWN);
+    return [
+      {
+        ...problem(`/definitions/${name}`, "stated-required-properties", "Must say which properties are required, because a property is optional until required-properties names it"),
+        fix: `Add required-properties with each property that ${name} always has, or with none when each one can be missing`,
+        example: ["rules:", `  - ${REQUIRED}:`, "      properties:", ...names.map((each) => `        - ${each}`)].join("\n"),
+      },
+    ];
+  });
 
 const CORE_READ: ContractRead = { problems: [], contract: CORE_CONTRACT, ...identityOf(CORE_CONTRACT) };
 
@@ -145,7 +162,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
       else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
     }
     const findContract = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
-    read.problems.push(...checkReferences(contract, findContract), ...checkGeneratedNames(contract));
+    read.problems.push(...checkReferences(contract, findContract), ...checkGeneratedNames(contract), ...unstatedRequired(contract));
     const known = knownOf(read, index);
     const located = read.problems.map((found) => {
       const told = advised(found, known);

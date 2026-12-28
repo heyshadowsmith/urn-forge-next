@@ -19,7 +19,9 @@ const contract = (domain: string, uses: string, type = "string", version = "1.0.
     `  version: ${version}`,
     "  description: A domain of the test",
     "  intent: Gives the test a contract to load",
-    ...(uses === "none" ? ["uses: none"] : ["uses:", ...uses.split("\n").map((line) => `  ${line}`)]),
+    "uses:",
+    "  urn:urn-smith:core: 0.1.0",
+    ...(uses === "none" ? [] : uses.split("\n").map((line) => `  ${line}`)),
     "definitions:",
     "  line:",
     "    description: One line",
@@ -28,12 +30,17 @@ const contract = (domain: string, uses: string, type = "string", version = "1.0.
     "    type-parameters: none",
     "    properties:",
     ...(type.includes("\n") ? ["      item:", ...type.split("\n").map((line) => `        ${line}`)] : [`      item: ${type}`]),
-    "    rules: none",
+    "    rules:",
+    "      - urn:urn-smith:core:rule:required-properties:",
+    "          properties:",
+    "            - item",
     "rules: none",
     "operations: none",
     "",
   ].join("\n"),
 });
+
+const listOf = (domain: string): string => `urn:urn-smith:core:definition:list-of:\n  t: urn:acme:${domain}:definition:line`;
 
 const problems = (files: ContractFile[], name = "billing.contract.yaml"): string[] => (checkContractFiles(files)[name] ?? []).map((problem) => `${problem.path} ${problem.rule}`);
 const found = (files: ContractFile[], name = "billing.contract.yaml"): string[] => (checkContractFiles(files)[name] ?? []).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
@@ -63,6 +70,6 @@ test("a second file of a contract is refused at its path, with the message of on
 });
 
 test("a contract that uses itself through another is refused at its path, with the message of acyclic-uses", () => {
-  const files = [contract("billing", "urn:acme:orders: 1.0.0", "urn:acme:orders:definition:line"), contract("orders", "urn:acme:billing: 1.0.0", "urn:acme:billing:definition:line")];
+  const files = [contract("billing", "urn:acme:orders: 1.0.0", listOf("orders")), contract("orders", "urn:acme:billing: 1.0.0", listOf("billing"))];
   assert.deepEqual(found(files), [`/uses/urn:acme:orders ${RULE}:acyclic-uses: Must not use urn:acme:orders, which uses this contract in turn`]);
 });

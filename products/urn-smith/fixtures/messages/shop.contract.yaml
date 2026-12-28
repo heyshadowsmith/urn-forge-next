@@ -87,7 +87,9 @@ definitions:
     type-parameters: none
     properties:
       ending: string
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties: none
   cash-payment:
     description: A payment with cash
     intent: Holds the amount that the customer gave
@@ -95,7 +97,9 @@ definitions:
     type-parameters: none
     properties:
       given: urn:acme:shop:definition:price
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties: none
   payment:
     description: How the customer paid
     intent: Holds what each way to pay needs

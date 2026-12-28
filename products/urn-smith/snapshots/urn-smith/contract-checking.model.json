@@ -3125,6 +3125,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:state-property-with-choices-check"
     },
+    "stated-required-properties-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule stated-required-properties",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule stated-required-properties across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:stated-required-properties-check"
+    },
     "string-keys-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule string-keys",
@@ -4155,6 +4177,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:state-property-with-choices"
+    },
+    "stated-required-properties": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:stated-required-properties-check",
+      "deprecated": false,
+      "description": "Each object has the rule required-properties, with each property that it always has, or with none",
+      "failureMessage": [
+        "Must say which properties are required, because a property is optional until required-properties names it"
+      ],
+      "fix": [
+        "Add required-properties with each property that the object always has, or with none when each one can be missing"
+      ],
+      "intent": "Shows that a property is optional until required-properties names it, before an app is built on it",
+      "parameters": {},
+      "severity": "warning",
+      "urn": "urn:urn-smith:contract-checking:rule:stated-required-properties"
     },
     "string-keys": {
       "appliesTo": [

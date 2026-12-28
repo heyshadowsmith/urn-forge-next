@@ -330,7 +330,16 @@
           }
         }
       },
-      "rules": [],
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": []
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:feature-read"
     },

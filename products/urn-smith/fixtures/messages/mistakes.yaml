@@ -789,3 +789,8 @@
     - after: "lifecycles:"
       find: "    transitions:\n      - urn:acme:shop:operation:pay:\n          from:\n            - open\n          to:\n            - paid\n      - urn:acme:shop:operation:pack:\n          from:\n            - paid\n          to:\n            - sent"
       write: "    transitions: none"
+- name: required-not-said
+  edits:
+    - after: "  order-line:"
+      find: "    rules:\n      - urn:urn-smith:core:rule:required-properties:\n          properties:\n            - item\n            - price\n            - quantity\n"
+      write: "    rules: none\n"

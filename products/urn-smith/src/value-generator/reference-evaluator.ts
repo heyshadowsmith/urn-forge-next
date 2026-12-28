@@ -238,11 +238,13 @@ const ruleHolds = (evaluator: Evaluator, use: RuleUseModel, values: Record<strin
 
 const argumentsOf = (use: RuleUseModel): Record<string, Val> => Object.fromEntries(Object.entries(use.arguments).map(([name, value]) => [name, fromValue(value)]));
 
-const withRules = (evaluator: Evaluator, checked: Checked, uses: RuleUseModel[], place = "value"): Checked => {
+const withRules = (evaluator: Evaluator, checked: Checked, listed: RuleUseModel[], place = "value"): Checked => {
+  const isOfParts = ({ rule }: RuleUseModel): boolean => rule === REQUIRED && place === "value";
+  const uses = [...listed.filter(isOfParts), ...listed.filter((use) => !isOfParts(use))];
   const issues = [...checked.issues];
   let whole = !blocking(issues);
   for (const use of uses) {
-    if (use.rule === REQUIRED && place === "value") {
+    if (isOfParts(use)) {
       if (!isRecord(checked.value)) continue;
       const properties = listOf(argumentsOf(use)["properties"]);
       for (const property of properties) {

@@ -150,8 +150,9 @@ test("the rules of a definition wait for the definition that it narrows, for eac
   assert.deepEqual(issuesOf(narrow, "a"), ["/ wide"]);
   const holder = (...checks: never[]) => define<object>("urn:acme:billing:definition:holder", object({ id: string() }), ...checks);
   assert.deepEqual(issuesOf(holder(required, breaks("later")), {}), ["/id Must have id"]);
-  assert.deepEqual(issuesOf(holder(breaks("one"), required), {}), ["/ one", "/id Must have id"]);
+  assert.deepEqual(issuesOf(holder(breaks("one"), required), {}), ["/id Must have id"]);
   assert.deepEqual(issuesOf(holder(breaks("later"), required), { id: 1 }), ["/id Must be a string"]);
+  assert.deepEqual(issuesOf(holder(throwing("early", new TypeError("a missing value")), required), {}), ["/id Must have id"]);
 });
 
 test("a check that throws a Failure breaks its rule too, and one with a different error counts only when no other rule broke", () => {

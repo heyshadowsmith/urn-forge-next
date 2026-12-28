@@ -82,7 +82,7 @@ test("a contract that names its tag, or says that a union has none, gets a probl
 const map = (keys: unknown, fields: Record<string, unknown> = {}): string[] => definition("table", { type: "map", keys, values: "string", ...fields });
 const NOT_TEXT = `/definitions/table/keys ${RULE}:string-keys: Must be string, or a definition that narrows string`;
 const NUMBER = definition("number", { type: "decimal" });
-const PAIR = definition("pair", { type: "object", properties: { x: "decimal" } });
+const PAIR = definition("pair", { type: "object", properties: { x: "decimal" }, rules: required("x") });
 const ENTRY = definition("entry", { type: "union", variants: { x: `${OWN}:pair`, y: `${OWN}:pair` } });
 
 test("a map whose keys are not strings is refused at its keys, with the message of string-keys", () => {

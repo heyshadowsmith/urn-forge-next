@@ -5,6 +5,7 @@ import { checkContractFile } from "./check-set.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule";
 const CORE = "urn:urn-smith:core:rule";
+const ALL = [{ [`${CORE}:required-properties`]: { properties: "none" } }];
 const block = (value: unknown, indent: number): string[] =>
   stringify(value, { indent: 2 })
     .trimEnd()
@@ -81,7 +82,7 @@ test("a pattern that a rule of the contract itself takes is held to I-Regexp", (
     "          when: always",
     "    rules: none",
   ];
-  const uses = (form: string): string => contract([...definition("form-check-input", "object", [], { properties: { value: "string", form: "urn:urn-smith:core:definition:regex" } }), ...definition("code", "string", [{ "urn:acme:billing:rule:matches-form": { form } }])], rules, operations);
+  const uses = (form: string): string => contract([...definition("form-check-input", "object", ALL, { properties: { value: "string", form: "urn:urn-smith:core:definition:regex" } }), ...definition("code", "string", [{ "urn:acme:billing:rule:matches-form": { form } }])], rules, operations);
   assert.deepEqual(found(uses("[a-z]+")), []);
   assert.deepEqual(found(uses("(")).map((line) => line.split(": ")[0]), [`/definitions/code/rules/0/urn:acme:billing:rule:matches-form/form ${RULE}:i-regexp-pattern`]);
 });
@@ -126,7 +127,7 @@ test("an argument of a standard rule keeps the rules of its type, and each messa
 const CENTS = { type: "decimal", rules: [{ [`${CORE}:at-most-fraction-digits`]: { digits: 2 } }] };
 const CODE = { type: "string", rules: [{ [`${CORE}:at-most-characters`]: { count: 2 } }] };
 const limit = (type: unknown, value: unknown, more: Record<string, unknown> = {}, check: Record<string, unknown> = {}): string[] =>
-  lab({ cents: CENTS, code: CODE, "fits-input": { type: "object", properties: { value: "decimal", limit: type } }, v: { type: "decimal", rules: [{ "urn:acme:lab:rule:fits": { limit: value } }] }, ...more }, check);
+  lab({ cents: CENTS, code: CODE, "fits-input": { type: "object", properties: { value: "decimal", limit: type }, rules: ALL }, v: { type: "decimal", rules: [{ "urn:acme:lab:rule:fits": { limit: value } }] }, ...more }, check);
 const D = (name: string): string => `urn:acme:lab:definition:${name}`;
 const at = (path: string, broken: string): string[] => [`/definitions/v/rules/0/urn:acme:lab:rule:fits/limit${path} rule-arguments: Must keep the rules of its type: ${broken}`];
 const LONG = "Must have 2 or fewer characters";
@@ -144,14 +145,14 @@ test("each item, key, value and property inside an argument keeps the rules of i
   assert.deepEqual([limit(D("list"), ["OK", "LONG"], list), limit(D("list"), "none", list), limit(D("list"), ["OK"], list)], [at("/1", LONG), at("", "Must have 1 or more items"), []]);
   const map = { rates: { type: "map", keys: D("code"), values: D("cents"), rules: [{ [`${CORE}:at-least-entries`]: { count: 1 } }] } };
   assert.deepEqual([limit(D("rates"), { long: 1 }, map), limit(D("rates"), { ok: 1.505 }, map), limit(D("rates"), "none", map), limit(D("rates"), { ok: 1 }, map)], [at("/long", LONG), at("/ok", FINE), at("", "Must have 1 or more entries"), []]);
-  const box = { box: { type: "object", properties: { size: D("cents"), code: D("code") } } };
+  const box = { box: { type: "object", properties: { size: D("cents"), code: D("code") }, rules: ALL } };
   assert.deepEqual([limit(D("box"), { size: 1.505, code: "OK" }, box), limit(D("box"), { code: "LONG" }, box), limit(D("box"), { size: 1 }, box)], [at("/size", FINE), at("/code", LONG), []]);
 });
 
 test("an argument of a generic type keeps the rules of the type that fills the parameter", () => {
   const listOf = { "urn:urn-smith:core:definition:list-of": { t: D("code") } };
   assert.deepEqual([limit(listOf, ["OK", "LONG"]), limit(listOf, ["OK"])], [at("/1", LONG), []]);
-  const inputs = { "any-input": { type: "object", "type-parameters": { t: "any" }, properties: { value: "decimal", limit: "t" } } };
+  const inputs = { "any-input": { type: "object", "type-parameters": { t: "any" }, properties: { value: "decimal", limit: "t" }, rules: ALL } };
   assert.deepEqual(limit("decimal", 1.505, inputs, { input: { [D("any-input")]: { t: D("cents") } } }), at("", FINE));
 });
 
@@ -159,10 +160,10 @@ test("an argument of another type gives only the problem of the type", () => {
   assert.deepEqual(limit(D("code"), 5), ["/definitions/v/rules/0/urn:acme:lab:rule:fits/limit rule-arguments: Must be a string for the parameter limit"]);
 });
 
-test("a list of names or choices has at least one, each once", () => {
+test("a list of names has each once and can be empty, and a list of choices has at least one, each once", () => {
   const refused = (rule: string, name: string, broken: string): string[] => [`/definitions/v/rules/0/${CORE}:${rule}/${name} rule-arguments: Must keep the rules of its type: ${broken}`];
   const names = (properties: unknown): string[] => lab({ v: { type: "object", properties: { x: "string" }, rules: [{ [`${CORE}:required-properties`]: { properties } }] } });
-  assert.deepEqual([names("none"), names(["x", "x"]), names(["x"])], [refused("required-properties", "properties", "Must have 1 or more items"), refused("required-properties", "properties", "Must not have an item two times"), []]);
+  assert.deepEqual([names("none"), names(["x", "x"]), names(["x"])], [[], refused("required-properties", "properties", "Must not have an item two times"), []]);
   assert.deepEqual(lab({ v: { type: "string", rules: [{ [`${CORE}:one-of-choices`]: { choices: ["a", "a"] } }] } }), refused("one-of-choices", "choices", "Must not have an item two times"));
 });
 

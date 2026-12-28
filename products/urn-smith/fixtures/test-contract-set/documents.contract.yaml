@@ -84,7 +84,9 @@ definitions:
       t: any
     properties:
       inner: t
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties: none
   shelf:
     description: A list of values of t
     intent: Gives picture a generic list of this contract to reach itself through
