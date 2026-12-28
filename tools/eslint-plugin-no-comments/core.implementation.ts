@@ -56,6 +56,11 @@ const dateOf = (text: string): [number, number, number] | undefined => {
   return validDate(year, month, day) ? [year, month, day] : undefined;
 };
 
+const dayOf = (name: string, text: string): number => {
+  const date = dateOf(text);
+  return date === undefined ? fail(name, `${text} is not an RFC 3339 full-date`) : daysFromCivil(...date);
+};
+
 const datePart = (text: string): boolean => dateOf(text) !== undefined;
 
 const HEX = "[0-9A-Fa-f]";
@@ -113,6 +118,15 @@ const CASE_FOLD = new Map(
 const civilFromDays = (days: number): [number, number, number, number] => {
   const date = new Date(days * DAY * 1000);
   return [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), ((date.getUTCDay() + 6) % 7) + 1];
+};
+
+const [FIRST_DAY, LAST_DAY] = [daysFromCivil(0, 1, 1), daysFromCivil(9999, 12, 31)];
+
+const MISSING_DAY = ["last-day", "first-of-next-month", "reject"];
+
+const dateText = (days: number): string => {
+  const [year, month, day] = civilFromDays(days);
+  return `${String(year).padStart(4, "0")}-${two(month)}-${two(day)}`;
 };
 
 const FIXED_ZONE = /^([+-])([01]\d|2[0-3]):([0-5]\d)$/;
@@ -293,10 +307,28 @@ export const implementation: CoreImplementation = {
   },
   date: (input) => {
     const offsetAt = offsetsOf("date", input.zone);
-    const date = dateOf(input.text);
-    if (date === undefined) return fail("date", `${input.text} is not an RFC 3339 full-date`);
-    const start = firstAtOrAfter(offsetAt, daysFromCivil(...date) * DAY);
+    const start = firstAtOrAfter(offsetAt, dayOf("date", input.text) * DAY);
     return parseOrFail(TimestampSchema, { seconds: Decimal.of(String(start)) }, `${OPERATION}date`);
+  },
+  daysBetween: (input) => Decimal.of(String(dayOf("days-between", input.end) - dayOf("days-between", input.start))),
+  addDays: (input) => {
+    const start = dayOf("add-days", input.date);
+    if (input.days.scaleOf() > 0) return fail("add-days", `${input.days.toString()} is not a whole number of days`);
+    const day = start + whole(input.days);
+    if (day < FIRST_DAY || day > LAST_DAY) return fail("add-days", `${input.date} and ${input.days.toString()} days give a date outside the years 0000 to 9999`);
+    return dateText(day);
+  },
+  addMonths: ({ date, months, "missing-day": missing }) => {
+    const [year, month, day] = dateOf(date) ?? fail("add-months", `${date} is not an RFC 3339 full-date`);
+    if (months.scaleOf() > 0) return fail("add-months", `${months.toString()} is not a whole number of months`);
+    if (!MISSING_DAY.includes(missing)) return fail("add-months", `${missing} is not last-day, first-of-next-month or reject`);
+    const index = month + whole(months);
+    const next = daysFromCivil(year, index + 1, 1);
+    const wanted = daysFromCivil(year, index, 1) + day - 1;
+    if (wanted >= next && missing === "reject") return fail("add-months", `${date} and ${months.toString()} months give a day that the month does not have`);
+    const found = wanted < next ? wanted : missing === "last-day" ? next - 1 : next;
+    if (Number.isNaN(found) || found < FIRST_DAY || found > LAST_DAY) return fail("add-months", `${date} and ${months.toString()} months give a date outside the years 0000 to 9999`);
+    return dateText(found);
   },
   parts: (input) => {
     const time = localOf("parts", input.at, input.zone);

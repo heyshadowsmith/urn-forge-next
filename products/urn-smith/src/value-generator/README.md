@@ -13,7 +13,7 @@ This directory contains the reference evaluator, the value generator and the sec
 - [`regex.ts`](regex.ts) lists the strings that an I-Regexp accepts, with the shortest first.
 - [`second-formats.ts`](second-formats.ts) checks each standard text format a second way, with no regular expression of the core.
 - [`second-pattern.ts`](second-pattern.ts) checks the grammar of an I-Regexp a second way, and changes it into a JavaScript regular expression with the same matches.
-- [`second-time.ts`](second-time.ts) holds a second version of the six time operations of the core, which takes the time zones as a value.
+- [`second-time.ts`](second-time.ts) holds a second version of the time operations and the date operations of the core, which takes the time zones as a value.
 - [`second-opinion.ts`](second-opinion.ts) asks the core and the second versions the same seeded questions, and lists each different answer.
 - [`tz-source.ts`](tz-source.ts) reads the source text of the tz database and gives the offset of a zone at an instant.
 - [`tzdata.zi`](tzdata.zi) is the published source text of the pinned tz database version, which is in the public domain.

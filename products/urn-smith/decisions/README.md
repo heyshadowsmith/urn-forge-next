@@ -121,3 +121,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0115-let-next-command-name-the-command-to-run-first.md`](0115-let-next-command-name-the-command-to-run-first.md) decides that the operation `next-command` finds the command that a fix names, for each command that stops.
 - [`0116-write-a-first-contract-as-a-worked-example.md`](0116-write-a-first-contract-as-a-worked-example.md) decides that `generate contract-stub` writes a small example of a contract, which fails until someone writes its texts.
 - [`0117-refuse-anchors-at-the-ends-of-a-pattern.md`](0117-refuse-anchors-at-the-ends-of-a-pattern.md) decides that `check contract` refuses a `^` at the start and a `$` at the end of a pattern, and that its fix gives a pattern that passes.
+- [`0118-count-with-dates-in-the-core.md`](0118-count-with-dates-in-the-core.md) decides that the core counts days, adds days and adds months to a date, so an implementation needs no calendar code.

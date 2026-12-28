@@ -511,6 +511,107 @@ export type UncheckedDateInput = {
 export const DateInputSchema: v.GenericSchema<unknown, DateInput> = rt.define<DateInput>("urn:urn-smith:core:definition:date-input", rt.object({ text: rt.string(), zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["text", "zone"] }));
 
 /**
+ * Two date texts, such as 2026-12-31
+ *
+ * @intent Types the input of days-between
+ * @see urn:urn-smith:core:definition:days-between-input
+ */
+export type DaysBetweenInputFields = {
+  start: string;
+  end: string;
+};
+
+/**
+ * Two date texts, such as 2026-12-31
+ *
+ * @intent Types the input of days-between
+ * @see urn:urn-smith:core:definition:days-between-input
+ */
+export type DaysBetweenInput = DaysBetweenInputFields & v.Brand<"urn:urn-smith:core:definition:days-between-input">;
+
+/** Two date texts, such as 2026-12-31, before URN Smith checks it */
+export type UncheckedDaysBetweenInput = {
+  start: string;
+  end: string;
+};
+
+/**
+ * Two date texts, such as 2026-12-31
+ *
+ * @intent Types the input of days-between
+ * @see urn:urn-smith:core:definition:days-between-input
+ */
+export const DaysBetweenInputSchema: v.GenericSchema<unknown, DaysBetweenInput> = rt.define<DaysBetweenInput>("urn:urn-smith:core:definition:days-between-input", rt.object({ start: rt.string(), end: rt.string() }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["start", "end"] }));
+
+/**
+ * A date text, such as 2026-12-31, and a whole number of days, below zero to go back
+ *
+ * @intent Types the input of add-days
+ * @see urn:urn-smith:core:definition:add-days-input
+ */
+export type AddDaysInputFields = {
+  date: string;
+  days: rt.Decimal;
+};
+
+/**
+ * A date text, such as 2026-12-31, and a whole number of days, below zero to go back
+ *
+ * @intent Types the input of add-days
+ * @see urn:urn-smith:core:definition:add-days-input
+ */
+export type AddDaysInput = AddDaysInputFields & v.Brand<"urn:urn-smith:core:definition:add-days-input">;
+
+/** A date text, such as 2026-12-31, and a whole number of days, below zero to go back, before URN Smith checks it */
+export type UncheckedAddDaysInput = {
+  date: string;
+  days: rt.Decimal;
+};
+
+/**
+ * A date text, such as 2026-12-31, and a whole number of days, below zero to go back
+ *
+ * @intent Types the input of add-days
+ * @see urn:urn-smith:core:definition:add-days-input
+ */
+export const AddDaysInputSchema: v.GenericSchema<unknown, AddDaysInput> = rt.define<AddDaysInput>("urn:urn-smith:core:definition:add-days-input", rt.object({ date: rt.string(), days: rt.decimal() }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["date", "days"] }));
+
+/**
+ * A date text, such as 2026-12-31, a whole number of months, below zero to go back, and the choice for a day that the month does not have. last-day gives the last day of that month, first-of-next-month gives the first day of the month after it, and reject fails
+ *
+ * @intent Types the input of add-months
+ * @see urn:urn-smith:core:definition:add-months-input
+ */
+export type AddMonthsInputFields = {
+  date: string;
+  months: rt.Decimal;
+  "missing-day": string;
+};
+
+/**
+ * A date text, such as 2026-12-31, a whole number of months, below zero to go back, and the choice for a day that the month does not have. last-day gives the last day of that month, first-of-next-month gives the first day of the month after it, and reject fails
+ *
+ * @intent Types the input of add-months
+ * @see urn:urn-smith:core:definition:add-months-input
+ */
+export type AddMonthsInput = AddMonthsInputFields & v.Brand<"urn:urn-smith:core:definition:add-months-input">;
+
+/** A date text, such as 2026-12-31, a whole number of months, below zero to go back, and the choice for a day that the month does not have. last-day gives the last day of that month, first-of-next-month gives the first day of the month after it, and reject fails, before URN Smith checks it */
+export type UncheckedAddMonthsInput = {
+  date: string;
+  months: rt.Decimal;
+  "missing-day": string;
+};
+
+/**
+ * A date text, such as 2026-12-31, a whole number of months, below zero to go back, and the choice for a day that the month does not have. last-day gives the last day of that month, first-of-next-month gives the first day of the month after it, and reject fails
+ *
+ * @intent Types the input of add-months
+ * @see urn:urn-smith:core:definition:add-months-input
+ */
+export const AddMonthsInputSchema: v.GenericSchema<unknown, AddMonthsInput> = rt.define<AddMonthsInput>("urn:urn-smith:core:definition:add-months-input", rt.object({ date: rt.string(), months: rt.decimal(), "missing-day": rt.string() }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["date", "months", "missing-day"] }));
+
+/**
  * A timestamp and the zone to read it in
  *
  * @intent Types the input of parts, offset-at and format-time
@@ -1397,6 +1498,27 @@ export interface CoreImplementation {
    */
   date(input: DateInputFields): UncheckedTimestamp;
   /**
+   * The number of days from the start date to the end date, by the calendar alone. The end date itself does not count, and the number is below zero when the end is earlier. A text that is not a date fails
+   *
+   * @intent Counts nights, ages and deadlines the same in every app, with no time zone
+   * @see urn:urn-smith:core:operation:days-between
+   */
+  daysBetween(input: DaysBetweenInputFields): rt.Decimal;
+  /**
+   * The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0000 to 9999 fail
+   *
+   * @intent Finds a due date or the next open day the same in every app, with no time zone
+   * @see urn:urn-smith:core:operation:add-days
+   */
+  addDays(input: AddDaysInputFields): string;
+  /**
+   * The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0000 to 9999 fail
+   *
+   * @intent Finds a birthday, a renewal or the end of a term the same in every app, with no time zone
+   * @see urn:urn-smith:core:operation:add-months
+   */
+  addMonths(input: AddMonthsInputFields): string;
+  /**
    * The calendar date and clock time of the timestamp in the zone, by the tz database URN Smith pins
    *
    * @intent Reads months, weekdays and hours where the time is lived
@@ -1605,6 +1727,39 @@ export function durationOf(input: TextInputFields): Duration {
 export function date(input: DateInputFields): Timestamp {
   input = rt.frozen(rt.parseOrFail(DateInputSchema, input, "urn:urn-smith:core:operation:date"));
   return rt.parseOrFail(TimestampSchema, implementation.date(input), "urn:urn-smith:core:operation:date");
+}
+
+/**
+ * The number of days from the start date to the end date, by the calendar alone. The end date itself does not count, and the number is below zero when the end is earlier. A text that is not a date fails
+ *
+ * @intent Counts nights, ages and deadlines the same in every app, with no time zone
+ * @see urn:urn-smith:core:operation:days-between
+ */
+export function daysBetween(input: DaysBetweenInputFields): rt.Decimal {
+  input = rt.frozen(rt.parseOrFail(DaysBetweenInputSchema, input, "urn:urn-smith:core:operation:days-between"));
+  return rt.parseOrFail(rt.decimal(), implementation.daysBetween(input), "urn:urn-smith:core:operation:days-between");
+}
+
+/**
+ * The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0000 to 9999 fail
+ *
+ * @intent Finds a due date or the next open day the same in every app, with no time zone
+ * @see urn:urn-smith:core:operation:add-days
+ */
+export function addDays(input: AddDaysInputFields): string {
+  input = rt.frozen(rt.parseOrFail(AddDaysInputSchema, input, "urn:urn-smith:core:operation:add-days"));
+  return rt.parseOrFail(rt.string(), implementation.addDays(input), "urn:urn-smith:core:operation:add-days");
+}
+
+/**
+ * The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0000 to 9999 fail
+ *
+ * @intent Finds a birthday, a renewal or the end of a term the same in every app, with no time zone
+ * @see urn:urn-smith:core:operation:add-months
+ */
+export function addMonths(input: AddMonthsInputFields): string {
+  input = rt.frozen(rt.parseOrFail(AddMonthsInputSchema, input, "urn:urn-smith:core:operation:add-months"));
+  return rt.parseOrFail(rt.string(), implementation.addMonths(input), "urn:urn-smith:core:operation:add-months");
 }
 
 /**

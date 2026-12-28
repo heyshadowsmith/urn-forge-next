@@ -147,12 +147,43 @@ const durationQuestion = (random: Random): Question => {
   return { shown: text, core: (core) => core.durationOf({ text }), second: () => ({ seconds: time.durationOf(text) }) };
 };
 
+const DATES = ["0000-01-01", "0000-02-29", "0099-12-31", "1899-12-31", "1900-02-28", "2000-02-29", "2023-02-28", "2024-02-29", "2100-02-28", "9999-12-31"];
+
+const dateText = (random: Random): string => {
+  if (random() < 0.4) return changed(random, pick(random, DATES), random() < 0.8 ? [""] : ["0", "1", "-"]);
+  const month = between(random, 1, 12);
+  return `${pad(between(random, 0, 9999), 4)}-${pad(month)}-${pad(between(random, 1, random() < 0.1 ? 31 : 28))}`;
+};
+
+const daysBetweenQuestion = (random: Random): Question => {
+  const [start, end] = [dateText(random), dateText(random)];
+  return { shown: `${start} ${end}`, core: (core) => core.daysBetween({ start, end }).toString(), second: () => time.daysBetween(start, end) };
+};
+
+const addDaysQuestion = (random: Random): Question => {
+  const date = dateText(random);
+  const size = pick(random, [1, 1, 31, 366, 1461, 146097, 3652424, 9_000_000_000]);
+  const days = `${String(between(random, -size, size))}${pick(random, ["", "", "", "", ".5"])}`;
+  return { shown: `${date} ${days}`, core: (core, decimal) => core.addDays({ date, days: decimal(days) }), second: () => time.addDays(date, days) };
+};
+
+const addMonthsQuestion = (random: Random): Question => {
+  const date = random() < 0.5 ? `${pad(between(random, 0, 9999), 4)}-${pad(pick(random, [1, 2, 3, 5, 8, 10, 12]))}-${String(pick(random, [28, 29, 30, 31]))}` : dateText(random);
+  const size = pick(random, [1, 12, 13, 48, 1200, 119_999, 9_000_000_000]);
+  const months = `${String(between(random, -size, size))}${pick(random, ["", "", "", "", ".5"])}`;
+  const choice = pick(random, ["last-day", "first-of-next-month", "reject"] as const);
+  return { shown: `${date} ${months} ${choice}`, core: (core, decimal) => core.addMonths({ date, months: decimal(months), "missing-day": choice }), second: () => time.addMonths(date, months, choice) };
+};
+
 const QUESTIONS = {
   matchesPatternCheck: patternQuestion,
   standardFormatCheck: formatQuestion,
   timestampOf: timestampQuestion,
   durationOf: durationQuestion,
   date: dateQuestion,
+  daysBetween: daysBetweenQuestion,
+  addDays: addDaysQuestion,
+  addMonths: addMonthsQuestion,
   parts: instantQuestion("parts"),
   fromParts: fromPartsQuestion,
   resolveTime: resolveTimeQuestion,

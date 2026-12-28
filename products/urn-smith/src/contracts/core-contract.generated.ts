@@ -185,6 +185,68 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
     },
+    "days-between-input": {
+      "description": "Two date texts, such as 2026-12-31",
+      "intent": "Types the input of days-between",
+      "type": "object",
+      "type-parameters": "none",
+      "properties": {
+        "start": "string",
+        "end": "string",
+      },
+      "rules": [
+        {
+          "urn:urn-smith:core:rule:required-properties": {
+            "properties": [
+              "start",
+              "end",
+            ],
+          },
+        },
+      ],
+    },
+    "add-days-input": {
+      "description": "A date text, such as 2026-12-31, and a whole number of days, below zero to go back",
+      "intent": "Types the input of add-days",
+      "type": "object",
+      "type-parameters": "none",
+      "properties": {
+        "date": "string",
+        "days": "decimal",
+      },
+      "rules": [
+        {
+          "urn:urn-smith:core:rule:required-properties": {
+            "properties": [
+              "date",
+              "days",
+            ],
+          },
+        },
+      ],
+    },
+    "add-months-input": {
+      "description": "A date text, such as 2026-12-31, a whole number of months, below zero to go back, and the choice for a day that the month does not have. last-day gives the last day of that month, first-of-next-month gives the first day of the month after it, and reject fails",
+      "intent": "Types the input of add-months",
+      "type": "object",
+      "type-parameters": "none",
+      "properties": {
+        "date": "string",
+        "months": "decimal",
+        "missing-day": "string",
+      },
+      "rules": [
+        {
+          "urn:urn-smith:core:rule:required-properties": {
+            "properties": [
+              "date",
+              "months",
+              "missing-day",
+            ],
+          },
+        },
+      ],
+    },
     "zoned-time": {
       "description": "A timestamp and the zone to read it in",
       "intent": "Types the input of parts, offset-at and format-time",
@@ -1148,6 +1210,54 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         {
           "result": {
             "value": "urn:urn-smith:core:definition:timestamp",
+            "rules": "none",
+            "when": "always",
+          },
+        },
+      ],
+      "rules": "none",
+    },
+    "days-between": {
+      "description": "The number of days from the start date to the end date, by the calendar alone. The end date itself does not count, and the number is below zero when the end is earlier. A text that is not a date fails",
+      "intent": "Counts nights, ages and deadlines the same in every app, with no time zone",
+      "type-parameters": "none",
+      "input": "urn:urn-smith:core:definition:days-between-input",
+      "outputs": [
+        {
+          "result": {
+            "value": "decimal",
+            "rules": "none",
+            "when": "always",
+          },
+        },
+      ],
+      "rules": "none",
+    },
+    "add-days": {
+      "description": "The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0000 to 9999 fail",
+      "intent": "Finds a due date or the next open day the same in every app, with no time zone",
+      "type-parameters": "none",
+      "input": "urn:urn-smith:core:definition:add-days-input",
+      "outputs": [
+        {
+          "result": {
+            "value": "string",
+            "rules": "none",
+            "when": "always",
+          },
+        },
+      ],
+      "rules": "none",
+    },
+    "add-months": {
+      "description": "The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0000 to 9999 fail",
+      "intent": "Finds a birthday, a renewal or the end of a term the same in every app, with no time zone",
+      "type-parameters": "none",
+      "input": "urn:urn-smith:core:definition:add-months-input",
+      "outputs": [
+        {
+          "result": {
+            "value": "string",
             "rules": "none",
             "when": "always",
           },

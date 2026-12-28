@@ -407,6 +407,43 @@ The core operations work as follows:
 - `standard-format-check` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
 - `sha256` computes the digest itself, so the files also run in a browser.
 
+## Dates
+
+Three operations of the core count with dates.
+A date is a text, such as `2026-12-31`, and the operations use the calendar alone, with no time zone.
+An implementation imports them from `core.generated.ts`:
+
+```ts
+daysBetween({ start: "2026-12-20", end: "2027-01-03" }); // 14, a Decimal
+addDays({ date: "2026-12-20", days: Decimal.of("14") }); // "2027-01-03"
+addMonths({ date: "2028-02-29", months: Decimal.of("12"), "missing-day": "last-day" }); // "2029-02-28"
+```
+
+- `days-between` does not count the end date itself, so it gives the nights of a stay.
+  The number is below zero when the end is earlier than the start.
+- `add-days` goes back when the number of days is below zero.
+- `add-months` gives the same day in a different month, and 12 months are a year.
+  Its input `missing-day` applies only when that month does not have the day, as [the table below](#a-day-that-the-month-does-not-have) shows.
+
+Each operation fails on a text that is not a date.
+`add-days` and `add-months` also fail on a part of a day or a month, and on a result outside the years 0000 to 9999.
+
+To find a weekday, count the days from `0001-01-01`, which is a Monday, and divide by 7.
+The remainder is 0 for a Monday and 6 for a Sunday.
+
+To count the days of a range that are in a different range, use `days-between` on the ends of the two ranges.
+Do not read a range one day at a time, because `test inputs` also tries ranges of many years.
+
+### A day that the month does not have
+
+One month after January 31, 2027 is a day that February does not have:
+
+| `missing-day` | The result | The date |
+| --- | --- | --- |
+| `last-day` | The last day of that month | `2027-02-28` |
+| `first-of-next-month` | The first day of the month after it | `2027-03-01` |
+| `reject` | The operation fails | None |
+
 ## The contract-checking files
 
 The [contract-checking contract](domain-contracts.md#the-contract-checking-contract) has two TypeScript files in URN Smith.

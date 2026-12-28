@@ -4,6 +4,8 @@ This directory contains the feature files that `core-scenarios.test.ts` runs aga
 
 ## Contents
 
+- [`add-days.feature`](add-days.feature) runs `add-days` over the ends of months and years, back, on the first and the last date, and on bad inputs.
+- [`add-months.feature`](add-months.feature) runs `add-months` with each choice for a missing day, on leap days, back, on the first and the last date, and on bad inputs.
 - [`at-least-bound-check.feature`](at-least-bound-check.feature) runs `at-least-bound-check` on the bound, and on a value above and a value below it.
 - [`at-least-characters-check.feature`](at-least-characters-check.feature) runs `at-least-characters-check` on a text with the count, one with more and an emoji that is too short.
 - [`at-least-entries-check.feature`](at-least-entries-check.feature) runs `at-least-entries-check` on a map with the count, one with more and one with fewer.
@@ -15,6 +17,7 @@ This directory contains the feature files that `core-scenarios.test.ts` runs aga
 - [`at-most-items-check.feature`](at-most-items-check.feature) runs `at-most-items-check` on a list with the count, one with fewer and one with more.
 - [`case-fold.feature`](case-fold.feature) runs `case-fold` on capital letters, a capital sigma and a sharp s.
 - [`date.feature`](date.feature) runs `date` in named and fixed zones, on midnights that do not exist or occur two times, and on bad days and zones.
+- [`days-between.feature`](days-between.feature) runs `days-between` on the same day, an earlier end, leap years, a change of the clocks, the first and the last date, and bad texts.
 - [`distinct-items-check.feature`](distinct-items-check.feature) runs `distinct-items-check` on different and repeated items, and on pairs of decimals, texts, lists and maps that are equal or differ in one place.
 - [`duration-of.feature`](duration-of.feature) runs `duration-of` on each unit, a sign, a fraction, an empty text, a sign alone and an unknown unit.
 - [`format-time.feature`](format-time.feature) runs `format-time` in named and fixed zones, around the changes of their clocks, on the first year and on an offset with seconds.

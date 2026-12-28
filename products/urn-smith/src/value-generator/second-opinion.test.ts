@@ -12,7 +12,7 @@ import { built, contractsIn, removeBuilt, ROOT } from "../shell/agreement.ts";
 import { dateStart, disagreements, TZ } from "../shell/time-zones.ts";
 import { CHECKED, type Checked, type CoreUnderTest } from "./second-opinion.ts";
 
-const COUNTS: Record<Checked, number> = { matchesPatternCheck: 4000, standardFormatCheck: 10000, timestampOf: 5000, durationOf: 5000, date: 600, parts: 3000, fromParts: 600, resolveTime: 600, offsetAt: 3000, formatTime: 3000 };
+const COUNTS: Record<Checked, number> = { matchesPatternCheck: 4000, standardFormatCheck: 10000, timestampOf: 5000, durationOf: 5000, date: 600, daysBetween: 5000, addDays: 5000, addMonths: 5000, parts: 3000, fromParts: 600, resolveTime: 600, offsetAt: 3000, formatTime: 3000 };
 
 after(removeBuilt);
 
@@ -76,6 +76,9 @@ const BREAKS: [string, string, string, string?][] = [
   ["timestampOf", 'found[6] === "60"', 'found[6] === "61"'],
   ["durationOf", 'us: "0.000001"', 'us: "0.00001"'],
   ["date", "local - Math.max(...offsets)", "local - Math.min(...offsets)"],
+  ["daysBetween", 'dayOf("days-between", input.end) - dayOf("days-between", input.start)', 'Math.abs(dayOf("days-between", input.end) - dayOf("days-between", input.start))'],
+  ["addDays", 'input.days.scaleOf() > 0', 'input.days.scaleOf() > 1'],
+  ["addMonths", 'missing === "last-day" ? next - 1 : next', 'missing === "last-day" ? next : next - 1'],
   ["parts", "((date.getUTCDay() + 6) % 7) + 1", "date.getUTCDay() + 1"],
   ["fromParts", "instants.length !== 1", "instants.length < 1"],
   ["resolveTime", "Math.max(...found)", "Math.min(...found)"],
