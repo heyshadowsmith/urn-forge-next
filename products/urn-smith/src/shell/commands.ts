@@ -7,6 +7,7 @@ import type { Rule } from "../contracts/runtime.ts";
 import { earlierCommandPassesRule, generatedFilesCurrentRule, generatedFilesPresentRule, implementationPresentRule, scenariosPresentRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName } from "../emit/typescript/names.ts";
 import type { DomainModel } from "../model/model.ts";
+import { type JobCommand, nextCommandOf, type ProjectFact } from "../next-command.ts";
 import { operationGaps } from "../scenarios/coverage.ts";
 import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines, waiverProblemLines } from "../scenarios/domains.ts";
 import { type Engine, type Outcome, propertyLines, type Run, runOf, scenarioOutcome } from "../scenarios/judge.ts";
@@ -72,38 +73,58 @@ const readSet = (paths: string[]): ContractSet => {
 
 const errorsIn = (problems: Problem[]): Problem[] => problems.filter(({ severity }) => severity === "error");
 
-const earlier = (place: string, set: ContractSet, before: string, goal: string, found: string[] = []): string[] =>
-  problemLines(place, {
-    ...problem(0, earlierCommandPassesRule),
-    message: `Must pass ${before} before ${goal}`,
-    ...(found.length === 0 ? {} : { found: found.join(", ") }),
-    fix: `Run urn-smith ${before} ${set.paths.join(" ")}, and fix what it finds`,
-  });
+const nameOf = (kind: string): string => kind.replace("-", " ");
 
-const generateFix = (set: ContractSet, what: string, folder: string): string => `Run urn-smith generate ${what} --out ${folder} ${set.paths.join(" ")}`;
+const NO_FACTS: Record<ProjectFact, boolean> = {
+  "contract-broken": false,
+  "generated-files-old": false,
+  "implementation-missing": false,
+  "scenarios-missing": false,
+  "waivers-wrong": false,
+  "scenarios-invalid": false,
+  "scenario-fails": false,
+  "part-not-covered": false,
+};
+
+const stopsAt = (kind: JobCommand, fact: ProjectFact, lines: (before: string) => string[]): string[] => {
+  const before = nextCommandOf({ ...NO_FACTS, command: kind, [fact]: true });
+  return before === undefined ? [] : lines(nameOf(before));
+};
+
+const earlier = (place: string, set: ContractSet, kind: JobCommand, fact: ProjectFact, goal: string, found: string[] = []): string[] =>
+  stopsAt(kind, fact, (before) =>
+    problemLines(place, {
+      ...problem(0, earlierCommandPassesRule),
+      message: `Must pass ${before} before ${goal}`,
+      ...(found.length === 0 ? {} : { found: found.join(", ") }),
+      fix: `Run urn-smith ${before} ${set.paths.join(" ")}, and fix what it finds`,
+    }),
+  );
+
+const generateFix = (set: ContractSet, before: string, folder: string): string => `Run urn-smith ${before} --out ${folder} ${set.paths.join(" ")}`;
 
 const folderOf = ({ contract }: ContractWithFeatures): string => dirname(contract);
 
 const generatedIn = (domain: ContractWithFeatures, folder: string): GeneratedFiles => generatedFilesIn(folder, usedBy(domain).toReversed(), [...domain.byUrn.values(), domain.model]);
 
-const generatedLines = (set: ContractSet, folder: string, rule: Rule, wrong: string[], found?: string): string[] =>
-  wrong.slice(0, 1).flatMap((path) => problemLines(path, { ...problem(0, rule), ...(found === undefined ? {} : { found }), fix: generateFix(set, "code", folder) }));
+const generatedLines = (set: ContractSet, kind: JobCommand, folder: string, rule: Rule, wrong: string[], found?: string): string[] =>
+  wrong.slice(0, 1).flatMap((path) => stopsAt(kind, "generated-files-old", (before) => problemLines(path, { ...problem(0, rule), ...(found === undefined ? {} : { found }), fix: generateFix(set, before, folder) })));
 
-const outdated = (set: ContractSet, domain: ContractWithFeatures, folder: string): string[] => {
+const outdated = (set: ContractSet, kind: JobCommand, domain: ContractWithFeatures, folder: string): string[] => {
   const { missing, old } = generatedIn(domain, folder);
-  if (missing.length > 0) return generatedLines(set, folder, generatedFilesPresentRule, missing);
-  return generatedLines(set, folder, generatedFilesCurrentRule, old, old.length < 2 ? undefined : `${String(old.length)} old files: ${old.map((path) => basename(path)).join(", ")}`);
+  if (missing.length > 0) return generatedLines(set, kind, folder, generatedFilesPresentRule, missing);
+  return generatedLines(set, kind, folder, generatedFilesCurrentRule, old, old.length < 2 ? undefined : `${String(old.length)} old files: ${old.map((path) => basename(path)).join(", ")}`);
 };
 
-const unimplemented = (set: ContractSet, models: DomainModel[], folder: string): string[] =>
+const unimplemented = (set: ContractSet, kind: JobCommand, models: DomainModel[], folder: string): string[] =>
   models
     .filter((model) => needsImplementation(model) && textAt(implementationPathOf(folder, model)) === undefined)
-    .flatMap((model) => problemLines(implementationPathOf(folder, model), { ...problem(0, implementationPresentRule), message: "Must have an implementation", fix: generateFix(set, "implementation-stub", folder) }));
+    .flatMap((model) => stopsAt(kind, "implementation-missing", (before) => problemLines(implementationPathOf(folder, model), { ...problem(0, implementationPresentRule), message: "Must have an implementation", fix: generateFix(set, before, folder) })));
 
-const ungraded = (set: ContractSet, domain: ContractWithFeatures): string[] =>
+const ungraded = (set: ContractSet, kind: JobCommand, domain: ContractWithFeatures): string[] =>
   !set.graded.has(domain.contract) || domain.features.length > 0
     ? []
-    : problemLines(join(folderOf(domain), `${domain.model.contract.domain}.features`), { ...problem(0, scenariosPresentRule), fix: generateFix(set, "scenario-stubs", folderOf(domain)) });
+    : stopsAt(kind, "scenarios-missing", (before) => problemLines(join(folderOf(domain), `${domain.model.contract.domain}.features`), { ...problem(0, scenariosPresentRule), fix: generateFix(set, before, folderOf(domain)) }));
 
 const firstOf = (...guards: (() => string[])[]): string[] => {
   for (const guard of guards) {
@@ -113,11 +134,9 @@ const firstOf = (...guards: (() => string[])[]): string[] => {
   return [];
 };
 
-const inRun = (set: ContractSet, domain: ContractWithFeatures): string[] => {
+const unloaded = (domain: ContractWithFeatures): string[] => {
   const [folder, used] = [folderOf(domain), usedBy(domain)];
   return firstOf(
-    () => outdated(set, domain, folder),
-    () => unimplemented(set, used, folder),
     () => generatedLoadProblem(folder, used),
     () => implementationLoadProblem(folder, used),
   );
@@ -136,10 +155,10 @@ interface Judging {
   engine: (domain: ContractWithFeatures) => Engine;
   ran: (domain: ContractWithFeatures) => Promise<Outcome & { run: Run }>;
   implementation: (domain: ContractWithFeatures) => ImplementationRead;
-  guarded: (domain: ContractWithFeatures) => string[];
+  unloaded: (domain: ContractWithFeatures) => string[];
 }
 
-const judgingOf = (set: ContractSet): Judging => {
+const judgingOf = (): Judging => {
   const valid = kept((domain: ContractWithFeatures) => scenarioOutcome(runOf(standInEngine(folderOf(domain), usedBy(domain)), domain), domain, { callImplementation: false }));
   const engine = kept((domain: ContractWithFeatures) => engineFor(folderOf(domain)));
   const ran = kept(async (domain: ContractWithFeatures) => {
@@ -147,7 +166,7 @@ const judgingOf = (set: ContractSet): Judging => {
     const { refused } = await valid(domain);
     return { ...(await scenarioOutcome(run, domain, { callImplementation: true, skipped: refused })), run };
   });
-  return { valid, engine, ran, implementation: kept(implementationRead), guarded: kept((domain: ContractWithFeatures) => inRun(set, domain)) };
+  return { valid, engine, ran, implementation: kept(implementationRead), unloaded: kept(unloaded) };
 };
 
 const fileOf = (place: string): string => basename(place.replace(/:\d+$/u, ""));
@@ -155,71 +174,80 @@ const fileOf = (place: string): string => basename(place.replace(/:\d+$/u, ""));
 const invalidFiles = (domain: ContractWithFeatures, { refused }: Outcome): string[] =>
   domain.features.filter(({ path, read }) => read.problems.length > 0 || [...refused].some((place) => place.startsWith(`${path}:`))).map(({ path }) => fileOf(path));
 
-const stopsAtScenarios = (set: ContractSet, domain: ContractWithFeatures, goal: string, files: string[]): string[] => (files.length === 0 ? [] : earlier(domain.contract, set, "check scenarios", goal, files));
+const stopsAtScenarios = (set: ContractSet, kind: JobCommand, domain: ContractWithFeatures, goal: string, files: string[]): string[] => (files.length === 0 ? [] : earlier(domain.contract, set, kind, "scenarios-invalid", goal, files));
+
+const inRun = (set: ContractSet, kind: JobCommand, domain: ContractWithFeatures, judging: Judging): string[] =>
+  firstOf(
+    () => outdated(set, kind, domain, folderOf(domain)),
+    () => unimplemented(set, kind, usedBy(domain), folderOf(domain)),
+    () => judging.unloaded(domain),
+  );
 
 type Job = (set: ContractSet, domain: ContractWithFeatures, judging: Judging) => Promise<Found> | Found;
 
 const scenariosJob: Job = async (set, domain, { valid }) => {
   const folder = folderOf(domain);
-  const unread = [...ungraded(set, domain), ...featureProblemLines([domain])];
+  const unread = [...ungraded(set, "check-scenarios", domain), ...featureProblemLines([domain])];
   if (domain.features.length === 0) return failed(unread);
   const stopped = firstOf(
-    () => outdated(set, domain, folder),
+    () => outdated(set, "check-scenarios", domain, folder),
     () => generatedLoadProblem(folder, usedBy(domain)),
   );
   return failed([...unread, ...(stopped.length > 0 ? stopped : (await valid(domain)).lines)]);
 };
 
 const coverageJob: Job = (set, domain) => {
-  const missing = ungraded(set, domain);
+  const missing = ungraded(set, "check-coverage", domain);
   if (missing.length > 0) return failed(missing);
   const unread = domain.features.filter(({ read }) => read.problems.length > 0).map(({ path }) => fileOf(path));
-  return failed([...stopsAtScenarios(set, domain, "check coverage can count each scenario", unread), ...coverageLines([domain])]);
+  return failed([...stopsAtScenarios(set, "check-coverage", domain, "check coverage can count each scenario", unread), ...coverageLines([domain])]);
 };
 
 const codeJob =
-  (judge: (domain: ContractWithFeatures, implementation: ImplementationRead) => string[]): Job =>
+  (kind: JobCommand, judge: (domain: ContractWithFeatures, implementation: ImplementationRead) => string[]): Job =>
   (set, domain, { implementation }) => {
     const folder = folderOf(domain);
     const stopped = firstOf(
-      () => outdated(set, domain, folder),
-      () => unimplemented(set, [domain.model], folder),
+      () => outdated(set, kind, domain, folder),
+      () => unimplemented(set, kind, [domain.model], folder),
     );
     return failed(stopped.length > 0 ? stopped : judge(domain, implementation(domain)));
   };
 
 const waiversJob: Job = (_set, domain) => failed(waiverProblemLines(waiversPathOf(domain), readWaivers(waiversPathOf(domain)).malformed));
 
-const testScenariosJob: Job = async (set, domain, { valid, ran, guarded }) => {
-  const stopped = [...guarded(domain)];
+const testScenariosJob: Job = async (set, domain, judging) => {
+  const { valid, ran } = judging;
+  const stopped = inRun(set, "test-scenarios", domain, judging);
   if (stopped.length > 0) return failed(stopped);
-  const missing = ungraded(set, domain);
+  const missing = ungraded(set, "test-scenarios", domain);
   if (missing.length > 0) return failed(missing);
   const files = invalidFiles(domain, await valid(domain));
   const { lines, run } = await ran(domain);
-  return failed([...stopsAtScenarios(set, domain, "test scenarios can run each scenario", files), ...lines, ...unwrittenLines(domain, run)]);
+  return failed([...stopsAtScenarios(set, "test-scenarios", domain, "test scenarios can run each scenario", files), ...lines, ...unwrittenLines(domain, run)]);
 };
 
 const inputsJob =
   (budget: number): Job =>
-  async (_set, domain, { engine, guarded }) => {
-    const stopped = guarded(domain);
+  async (set, domain, judging) => {
+    const stopped = inRun(set, "test-inputs", domain, judging);
     if (stopped.length > 0) return failed(stopped);
-    const run = runOf(engine(domain), domain);
+    const run = runOf(judging.engine(domain), domain);
     const { lines, warnings } = await propertyLines(run, domain, () => timeLimit(budget));
     return { ...NOTHING, errors: [...lines, ...unwrittenLines(domain, run)], warnings };
   };
 
 const challengeJob =
   (base: string): Job =>
-  async (set, domain, { valid, ran, implementation, guarded }) => {
-    const stopped = guarded(domain);
+  async (set, domain, judging) => {
+    const { valid, ran, implementation } = judging;
+    const stopped = inRun(set, "challenge-scenarios", domain, judging);
     if (stopped.length > 0) return failed(stopped);
-    const missing = ungraded(set, domain);
+    const missing = ungraded(set, "challenge-scenarios", domain);
     if (missing.length > 0) return failed(missing);
     const waiversPath = waiversPathOf(domain);
     const { waivers, malformed } = readWaivers(waiversPath);
-    if (malformed.length > 0) return failed(earlier(domain.contract, set, "check waivers", "challenge scenarios can change the code", [basename(waiversPath)]));
+    if (malformed.length > 0) return failed(earlier(domain.contract, set, "challenge-scenarios", "waivers-wrong", "challenge scenarios can change the code", [basename(waiversPath)]));
     const judged = await valid(domain);
     const { troubled, refused } = await ran(domain);
     const files = invalidFiles(domain, judged);
@@ -232,9 +260,9 @@ const challengeJob =
     const uncovered = namesIn(operationGaps(factsOf(domain), domain.features).map(({ operation }) => operation)).filter((name) => !files.includes(`${name}.feature`));
     const goal = "challenge scenarios can change each operation";
     const left = [
-      ...stopsAtScenarios(set, domain, goal, files),
-      ...(failing.length === 0 ? [] : earlier(domain.contract, set, "test scenarios", goal, failing)),
-      ...(uncovered.length === 0 ? [] : earlier(domain.contract, set, "check coverage", goal, uncovered)),
+      ...stopsAtScenarios(set, "challenge-scenarios", domain, goal, files),
+      ...(failing.length === 0 ? [] : earlier(domain.contract, set, "challenge-scenarios", "scenario-fails", goal, failing)),
+      ...(uncovered.length === 0 ? [] : earlier(domain.contract, set, "challenge-scenarios", "part-not-covered", goal, uncovered)),
     ];
     const { errors, notes, changed } = await challengeOf(domain, { leftOut: new Set([...judged.troubled, ...troubled]), skipped: [...judged.refused, ...refused] }, implementation(domain), waivers, base);
     const unchanged = changed || !needsImplementation(domain.model) ? [] : [`${implementation(domain).path} has no change since ${base}, so challenge scenarios changed no code in it`];
@@ -246,9 +274,9 @@ const contractFound = ({ unread, problems }: ContractSet): Found => {
   return { ...NOTHING, errors: [...unread.errors, ...shown("error")], warnings: [...unread.warnings, ...shown("warning")] };
 };
 
-const stoppedAtContract = (set: ContractSet, name: string): string[] => [
+const stoppedAtContract = (set: ContractSet, kind: JobCommand): string[] => [
   ...set.unread.errors,
-  ...Object.entries(set.problems).flatMap(([contract, problems]) => (errorsIn(problems).length === 0 ? [] : earlier(contract, set, "check contract", `${name} can run`))),
+  ...Object.entries(set.problems).flatMap(([contract, problems]) => (errorsIn(problems).length === 0 ? [] : earlier(contract, set, kind, "contract-broken", `${nameOf(kind)} can run`))),
 ];
 
 const scenarioStubs = async (set: ContractSet, out: string, budget: number): Promise<Found> => {
@@ -260,8 +288,8 @@ const scenarioStubs = async (set: ContractSet, out: string, budget: number): Pro
     if (own.operations.length + own.rules.length === 0) continue;
     const used = usedBy(domain);
     const stopped = firstOf(
-      () => outdated(set, domain, out),
-      () => unimplemented(set, used, out),
+      () => outdated(set, "generate-scenario-stubs", domain, out),
+      () => unimplemented(set, "generate-scenario-stubs", used, out),
       () => generatedLoadProblem(out, used),
       () => implementationLoadProblem(out, used),
     );
@@ -301,9 +329,9 @@ const jobOf = (kind: JudgeKind, { base = "HEAD", budget = INPUT_BUDGET }: Limits
     case "check-coverage":
       return coverageJob;
     case "check-types":
-      return codeJob(typeProblems);
+      return codeJob(kind, typeProblems);
     case "check-purity":
-      return codeJob((_domain, implementation) => purityProblems(implementation));
+      return codeJob(kind, (_domain, implementation) => purityProblems(implementation));
     case "check-waivers":
       return waiversJob;
     case "test-scenarios":
@@ -314,8 +342,6 @@ const jobOf = (kind: JudgeKind, { base = "HEAD", budget = INPUT_BUDGET }: Limits
       return challengeJob(base);
   }
 };
-
-const nameOf = (kind: string): string => kind.replace("-", " ");
 
 export type Print = (line: string) => void;
 
@@ -333,7 +359,7 @@ const generated = async (set: ContractSet, command: Extract<Command, { out: stri
 };
 
 const verified = async (set: ContractSet, { strict, base }: Extract<Command, { kind: "verify" }>, print: Print): Promise<Found> => {
-  const judging = judgingOf(set);
+  const judging = judgingOf();
   const steps: [string, () => Promise<Found> | Found][] = [["check contract", () => contractFound(set)], ...JUDGES.map((kind): [string, () => Promise<Found>] => [nameOf(kind), () => eachDomain(set, judging, jobOf(kind, { base }))])];
   for (const [name, run] of steps) {
     const found = shown(await run(), print);
@@ -348,15 +374,15 @@ export const runCommand = async (command: Command, print: Print, budget = INPUT_
   const set = readSet(command.paths);
   if (command.kind === "verify") return verified(set, command, print);
   if (command.kind === "check-contract") return shown(contractFound(set), print);
-  const stopped = stoppedAtContract(set, nameOf(command.kind));
+  const stopped = stoppedAtContract(set, command.kind);
   if (stopped.length > 0) return shown(failed(stopped), print);
   if ("out" in command) return shown(await generated(set, command, budget), print);
-  return shown(await eachDomain(set, judgingOf(set), jobOf(command.kind, { budget, ...("base" in command ? { base: command.base } : {}) })), print);
+  return shown(await eachDomain(set, judgingOf(), jobOf(command.kind, { budget, ...("base" in command ? { base: command.base } : {}) })), print);
 };
 
 export const judgeDomains = async (domains: ContractWithFeatures[], limits: Limits = {}, kinds: readonly JudgeKind[] = JUDGES): Promise<Found> => {
   const set: ContractSet = { paths: domains.map(({ contract }) => contract), files: [], unread: { errors: [], warnings: [] }, problems: {}, domains, graded: gradedIn(domains) };
-  const judging = judgingOf(set);
+  const judging = judgingOf();
   const parts: Found[] = [];
   for (const kind of kinds) parts.push(await eachDomain(set, judging, jobOf(kind, limits)));
   return joined(parts);

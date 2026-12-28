@@ -1,6 +1,7 @@
 import { commandOf, exitCodeOf, helpAsked, usageOf } from "../command.ts";
 import { problemLines } from "../contract/problem-lines.ts";
-import { type CommandLineImplementation, CommandSchema, PrintedLinesSchema } from "./command-line.generated.ts";
+import { nextCommandOf } from "../next-command.ts";
+import { type CommandLineImplementation, CommandNameSchema, CommandSchema, PrintedLinesSchema } from "./command-line.generated.ts";
 import { Decimal, parseOrFail } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith:command-line:operation:";
@@ -15,4 +16,8 @@ export const implementation: CommandLineImplementation = {
   },
   exitCode: (found) => Decimal.of(`${exitCodeOf(found)}`),
   problemLines: ({ place, ...shown }) => parseOrFail(PrintedLinesSchema, problemLines(place, shown), `${OPERATION}problem-lines`),
+  needsEarlierCommand: (facts) => nextCommandOf(facts) !== undefined,
+  nextCommand: {
+    runFirst: (facts) => parseOrFail(CommandNameSchema, nextCommandOf(facts), `${OPERATION}next-command`),
+  },
 };

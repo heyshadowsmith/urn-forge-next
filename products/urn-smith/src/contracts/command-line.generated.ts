@@ -376,6 +376,72 @@ export type UncheckedPrintedLines = string[] & Partial<v.Brand<"urn:urn-smith:co
  */
 export const PrintedLinesSchema: v.GenericSchema<unknown, PrintedLines> = rt.define<PrintedLines>("urn:urn-smith:command-line:definition:printed-lines", rt.list(rt.string()));
 
+/**
+ * The name of one of the twelve commands that each do one job, with a hyphen between its words
+ *
+ * @intent Names a command in what URN Smith knows about a project
+ * @see urn:urn-smith:command-line:definition:command-name
+ */
+export type CommandName = string & v.Brand<"urn:urn-smith:command-line:definition:command-name">;
+
+/** The name of one of the twelve commands that each do one job, with a hyphen between its words, before URN Smith checks it */
+export type UncheckedCommandName = string & Partial<v.Brand<"urn:urn-smith:command-line:definition:command-name">>;
+
+/**
+ * The name of one of the twelve commands that each do one job, with a hyphen between its words
+ *
+ * @intent Names a command in what URN Smith knows about a project
+ * @see urn:urn-smith:command-line:definition:command-name
+ */
+export const CommandNameSchema: v.GenericSchema<unknown, CommandName> = rt.define<CommandName>("urn:urn-smith:command-line:definition:command-name", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["check-contract", "generate-code", "generate-implementation-stub", "generate-scenario-stubs", "check-scenarios", "check-coverage", "check-types", "check-purity", "check-waivers", "test-scenarios", "test-inputs", "challenge-scenarios"] }));
+
+/**
+ * The command to run, and what is wrong in the files that it reads. generated-files-old also says that a generated file is missing, and part-not-covered that a scenario is missing for a part of an operation
+ *
+ * @intent Types the input of the operations that find the command to run first
+ * @see urn:urn-smith:command-line:definition:project-facts
+ */
+export type ProjectFactsFields = {
+  command: CommandName;
+  "contract-broken": boolean;
+  "generated-files-old": boolean;
+  "implementation-missing": boolean;
+  "scenarios-missing": boolean;
+  "waivers-wrong": boolean;
+  "scenarios-invalid": boolean;
+  "scenario-fails": boolean;
+  "part-not-covered": boolean;
+};
+
+/**
+ * The command to run, and what is wrong in the files that it reads. generated-files-old also says that a generated file is missing, and part-not-covered that a scenario is missing for a part of an operation
+ *
+ * @intent Types the input of the operations that find the command to run first
+ * @see urn:urn-smith:command-line:definition:project-facts
+ */
+export type ProjectFacts = ProjectFactsFields & v.Brand<"urn:urn-smith:command-line:definition:project-facts">;
+
+/** The command to run, and what is wrong in the files that it reads. generated-files-old also says that a generated file is missing, and part-not-covered that a scenario is missing for a part of an operation, before URN Smith checks it */
+export type UncheckedProjectFacts = {
+  command: UncheckedCommandName;
+  "contract-broken": boolean;
+  "generated-files-old": boolean;
+  "implementation-missing": boolean;
+  "scenarios-missing": boolean;
+  "waivers-wrong": boolean;
+  "scenarios-invalid": boolean;
+  "scenario-fails": boolean;
+  "part-not-covered": boolean;
+};
+
+/**
+ * The command to run, and what is wrong in the files that it reads. generated-files-old also says that a generated file is missing, and part-not-covered that a scenario is missing for a part of an operation
+ *
+ * @intent Types the input of the operations that find the command to run first
+ * @see urn:urn-smith:command-line:definition:project-facts
+ */
+export const ProjectFactsSchema: v.GenericSchema<unknown, ProjectFacts> = rt.define<ProjectFacts>("urn:urn-smith:command-line:definition:project-facts", rt.object({ command: CommandNameSchema, "contract-broken": rt.boolean(), "generated-files-old": rt.boolean(), "implementation-missing": rt.boolean(), "scenarios-missing": rt.boolean(), "waivers-wrong": rt.boolean(), "scenarios-invalid": rt.boolean(), "scenario-fails": rt.boolean(), "part-not-covered": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "contract-broken", "generated-files-old", "implementation-missing", "scenarios-missing", "waivers-wrong", "scenarios-invalid", "scenario-fails", "part-not-covered"] }));
+
 export interface CommandLineImplementation {
   /**
    * True when --help is the first word, or comes right after a command or the first word of one, such as check --help and check types --help
@@ -416,6 +482,22 @@ export interface CommandLineImplementation {
    * @see urn:urn-smith:command-line:operation:problem-lines
    */
   problemLines(input: PrintedProblemFields): UncheckedPrintedLines;
+  /**
+   * True when a fact is true that stops the command. check contract needs nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command
+   *
+   * @intent Tells whether a command can do its whole job now
+   * @see urn:urn-smith:command-line:operation:needs-earlier-command
+   */
+  needsEarlierCommand(input: ProjectFactsFields): boolean;
+  /**
+   * The command to run first, for the first fact that stops the command. A broken contract leads to check contract, and comes first. Then generate scenario-stubs, check types, check purity, test inputs, test scenarios and challenge scenarios need generated files that are not old, and an implementation. test scenarios, challenge scenarios, check scenarios and check coverage need scenarios. After that, check scenarios needs generated files that are not old, and challenge scenarios needs correct waivers. Next, check coverage, test scenarios and challenge scenarios need valid scenarios. Last, challenge scenarios needs scenarios that pass, and then a scenario for each part
+   *
+   * @intent Gives each command the same answer to what must happen before it
+   * @see urn:urn-smith:command-line:operation:next-command
+   */
+  nextCommand: {
+    runFirst(input: ProjectFactsFields): UncheckedCommandName;
+  };
 }
 
 /**
@@ -510,4 +592,55 @@ export function exitCode(input: RunResultFields): rt.Decimal {
 export function problemLines(input: PrintedProblemFields): PrintedLines {
   input = rt.frozen(rt.parseOrFail(PrintedProblemSchema, input, "urn:urn-smith:command-line:operation:problem-lines"));
   return rt.parseOrFail(PrintedLinesSchema, implementation.problemLines(input), "urn:urn-smith:command-line:operation:problem-lines");
+}
+
+/**
+ * True when a fact is true that stops the command. check contract needs nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command
+ *
+ * @intent Tells whether a command can do its whole job now
+ * @see urn:urn-smith:command-line:operation:needs-earlier-command
+ */
+export function needsEarlierCommand(input: ProjectFactsFields): boolean {
+  return needsEarlierCommand$(rt.frozen(rt.parseOrFail(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:needs-earlier-command")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:command-line:operation:needs-earlier-command
+ */
+export function needsEarlierCommand$(input: ProjectFactsFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.needsEarlierCommand(input), "urn:urn-smith:command-line:operation:needs-earlier-command");
+}
+
+/**
+ * The command to run first, for the first fact that stops the command. A broken contract leads to check contract, and comes first. Then generate scenario-stubs, check types, check purity, test inputs, test scenarios and challenge scenarios need generated files that are not old, and an implementation. test scenarios, challenge scenarios, check scenarios and check coverage need scenarios. After that, check scenarios needs generated files that are not old, and challenge scenarios needs correct waivers. Next, check coverage, test scenarios and challenge scenarios need valid scenarios. Last, challenge scenarios needs scenarios that pass, and then a scenario for each part
+ *
+ * @intent Gives each command the same answer to what must happen before it
+ * @see urn:urn-smith:command-line:operation:next-command
+ */
+export type NextCommandResult = { output: "run-first"; value: CommandName } | { output: "go-on" };
+
+/**
+ * The command to run first, for the first fact that stops the command. A broken contract leads to check contract, and comes first. Then generate scenario-stubs, check types, check purity, test inputs, test scenarios and challenge scenarios need generated files that are not old, and an implementation. test scenarios, challenge scenarios, check scenarios and check coverage need scenarios. After that, check scenarios needs generated files that are not old, and challenge scenarios needs correct waivers. Next, check coverage, test scenarios and challenge scenarios need valid scenarios. Last, challenge scenarios needs scenarios that pass, and then a scenario for each part
+ *
+ * @intent Gives each command the same answer to what must happen before it
+ * @see urn:urn-smith:command-line:operation:next-command
+ */
+export function nextCommand(input: ProjectFactsFields): NextCommandResult {
+  input = rt.frozen(rt.parseOrFail(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:next-command"));
+  if (needsEarlierCommand$(input)) return { output: "run-first", value: rt.parseOrFail(CommandNameSchema, implementation.nextCommand.runFirst(input), "urn:urn-smith:command-line:operation:next-command") };
+  return { output: "go-on" };
+}
+
+/**
+ * The name of the output of next-command whose guard holds for the input
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-smith:command-line:operation:next-command
+ */
+export function nextCommandOutputName(input: ProjectFactsFields): "run-first" | "go-on" {
+  input = rt.frozen(rt.parseOrFail(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:next-command"));
+  if (needsEarlierCommand$(input)) return "run-first";
+  return "go-on";
 }

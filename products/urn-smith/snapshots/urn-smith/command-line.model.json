@@ -138,6 +138,61 @@
         }
       }
     },
+    "command-name": {
+      "deprecated": false,
+      "description": "The name of one of the twelve commands that each do one job, with a hyphen between its words",
+      "intent": "Names a command in what URN Smith knows about a project",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "choices": {
+              "list": [
+                {
+                  "string": "check-contract"
+                },
+                {
+                  "string": "generate-code"
+                },
+                {
+                  "string": "generate-implementation-stub"
+                },
+                {
+                  "string": "generate-scenario-stubs"
+                },
+                {
+                  "string": "check-scenarios"
+                },
+                {
+                  "string": "check-coverage"
+                },
+                {
+                  "string": "check-types"
+                },
+                {
+                  "string": "check-purity"
+                },
+                {
+                  "string": "check-waivers"
+                },
+                {
+                  "string": "test-scenarios"
+                },
+                {
+                  "string": "test-inputs"
+                },
+                {
+                  "string": "challenge-scenarios"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:command-name"
+    },
     "out-command": {
       "deprecated": false,
       "description": "A command that writes files, written as its name, then --out <contract folder> <file or folder>...",
@@ -351,6 +406,109 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:command-line:definition:printed-severity"
+    },
+    "project-facts": {
+      "deprecated": false,
+      "description": "The command to run, and what is wrong in the files that it reads. generated-files-old also says that a generated file is missing, and part-not-covered that a scenario is missing for a part of an operation",
+      "intent": "Types the input of the operations that find the command to run first",
+      "kind": "object",
+      "properties": {
+        "command": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:command-name"
+          }
+        },
+        "contract-broken": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "generated-files-old": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "implementation-missing": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "part-not-covered": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "scenario-fails": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "scenarios-invalid": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "scenarios-missing": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "waivers-wrong": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "command"
+                },
+                {
+                  "string": "contract-broken"
+                },
+                {
+                  "string": "generated-files-old"
+                },
+                {
+                  "string": "implementation-missing"
+                },
+                {
+                  "string": "scenarios-missing"
+                },
+                {
+                  "string": "waivers-wrong"
+                },
+                {
+                  "string": "scenarios-invalid"
+                },
+                {
+                  "string": "scenario-fails"
+                },
+                {
+                  "string": "part-not-covered"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:project-facts"
     },
     "run-result": {
       "deprecated": false,
@@ -608,6 +766,58 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:command-line:operation:is-command"
+    },
+    "needs-earlier-command": {
+      "deprecated": false,
+      "description": "True when a fact is true that stops the command. check contract needs nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:command-line:definition:project-facts"
+      },
+      "intent": "Tells whether a command can do its whole job now",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:operation:needs-earlier-command"
+    },
+    "next-command": {
+      "deprecated": false,
+      "description": "The command to run first, for the first fact that stops the command. A broken contract leads to check contract, and comes first. Then generate scenario-stubs, check types, check purity, test inputs, test scenarios and challenge scenarios need generated files that are not old, and an implementation. test scenarios, challenge scenarios, check scenarios and check coverage need scenarios. After that, check scenarios needs generated files that are not old, and challenge scenarios needs correct waivers. Next, check coverage, test scenarios and challenge scenarios need valid scenarios. Last, challenge scenarios needs scenarios that pass, and then a scenario for each part",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:command-line:definition:project-facts"
+      },
+      "intent": "Gives each command the same answer to what must happen before it",
+      "outputs": [
+        {
+          "name": "run-first",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:command-name"
+          },
+          "when": {
+            "operation": "urn:urn-smith:command-line:operation:needs-earlier-command"
+          }
+        },
+        {
+          "name": "go-on",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:operation:next-command"
     },
     "problem-lines": {
       "deprecated": false,
