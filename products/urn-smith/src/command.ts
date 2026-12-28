@@ -1,3 +1,5 @@
+import { wrongUsage } from "./wrong-usage.ts";
+
 type StrictKind = "check-contract" | "test-inputs";
 type OutKind = "generate-code" | "generate-implementation-stub" | "generate-scenario-stubs";
 type PathsKind = "check-scenarios" | "check-coverage" | "check-types" | "check-purity" | "check-waivers" | "test-scenarios";
@@ -96,11 +98,14 @@ const formsFrom = (start: readonly string[]): CommandForm[] => FORMS.filter(({ w
 
 export const helpAsked = (words: readonly string[]): boolean => words.includes("--help") && formsFrom(words.slice(0, words.indexOf("--help"))).length > 0;
 
-export const usageOf = (words: readonly string[]): string => {
-  const shown = [words.slice(0, 2), words.slice(0, 1)].map(formsFrom).find((forms) => forms.length > 0) ?? FORMS;
-  const lines = [...shown.map((form) => `${form.words.join(" ")} ${form.options}${form.target ?? "<file or folder>..."}`), ...(shown.length === FORMS.length ? ["[<command>] --help"] : [])];
-  return `${lines.map((line, index) => `${index === 0 ? "usage:" : "      "} urn-smith ${line}`).join("\n")}\n`;
-};
+const nameOf = ({ words }: CommandForm): string => words.join(" ");
+const targetOf = ({ target = "<file or folder>..." }: CommandForm): string => target;
+
+export const topicsOf = (words: readonly string[]): string[] => formsFrom(words.slice(0, words.indexOf("--help"))).map(nameOf);
+
+export const USAGES: ReadonlyMap<string, string> = new Map(FORMS.map((form) => [nameOf(form), `${nameOf(form)} ${form.options}${targetOf(form)}`]));
+
+export const wrongUsageOf = (words: readonly string[]): string => wrongUsage(words, FORMS.map((form) => ({ words: form.words, options: form.options, target: targetOf(form) })));
 
 const givenIn = (words: readonly string[]): Given | undefined => {
   const strict = words[0] === "--strict";

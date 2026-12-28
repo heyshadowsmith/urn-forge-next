@@ -44,7 +44,7 @@ When a contract has an error, the command names it, writes nothing and exits wit
 Run `check contract` to see the problem.
 A warning does not stop these commands.
 To stop at a warning, run `check contract --strict` first.
-When an option is unknown or not in its place, the command prints the usage, writes nothing and exits with 2.
+When an option is unknown or not in its place, the command prints the command to write, writes no file and exits with 2.
 
 The `generate code` command writes these files into the out folder:
 

@@ -111,13 +111,15 @@ When a contract has an error, each other command stops.
 It names the contract under the rule `urn:urn-smith:scenario-checking:rule:earlier-command-passes`, and its fix is to run `check contract`.
 
 The `check contract` command exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
-It exits with 2 and prints how to use it when it gets no path, or when an option is unknown or not in its place.
+It exits with 2 when it gets no path, or when an option is unknown or not in its place.
+It then prints what is wrong and the command to write.
 Otherwise it exits with 0.
 
 A word that starts with `--` is never a file or a folder.
 To give a file with such a name, write `./` before it, such as `./--name`.
-Write `--help` alone to print how to use each command, or after a word such as `check` to print only those commands.
-Write it after a full command, such as `check contract`, to print only that command.
+Write `--help` alone to print the page that has all that you need to start.
+Write it after a word such as `check` to print one sentence for each of those commands.
+Write it after a full command, such as `check contract`, to print the page of that command.
 Each form exits with 0.
 
 ### Colors
@@ -418,7 +420,7 @@ Like the contract-checking contract, a set does not hold this contract.
 The commands have their own domain contract, `urn:urn-smith:command-line`, at version 0.1.0.
 It promises four things to each person, script and agent that runs the commands:
 
-- `read-command` tells which words, options and paths each command takes, and gives the usage text for help and for wrong usage.
+- `read-command` tells which words, options and paths each command takes, which commands the help tells about, and what is wrong in a command line.
 - `is-command` and `asks-for-help` tell when a command line is a command, and when it asks for help.
 - `exit-code` tells which number a command ends with, and what `--strict` changes.
 - `problem-lines` tells how a printed problem looks.

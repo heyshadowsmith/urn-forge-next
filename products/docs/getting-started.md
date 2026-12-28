@@ -27,11 +27,13 @@ The other commands only read, and the `check` commands never run your code.
 
 The `verify` command runs commands 2 and 6 to 13 in this order, and stops at the first command that fails.
 When it passes, URN Smith has no error to report.
-To see how to use each command, run this one:
+To start, run this command:
 
 ```sh
 node products/urn-smith/src/shell/cli.ts --help
 ```
+
+It prints one page that tells how to write a contract, the code and the scenarios, and what each command does.
 
 [The check contract command](domain-contracts.md#the-check-contract-command), [Generate the files](domain-typescript.md#generate-the-files) and [The commands of a domain](feature-files.md#the-commands-of-a-domain) tell more.
 

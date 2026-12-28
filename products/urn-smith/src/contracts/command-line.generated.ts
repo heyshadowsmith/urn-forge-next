@@ -23,6 +23,25 @@ export type UncheckedWords = string[] & Partial<v.Brand<"urn:urn-smith:command-l
 export const WordsSchema: v.GenericSchema<unknown, Words> = rt.define<Words>("urn:urn-smith:command-line:definition:words", rt.list(rt.string()));
 
 /**
+ * The names of the commands that the help tells about, in the order of the usage
+ *
+ * @intent Promises which help comes for which words, and leaves its text free to improve
+ * @see urn:urn-smith:command-line:definition:help-topics
+ */
+export type HelpTopics = string[] & v.Brand<"urn:urn-smith:command-line:definition:help-topics">;
+
+/** The names of the commands that the help tells about, in the order of the usage, before URN Smith checks it */
+export type UncheckedHelpTopics = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:help-topics">>;
+
+/**
+ * The names of the commands that the help tells about, in the order of the usage
+ *
+ * @intent Promises which help comes for which words, and leaves its text free to improve
+ * @see urn:urn-smith:command-line:definition:help-topics
+ */
+export const HelpTopicsSchema: v.GenericSchema<unknown, HelpTopics> = rt.define<HelpTopics>("urn:urn-smith:command-line:definition:help-topics", rt.list(rt.string()), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }));
+
+/**
  * The words of one command line
  *
  * @intent Types the input of each operation that reads a command line
@@ -500,13 +519,13 @@ export interface CommandLineImplementation {
    */
   isCommand(input: WordsInputFields): boolean;
   /**
-   * What the words ask for. help and wrong-usage give the usage of each command that starts with the same words, or of all commands. The text goes to the standard output for help, and to the standard error for wrong usage
+   * What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error
    *
    * @intent Reads each command line the same way
    * @see urn:urn-smith:command-line:operation:read-command
    */
   readCommand: {
-    help(input: WordsInputFields): string;
+    help(input: WordsInputFields): UncheckedHelpTopics;
     command(input: WordsInputFields): UncheckedCommand;
     wrongUsage(input: WordsInputFields): string;
   };
@@ -581,22 +600,22 @@ export function isCommand$(input: WordsInputFields): boolean {
 }
 
 /**
- * What the words ask for. help and wrong-usage give the usage of each command that starts with the same words, or of all commands. The text goes to the standard output for help, and to the standard error for wrong usage
+ * What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error
  *
  * @intent Reads each command line the same way
  * @see urn:urn-smith:command-line:operation:read-command
  */
-export type ReadCommandResult = { output: "help"; value: string } | { output: "command"; value: Command } | { output: "wrong-usage"; value: string };
+export type ReadCommandResult = { output: "help"; value: HelpTopics } | { output: "command"; value: Command } | { output: "wrong-usage"; value: string };
 
 /**
- * What the words ask for. help and wrong-usage give the usage of each command that starts with the same words, or of all commands. The text goes to the standard output for help, and to the standard error for wrong usage
+ * What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error
  *
  * @intent Reads each command line the same way
  * @see urn:urn-smith:command-line:operation:read-command
  */
 export function readCommand(input: WordsInputFields): ReadCommandResult {
   input = rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:read-command"));
-  if (asksForHelp$(input)) return { output: "help", value: rt.parseOrFail(rt.string(), implementation.readCommand.help(input), "urn:urn-smith:command-line:operation:read-command") };
+  if (asksForHelp$(input)) return { output: "help", value: rt.parseOrFail(HelpTopicsSchema, implementation.readCommand.help(input), "urn:urn-smith:command-line:operation:read-command") };
   if (isCommand$(input)) return { output: "command", value: rt.parseOrFail(CommandSchema, implementation.readCommand.command(input), "urn:urn-smith:command-line:operation:read-command") };
   return { output: "wrong-usage", value: rt.parseOrFail(rt.string(), implementation.readCommand.wrongUsage(input), "urn:urn-smith:command-line:operation:read-command") };
 }

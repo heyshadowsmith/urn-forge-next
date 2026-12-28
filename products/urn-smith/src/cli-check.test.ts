@@ -131,7 +131,7 @@ test("check contract without a path prints how to use it, and fails", () => {
   for (const args of [[], ["--strict"]]) {
     const result = run(...args);
     assert.equal(result.status, 2);
-    assert.match(result.stderr, /^usage: urn-smith check contract \[--strict\] <file or folder>\.\.\.$/mu);
+    assert.match(result.stderr, /^ {2}usage: urn-smith check contract \[--strict\] <file or folder>\.\.\.$/mu);
   }
 });
 
