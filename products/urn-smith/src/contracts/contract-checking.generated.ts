@@ -160,6 +160,19 @@ export const deprecatedPartRule: rt.Rule = {
 };
 
 /**
+ * Each object has the rule required-properties, with each property that it always has, or with none
+ *
+ * @intent Shows that a property is optional until required-properties names it, before an app is built on it
+ * @see urn:urn-smith:contract-checking:rule:stated-required-properties
+ */
+export const statedRequiredPropertiesRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:stated-required-properties",
+  severity: "warning",
+  message: ["Must say which properties are required, because a property is optional until required-properties names it"],
+  fix: ["Add required-properties with each property that the object always has, or with none when each one can be missing"],
+};
+
+/**
  * Each pattern of a rule use is an I-Regexp (RFC 9485) with at most 2000 steps, no ^ at its start and no $ at its end
  *
  * @intent Keeps each pattern the same in every language, and its match fast
@@ -2540,6 +2553,13 @@ export interface ContractCheckingImplementation {
    */
   deprecatedPartCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule stated-required-properties
+   *
+   * @intent Checks the rule stated-required-properties across the whole set
+   * @see urn:urn-smith:contract-checking:operation:stated-required-properties-check
+   */
+  statedRequiredPropertiesCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule i-regexp-pattern
    *
    * @intent Checks the rule i-regexp-pattern across the whole set
@@ -3274,6 +3294,25 @@ export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
  */
 export function deprecatedPartCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.deprecatedPartCheck(input), "urn:urn-smith:contract-checking:operation:deprecated-part-check");
+}
+
+/**
+ * True when no file of the set breaks the rule stated-required-properties
+ *
+ * @intent Checks the rule stated-required-properties across the whole set
+ * @see urn:urn-smith:contract-checking:operation:stated-required-properties-check
+ */
+export function statedRequiredPropertiesCheck(input: SetCheckInputFields): boolean {
+  return statedRequiredPropertiesCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:stated-required-properties-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:stated-required-properties-check
+ */
+export function statedRequiredPropertiesCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.statedRequiredPropertiesCheck(input), "urn:urn-smith:contract-checking:operation:stated-required-properties-check");
 }
 
 /**

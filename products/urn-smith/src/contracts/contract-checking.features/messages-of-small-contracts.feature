@@ -276,7 +276,9 @@ Feature: problems-of-set
               properties:
                 code: urn:acme:shop:definition:code
                 flag: boolean
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             pay:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -358,7 +360,9 @@ Feature: problems-of-set
                 all:
                   urn:urn-smith:core:definition:list-of:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             boxes:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -499,6 +503,8 @@ Feature: problems-of-set
               rules:
                 - urn:acme:shop:rule:is-low:
                     limit: 3
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             low-in:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -569,7 +575,7 @@ Feature: problems-of-set
         message: Must be the URN of a rule that exists
         fix: Remove this rule, or declare a rule that applies to output
         severity: error
-        line: 87
+        line: 89
         found: urn:urn-smith:core:rule:zebra
       """
 
@@ -679,7 +685,9 @@ Feature: problems-of-set
               properties:
                 code: urn:acme:shop:definition:code
                 flag: boolean
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             pay:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -761,7 +769,9 @@ Feature: problems-of-set
                 all:
                   urn:urn-smith:core:definition:list-of:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             boxes:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -842,7 +852,7 @@ Feature: problems-of-set
         message: Must name an operation whose only output is a boolean
         fix: Declare an operation whose only output is a boolean, and write its URN here
         severity: error
-        line: 167
+        line: 171
         found: urn:acme:shop:operation:charge
       - file: shop.contract.yaml
         path: /rules/is-low/failure-message
@@ -850,7 +860,7 @@ Feature: problems-of-set
         message: Must not name {limit}, because the rule takes only price and buyer
         fix: Write words in place of {limit}
         severity: error
-        line: 168
+        line: 172
         found: Must be lower than {limit}
       - file: shop.contract.yaml
         path: /operations/charge/outputs/0/refused/when
@@ -858,7 +868,7 @@ Feature: problems-of-set
         message: Must name an operation that takes the same input and gives one boolean
         fix: Declare an operation with the input of charge whose only output is a boolean, and write its URN here
         severity: error
-        line: 192
+        line: 196
         found: urn:acme:shop:operation:is-refused
       """
 
@@ -968,7 +978,9 @@ Feature: problems-of-set
               properties:
                 code: urn:acme:shop:definition:code
                 flag: boolean
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             pay:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -1050,7 +1062,9 @@ Feature: problems-of-set
                 all:
                   urn:urn-smith:core:definition:list-of:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             boxes:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -1130,7 +1144,7 @@ Feature: problems-of-set
         message: Must have a check and places, since only the core holds rules that the parse enforces
         fix: Write the URN of an operation as check, and the kinds of the values as applies-to
         severity: error
-        line: 162
+        line: 166
         example: |-
           check: urn:acme:shop:operation:is-low-check
           applies-to:
@@ -1193,6 +1207,8 @@ Feature: problems-of-set
               rules:
                 - urn:acme:shop:rule:is-low:
                     limit: 3
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             low-in:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -1262,7 +1278,7 @@ Feature: problems-of-set
         message: Must be a type that exists
         fix: Write urn:acme:shop:definition:card-pay in place of card-pay
         severity: error
-        line: 78
+        line: 80
         found: card-pay
       """
 
@@ -1489,6 +1505,8 @@ Feature: problems-of-set
               rules:
                 - urn:acme:shop:rule:is-low:
                     limit: 3
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             low-in:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -1558,7 +1576,7 @@ Feature: problems-of-set
         message: Must be always, otherwise or the URN of an operation that exists
         fix: Write urn:acme:shop:operation:is-refused, or declare an operation with the same input and one output, a boolean
         severity: error
-        line: 83
+        line: 85
         found: urn:acme:shop:definition:zebra
         allowed: always, otherwise, urn:acme:shop:operation:is-refused
       """
@@ -1903,7 +1921,9 @@ Feature: problems-of-set
                 all:
                   urn:urn-smith:core:definition:list-of:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             boxes:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -1943,7 +1963,7 @@ Feature: problems-of-set
         message: Must give a type for tx and not give t, because urn:acme:shop:definition:box takes only tx
         fix: Rename t to tx
         severity: error
-        line: 28
+        line: 30
         example: |-
           t:
             urn:acme:shop:definition:box:
@@ -2241,6 +2261,32 @@ Feature: problems-of-set
         severity: error
         line: 92
         found: urn:acme:people
+      - file: shop.contract.yaml
+        path: /definitions/cash-pay
+        rule: urn:urn-smith:contract-checking:rule:stated-required-properties
+        message: Must say which properties are required, because a property is optional until required-properties names it
+        fix: Add required-properties with each property that cash-pay always has, or with none when each one can be missing
+        severity: warning
+        line: 45
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:required-properties:
+                properties:
+                  - code
+                  - flag
+      - file: shop.contract.yaml
+        path: /definitions/box
+        rule: urn:urn-smith:contract-checking:rule:stated-required-properties
+        message: Must say which properties are required, because a property is optional until required-properties names it
+        fix: Add required-properties with each property that box always has, or with none when each one can be missing
+        severity: warning
+        line: 124
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:required-properties:
+                properties:
+                  - item
+                  - all
       """
 
   Scenario: Definitions code type is a deprecated generic part
@@ -3223,6 +3269,8 @@ Feature: problems-of-set
               rules:
                 - urn:acme:shop:rule:is-low:
                     limit: 3
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             low-in:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -3293,7 +3341,7 @@ Feature: problems-of-set
         message: Must be the URN of a rule that exists
         fix: Remove this rule, or declare a rule that applies to operation
         severity: error
-        line: 89
+        line: 91
         found: urn:urn-smith:core:rule:zebra
       """
 
@@ -3344,7 +3392,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 flag: dict
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
           rules: none
           operations: none
       """
@@ -3840,7 +3890,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 code: urn:acme:shop:definition:code
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             codes:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -3868,7 +3920,7 @@ Feature: problems-of-set
         message: Must be a type that exists
         fix: Write one of the allowed types, or declare a definition and write its URN
         severity: error
-        line: 23
+        line: 25
         found: urn:acme:shop:definition:code
         allowed: string, decimal, boolean, urn:acme:shop:definition:cash-pay
       """
@@ -3929,6 +3981,8 @@ Feature: problems-of-set
               rules:
                 - urn:acme:shop:rule:is-low:
                     limit: 3
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             low-in:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -3997,7 +4051,7 @@ Feature: problems-of-set
         message: Must name an operation whose only output is a boolean
         fix: Write one of the allowed operations
         severity: error
-        line: 46
+        line: 48
         allowed: urn:acme:shop:operation:is-refused, urn:acme:shop:operation:is-fine
         found: urn:acme:shop:operation:is-low-check
       """
@@ -4392,7 +4446,9 @@ Feature: problems-of-set
                   urn:urn-smith:core:definition:list-of:
                     t: t
                     body: none
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
           rules: none
           operations: none
       """
@@ -6162,6 +6218,8 @@ Feature: problems-of-set
               rules:
                 - urn:acme:shop:rule:is-low:
                     limit: 3
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             low-in:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -6246,7 +6304,7 @@ Feature: problems-of-set
         message: Must name an operation that takes the same input and gives one boolean
         fix: Write urn:acme:shop:operation:is-refused in place of urn:acme:shop:operation:is-odd
         severity: error
-        line: 85
+        line: 87
         found: urn:acme:shop:operation:is-odd
       """
 
@@ -6532,7 +6590,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 flag: list
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             list:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -6565,7 +6625,8 @@ Feature: problems-of-set
             version: 1.0.0
             description: A part of the shop
             intent: Gives the scenario a part
-          uses: none
+          uses:
+            urn:urn-smith:core: 0.1.0
           definitions:
             pack:
               description: A part of the shop
@@ -6575,7 +6636,9 @@ Feature: problems-of-set
                 element: any
               properties:
                 item: elemnt
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
           rules: none
           operations: none
       """
@@ -6587,7 +6650,7 @@ Feature: problems-of-set
         message: Must be a type that exists
         fix: Write element in place of elemnt
         severity: error
-        line: 16
+        line: 17
         found: elemnt
       """
 
@@ -7133,6 +7196,8 @@ Feature: problems-of-set
               rules:
                 - urn:acme:shop:rule:is-low:
                     limit: 3
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             low-in:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -7214,7 +7279,7 @@ Feature: problems-of-set
         message: Must name an operation that takes the same input and gives one boolean
         fix: Write urn:acme:shop:operation:is-refused in place of urn:acme:shop:operation:is-any
         severity: error
-        line: 85
+        line: 87
         found: urn:acme:shop:operation:is-any
       """
 
@@ -7324,7 +7389,9 @@ Feature: problems-of-set
               properties:
                 code: urn:acme:shop:definition:code
                 flag: boolean
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             pay:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -7406,7 +7473,9 @@ Feature: problems-of-set
                 all:
                   urn:urn-smith:core:definition:list-of:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             boxes:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -7737,7 +7806,9 @@ Feature: problems-of-set
               properties:
                 code: urn:acme:shop:definition:code
                 flag: boolean
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             pay:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -7819,7 +7890,9 @@ Feature: problems-of-set
                 all:
                   urn:urn-smith:core:definition:list-of:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             boxes:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -8303,7 +8376,9 @@ Feature: problems-of-set
                 all:
                   urn:urn-smith:core:definition:list-of:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
           rules: none
           operations:
             charge:
@@ -8345,7 +8420,7 @@ Feature: problems-of-set
         message: Must name an operation that takes the same input and gives one boolean
         fix: Declare an operation with the input of charge whose only output is a boolean, and write its URN here
         severity: error
-        line: 42
+        line: 44
         found: urn:acme:shop:operation:is-odd
       """
 
@@ -8455,7 +8530,9 @@ Feature: problems-of-set
               properties:
                 code: urn:acme:shop:definition:code
                 flag: boolean
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             pay:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -8537,7 +8614,9 @@ Feature: problems-of-set
                 all:
                   urn:urn-smith:core:definition:list-of:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             boxes:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -8986,7 +9065,9 @@ Feature: problems-of-set
                 flag:
                   urn:acme:shop:definition:bx:
                     t: string
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             box:
               description: A part of the shop
               intent: Gives the scenario a part
@@ -8995,7 +9076,9 @@ Feature: problems-of-set
                 t: any
               properties:
                     t: t
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
           rules: none
           operations: none
       """

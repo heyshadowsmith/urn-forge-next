@@ -134,7 +134,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 ending: string
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             cash-payment:
               description: A payment with cash
               intent: Holds the amount that the customer gave
@@ -142,7 +144,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 given: urn:acme:shop:definition:price
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             payment:
               description: How the customer paid
               intent: Holds what each way to pay needs
@@ -291,7 +295,7 @@ Feature: problems-of-set
         message: Must be a type that exists
         fix: Write one of the allowed types, or declare a definition and write its URN
         severity: error
-        line: 116
+        line: 120
         found: urn:acme:people:definition:customer-ident
         allowed: string, decimal, boolean, urn:acme:shop:definition:status, urn:acme:shop:definition:price, urn:acme:shop:definition:sku, urn:acme:shop:definition:note, urn:acme:shop:definition:order-line, urn:acme:shop:definition:order-lines, urn:acme:shop:definition:stock, urn:acme:shop:definition:card-payment, urn:acme:shop:definition:cash-payment, urn:acme:shop:definition:payment, urn:acme:shop:definition:order-check-input
       - file: shop.contract.yaml
@@ -300,7 +304,7 @@ Feature: problems-of-set
         message: Must be a type that exists
         fix: Write urn:acme:shop:definition:order-lines in place of order-lines
         severity: error
-        line: 117
+        line: 121
         found: order-lines
       - file: shop.contract.yaml
         path: /definitions/order/properties/status
@@ -308,7 +312,7 @@ Feature: problems-of-set
         message: Must be a type that exists
         fix: Write urn:acme:shop:definition:status in place of urn:acme:shop:rule:status
         severity: error
-        line: 118
+        line: 122
         found: urn:acme:shop:rule:status
       - file: shop.contract.yaml
         path: /definitions/order/properties/tags
@@ -316,7 +320,7 @@ Feature: problems-of-set
         message: Must not be array alone, because only a definition says what is in it
         fix: Write the list with the type of its items, as the example does
         severity: error
-        line: 120
+        line: 124
         found: array
         example: |-
           lines:
@@ -328,7 +332,7 @@ Feature: problems-of-set
         message: Must be the URN of a rule that exists
         fix: Write urn:acme:shop:rule:paid-with-payment in place of urn:acme:shop:definition:paid-with-payment
         severity: error
-        line: 128
+        line: 132
         found: urn:acme:shop:definition:paid-with-payment
       - file: shop.contract.yaml
         path: /definitions/status/rules/0/urn:urn-smith:core:rule:one-of-choices/choices
@@ -351,7 +355,7 @@ Feature: problems-of-set
         message: Must be a list for the parameter properties
         fix: Write properties as a list, with a dash before each item
         severity: error
-        line: 138
+        line: 142
         found: value
         example: |-
           rules:
@@ -490,7 +494,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 kind: string
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             cash-payment:
               description: A payment with cash
               intent: Holds the amount that the customer gave
@@ -498,7 +504,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 given: urn:acme:shop:definition:price
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             payment:
               description: How the customer paid
               intent: Holds what each way to pay needs
@@ -640,7 +648,7 @@ Feature: problems-of-set
         message: Must give a type for t and not give type, because urn:urn-smith:core:definition:list-of takes only t
         fix: Rename type to t
         severity: error
-        line: 118
+        line: 122
         example: |-
           tags:
             urn:urn-smith:core:definition:list-of:
@@ -683,7 +691,7 @@ Feature: problems-of-set
         message: Must name an operation whose only output is a boolean
         fix: Write urn:acme:shop:operation:paid-with-payment-check in place of urn:acme:shop:operation:total
         severity: error
-        line: 144
+        line: 148
         found: urn:acme:shop:operation:total
       - file: shop.contract.yaml
         path: /definitions/payment/variants/card
@@ -691,7 +699,7 @@ Feature: problems-of-set
         message: Must be an object with no property kind, because the union writes the name of the variant there
         fix: Rename the property kind of urn:acme:shop:definition:card-payment
         severity: error
-        line: 102
+        line: 106
         found: urn:acme:shop:definition:card-payment
       - file: shop.contract.yaml
         path: /definitions/payment/variants/cash
@@ -699,7 +707,7 @@ Feature: problems-of-set
         message: Must be an object definition, and the type of this is string
         fix: 'Write cash: urn:acme:shop:definition:cash-payment'
         severity: error
-        line: 103
+        line: 107
         found: string
       - file: shop.contract.yaml
         path: /definitions/order/identifier
@@ -707,7 +715,7 @@ Feature: problems-of-set
         message: Must name a required property of the object that is a string or a decimal
         fix: Write number in place of status
         severity: error
-        line: 110
+        line: 114
         allowed: number, customer
         found: status
       - file: shop.contract.yaml
@@ -716,7 +724,7 @@ Feature: problems-of-set
         message: Must name an operation that takes the same input and gives one boolean
         fix: Write urn:acme:shop:operation:cannot-send in place of urn:acme:shop:operation:total
         severity: error
-        line: 180
+        line: 184
         found: urn:acme:shop:operation:total
       """
 
@@ -2536,7 +2544,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 ending: string
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             cash-payment:
               description: A payment with cash
               intent: Holds the amount that the customer gave
@@ -2544,7 +2554,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 given: urn:acme:shop:definition:price
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             payment:
               description: How the customer paid
               intent: Holds what each way to pay needs
@@ -2664,7 +2676,7 @@ Feature: problems-of-set
         message: Must give a type for t, because urn:urn-smith:core:definition:list-of takes t
         fix: Give a type for t
         severity: error
-        line: 123
+        line: 127
         found: urn:urn-smith:core:definition:list-of
         example: |-
           tags:
@@ -2711,7 +2723,7 @@ Feature: problems-of-set
         message: Must not name {status}, because the rule takes no parameters
         fix: Write words in place of {status}
         severity: error
-        line: 151
+        line: 155
         found: An order that is {status} must have a payment
       - file: shop.contract.yaml
         path: /definitions/stock/keys
@@ -2727,7 +2739,7 @@ Feature: problems-of-set
         message: Must name a required property of the object that is a string or a decimal
         fix: Write number in place of id
         severity: error
-        line: 116
+        line: 120
         allowed: number, customer, status
         found: id
       - file: shop.contract.yaml
@@ -2736,7 +2748,7 @@ Feature: problems-of-set
         message: Must name an operation that takes the same input and gives one boolean
         fix: Write urn:acme:shop:operation:cannot-send in place of urn:acme:shop:operation:paid-with-payment-check
         severity: error
-        line: 186
+        line: 190
         found: urn:acme:shop:operation:paid-with-payment-check
       - file: shop.contract.yaml
         path: /definitions/order/properties/customer
@@ -2744,7 +2756,7 @@ Feature: problems-of-set
         message: Must not name urn:acme:people:definition:old-name, which its contract marks deprecated
         fix: Write the part that replaces urn:acme:people:definition:old-name, which the description of the parts tells
         severity: warning
-        line: 119
+        line: 123
         found: urn:acme:people:definition:old-name
         allowed: urn:acme:people:definition:customer-id, urn:acme:people:definition:customer
       """
@@ -3449,7 +3461,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 ending: string
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             cash-payment:
               description: A payment with cash
               intent: Holds the amount that the customer gave
@@ -3457,7 +3471,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 given: urn:acme:shop:definition:price
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             payment:
               description: How the customer paid
               intent: Holds what each way to pay needs
@@ -3577,7 +3593,7 @@ Feature: problems-of-set
         message: Must list urn:acme:people in uses with its version
         fix: 'Add urn:acme:people: 2.1.0 to uses'
         severity: error
-        line: 115
+        line: 119
         found: urn:acme:people:definition:customer-id
         example: |-
           uses:
@@ -3870,6 +3886,30 @@ Feature: problems-of-set
         example: |-
           uses:
             urn:urn-smith:core: 0.1.0
+      - file: shop.contract.yaml
+        path: /definitions/card-payment
+        rule: urn:urn-smith:contract-checking:rule:stated-required-properties
+        message: Must say which properties are required, because a property is optional until required-properties names it
+        fix: Add required-properties with each property that card-payment always has, or with none when each one can be missing
+        severity: warning
+        line: 83
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:required-properties:
+                properties:
+                  - ending
+      - file: shop.contract.yaml
+        path: /definitions/cash-payment
+        rule: urn:urn-smith:contract-checking:rule:stated-required-properties
+        message: Must say which properties are required, because a property is optional until required-properties names it
+        fix: Add required-properties with each property that cash-payment always has, or with none when each one can be missing
+        severity: warning
+        line: 91
+        example: |-
+          rules:
+            - urn:urn-smith:core:rule:required-properties:
+                properties:
+                  - given
       """
 
   Scenario: Uses version, choice number
@@ -4005,7 +4045,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 ending: string
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             cash-payment:
               description: A payment with cash
               intent: Holds the amount that the customer gave
@@ -4013,7 +4055,9 @@ Feature: problems-of-set
               type-parameters: none
               properties:
                 given: urn:acme:shop:definition:price
-              rules: none
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties: none
             payment:
               description: How the customer paid
               intent: Holds what each way to pay needs

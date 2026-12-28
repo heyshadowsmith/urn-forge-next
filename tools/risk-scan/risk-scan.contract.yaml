@@ -607,7 +607,9 @@ definitions:
     properties:
       base: string
       head: string
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties: none
   bump:
     description: A dependency whose range changes, and its range before and after
     intent: Lets the shell ask semver whether the change is a major one

@@ -4,7 +4,8 @@ contract:
   version: 1.0.0
   description: The amounts of money in each currency
   intent: Keeps each amount with its currency
-uses: none
+uses:
+  urn:urn-smith:core: 0.1.0
 definitions:
   priced:
     description: A value of the fixture
@@ -15,6 +16,8 @@ definitions:
     properties:
       amount: decimal
       currency: currency
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties: none
 rules: none
 operations: none

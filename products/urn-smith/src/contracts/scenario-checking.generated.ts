@@ -1347,7 +1347,7 @@ export type UncheckedFeatureRead = {
  * @intent Types the output of feature-in-text
  * @see urn:urn-smith:scenario-checking:definition:feature-read
  */
-export const FeatureReadSchema: v.GenericSchema<unknown, FeatureRead> = rt.define<FeatureRead>("urn:urn-smith:scenario-checking:definition:feature-read", rt.object({ feature: FeatureSchema }));
+export const FeatureReadSchema: v.GenericSchema<unknown, FeatureRead> = rt.define<FeatureRead>("urn:urn-smith:scenario-checking:definition:feature-read", rt.object({ feature: FeatureSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: [] }));
 
 /**
  * One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason

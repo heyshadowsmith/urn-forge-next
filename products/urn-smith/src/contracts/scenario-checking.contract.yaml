@@ -407,7 +407,9 @@ definitions:
     type-parameters: none
     properties:
       feature: urn:urn-smith:scenario-checking:definition:feature
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties: none
   waiver:
     description: One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason
     intent: Tells the mutation gate which change can stay, and why

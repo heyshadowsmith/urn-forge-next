@@ -1452,7 +1452,7 @@ export type UncheckedManifestTexts = {
  * @intent Gives dependency-diff its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:manifest-texts
  */
-export const ManifestTextsSchema: v.GenericSchema<unknown, ManifestTexts> = rt.define<ManifestTexts>("urn:urn-smith-tools:risk-scan:definition:manifest-texts", rt.object({ base: rt.string(), head: rt.string() }));
+export const ManifestTextsSchema: v.GenericSchema<unknown, ManifestTexts> = rt.define<ManifestTexts>("urn:urn-smith-tools:risk-scan:definition:manifest-texts", rt.object({ base: rt.string(), head: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: [] }));
 
 /**
  * A dependency whose range changes, and its range before and after

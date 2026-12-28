@@ -41,7 +41,10 @@ export const scopeOf = (part: unknown, kind: "parameter" | "variable"): Scope =>
 
 export const requiredOf = (part: unknown): string[] => {
   const uses = valueOf(part, "rules");
-  return (Array.isArray(uses) ? uses : []).flatMap((use) => Object.values<unknown>(Object(valueOf(valueOf(use, REQUIRED), "properties"))).map((name) => String(name)));
+  return (Array.isArray(uses) ? uses : []).flatMap((use) => {
+    const names = valueOf(valueOf(use, REQUIRED), "properties");
+    return Array.isArray(names) ? names.map((name) => String(name)) : [];
+  });
 };
 
 export const matches = (pattern: InferredType, type: InferredType, bound: Scope): boolean => {

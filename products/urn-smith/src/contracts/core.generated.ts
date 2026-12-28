@@ -1077,23 +1077,23 @@ export const choicesSchema = <T extends boolean | rt.Decimal | string>(t: v.Gene
   rt.define<Choices<T>>("urn:urn-smith:core:definition:choices", rt.list(t), rt.ruleCheck(atLeastItemsRule, atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(distinctItemsRule, distinctItemsCheck$, {}));
 
 /**
- * The names of properties of an object, each once
+ * The names of properties of an object, each once, or none when each property is optional
  *
  * @intent Types the properties of required
  * @see urn:urn-smith:core:definition:property-names
  */
 export type PropertyNames = string[] & v.Brand<"urn:urn-smith:core:definition:property-names">;
 
-/** The names of properties of an object, each once, before URN Smith checks it */
+/** The names of properties of an object, each once, or none when each property is optional, before URN Smith checks it */
 export type UncheckedPropertyNames = string[] & Partial<v.Brand<"urn:urn-smith:core:definition:property-names">>;
 
 /**
- * The names of properties of an object, each once
+ * The names of properties of an object, each once, or none when each property is optional
  *
  * @intent Types the properties of required
  * @see urn:urn-smith:core:definition:property-names
  */
-export const PropertyNamesSchema: v.GenericSchema<unknown, PropertyNames> = rt.define<PropertyNames>("urn:urn-smith:core:definition:property-names", rt.list(rt.string()), rt.ruleCheck(atLeastItemsRule, atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(distinctItemsRule, distinctItemsCheck$, {}));
+export const PropertyNamesSchema: v.GenericSchema<unknown, PropertyNames> = rt.define<PropertyNames>("urn:urn-smith:core:definition:property-names", rt.list(rt.string()), rt.ruleCheck(distinctItemsRule, distinctItemsCheck$, {}));
 
 /**
  * A value and the choices it must be one of

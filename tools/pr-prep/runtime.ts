@@ -342,8 +342,9 @@ export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, value
 
 type Check<T> = v.RawCheckAction<T>;
 
-export const checked = <S extends v.GenericSchema>(schema: S, ...checks: Check<v.InferOutput<S>>[]) =>
-  v.pipe(
+export const checked = <S extends v.GenericSchema>(schema: S, ...listed: Check<v.InferOutput<S>>[]) => {
+  const checks = [...listed.filter((check) => PARTS.has(check)), ...listed.filter((check) => !PARTS.has(check))];
+  return v.pipe(
     schema,
     v.rawCheck<v.InferOutput<S>>(({ dataset, config }) => {
       const errors = (): number => (dataset.issues ?? []).filter((issue) => !isWarning(issue)).length;
@@ -364,6 +365,7 @@ export const checked = <S extends v.GenericSchema>(schema: S, ...checks: Check<v
       }
     }),
   );
+};
 
 const shape = (name: Shape): string => `${SHAPE}${name}`;
 

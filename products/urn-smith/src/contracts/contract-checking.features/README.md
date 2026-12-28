@@ -51,6 +51,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`satisfiable-definition-check.feature`](satisfiable-definition-check.feature) runs `satisfiable-definition-check` on standard rules that refuse each value together, and on rules that leave at least one value.
 - [`i-regexp-pattern-check.feature`](i-regexp-pattern-check.feature) runs `i-regexp-pattern-check` on patterns that are not an I-Regexp, are too large or have an anchor at an end, and on correct patterns.
 - [`state-property-with-choices-check.feature`](state-property-with-choices-check.feature) runs `state-property-with-choices-check` on a state property with no choices and one that is not required, and on one that keeps the rule.
+- [`stated-required-properties-check.feature`](stated-required-properties-check.feature) runs `stated-required-properties-check` on objects with no `required-properties`, on ones with it, and on a definition that narrows an object.
 - [`string-keys-check.feature`](string-keys-check.feature) runs `string-keys-check` on maps whose keys are a decimal or a string, or a definition of one.
 - [`subject-in-and-out-check.feature`](subject-in-and-out-check.feature) runs `subject-in-and-out-check` on operations that do not take the subject or do not give it back, and on ones that do.
 - [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the property `kind` or are not objects, and on files that keep the rule.

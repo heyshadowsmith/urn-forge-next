@@ -660,17 +660,12 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
     },
     "property-names": {
-      "description": "The names of properties of an object, each once",
+      "description": "The names of properties of an object, each once, or none when each property is optional",
       "intent": "Types the properties of required",
       "type": "array",
       "type-parameters": "none",
       "items": "string",
       "rules": [
-        {
-          "urn:urn-smith:core:rule:at-least-items": {
-            "count": Decimal.of("1"),
-          },
-        },
         {
           "urn:urn-smith:core:rule:distinct-items": "none",
         },

@@ -80,7 +80,7 @@ test("a rule argument that is missing, unknown or of another type is named", () 
 
 test("a type argument that is missing or unknown is named", () => {
   const list = `${CORE}:definition:list-of`;
-  const use = (type: unknown): string[] => told({ u: { type: "object", properties: { x: type } } });
+  const use = (type: unknown): string[] => told({ u: { type: "object", properties: { x: type }, ...rule("required-properties", { properties: ["x"] }) } });
   const at = "/definitions/u/properties/x";
   assert.deepEqual(use(list), [`${at} | Must give a type for t, because ${list} takes t | Give a type for t`]);
   assert.deepEqual(use({ [list]: { u: "string" } }), [`${at}/${list} | Must give a type for t and not give u, because ${list} takes only t | Rename u to t`]);

@@ -28,7 +28,7 @@ const contract = (sections: Sections): string =>
     "  version: 1.0.0",
     "  description: The invoices of a customer",
     "  intent: Bills each customer once for each order",
-    ...block("uses", sections.uses ?? "none"),
+    ...block("uses", [...(sections.definitions?.includes("urn:urn-smith:core:") === true ? ["urn:urn-smith:core: 0.1.0"] : []), ...(sections.uses?.split("\n") ?? [])].join("\n") || "none"),
     ...block("definitions", sections.definitions ?? "none"),
     ...block("rules", sections.rules ?? "none"),
     ...block("operations", sections.operations ?? "none"),
@@ -37,8 +37,10 @@ const contract = (sections: Sections): string =>
 
 const indent = (text: string, spaces: string): string[] => text.split("\n").map((line) => `${spaces}${line}`);
 
+const ALL_OPTIONAL = "rules:\n  - urn:urn-smith:core:rule:required-properties:\n      properties: none";
+
 const definition = (name: string, fields: string): string => {
-  const defaults = ["description: A value", "intent: Names a value", "type-parameters: none", "rules: none"].filter((line) => !fields.includes(`${line.split(":")[0] ?? ""}:`));
+  const defaults = ["description: A value", "intent: Names a value", "type-parameters: none", fields.startsWith("type: object") ? ALL_OPTIONAL : "rules: none"].filter((line) => !fields.includes(`${line.split(":")[0] ?? ""}:`));
   return [`${name}:`, ...indent([...defaults, ...fields.split("\n")].join("\n"), "  ")].join("\n");
 };
 

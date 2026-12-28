@@ -79,6 +79,7 @@ export const implementation: ContractCheckingImplementation = {
   conditionFitsOperationCheck: holds("condition-fits-operation"),
   contractFileNameCheck: holds("contract-file-name"),
   deprecatedPartCheck: holds("deprecated-part"),
+  statedRequiredPropertiesCheck: holds("stated-required-properties"),
   iRegexpPatternCheck: holds("i-regexp-pattern"),
   stringKeysCheck: holds("string-keys"),
   domainMatchesFileCheck: holds("domain-matches-file"),

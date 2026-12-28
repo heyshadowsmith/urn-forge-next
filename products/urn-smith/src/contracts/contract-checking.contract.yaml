@@ -852,6 +852,15 @@ rules:
     failure-message: Must not name a part that its contract marks deprecated
     fix: Name the part that replaces it
     severity: warning
+  stated-required-properties:
+    description: Each object has the rule required-properties, with each property that it always has, or with none
+    intent: Shows that a property is optional until required-properties names it, before an app is built on it
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:stated-required-properties-check
+    failure-message: Must say which properties are required, because a property is optional until required-properties names it
+    fix: Add required-properties with each property that the object always has, or with none when each one can be missing
+    severity: warning
   i-regexp-pattern:
     description: Each pattern of a rule use is an I-Regexp (RFC 9485) with at most 2000 steps, no ^ at its start and no $ at its end
     intent: Keeps each pattern the same in every language, and its match fast
@@ -1545,6 +1554,17 @@ operations:
   deprecated-part-check:
     description: True when no file of the set breaks the rule deprecated-part
     intent: Checks the rule deprecated-part across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  stated-required-properties-check:
+    description: True when no file of the set breaks the rule stated-required-properties
+    intent: Checks the rule stated-required-properties across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

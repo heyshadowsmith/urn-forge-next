@@ -16,6 +16,7 @@ const SET_RULES = [
   "condition-fits-operation",
   "contract-file-name",
   "deprecated-part",
+  "stated-required-properties",
   "i-regexp-pattern",
   "string-keys",
   "domain-matches-file",
