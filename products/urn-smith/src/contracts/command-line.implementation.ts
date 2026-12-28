@@ -1,4 +1,4 @@
-import { commandOf, exitCodeOf, helpAsked, usageOf } from "../command.ts";
+import { commandOf, exitCodeOf, helpAsked, topicsOf, wrongUsageOf } from "../command.ts";
 import { problemLines } from "../contract/problem-lines.ts";
 import { nextCommandOf } from "../next-command.ts";
 import { type CommandLineImplementation, CommandNameSchema, CommandSchema, PrintedLinesSchema } from "./command-line.generated.ts";
@@ -10,9 +10,9 @@ export const implementation: CommandLineImplementation = {
   asksForHelp: ({ words }) => helpAsked(words),
   isCommand: ({ words }) => commandOf(words) !== undefined,
   readCommand: {
-    help: ({ words }) => usageOf(words),
+    help: ({ words }) => topicsOf(words),
     command: ({ words }) => parseOrFail(CommandSchema, commandOf(words), `${OPERATION}read-command`),
-    wrongUsage: ({ words }) => usageOf(words),
+    wrongUsage: ({ words }) => wrongUsageOf(words),
   },
   exitCode: (found) => Decimal.of(`${exitCodeOf(found)}`),
   problemLines: ({ place, ...shown }) => parseOrFail(PrintedLinesSchema, problemLines(place, shown), `${OPERATION}problem-lines`),

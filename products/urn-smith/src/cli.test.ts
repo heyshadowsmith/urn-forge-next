@@ -5,26 +5,27 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { usageOf } from "./command.ts";
+import { topicsOf, wrongUsageOf } from "./command.ts";
+import { helpText } from "./help.ts";
 import { cli, generateAll, withoutKept, GENERATED } from "./shell/tally.ts";
 
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const EXAMPLES = at("../../examples");
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
-test("--help prints the usage and passes, for all commands, for a group and for one command", () => {
+test("--help prints the help and passes, for all commands, for a group and for one command", () => {
   for (const words of [[], ["check"], ["generate"], ["test", "scenarios"], ["verify"]]) {
     const { status, stdout, stderr } = run(...words, "--help");
-    assert.deepEqual([status, stdout, stderr], [0, usageOf(words), ""], words.join(" "));
+    assert.deepEqual([status, stdout, stderr], [0, helpText(topicsOf([...words, "--help"])), ""], words.join(" "));
   }
 });
 
-test("a command line that is not understood prints the usage of its command, writes nothing and gives 2", () => {
+test("a command line that is not understood says what is wrong, writes nothing and gives 2", () => {
   const folder = mkdtempSync(join(tmpdir(), "urn-smith-options-"));
   try {
     for (const args of [[], ["validate", "a"], ["build", "--out", "out", EXAMPLES], ["test", EXAMPLES], ["check", "types", "--verbose", EXAMPLES], ["generate", "code", EXAMPLES], ["generate", "code", "--out", "--strict", EXAMPLES], ["challenge", "scenarios", "--base", "HEAD"]]) {
       const { status, stdout, stderr } = spawnSync(process.execPath, [cli, ...args], { cwd: folder, encoding: "utf8" });
-      assert.deepEqual([status, stdout, stderr], [2, "", usageOf(args)], args.join(" "));
+      assert.deepEqual([status, stdout, stderr], [2, "", wrongUsageOf(args)], args.join(" "));
     }
     assert.deepEqual(readdirSync(folder), []);
   } finally {

@@ -202,6 +202,27 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:command-line:definition:command-name"
     },
+    "help-topics": {
+      "deprecated": false,
+      "description": "The names of the commands that the help tells about, in the order of the usage",
+      "intent": "Promises which help comes for which words, and leaves its text free to improve",
+      "items": {
+        "kind": "string"
+      },
+      "kind": "array",
+      "rules": [
+        {
+          "arguments": {
+            "count": {
+              "decimal": "1"
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:at-least-items"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:help-topics"
+    },
     "out-command": {
       "deprecated": false,
       "description": "A command that writes files, written as its name, then --out <contract folder> <file or folder>...",
@@ -901,7 +922,7 @@
     },
     "read-command": {
       "deprecated": false,
-      "description": "What the words ask for. help and wrong-usage give the usage of each command that starts with the same words, or of all commands. The text goes to the standard output for help, and to the standard error for wrong usage",
+      "description": "What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:command-line:definition:words-input"
@@ -912,7 +933,8 @@
           "name": "help",
           "rules": [],
           "value": {
-            "kind": "string"
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:help-topics"
           },
           "when": {
             "operation": "urn:urn-smith:command-line:operation:asks-for-help"

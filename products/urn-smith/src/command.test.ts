@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { commandOf, exitCodeOf, helpAsked, usageOf } from "./command.ts";
+import { commandOf, exitCodeOf, helpAsked, topicsOf, wrongUsageOf } from "./command.ts";
+import { helpText } from "./help.ts";
 
 const NAMES = ["generate contract-stub", "check contract", "generate code", "generate implementation-stub", "generate scenario-stubs", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios", "verify"];
 const TAKES: Record<string, string[]> = {
@@ -17,8 +18,6 @@ const TAKES: Record<string, string[]> = {
 const targetOf = (name: string): string => (name === "generate contract-stub" ? "urn:acme:shop" : "shop");
 
 const wordsOf = (option: string): string[] => (option === "--strict" ? [option] : [option, "x"]);
-
-const lines = (words: string[]): string[] => usageOf(words).trimEnd().split("\n").map((line) => line.replace(/^(?:usage:| +) ?urn-smith /u, "").replace(/ (?:\[?--|<).*$/u, "").trim());
 
 test("each command reads each option that it takes, and refuses each other one", () => {
   for (const name of NAMES) {
@@ -40,13 +39,22 @@ test("an option in a wrong place, a missing part and an old command are not comm
   assert.deepEqual(commandOf(["check", "types", "./--name"]), { kind: "check-types", paths: ["./--name"] });
 });
 
-test("the usage names all commands, the commands of a group, or one command", () => {
-  assert.deepEqual(lines([]), [...NAMES, "[<command>]"]);
-  assert.deepEqual(lines(["--help"]), [...NAMES, "[<command>]"]);
-  assert.deepEqual(lines(["build", "shop"]), [...NAMES, "[<command>]"]);
-  for (const group of ["check", "generate", "test", "challenge"]) assert.deepEqual(lines([group, "--help"]), NAMES.filter((name) => name.startsWith(group)), group);
-  assert.equal(lines(["check", "shop"]).length, 6);
-  for (const name of NAMES) assert.deepEqual(lines([...name.split(" "), "--help"]), [name]);
+test("the help tells about all commands, the commands of a group, or one command", () => {
+  assert.deepEqual(topicsOf(["--help"]), NAMES);
+  for (const group of ["check", "generate", "test", "challenge"]) assert.deepEqual(topicsOf([group, "--help"]), NAMES.filter((name) => name.startsWith(group)), group);
+  for (const name of NAMES) assert.deepEqual(topicsOf([...name.split(" "), "--help"]), [name]);
+  assert.ok(helpText(["verify"]).includes("Usage:   urn-smith verify [--strict] [--base <ref>] <file or folder>..."));
+});
+
+test("the fix for a wrong command line is a command, or names the help", () => {
+  const wrong = [["check", "contract", "shop", "--strict"], ["verify", "shop", "--base", "main", "--strict"], ["generate", "code", "shop"], ["generate", "code", "shop", "--out", "x"], ["check", "types", "shop", "--help"], ["generate", "contract-stub", "urn:acme:shop", "--out", "x"]];
+  for (const words of wrong) {
+    const fix = /fix: Write urn-smith (.*)/u.exec(wrongUsageOf(words))![1]!.split(" ");
+    assert.ok(commandOf(fix) !== undefined || helpAsked(fix), words.join(" "));
+  }
+  assert.match(wrongUsageOf([]), /fix: Run urn-smith --help/u);
+  assert.match(wrongUsageOf(["chek", "contract", "shop"]), /fix: Write check in place of chek/u);
+  assert.match(wrongUsageOf(["check", "types", "--strict", "shop"]), /fix: Remove --strict/u);
 });
 
 test("generate contract-stub takes one folder and one contract URN", () => {

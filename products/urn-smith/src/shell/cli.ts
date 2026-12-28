@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { commandOf, exitCodeOf, helpAsked, usageOf } from "../command.ts";
+import { commandOf, exitCodeOf, helpAsked, topicsOf, wrongUsageOf } from "../command.ts";
+import { helpText } from "../help.ts";
 import { paint, usesColor } from "../paint.ts";
 import { runCommand } from "./commands.ts";
 
@@ -10,12 +11,12 @@ const print = (line: string): void => {
 
 const run = async (words: string[]): Promise<0 | 1 | 2> => {
   if (helpAsked(words)) {
-    process.stdout.write(usageOf(words));
+    process.stdout.write(helpText(topicsOf(words)));
     return exitCodeOf({ understood: true, strict: false, errors: false, warnings: false });
   }
   const command = commandOf(words);
   if (command === undefined) {
-    process.stderr.write(usageOf(words));
+    process.stderr.write(wrongUsageOf(words));
     return exitCodeOf({ understood: false, strict: false, errors: false, warnings: false });
   }
   const { errors, warnings } = await runCommand(command, print);
