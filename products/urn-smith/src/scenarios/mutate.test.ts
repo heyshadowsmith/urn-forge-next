@@ -153,3 +153,36 @@ test("two mutants of one function with the same change differ in their occurrenc
     ["g 1", "const f = (a: number) => a + a + a;\nconst g = (a: number) => a - a;\n"],
   ]));
 });
+
+test("the larger or the smaller of two values has no change that only equal values could show", () => {
+  const pick = (code: string): string[] => changes(`const f = (a: Decimal, b: Decimal) => ${code};\n`);
+  assert.deepEqual(pick("a > b ? a : b"), ["`>` to `<=`", "`a > b ? a : b` to `a`", "`a > b ? a : b` to `b`"]);
+  assert.deepEqual(pick("a < b ? b : a"), ["`<` to `>=`", "`a < b ? b : a` to `b`", "`a < b ? b : a` to `a`"]);
+  assert.deepEqual(pick("a >= b ? a : b"), ["`>=` to `<`", "`a >= b ? a : b` to `a`", "`a >= b ? a : b` to `b`"]);
+  assert.deepEqual(pick("(a <= b) ? a : b"), ["`<=` to `>`", "`(a <= b) ? a : b` to `a`", "`(a <= b) ? a : b` to `b`"]);
+  const compared = (sign: string): string[] => pick(`a.compare(b) ${sign} 0 ? a : b`).filter((change) => /^`(?:[<>]=?|0)`/u.test(change));
+  assert.deepEqual(compared(">"), ["`0` to `1`", "`>` to `<=`"]);
+  assert.deepEqual(compared(">="), ["`0` to `-1`", "`>=` to `<`"]);
+  assert.deepEqual(compared("<"), ["`0` to `-1`", "`<` to `>=`"]);
+  assert.deepEqual(compared("<="), ["`0` to `1`", "`<=` to `>`"]);
+});
+
+test("a choice between other values than the two it compares keeps each change", () => {
+  const boundary = (code: string): boolean => changes(`const f = (a: Decimal, b: Decimal, c: Decimal) => ${code};\n`).includes("`>` to `>=`");
+  for (const code of ["a > b ? a : c", "a > b ? c : b", "a > b ? a : a", "a.compare(b) > 1 ? a : b", "a.compare(b) > 0 ? a : c", "a.compare() > 0 ? a : b", "a.equals(b) > 0 ? a : b", "a > b"]) assert.ok(boundary(code), code);
+  assert.ok(!boundary("a > b ? a : b"));
+});
+
+test("an order for a sort has one change, to its opposite, and the changes inside the values that it compares", () => {
+  const order = (code: string): string[] => changes(`const f = (a: number, b: number, c: number) => ${code};\n`);
+  for (const code of ["a < b ? -1 : a > b ? 1 : 0", "a > b ? 1 : a < b ? -1 : 0", "a < b ? 1 : a > b ? -1 : 0", "a < b ? -1 : b < a ? 1 : 0", "a < b ? -1 : (a > b ? 1 : 0)"]) assert.deepEqual(order(code), [`\`${code}\` to \`-(${code})\``]);
+  assert.deepEqual(order("a + 1 < b ? -1 : a + 1 > b ? 1 : 0").slice(0, 3), ["`1` to `2`", "`1` to `0`", "`+` to `-`"]);
+});
+
+test("an order for a sort with one part different keeps each change", () => {
+  const order = (code: string): string[] => changes(`const f = (a: number, b: number, c: number) => ${code};\n`);
+  for (const code of ["a < b ? -1 : a > b ? 1 : 1", "a < b ? -1 : a > b ? 2 : 0", "a < b ? -1 : a < b ? 1 : 0", "a < b ? -1 : b > a ? 1 : 0", "a < b ? -1 : a > c ? 1 : 0", "a <= b ? -1 : a > b ? 1 : 0", "a < b ? -1 : a >= b ? 1 : 0", "a < b ? -1 : 0", "a === b ? -1 : a > b ? 1 : 0"]) {
+    assert.ok(order(code).length > 5 || code === "a < b ? -1 : 0", code);
+    assert.ok(!order(code).some((change) => change.includes("to `-(")), code);
+  }
+});

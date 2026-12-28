@@ -8,15 +8,16 @@ import { generatedFilesLoadRule, implementationFitsTypesRule, implementationRetu
 import { implementationStubText } from "../emit/typescript/emit.ts";
 import type { DomainModel } from "../model/model.ts";
 import { type ContractWithFeatures, factsOf, readFeatures } from "../scenarios/domains.ts";
-import { type Engine, moduleOf, runOf, scenarioOutcome } from "../scenarios/judge.ts";
+import { type Engine, moduleOf, type Probe, probesOf, runOf, scenarioOutcome, toldApart } from "../scenarios/judge.ts";
 import { failedFirst } from "../scenarios/nearest.ts";
-import { foundMutants, type GradedFile, type MutantTask, mutantTasks, survivorLines } from "../scenarios/mutant-jobs.ts";
+import { foundMutants, type GradedFile, type MutantTask, mutantTasks, type Probed, survivorLines } from "../scenarios/mutant-jobs.ts";
 import type { Sources } from "../scenarios/purity.ts";
 import { forcedTypesIn, misfitsIn, type TypePlace } from "../scenarios/types.ts";
 import type { Rule } from "../contracts/runtime.ts";
 import { causeLine } from "../scenarios/cause.ts";
 import { problem } from "../scenarios/read.ts";
 import type { Waiver } from "../scenarios/waivers.ts";
+import { INPUT_BUDGET, timeLimit } from "./clock.ts";
 import { changedLines, changedSince } from "./git-base.ts";
 import { type GateRead, readByGate, sourcesFrom } from "./implementation-files.ts";
 import { domainIn, engineFor, sandboxFor } from "./sandbox.ts";
@@ -29,7 +30,7 @@ export interface MutantSetup {
   skipped: string[];
 }
 
-export type MutantJob = { turns: string[][]; changed?: { path: string; source: string } };
+export type MutantJob = { turns: string[][]; changed?: { path: string; source: string }; probes?: string[] };
 
 const CLEAN_FACTOR = 3;
 const LEAST_LIMIT = 2000;
@@ -42,11 +43,16 @@ const MOST_HEAP_MB = 2048;
 
 export const workerSpent = (heap: number): boolean => heap > SPENT_HEAP;
 
-export type MutantAnswer = { killed: boolean; heap: number };
+interface MutantResult {
+  killed: boolean;
+  probed?: Probed;
+}
+
+export type MutantAnswer = MutantResult & { heap: number };
 
 export const mutantLimit = (clean: number): number => Math.max(LEAST_LIMIT, CLEAN_FACTOR * clean);
 
-export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob) => Promise<boolean>> => {
+export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob) => Promise<MutantResult>> => {
   const byUrn = new Map(setup.models.map((model) => [model.contract.urn, model]));
   const model = byUrn.get(setup.urn);
   if (model === undefined) throw new Error(`no model for ${setup.urn}`);
@@ -57,10 +63,21 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   const skipped = new Set(setup.skipped);
   let { features } = domain;
   await moduleOf(run, model.contract.domain);
-  return async ({ turns, changed }) => {
+  const known = new Map<string, Probe[]>();
+  const probesFor = async (urns: string[]): Promise<Probe[]> => {
+    const names = Object.entries(model.operations).filter(([, { urn }]) => urns.includes(urn)).map(([name]) => name);
+    for (const name of names) if (!known.has(name)) known.set(name, await probesOf(run, domain, name, () => timeLimit(INPUT_BUDGET / 10)));
+    return names.flatMap((name) => known.get(name) ?? []);
+  };
+  return async ({ turns, changed, probes }) => {
+    if (changed !== undefined && probes !== undefined) {
+      const given = await probesFor(probes);
+      const found = await toldApart(runOf(engineFor(folder, new Map([[changed.path, changed.source]])), domain), domain, given);
+      return { killed: false, probed: { tried: given.length, ...(found === undefined ? {} : { found: { name: found.name, input: found.shown } }) } };
+    }
     if (changed === undefined) {
       const outcome = await scenarioOutcome(run, domain, { callImplementation: true, scope: new Set(turns.flat()), skipped });
-      return outcome.lines.length > 0 || run.unwritten.size > 0;
+      return { killed: outcome.lines.length > 0 || run.unwritten.size > 0 };
     }
     try {
       const mutated = runOf(engineFor(folder, new Map([[changed.path, changed.source]])), domain);
@@ -69,11 +86,11 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
         const { lines: [failed] } = await scenarioOutcome(mutated, { ...domain, features }, { callImplementation: true, scope: new Set(turn), firstOnly: true, skipped });
         if (failed === undefined) continue;
         features = failedFirst(features, failed);
-        return true;
+        return { killed: true };
       }
-      return mutated.unwritten.size > 0;
+      return { killed: mutated.unwritten.size > 0 };
     } catch {
-      return true;
+      return { killed: true };
     }
   };
 };
@@ -99,11 +116,32 @@ const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promi
     worker.postMessage(job);
   });
 
-const survivalOf = async (tasks: MutantTask[], setup: MutantSetup): Promise<boolean[]> => {
+const PROBE_LIMIT = 5000;
+
+const probesOfTask = ({ turns }: MutantTask): string[] => {
+  const nearest = turns.filter((turn) => turn.length === 1).flat();
+  return nearest.length > 0 ? nearest : turns.flat();
+};
+
+interface Survival {
+  survived: boolean[];
+  probed: Map<number, Probed>;
+}
+
+const survivalOf = async (tasks: MutantTask[], setup: MutantSetup, waived: ReadonlySet<number>): Promise<Survival> => {
+  const probed = new Map<number, Probed>();
   const spawn = (): Worker => new Worker(WORKER, { workerData: setup, resourceLimits: { maxOldGenerationSizeMb: MOST_HEAP_MB } });
   const workers = Array.from({ length: Math.min(POOL, tasks.length) }, spawn);
   const clean = new Map<string, number>();
   const survived: boolean[] = [];
+  const askedIn = async (slot: number, job: MutantJob, limit: number): Promise<MutantAnswer | undefined> => {
+    const answer = await asked(workers[slot]!, job, limit);
+    if (answer === undefined || workerSpent(answer.heap)) {
+      await workers[slot]!.terminate();
+      workers[slot] = spawn();
+    }
+    return answer;
+  };
   try {
     for (const { scope, key } of tasks) {
       if (clean.has(key)) continue;
@@ -116,19 +154,19 @@ const survivalOf = async (tasks: MutantTask[], setup: MutantSetup): Promise<bool
       workers.map(async (_, slot) => {
         for (let index = next++; index < tasks.length; index = next++) {
           const { file, mutant, turns, key } = tasks[index]!;
-          const answer = await asked(workers[slot]!, { turns, changed: { path: file.path, source: mutant.source } }, mutantLimit(clean.get(key) ?? 0));
-          if (answer === undefined || workerSpent(answer.heap)) {
-            await workers[slot]!.terminate();
-            workers[slot] = spawn();
-          }
+          const changed = { path: file.path, source: mutant.source };
+          const answer = await askedIn(slot, { turns, changed }, mutantLimit(clean.get(key) ?? 0));
           survived[index] = answer?.killed === false;
+          if (!survived[index] || waived.has(index)) continue;
+          const tried = await askedIn(slot, { turns: [], changed, probes: probesOfTask(tasks[index]!) }, PROBE_LIMIT);
+          if (tried?.probed !== undefined) probed.set(index, tried.probed);
         }
       }),
     );
   } finally {
     await Promise.all(workers.map((worker) => worker.terminate()));
   }
-  return survived;
+  return { survived, probed };
 };
 
 export interface Challenge {
@@ -149,8 +187,8 @@ export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipp
   const changed = scope.operations.size > 0 || [...touched.values()].some((lines) => lines.size > 0);
   const tasks = found.graded.size === 0 ? [] : mutantTasks(found, sources.get(start) ?? "", scope, touched);
   if (tasks.length === 0) return { errors: found.lines, notes: [], changed };
-  const survived = await survivalOf(tasks, { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map((feature) => feature.path), skipped });
-  const { lines, notes } = survivorLines(tasks, survived, found.waived, waiversPath);
+  const { survived, probed } = await survivalOf(tasks, { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map((feature) => feature.path), skipped }, new Set(tasks.flatMap(({ mutant }, index) => (found.waived.has(mutant) ? [index] : []))));
+  const { lines, notes } = survivorLines(tasks, survived, found.waived, waiversPath, probed);
   return { errors: [...found.lines, ...lines], notes, changed: true };
 };
 

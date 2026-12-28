@@ -264,7 +264,7 @@ export const scenarioShapeRule: rt.Rule = {
 };
 
 /**
- * Each small change to a changed part of the implementation makes a scenario fail, or has a waiver. A part is an operation or a helper, and it is changed when it is different from its copy at the base commit
+ * Each small change to a changed part of the implementation makes a scenario fail, or has a waiver. A change that gives the same answer for every value is left out, and so is one that shows only with two equal items in one order of a sort. A part is an operation or a helper, and it is changed when it is different from its copy at the base commit
  *
  * @intent Refuses scenarios that pass on a wrong implementation
  * @see urn:urn-smith:scenario-checking:rule:killed-mutant

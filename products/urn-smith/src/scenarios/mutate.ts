@@ -69,6 +69,49 @@ const comparedWithZero = ({ parent }: ts.Node): boolean =>
   [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(parent.operatorToken.kind) &&
   [parent.left, parent.right].some((side) => ts.isNumericLiteral(side) && side.text === "0");
 
+const ORDERS = new Set([ts.SyntaxKind.LessThanToken, ts.SyntaxKind.LessThanEqualsToken, ts.SyntaxKind.GreaterThanToken, ts.SyntaxKind.GreaterThanEqualsToken]);
+const STRICT = new Set([ts.SyntaxKind.LessThanToken, ts.SyntaxKind.GreaterThanToken]);
+
+const bare = (node: ts.Expression): ts.Expression => (ts.isParenthesizedExpression(node) ? bare(node.expression) : node);
+
+const orderOf = (node: ts.Expression): { sides: [string, string]; operator: ts.Node; zero?: ts.Node } | undefined => {
+  const test = bare(node);
+  if (!ts.isBinaryExpression(test) || !ORDERS.has(test.operatorToken.kind)) return undefined;
+  const { left, right, operatorToken: operator } = test;
+  if (!ts.isCallExpression(left) || !ts.isPropertyAccessExpression(left.expression) || left.expression.name.text !== "compare") return { sides: [left.getText(), right.getText()], operator };
+  const [other] = left.arguments;
+  return other === undefined || right.getText() !== "0" ? undefined : { sides: [left.expression.expression.getText(), other.getText()], operator, zero: right };
+};
+
+const samePair = (left: string[], right: string[]): boolean => left.length === right.length && left.toSorted().join("\n") === right.toSorted().join("\n");
+
+const EVEN: Partial<Record<ts.SyntaxKind, [string, string]>> = {
+  [ts.SyntaxKind.LessThanToken]: ["<=", "1"],
+  [ts.SyntaxKind.LessThanEqualsToken]: ["<", "-1"],
+  [ts.SyntaxKind.GreaterThanToken]: [">=", "-1"],
+  [ts.SyntaxKind.GreaterThanEqualsToken]: [">", "1"],
+};
+
+const evenIn = (node: ts.Node): [ts.Node, string][] => {
+  if (!ts.isConditionalExpression(node)) return [];
+  const order = orderOf(node.condition);
+  if (order === undefined || !samePair(order.sides, [node.whenTrue.getText(), node.whenFalse.getText()])) return [];
+  const [operator, zero] = EVEN[order.operator.kind]!;
+  return [[order.operator, operator], ...(order.zero === undefined ? [] : [[order.zero, zero] as [ts.Node, string]])];
+};
+
+const comparatorSides = (node: ts.Node): ts.Expression[] | undefined => {
+  if (!ts.isConditionalExpression(node)) return undefined;
+  const last = bare(node.whenFalse);
+  if (!ts.isConditionalExpression(last)) return undefined;
+  const [first, second] = [bare(node.condition), bare(last.condition)];
+  const [before, after] = [orderOf(first), orderOf(second)];
+  if (before === undefined || after === undefined || before.zero !== undefined || after.zero !== undefined || ![before, after].every(({ operator }) => STRICT.has(operator.kind)) || !samePair(before.sides, after.sides)) return undefined;
+  const isReversed = (before.operator.kind === after.operator.kind) === (before.sides[0] === after.sides[0]);
+  const gives = [node.whenTrue, last.whenTrue, last.whenFalse].map((each) => each.getText());
+  return !isReversed && samePair(gives.slice(0, 2), ["-1", "1"]) && gives[2] === "0" ? [(first as ts.BinaryExpression).left, (first as ts.BinaryExpression).right] : undefined;
+};
+
 const namesIn = (file: ts.SourceFile): Map<ts.Node, string> => {
   const names = new Map<ts.Node, string>();
   for (const statement of file.statements) {
@@ -100,7 +143,9 @@ export const mutantsOf = (source: string): Mutant[] => {
     }
     return { function: "", operation: false };
   };
+  const even = new Map<ts.Node, string>();
   const replace = (from: ts.Node, text: string): void => {
+    if (even.get(from) === text) return;
     const start = from.getStart(file);
     mutants.push({
       line: file.getLineAndCharacterOfPosition(start).line + 1,
@@ -112,6 +157,13 @@ export const mutantsOf = (source: string): Mutant[] => {
     });
   };
   const visit = (node: ts.Node): void => {
+    const sides = comparatorSides(node);
+    if (sides !== undefined) {
+      for (const side of sides) visit(side);
+      replace(node, `-(${node.getText(file)})`);
+      return;
+    }
+    for (const [place, text] of evenIn(node)) even.set(place, text);
     ts.forEachChild(node, visit);
     if (ts.isBinaryExpression(node)) {
       const { kind } = node.operatorToken;

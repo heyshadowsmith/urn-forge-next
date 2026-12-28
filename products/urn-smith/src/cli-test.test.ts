@@ -127,7 +127,7 @@ test("the property run tries each operation, also one whose scenarios fail, and 
 
 test("a change to the implementation that no scenario catches is a surviving mutant at its line", () => {
   reports(tested.stdout, lineOf(join(out, "grading.implementation.ts"), "next:"), "killed-mutant");
-  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.implementation.ts"), "next:"))} error: breaks .+\\n {2}.+\\n {2}fix: Add a scenario that the changed line gives a wrong answer to\\n {2}change: \`>=\` to \`>\`$`, "mu"), tested.stdout);
+  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.implementation.ts"), "next:"))} error: breaks .+\\n {2}.+\\n {2}fix: Add a scenario of next with this input, or one like it, and the answer that the contract gives\\n {2}change: \`>=\` to \`>\`\\n {2}input: \\{ n: 100 \\}$`, "mu"), tested.stdout);
   assert.doesNotMatch(checked.stdout, /killed-mutant/u);
 });
 
