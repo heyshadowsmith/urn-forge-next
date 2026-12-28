@@ -223,7 +223,7 @@ operations:
           when: always
     rules: none
   creates-pull-request:
-    description: True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
+    description: True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository, also with a shell variable for its owner and name, that is not a GET
     intent: Catches every way an agent can create a pull request, and lets every read through
     type-parameters: none
     input: urn:urn-smith-tools:pr-prep:definition:tool-call
@@ -247,6 +247,17 @@ operations:
   has-head:
     description: True when the command holds a head field or a --head flag with a value
     intent: Tells a command that names its head branch from one that does not
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-prep:definition:command-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  has-variable-head:
+    description: True when the head field or the --head flag of the command holds a $ or a backtick, so the shell fills it in later
+    intent: Lets the gate refuse a branch name that it cannot read
     type-parameters: none
     input: urn:urn-smith-tools:pr-prep:definition:command-text
     outputs:

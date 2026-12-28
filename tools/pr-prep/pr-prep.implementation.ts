@@ -6,7 +6,7 @@ const ALL_SCRIPTS = ["test", "lint", "lint:markdown", "lint:prose", "build", "bu
 
 const GH_PR_CREATE = /\bgh[ \t\n\r]+pr[ \t\n\r]+create\b/;
 const GH_API = /\bgh[ \t\n\r]+api\b/;
-const PULLS_LIST = /\brepos\/[^ \t\n\r/]+\/[^ \t\n\r/]+\/pulls(?=["' \t\n\r]|$)/;
+const PULLS_LIST = /\brepos\/(?:[^ \t\n\r/]+\/[^ \t\n\r/]+|["']?\$[^ \t\n\r/]+)\/pulls(?=["' \t\n\r]|$)/;
 const GET_REQUEST = /(?:-X|--method)[ \t\n\r]*GET\b/;
 
 const DESCRIPTIONS = [
@@ -61,6 +61,7 @@ export const implementation: PrPrepImplementation = {
     toolName.endsWith("create_pull_request") || GH_PR_CREATE.test(command) || (GH_API.test(command) && PULLS_LIST.test(command) && !GET_REQUEST.test(command)),
   hasDescription: ({ command, body }) => /[^ \t\n\r]/.test(body) || DESCRIPTIONS.some((description) => description.test(command)) || fillsDescription(command),
   hasHead: ({ command }) => HEAD.test(command),
+  hasVariableHead: ({ command }) => HEAD.test(command) && /[$`]/.test(first(HEAD, command)),
   headBranch: {
     named: ({ command }) => first(HEAD, command),
   },
