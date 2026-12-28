@@ -562,7 +562,7 @@
     },
     "operation-fact": {
       "deprecated": false,
-      "description": "The URN of an operation, the lines of an example of its input, and its outputs",
+      "description": "The URN of an operation, the lines of an example of its input, its outputs, and the states that it can change when it has any",
       "intent": "Tells the checks what a step can name and what an example shows",
       "kind": "object",
       "properties": {
@@ -578,6 +578,13 @@
           "type": {
             "arguments": {},
             "ref": "urn:urn-smith:scenario-checking:definition:output-facts"
+          }
+        },
+        "states": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:state-facts"
           }
         },
         "urn": {
@@ -1023,6 +1030,100 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:scenarios"
     },
+    "state-fact": {
+      "deprecated": false,
+      "description": "An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value",
+      "intent": "Tells the checks which state a scenario starts from, and which state it can expect",
+      "kind": "object",
+      "properties": {
+        "holder": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "initial": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
+          }
+        },
+        "lifecycle": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "output": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "property": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "states": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
+          }
+        },
+        "transitions": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:transition-facts"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "lifecycle"
+                },
+                {
+                  "string": "output"
+                },
+                {
+                  "string": "property"
+                },
+                {
+                  "string": "states"
+                },
+                {
+                  "string": "transitions"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:state-fact"
+    },
+    "state-facts": {
+      "deprecated": false,
+      "description": "The outputs of an operation that give the subject of a lifecycle, one for each lifecycle and output",
+      "intent": "Holds each state that an operation can change",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:state-fact"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:state-facts"
+    },
     "text": {
       "deprecated": false,
       "description": "One line of text that is not blank",
@@ -1094,6 +1195,60 @@
           }
         }
       }
+    },
+    "transition-fact": {
+      "deprecated": false,
+      "description": "One entry of an operation in the transitions of a lifecycle, which has the states that it can start from and the states that it can lead to",
+      "intent": "Tells which changes of state a scenario can expect",
+      "kind": "object",
+      "properties": {
+        "from": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
+          }
+        },
+        "to": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "from"
+                },
+                {
+                  "string": "to"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:transition-fact"
+    },
+    "transition-facts": {
+      "deprecated": false,
+      "description": "The entries of an operation in the transitions of a lifecycle, in order",
+      "intent": "Holds each change of state of the operation that the lifecycle lists",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:transition-fact"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:transition-facts"
     },
     "waiver": {
       "deprecated": false,
@@ -1354,6 +1509,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:covered-rule-check"
     },
+    "covered-transition-check": {
+      "deprecated": false,
+      "description": "True when the feature files and their scenarios do not break the rule covered-transition",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:feature-check-input"
+      },
+      "intent": "Checks the rule covered-transition",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:covered-transition-check"
+    },
     "feature-in-text": {
       "deprecated": false,
       "description": "The feature that a file holds. Each step has its line, its name and its doc string. Each line of a doc string loses the indent of the opening line of the doc string, or all its indent when it has less",
@@ -1467,7 +1644,7 @@
     },
     "problems-of-features": {
       "deprecated": false,
-      "description": "Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario",
+      "description": "Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output, transition and rule with no scenario",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:feature-check-input"
@@ -1581,7 +1758,7 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:covered-output-check",
       "deprecated": false,
-      "description": "Each output, with or without a value, of each operation has a filled scenario. A condition or the check of a rule needs none, because covered-condition or covered-rule asks for its scenarios",
+      "description": "Each output, with or without a value, of each operation has a filled scenario. A condition, the check of a rule or an output of a transition needs none, because covered-condition, covered-rule or covered-transition asks for its scenarios",
       "failureMessage": [
         "Must have a filled scenario that expects the output"
       ],
@@ -1610,6 +1787,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:covered-rule"
+    },
+    "covered-transition": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:covered-transition-check",
+      "deprecated": false,
+      "description": "Each operation in the transitions of a lifecycle has a filled scenario for each of its from states, which expects the output that gives the subject",
+      "failureMessage": [
+        "Must have a filled scenario for each state that the operation leads from"
+      ],
+      "fix": [
+        "Add a scenario that starts in the missing state to the feature file of the operation"
+      ],
+      "intent": "Makes each change of state that a lifecycle lists show an input that makes it, so that an implementation that refuses it fails",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:covered-transition"
     },
     "earlier-command-passes": {
       "appliesTo": [],
@@ -1845,14 +2040,14 @@
       "appliesTo": [],
       "check": "none",
       "deprecated": false,
-      "description": "The implementation changes a state only as a lifecycle of the contract lists",
+      "description": "The implementation changes a state only as a lifecycle of the contract lists, and a scenario expects only such a change",
       "failureMessage": [
         "Must make only a transition that the lifecycle lists"
       ],
       "fix": [
         "Change the implementation so that it refuses the state or gives one that the lifecycle lists"
       ],
-      "intent": "Refuses an implementation that changes a state in a way that the contract does not allow",
+      "intent": "Refuses an implementation or a scenario that changes a state in a way that the contract does not allow",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:listed-transition"

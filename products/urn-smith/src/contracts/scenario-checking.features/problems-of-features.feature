@@ -4924,3 +4924,1374 @@ Feature: problems-of-features
           - '    """'
           - '  Then the value is refused by "urn:acme:shop:rule:even"'
       """
+
+  Scenario: Each transition that a lifecycle lists has a scenario, so nothing is wrong
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:open-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: stuck
+                  valued: false
+                - name: refused
+                  valued: false
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: done
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+            - urn: urn:acme:doors:operation:turn-key
+              input:
+                - 'door: <door>'
+                - 'key: <string>'
+              outputs:
+                - name: jammed
+                  valued: true
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: jammed
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  holder: door
+                  transitions:
+                    - from:
+                        - locked
+                      to:
+                        - unlocked
+                    - from:
+                        - unlocked
+                      to:
+                        - locked
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: done
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  holder: door
+                  transitions:
+                    - from:
+                        - locked
+                      to:
+                        - unlocked
+                    - from:
+                        - unlocked
+                      to:
+                        - locked
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/open-door.feature:
+            - 'Feature: open-door'
+            - ''
+            - '  Scenario: A closed door opens'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: An open door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "refused"'
+            - ''
+            - '  Scenario: A stuck door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "stuck"'
+            - ''
+          doors.features/turn-key.feature:
+            - 'Feature: turn-key'
+            - ''
+            - '  Scenario: A locked door'
+            - '    When I run "urn:acme:doors:operation:turn-key" with:'
+            - '      """'
+            - '      door:'
+            - '        name: front'
+            - '        status: open'
+            - '        lock: locked'
+            - '      key: a'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: unlocked'
+            - '      """'
+            - ''
+            - '  Scenario: An unlocked door that jams'
+            - '    When I run "urn:acme:doors:operation:turn-key" with:'
+            - '      """'
+            - '      door:'
+            - '        name: front'
+            - '        status: open'
+            - '        lock: unlocked'
+            - '      key: a'
+            - '      """'
+            - '    Then the output is "jammed":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      []
+      """
+
+  Scenario: A scenario that expects a new state that the lifecycle does not list is refused
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:remove-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                        - open
+                      to:
+                        - closed
+                        - removed
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/remove-door.feature:
+            - 'Feature: remove-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: An open door'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: A closed door again'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.features/remove-door.feature:10
+        rule: urn:urn-smith:scenario-checking:rule:listed-transition
+        message: Must not lead from closed to open, because the lifecycle status lists only closed or open to closed or removed
+        fix: Write closed or removed as status in the Then step, or add open to the to list of remove-door when the contract must allow it
+      """
+
+  Scenario: A scenario that starts from a state that the operation must refuse gets the outputs to expect
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:open-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: stuck
+                  valued: false
+                - name: refused
+                  valued: false
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: done
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/open-door.feature:
+            - 'Feature: open-door'
+            - ''
+            - '  Scenario: A closed door opens'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: An open door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "refused"'
+            - ''
+            - '  Scenario: A stuck door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "stuck"'
+            - ''
+            - '  Scenario: A removed door opens'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.features/open-door.feature:42
+        rule: urn:urn-smith:scenario-checking:rule:listed-transition
+        message: Must not lead from removed to open, because the lifecycle status lists only closed to open
+        fix: Expect the output stuck or refused, or change status in the When step to closed, or add removed to a from list of open-door when the contract must allow it
+      """
+
+  Scenario: A scenario that starts from a state that is not listed gets the states to start from when no other output exists
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:remove-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                        - open
+                      to:
+                        - closed
+                        - removed
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/remove-door.feature:
+            - 'Feature: remove-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: An open door'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: A removed door'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.features/remove-door.feature:38
+        rule: urn:urn-smith:scenario-checking:rule:listed-transition
+        message: Must not lead from removed to closed, because the lifecycle status lists only closed or open to closed or removed
+        fix: Change status in the When step to closed or open, or add removed to a from list of remove-door when the contract must allow it
+      """
+
+  Scenario: An operation that the lifecycle does not list keeps the state
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:paint-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions: []
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/paint-door.feature:
+            - 'Feature: paint-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:paint-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: An open door'
+            - '    When I run "urn:acme:doors:operation:paint-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.features/paint-door.feature:24
+        rule: urn:urn-smith:scenario-checking:rule:listed-transition
+        message: Must not lead from open to closed, because the lifecycle status lists no transition of paint-door
+        fix: Write open as status in the Then step, or add paint-door to transitions in the lifecycle when the contract must allow it
+      """
+
+  Scenario: A new value starts in an initial state
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:make-door
+              input:
+                - 'name: <string>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  initial:
+                    - closed
+                    - open
+                  transitions: []
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/make-door.feature:
+            - 'Feature: make-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:make-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: A removed door'
+            - '    When I run "urn:acme:doors:operation:make-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.features/make-door.feature:20
+        rule: urn:urn-smith:scenario-checking:rule:listed-transition
+        message: Must not start in removed, because the lifecycle status starts in closed or open
+        fix: Write closed or open as status in the Then step, or add removed to initial in the lifecycle when the contract must allow it
+      """
+
+  Scenario: The state of a value in a property of the input is compared too, also for an operation of a contract that this one uses
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations: []
+          used:
+            - urn: urn:acme:doors:operation:turn-key
+              input:
+                - 'door: <door>'
+                - 'key: <string>'
+              outputs:
+                - name: jammed
+                  valued: true
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: jammed
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  holder: door
+                  transitions:
+                    - from:
+                        - locked
+                      to:
+                        - unlocked
+                    - from:
+                        - unlocked
+                      to:
+                        - locked
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: done
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  holder: door
+                  transitions:
+                    - from:
+                        - locked
+                      to:
+                        - unlocked
+                    - from:
+                        - unlocked
+                      to:
+                        - locked
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/turn-key.feature:
+            - 'Feature: turn-key'
+            - ''
+            - '  Scenario: A locked door stays locked'
+            - '    When I run "urn:acme:doors:operation:turn-key" with:'
+            - '      """'
+            - '      door:'
+            - '        name: front'
+            - '        status: open'
+            - '        lock: locked'
+            - '      key: a'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.features/turn-key.feature:12
+        rule: urn:urn-smith:scenario-checking:rule:listed-transition
+        message: Must not lead from locked to locked, because the lifecycle lock lists only locked to unlocked, and unlocked to locked
+        fix: Write unlocked as lock in the Then step, or add locked to the to list of turn-key when the contract must allow it
+      """
+
+  Scenario: A state that is not one of the choices waits for the check of the value
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:open-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: stuck
+                  valued: false
+                - name: refused
+                  valued: false
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: done
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/open-door.feature:
+            - 'Feature: open-door'
+            - ''
+            - '  Scenario: A closed door opens'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: An open door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "refused"'
+            - ''
+            - '  Scenario: A stuck door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "stuck"'
+            - ''
+            - '  Scenario: A door that is ajar'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: ajar'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: A door that goes ajar'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: ajar'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      []
+      """
+
+  Scenario: Each state with no scenario gets an example, with the state in the input
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:remove-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                        - open
+                      to:
+                        - closed
+                        - removed
+            - urn: urn:acme:doors:operation:turn-key
+              input:
+                - 'door: <door>'
+                - 'key: <string>'
+              outputs:
+                - name: jammed
+                  valued: true
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: jammed
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  holder: door
+                  transitions:
+                    - from:
+                        - locked
+                      to:
+                        - unlocked
+                    - from:
+                        - unlocked
+                      to:
+                        - locked
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: done
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  holder: door
+                  transitions:
+                    - from:
+                        - locked
+                      to:
+                        - unlocked
+                    - from:
+                        - unlocked
+                      to:
+                        - locked
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/turn-key.feature:
+            - 'Feature: turn-key'
+            - ''
+            - '  Scenario: A locked door'
+            - '    When I run "urn:acme:doors:operation:turn-key" with:'
+            - '      """'
+            - '      door:'
+            - '        name: front'
+            - '        status: open'
+            - '        lock: locked'
+            - '      key: a'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: unlocked'
+            - '      """'
+            - ''
+            - '  Scenario: A locked door that jams'
+            - '    When I run "urn:acme:doors:operation:turn-key" with:'
+            - '      """'
+            - '      door:'
+            - '        name: front'
+            - '        status: open'
+            - '        lock: locked'
+            - '      key: a'
+            - '      """'
+            - '    Then the output is "jammed":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: unlocked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.contract.yaml#/operations/remove-door
+        rule: urn:urn-smith:scenario-checking:rule:covered-transition
+        message: Must have a filled scenario that leads from the status closed, and one from open
+        fix: Add the scenario to doors.features/remove-door.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: remove-door gives result from closed'
+          - '  When I run "urn:acme:doors:operation:remove-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    status: closed'
+          - '    lock: <lock>'
+          - '    """'
+          - '  Then the output is "result":'
+          - '    """'
+          - '    <the value that the contract says>'
+          - '    """'
+          - ''
+          - 'Scenario: remove-door gives result from open'
+          - '  When I run "urn:acme:doors:operation:remove-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    status: open'
+          - '    lock: <lock>'
+          - '    """'
+          - '  Then the output is "result":'
+          - '    """'
+          - '    <the value that the contract says>'
+          - '    """'
+      - place: doors.contract.yaml#/operations/turn-key
+        rule: urn:urn-smith:scenario-checking:rule:covered-transition
+        message: Must have a filled scenario that leads from the lock unlocked
+        fix: Add the scenario to doors.features/turn-key.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: turn-key gives jammed from unlocked'
+          - '  When I run "urn:acme:doors:operation:turn-key" with:'
+          - '    """'
+          - '    door: <a value with lock unlocked>'
+          - '    key: <string>'
+          - '    """'
+          - '  Then the output is "jammed":'
+          - '    """'
+          - '    <the value that the contract says>'
+          - '    """'
+      """
+
+  Scenario: An operation of two lifecycles needs a scenario for each state of both
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:open-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: done
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: done
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  transitions:
+                    - from:
+                        - unlocked
+                      to:
+                        - unlocked
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/open-door.feature:
+            - 'Feature: open-door'
+            - ''
+            - '  Scenario: A locked door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "stuck"'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.contract.yaml#/operations/open-door
+        rule: urn:urn-smith:scenario-checking:rule:covered-transition
+        message: Must have a filled scenario that leads from the status closed
+        fix: Add the scenario to doors.features/open-door.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: open-door gives done from closed'
+          - '  When I run "urn:acme:doors:operation:open-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    status: closed'
+          - '    lock: <lock>'
+          - '    """'
+          - '  Then the output is "done":'
+          - '    """'
+          - '    <the value that the contract says>'
+          - '    """'
+      - place: doors.contract.yaml#/operations/open-door
+        rule: urn:urn-smith:scenario-checking:rule:covered-transition
+        message: Must have a filled scenario that leads from the lock unlocked
+        fix: Add the scenario to doors.features/open-door.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: open-door gives done from unlocked'
+          - '  When I run "urn:acme:doors:operation:open-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    status: <status>'
+          - '    lock: unlocked'
+          - '    """'
+          - '  Then the output is "done":'
+          - '    """'
+          - '    <the value that the contract says>'
+          - '    """'
+      """
+
+  Scenario: An output with no value covers no transition
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:open-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: stuck
+                  valued: false
+                - name: refused
+                  valued: false
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: done
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/open-door.feature:
+            - 'Feature: open-door'
+            - ''
+            - '  Scenario: A stuck door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "stuck"'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "refused"'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.contract.yaml#/operations/open-door
+        rule: urn:urn-smith:scenario-checking:rule:covered-transition
+        message: Must have a filled scenario that leads from the status closed
+        fix: Add the scenario to doors.features/open-door.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: open-door gives done from closed'
+          - '  When I run "urn:acme:doors:operation:open-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    status: closed'
+          - '    lock: <lock>'
+          - '    """'
+          - '  Then the output is "done":'
+          - '    """'
+          - '    <the value that the contract says>'
+          - '    """'
+      """
+
+  Scenario: An output with a state that no transition can change, or with no state, still needs its own scenario
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:open-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: stuck
+                  valued: false
+                - name: refused
+                  valued: false
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: done
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+            - urn: urn:acme:doors:operation:paint-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions: []
+            - urn: urn:acme:doors:operation:make-door
+              input:
+                - 'name: <string>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  initial:
+                    - closed
+                    - open
+                  transitions: []
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/open-door.feature:
+            - 'Feature: open-door'
+            - ''
+            - '  Scenario: A closed door opens'
+            - '    When I run "urn:acme:doors:operation:open-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.contract.yaml#/operations/open-door/outputs/0
+        rule: urn:urn-smith:scenario-checking:rule:covered-output
+        message: Must have a filled scenario that expects the output stuck
+        fix: Add the scenario to doors.features/open-door.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: open-door gives stuck'
+          - '  When I run "urn:acme:doors:operation:open-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    status: <status>'
+          - '    lock: <lock>'
+          - '    """'
+          - '  Then the output is "stuck"'
+      - place: doors.contract.yaml#/operations/open-door/outputs/1
+        rule: urn:urn-smith:scenario-checking:rule:covered-output
+        message: Must have a filled scenario that expects the output refused
+        fix: Add the scenario to doors.features/open-door.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: open-door gives refused'
+          - '  When I run "urn:acme:doors:operation:open-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    status: <status>'
+          - '    lock: <lock>'
+          - '    """'
+          - '  Then the output is "refused"'
+      - place: doors.contract.yaml#/operations/paint-door/outputs/0
+        rule: urn:urn-smith:scenario-checking:rule:covered-output
+        message: Must have a filled scenario that expects the output result
+        fix: Add the scenario to doors.features/paint-door.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: paint-door gives result'
+          - '  When I run "urn:acme:doors:operation:paint-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    status: <status>'
+          - '    lock: <lock>'
+          - '    """'
+          - '  Then the output is "result":'
+          - '    """'
+          - '    <the value that the contract says>'
+          - '    """'
+      - place: doors.contract.yaml#/operations/make-door/outputs/0
+        rule: urn:urn-smith:scenario-checking:rule:covered-output
+        message: Must have a filled scenario that expects the output result
+        fix: Add the scenario to doors.features/make-door.feature, with a value in place of each <...>
+        example:
+          - 'Scenario: make-door gives result'
+          - '  When I run "urn:acme:doors:operation:make-door" with:'
+          - '    """'
+          - '    name: <string>'
+          - '    """'
+          - '  Then the output is "result":'
+          - '    """'
+          - '    <the value that the contract says>'
+          - '    """'
+      """
+
+  Scenario: Only the outputs that do not give the subject back are outputs to expect
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:nudge-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: jammed
+                  valued: true
+                - name: refused
+                  valued: false
+                - name: done
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: jammed
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: done
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/nudge-door.feature:
+            - 'Feature: nudge-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:nudge-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: A closed door that jams'
+            - '    When I run "urn:acme:doors:operation:nudge-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "jammed":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+            - '  Scenario: A closed door that stays'
+            - '    When I run "urn:acme:doors:operation:nudge-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "refused"'
+            - ''
+            - '  Scenario: A removed door'
+            - '    When I run "urn:acme:doors:operation:nudge-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "done":'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.features/nudge-door.feature:47
+        rule: urn:urn-smith:scenario-checking:rule:listed-transition
+        message: Must not lead from removed to open, because the lifecycle status lists only closed to open
+        fix: Expect the output refused, or change status in the When step to closed, or add removed to a from list of nudge-door when the contract must allow it
+      """

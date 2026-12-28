@@ -28,6 +28,7 @@ export const implementation: ScenarioCheckingImplementation = {
   wellFormedWaiverCheck: ({ value }) => waiversIn(value).malformed.length === 0,
   coveredConditionCheck: holds("covered-condition"),
   coveredOutputCheck: holds("covered-output"),
+  coveredTransitionCheck: holds("covered-transition"),
   coveredRuleCheck: holds("covered-rule"),
   knownStepCheck: holds("known-step"),
   problemsOfFeatures: ({ value }) => parseOrFail(FoundProblemsSchema, problemsIn(value).map(({ example, ...found }) => ({ ...found, ...(example === undefined ? {} : { example: example.split("\n") }) })), `${OPERATION}problems-of-features`),

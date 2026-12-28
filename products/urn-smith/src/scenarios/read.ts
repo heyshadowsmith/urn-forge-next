@@ -1,6 +1,7 @@
 import { type UncheckedFeature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, filledInputRule, filledScenarioRule, knownStepRule } from "../contracts/scenario-checking.generated.ts";
 import { Decimal, type MessagePart, parse, type Rule } from "../contracts/runtime.ts";
 import type { DomainFacts } from "./facts.ts";
+import { unlistedTransitions } from "./states.ts";
 import { exampleOf, partTold, stepTold, type Told } from "./told.ts";
 
 export interface FeatureProblem {
@@ -188,8 +189,11 @@ export const readFeature = (source: string, facts: DomainFacts): ReadFeature => 
       continue;
     }
     const parsed = parse(ScenarioSchema, { title: scenario.title, line: at(scenario.line), when: whenOf(when!), then: thenOf(then) });
-    if (parsed.ok) read.push(parsed.value);
-    else for (const issue of parsed.issues) problems.push({ line: placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, fix: issue.fix, ...shapeTold(scenario, issue.rule, exampleHere(when, then.name)) });
+    if (parsed.ok) {
+      const unlisted = unlistedTransitions(facts, parsed.value);
+      problems.push(...unlisted.map((found) => ({ line: then.line, ...found })));
+      if (unlisted.length === 0) read.push(parsed.value);
+    } else for (const issue of parsed.issues) problems.push({ line: placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, fix: issue.fix, ...shapeTold(scenario, issue.rule, exampleHere(when, then.name)) });
   }
   const sorted = problems.sort((left, right) => left.line - right.line);
   return read.length === 0 ? { problems: sorted } : { feature: { name: feature, scenarios: read }, problems: sorted };

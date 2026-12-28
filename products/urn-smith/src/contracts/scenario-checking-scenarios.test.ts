@@ -11,7 +11,7 @@ import { judgeDomains } from "../shell/commands.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: FOLDER, encoding: "utf8" }).trim();
-const WRITTEN = ["covered-condition-check", "covered-output-check", "covered-rule-check", "feature-in-text", "known-step-check", "plain-number-check", "problems-of-features", "waivers-in-file", "well-formed-waiver-check"];
+const WRITTEN = ["covered-condition-check", "covered-output-check", "covered-rule-check", "covered-transition-check", "feature-in-text", "known-step-check", "plain-number-check", "problems-of-features", "waivers-in-file", "well-formed-waiver-check"];
 
 const scenarioDomain = (): ContractWithFeatures => {
   const model = scenarioModel();

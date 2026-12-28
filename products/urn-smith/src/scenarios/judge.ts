@@ -7,8 +7,9 @@ import type * as Runtime from "../contracts/runtime.ts";
 import { enoughGeneratedInputsRule, generatedInputsPassRule, implementationReturnsRule, inputsInTimeRule, listedTransitionRule, outputKeepsRulesRule, passingScenarioRule, plainNumberRule, sameOutputRule, stepValueFitsTypeRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
+import { pinnedModels, stateChangesOf } from "../model/state-changes.ts";
 import { type TimeLimit, within } from "../value-generator/budget.ts";
-import { type Checker, filledType, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
+import { type Checker, filledType, inputsOf, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
 import { differenceAt, gaveLines, pathText, shown, written } from "./difference.ts";
 import type { ContractWithFeatures } from "./domains.ts";
 import { notPlainIn } from "./numbers.ts";
@@ -282,6 +283,25 @@ const scenariosOf = (run: Run, domain: ContractWithFeatures): Map<string, Scenar
   return found;
 };
 
+const EACH_STATE = 5;
+
+const withState = (value: ValueModel, path: string[], state: string): ValueModel | undefined => {
+  const [name, ...rest] = path;
+  if (name === undefined) return { string: state };
+  const held = "map" in value ? value.map[name] : undefined;
+  const changed = held === undefined ? undefined : withState(held, rest, state);
+  return changed === undefined || !("map" in value) ? undefined : { map: { ...value.map, [name]: changed } };
+};
+
+const statesTried = ({ model, byUrn }: ContractWithFeatures, operation: OperationModel, input: TypeModel, checker: Checker, given: ValueModel[]): ValueModel[] =>
+  operation.outputs
+    .flatMap(({ value }) => stateChangesOf(byUrn, model, operation, value))
+    .flatMap(({ lifecycle, before }) => {
+      if (before.from === "nothing") return [];
+      const path = [...(before.from === "property" ? [before.name] : []), lifecycle.stateProperty];
+      return lifecycle.states.flatMap((state) => [...given.flatMap((each) => withState(each, path, state) ?? []), ...inputsOf(pinnedModels(byUrn, lifecycle, state), input, checker).filter((each) => checker(input, each)?.length === 0).slice(0, EACH_STATE)]);
+    });
+
 const parsedOrNoted = (run: Run, schema: Parameters<typeof Runtime.parse>[0], value: unknown, thrown: unknown[]): ReturnType<typeof Runtime.parse> => {
   try {
     return run.rt.parse(schema, value);
@@ -316,7 +336,7 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
     const given = scenarios.get(operation.urn);
     await schemaOf(run, filled(operation.input));
     const thrown: unknown[] = [];
-    const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, filled(operation.input), syncChecker(run, thrown), random, PROPERTY_INPUTS, given));
+    const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, filled(operation.input), syncChecker(run, thrown), random, PROPERTY_INPUTS, given, statesTried(domain, operation, filled(operation.input), syncChecker(run, thrown), given?.inputs ?? [])));
     if (generated === undefined) {
       lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, inputsInTimeRule)));
       return;

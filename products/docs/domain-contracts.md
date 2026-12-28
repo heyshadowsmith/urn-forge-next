@@ -351,7 +351,7 @@ The rules of this contract are of four sorts:
   The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
 - A feature rule checks all the feature files of a domain, and needs no run.
-  The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output` and `covered-rule`.
+  The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output`, `covered-transition` and `covered-rule`.
   The input of its check has the lines of each feature file, and what the scenarios need from the contract, such as its operations and rules.
 - The waiver rule `well-formed-waiver` checks the text of the [waivers](feature-files.md#waivers) file.
 - A folder rule, such as `generated-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, needs the files of a domain folder or a run of the implementation.
@@ -760,6 +760,7 @@ When a definition or an operation has a problem, the check reports that problem 
 
 The generated functions refuse each change that the lifecycle does not list, as [The states of an output](domain-typescript.md#the-states-of-an-output) tells.
 The [scenario stub](feature-files.md#scenario-stubs) of each operation in `transitions` has a scenario for each of its `from` states.
+`check coverage` asks for [these scenarios](feature-files.md#coverage), and `test inputs` tries the operation from [every state](feature-files.md#the-property-run).
 
 ## Cycles and finite values
 
@@ -815,7 +816,7 @@ A value of the wrong kind names `urn:urn-smith:core:rule:value-fits-type`, such 
 When a name breaks a rule, the message starts with that name, such as `Key "decimal": Must not be a kind or one of none, always, otherwise and any`.
 
 A file that is not correct YAML names `urn:urn-smith:contract-checking:rule:valid-yaml` at the line of the error, and the check reads nothing else of that file.
-This rule also refuses a key that a map has two times, an alias that names nothing and a second document.
+This rule also refuses a key that a map has two times, an alias that names nothing, aliases that make the value too large to read, and a second document.
 
 A type of `object`, `array`, `map` or `union` is correct only as the `type` of a definition, because only a definition tells what is in it.
 At each other place, it names `urn:urn-smith:contract-checking:rule:type-with-structure`.

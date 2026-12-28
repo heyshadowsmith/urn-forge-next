@@ -1,9 +1,10 @@
 import { readYaml } from "../contracts/yaml.ts";
-import { coveredConditionRule, coveredOutputRule, coveredRuleRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
+import { coveredConditionRule, coveredOutputRule, coveredRuleRule, coveredTransitionRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
 import type { FeatureFile } from "./domains.ts";
 import { type DomainFacts, featureName, featuresFolder, nameOf, type OperationFact, type RuleFact } from "./facts.ts";
 import { type FeatureProblem, ruleTold } from "./read.ts";
-import { EXPECTED, refusedScenario, runScenario, type Told } from "./told.ts";
+import { stateBefore } from "./states.ts";
+import { EXPECTED, refusedScenario, runScenario, type Told, transitionScenario } from "./told.ts";
 
 export type Gap = Omit<FeatureProblem, "line"> & { place: string };
 
@@ -14,6 +15,7 @@ export interface OperationGap {
 
 interface Shown {
   operation?: string;
+  input?: string;
   output?: string;
   answer?: unknown;
   refusing?: string;
@@ -36,7 +38,7 @@ const ended = (then: UncheckedThenStep): Shown => {
 const shownBy = ({ when, then }: UncheckedScenario): Shown => {
   switch (when.kind) {
     case "run":
-      return { operation: when.operation, ...ended(then) };
+      return { operation: when.operation, input: when.input!, ...ended(then) };
     case "check":
       return ended(then);
   }
@@ -60,7 +62,7 @@ const conditionGaps = (contract: string, operation: OperationFact, answers: unkn
 const outputGaps = (contract: string, operation: OperationFact, outputs: readonly (string | undefined)[]): Gap[] => {
   const name = nameOf(operation.urn);
   return operation.outputs.flatMap((output, index) =>
-    outputs.includes(output.name)
+    outputs.includes(output.name) || (operation.states ?? []).some((fact) => fact.output === output.name && fact.transitions.length > 0)
       ? []
       : [
           gapOf(`${contract}#/operations/${name}/outputs/${index}`, coveredOutputRule, {
@@ -70,6 +72,25 @@ const outputGaps = (contract: string, operation: OperationFact, outputs: readonl
           }),
         ],
   );
+};
+
+const transitionGaps = (contract: string, operation: OperationFact, shown: Shown[]): Gap[] => {
+  const name = nameOf(operation.urn);
+  const facts = operation.states ?? [];
+  return [...new Set(facts.map(({ lifecycle }) => lifecycle))].flatMap((lifecycle) => {
+    const own = facts.filter((fact) => fact.lifecycle === lifecycle);
+    const fact = own[0]!;
+    const covered = shown.flatMap(({ input, output }) => own.filter((each) => each.output === output).map((each) => stateBefore(each, input!)));
+    const missing = fact.transitions.flatMap(({ from }) => from).filter((state) => !covered.includes(state));
+    if (missing.length === 0) return [];
+    return [
+      gapOf(`${contract}#/operations/${name}`, coveredTransitionRule, {
+        message: `Must have a filled scenario that leads from the ${fact.property} ${missing.join(", and one from ")}`,
+        fix: `Add the scenario to ${featuresFolder(contract)}/${name}.feature, with a value in place of each <...>`,
+        example: missing.map((state) => transitionScenario(operation, fact, state)).join("\n\n"),
+      }),
+    ];
+  });
 };
 
 const ruleGap = (contract: string, { urn, definition }: RuleFact): Gap => {
@@ -86,7 +107,7 @@ export const operationGaps = ({ contract, operations, rules, conditions, checks 
     if (conditions.includes(urn)) return conditionGaps(contract, operation, answers(urn)).map((gap) => ({ operation: urn, gap }));
     if (checks.includes(urn)) return [];
     const outputs = endsOf(urn).map(({ output }) => output);
-    return outputGaps(contract, operation, outputs).map((gap) => ({ operation: urn, gap }));
+    return [...outputGaps(contract, operation, outputs), ...transitionGaps(contract, operation, endsOf(urn))].map((gap) => ({ operation: urn, gap }));
   });
   const refusing = shown.map((each) => each.refusing);
   const uncovered = rules.filter(({ urn, check }) => check !== "none" && !refusing.includes(urn) && !answers(check).includes(false));
