@@ -8,23 +8,24 @@ It writes TypeScript from the set, and grades the code that you add with the fea
 Each command does one job.
 Run them in this order:
 
-1. `check contract` tells if the contract is correct.
-2. `generate code` writes the files that nobody edits, from the contract.
-3. `generate implementation-stub` writes the file that you complete with your code.
-4. `generate scenario-stubs` writes a first scenario for each part of the contract.
-5. `check scenarios` tells if each scenario is correct.
-6. `check coverage` tells if each part of the contract has a scenario.
-7. `check types` tells if the code fits the types, with no forced type.
-8. `check purity` tells if the code uses only what a pure function can use, so no clock and no network.
-9. `check waivers` tells if each waiver is complete.
-10. `test scenarios` tells if the code gives the answer of each scenario.
-11. `test inputs` tells if the code gives a correct value for generated inputs.
-12. `challenge scenarios` changes the code on purpose, and tells if a scenario notices.
+1. `generate contract-stub` writes a small example of a contract, for you to turn into your own.
+2. `check contract` tells if the contract is correct.
+3. `generate code` writes the files that nobody edits, from the contract.
+4. `generate implementation-stub` writes the file that you complete with your code.
+5. `generate scenario-stubs` writes a first scenario for each part of the contract.
+6. `check scenarios` tells if each scenario is correct.
+7. `check coverage` tells if each part of the contract has a scenario.
+8. `check types` tells if the code fits the types, with no forced type.
+9. `check purity` tells if the code uses only what a pure function can use, so no clock and no network.
+10. `check waivers` tells if each waiver is complete.
+11. `test scenarios` tells if the code gives the answer of each scenario.
+12. `test inputs` tells if the code gives a correct value for generated inputs.
+13. `challenge scenarios` changes the code on purpose, and tells if a scenario notices.
 
-The three `generate` commands write files.
+The four `generate` commands write files.
 The other commands only read, and the `check` commands never run your code.
 
-The `verify` command runs commands 1 and 5 to 12 in this order, and stops at the first command that fails.
+The `verify` command runs commands 2 and 6 to 13 in this order, and stops at the first command that fails.
 When it passes, URN Smith has no error to report.
 To see how to use each command, run this one:
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { before, test } from "node:test";
@@ -123,5 +123,48 @@ test("generate code prints a path it cannot read the way check contract does, wr
     assert.deepEqual(Object.keys(files(out)), []);
   } finally {
     rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("generate contract-stub writes a contract that fails until it is written, and never touches one that exists", () => {
+  const folder = mkdtempSync(join(tmpdir(), "urn-smith-stub-"));
+  try {
+    const out = join(folder, "shop");
+    const path = join(out, "billing.contract.yaml");
+    const stub = () => run("generate", "contract-stub", "--out", out, "urn:acme:billing");
+    const first = stub();
+    assert.deepEqual([first.status, first.stdout, first.stderr], [0, `wrote ${path}\n`, ""]);
+    assert.equal(run("check", "contract", out).status, 1);
+    const before = files(folder);
+    const second = stub();
+    assert.deepEqual([second.status, second.stdout, second.stderr], [0, "", ""]);
+    assert.deepEqual(files(folder), before);
+    const found = { "urn:My_Org:billing": "My_Org", "urn:acme:core": "core", "urn:acme:Billing": "Billing", "urn:acme:delete": "delete", "urn:acme:true": "true", "urn:acme:123": "123" };
+    for (const [urn, name] of Object.entries(found)) {
+      const { status, stdout } = run("generate", "contract-stub", "--out", join(folder, "other"), urn);
+      assert.equal(status, 1, urn);
+      assert.ok(stdout.startsWith(`${urn} error: breaks `) && stdout.includes(`\n  found: ${name}\n`), stdout);
+      assert.equal(stdout.match(/ error: breaks /gu)?.length, 1, stdout);
+      assert.doesNotMatch(stdout, /quotes/u);
+    }
+    assert.deepEqual(files(folder), before);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("a contract stub with its texts written goes through each command that comes before the code", () => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "contract-stub-"));
+  try {
+    const path = join(folder, "billing.contract.yaml");
+    run("generate", "contract-stub", "--out", folder, "urn:acme:billing");
+    writeFileSync(path, readFileSync(path, "utf8").replace(/^( *(?:description|intent):)$/gmu, "$1 A text"));
+    for (const command of [["check", "contract", "--strict"], ["generate", "code", "--out", folder], ["generate", "implementation-stub", "--out", folder], ["generate", "scenario-stubs", "--out", folder], ["check", "types"]]) {
+      const { status, stdout, stderr } = run(...command, folder);
+      assert.deepEqual([status, stderr], [0, ""], `${command.join(" ")}\n${stdout}`);
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
   }
 });

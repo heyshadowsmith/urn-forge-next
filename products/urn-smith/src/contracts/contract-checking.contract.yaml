@@ -823,7 +823,7 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:contract-in-folder-check
     failure-message: Must be a folder that holds a contract file
-    fix: Give a folder that holds a file named <domain>.contract.yaml
+    fix: 'Give a folder that holds a file named <domain>.contract.yaml, or make one with urn-smith generate contract-stub --out <folder> urn:<namespace>:<domain>'
     severity: error
   condition-fits-operation:
     description: The operation that a guard names takes the same input as the operation of the output, and gives one boolean

@@ -14,6 +14,7 @@ const ANSWERS: [ProjectFact, JobCommand][] = [
 ];
 
 const ORDERS: Record<JobCommand, JobCommand[]> = {
+  "generate-contract-stub": [],
   "check-contract": [],
   "generate-code": ["check-contract"],
   "generate-implementation-stub": ["check-contract"],
@@ -28,7 +29,7 @@ const ORDERS: Record<JobCommand, JobCommand[]> = {
   "challenge-scenarios": ["check-contract", "generate-code", "generate-implementation-stub", "generate-scenario-stubs", "check-waivers", "check-scenarios", "test-scenarios", "check-coverage"],
 };
 
-const COMMANDS = ANSWERS.map(([, answer]) => answer).concat("check-types", "check-purity", "test-inputs", "challenge-scenarios");
+const COMMANDS = ANSWERS.map(([, answer]) => answer).concat("generate-contract-stub", "check-types", "check-purity", "test-inputs", "challenge-scenarios");
 
 const orderOf = (command: JobCommand): JobCommand[] => {
   const wrong = { "contract-broken": true, "generated-files-old": true, "implementation-missing": true, "scenarios-missing": true, "waivers-wrong": true, "scenarios-invalid": true, "scenario-fails": true, "part-not-covered": true };

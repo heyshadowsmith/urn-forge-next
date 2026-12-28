@@ -6,6 +6,32 @@ For example, the `billing` domain lives in the file of that name.
 The `check contract` command checks a set of domain contracts, as [The check contract command](#the-check-contract-command) describes.
 The `generate code` command writes the TypeScript of a set of domain contracts, as [Generate the files](domain-typescript.md#generate-the-files) describes.
 
+## Start a contract
+
+The `generate contract-stub` command writes the first contract of a new domain.
+It takes a folder and the URN of the new contract:
+
+```sh
+node products/urn-smith/src/shell/cli.ts generate contract-stub --out shop urn:acme:billing
+```
+
+This command writes the file `billing.contract.yaml` into the folder `shop`, and makes the folder when it does not exist.
+The file is a small example, an order that gets paid, with comments that tell how a contract works.
+Replace each part of it with a part of your domain, and remove what you do not need.
+
+Each `description` and `intent` in the file is empty.
+So `check contract` fails until you write each of them, and an example cannot pass as your own contract.
+
+The command never changes a file that exists.
+When the URN has a name that a contract cannot have, the command writes nothing, prints the problem and exits with 1:
+
+```text
+urn:My_Org:billing error: breaks urn:urn-smith:core:rule:matches-pattern
+  Must be lowercase words joined by hyphens, such as my-org
+  found: My_Org
+  fix: Use my-org
+```
+
 ## The check contract command
 
 The `check contract` command takes files and folders, and checks every `<domain>.contract.yaml` file in each folder and its subfolders as one set:
@@ -60,6 +86,7 @@ nope.contract.yaml# error: breaks urn:urn-smith:contract-checking:rule:readable-
 ```
 
 A folder with no file named `<domain>.contract.yaml` breaks the rule `urn:urn-smith:contract-checking:rule:contract-in-folder`.
+Its fix names [the command that starts a contract](#start-a-contract).
 When a folder also holds a contract in a YAML file with another name, such as `<domain>.yaml`, the command warns about that file.
 The warning is under `urn:urn-smith:contract-checking:rule:contract-file-name`, and its fix gives the correct name.
 Each other command reads a folder in the same way.

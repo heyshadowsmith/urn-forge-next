@@ -117,7 +117,7 @@ export const contractInFolderRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:contract-in-folder",
   severity: "error",
   message: ["Must be a folder that holds a contract file"],
-  fix: ["Give a folder that holds a file named <domain>.contract.yaml"],
+  fix: ["Give a folder that holds a file named <domain>.contract.yaml, or make one with urn-smith generate contract-stub --out <folder> urn:<namespace>:<domain>"],
 };
 
 /**

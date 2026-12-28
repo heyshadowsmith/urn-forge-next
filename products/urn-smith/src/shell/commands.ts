@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { Command } from "../command.ts";
 import { checkContractFiles, type ContractFile, type Problem } from "../contract/check-set.ts";
+import { contractStubText } from "../contract/contract-stub.ts";
 import { problemLines, problemPlace } from "../contract/problem-lines.ts";
 import type { Rule } from "../contracts/runtime.ts";
 import { earlierCommandPassesRule, generatedFilesCurrentRule, generatedFilesPresentRule, implementationPresentRule, scenariosPresentRule } from "../contracts/scenario-checking.generated.ts";
@@ -22,6 +23,7 @@ import { readWaivers, textAt } from "./implementation-files.ts";
 import { challengeOf, generatedLoadProblem, implementationLoadProblem, implementationPathOf, implementationRead, type ImplementationRead, needsImplementation, purityProblems, standInEngine, typeProblems, usedBy, waiversPathOf } from "./run.ts";
 import { engineFor } from "./sandbox.ts";
 import { stubsMissingIn, writeStubs } from "./stubs.ts";
+import { writeOnce } from "./write.ts";
 
 export interface Found {
   written: string[];
@@ -370,7 +372,17 @@ const verified = async (set: ContractSet, { strict, base }: Extract<Command, { k
   return NOTHING;
 };
 
+const contractStub = ({ out, namespace, domain }: Extract<Command, { kind: "generate-contract-stub" }>): Found => {
+  const path = join(out, `${domain}.contract.yaml`);
+  const problems = checkContractFiles([{ name: path, text: contractStubText(namespace, domain, "A text") }])[path]!;
+  const problem = problems.find((each) => each.path.startsWith("/contract/")) ?? problems[0];
+  if (problem !== undefined) return failed(problemLines(`urn:${namespace}:${domain}`, problem));
+  mkdirSync(out, { recursive: true });
+  return { ...NOTHING, written: writeOnce(path, contractStubText(namespace, domain)) ? [path] : [] };
+};
+
 export const runCommand = async (command: Command, print: Print, budget = INPUT_BUDGET): Promise<Found> => {
+  if (command.kind === "generate-contract-stub") return shown(contractStub(command), print);
   const set = readSet(command.paths);
   if (command.kind === "verify") return verified(set, command, print);
   if (command.kind === "check-contract") return shown(contractFound(set), print);

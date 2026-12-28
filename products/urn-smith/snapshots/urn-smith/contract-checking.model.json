@@ -3488,7 +3488,7 @@
         "Must be a folder that holds a contract file"
       ],
       "fix": [
-        "Give a folder that holds a file named <domain>.contract.yaml"
+        "Give a folder that holds a file named <domain>.contract.yaml, or make one with urn-smith generate contract-stub --out <folder> urn:<namespace>:<domain>"
       ],
       "intent": "Keeps a folder with no contract from passing as if it had been checked",
       "parameters": {},

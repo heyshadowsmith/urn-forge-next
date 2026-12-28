@@ -12,7 +12,7 @@ This directory contains all code of URN Smith that has effects, such as the code
 - [`time-zone-files.ts`](time-zone-files.ts) tells whether a folder uses time zones, and whether a domain lacks the time zone data that it needs.
 - [`build.ts`](build.ts) writes the generated files and the implementation stubs into a folder, with the copies of the files that each folder needs.
 - [`generated-files.ts`](generated-files.ts) tells which generated files of a domain are missing, and which are not what `generate code` writes now.
-- [`write.ts`](write.ts) writes only files with a `gen` marker, and writes an implementation file only when no file is at its path.
+- [`write.ts`](write.ts) writes only files with a `gen` marker, and writes an implementation file or a contract stub only when no file is at its path.
 - [`stubs.ts`](stubs.ts) finds each missing scenario stub, loads the generated files and writes it.
 - [`run.ts`](run.ts) loads and reads what the commands judge for one domain, and runs its mutation gate with a pool of workers for the mutants.
 - [`mutant-worker.ts`](mutant-worker.ts) is the worker thread that runs each mutant, so that `run.ts` can stop a mutant at its time limit.
