@@ -116,10 +116,12 @@ test("a doc string that never closes is refused at its first line", () => {
 
 test("a line that is no step gives the steps that are allowed", () => {
   const [problem] = readFeature(feature("    When I triple 2", ...output()), PARTS).problems;
-  assert.deepEqual([problem?.line, problem?.rule, problem?.message, problem?.found, problem?.fix], [5, `${RULE}known-step`, "Must be one of the eight steps", "When I triple 2", "Write the line as one of the allowed steps"]);
+  assert.deepEqual([problem?.line, problem?.rule, problem?.message, problem?.found, problem?.fix], [5, `${RULE}known-step`, "Must be one of the two When steps", "When I triple 2", "Write the line as one of the allowed steps"]);
   assert.equal(problem?.allowed?.split(" | ").length, 2);
   const [other] = readFeature(feature("    Given 2 lines", ...output()), PARTS).problems;
-  assert.equal(other?.allowed?.split(" | ").length, 8);
+  assert.deepEqual([other?.message, other?.allowed?.split(" | ").length], ["Must be one of the eight steps", 8]);
+  const [then] = readFeature(feature("    Then the value is accepted"), PARTS).problems;
+  assert.deepEqual([then?.message, then?.allowed?.split(" | ").length], ["Must be one of the six Then steps", 6]);
 });
 
 test("a scenario with a hole leaves each other scenario of the file read", () => {

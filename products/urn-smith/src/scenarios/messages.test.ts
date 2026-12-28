@@ -68,7 +68,7 @@ interface Told {
 const SCENARIOS: [string, Told, string, string, string[]][] = [
   ["a wrong value", { when: "lamp", input: "n: 41", then: 'the output is "result"', expected: "on: true\nhours: 42" }, "Scenario", "passing-scenario", ["  gave: { on: true, hours: 41 }", "  at /hours: gave 41, expected 42"]],
   ["a missing item", { when: "list", input: "n: 2", then: 'the output is "result"', expected: "- 2\n- 4\n- 6" }, "Scenario", "passing-scenario", ["  gave: [2, 4]", "  at /2: gave nothing, expected 6"]],
-  ["a wrong decision", { when: "rested-check", input: "value:\n  on: false\n  hours: 1", then: 'the output is "result"', expected: "false" }, "Scenario", "passing-scenario", ["  gave: true"]],
+  ["a wrong decision", { when: "rested-check", input: "value:\n  on: false\n  hours: 1", then: 'the output is "result"', expected: "false" }, "Scenario", "passing-scenario", ["  gave: true", "  expected: false"]],
   ["a different output", { when: "sign", input: "n: 3", then: 'the output is "negative"', expected: "3" }, "Scenario", "passing-scenario", ["  gave: the output positive"]],
   ["a different output of three", { when: "size", input: "n: 3", then: 'the output is "below"', expected: "3" }, "Scenario", "passing-scenario", ["  gave: the output above"]],
   ["an output where the run must fail", { when: "list", input: "n: 2", then: "the run fails" }, "Scenario", "passing-scenario", ["  gave: [2, 4]"]],

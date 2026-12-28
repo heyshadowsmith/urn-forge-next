@@ -50,6 +50,10 @@ export const stateChangesOf = (models: Models, { lifecycles = {} }: DomainModel,
     return before === undefined ? [] : [{ lifecycle, before }];
   });
 
+export const refusingConditions = (models: Models, model: DomainModel, operation: OperationModel): string[] => [
+  ...new Set(operation.outputs.flatMap(({ when, value }) => (typeof when === "object" && stateChangesOf(models, model, operation, value).length === 0 ? [when.operation] : []))),
+];
+
 export const transitionsIn = ({ transitions }: LifecycleModel, operation: string): { from: string[]; to: string[] }[] => transitions.flatMap((each) => (each.operation === operation ? [{ from: each.from, to: each.to }] : []));
 
 const CHOICES = "urn:urn-smith:core:rule:one-of-choices";

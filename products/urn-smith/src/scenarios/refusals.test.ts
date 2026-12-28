@@ -67,25 +67,25 @@ test("a refusal of an operation that the implementation calls passes, in a scena
   assert.deepEqual(linesOf("(input) => implementation.pick.even(input)", { pick: "{ odd: ({ n }) => n, even: (input) => implementation.inner(input) }" }), []);
 });
 
-const ON_AN_INPUT = "generated-inputs-pass input: { n: 0 }";
+const onAnInput = (cause: string): string[] => [cause, `generated-inputs-pass ${cause.slice(cause.indexOf("cause: "))}`];
 
 test("a Failure in the name of an operation that did not refuse does not pass", () => {
   const cause = "implementation-returns cause: urn:acme:locks:operation:inner: no";
-  assert.deepEqual(linesOf(refuse(INNER)), [cause, ON_AN_INPUT]);
-  assert.deepEqual(linesOf(`(input) => { try { return implementation.inner(input); } catch { throw new Failure("${INNER}", "no"); } }`), [cause, ON_AN_INPUT]);
-  assert.deepEqual(linesOf("(input) => implementation.inner(input)", { inner: refuse("urn:acme:keys:operation:cut") }), ["implementation-returns cause: urn:acme:keys:operation:cut: no", ON_AN_INPUT]);
+  assert.deepEqual(linesOf(refuse(INNER)), onAnInput(cause));
+  assert.deepEqual(linesOf(`(input) => { try { return implementation.inner(input); } catch { throw new Failure("${INNER}", "no"); } }`), onAnInput(cause));
+  assert.deepEqual(linesOf("(input) => implementation.inner(input)", { inner: refuse("urn:acme:keys:operation:cut") }), onAnInput("implementation-returns cause: urn:acme:keys:operation:cut: no"));
 });
 
 test("a core operation that cannot give an answer is no refusal, so the implementation must refuse in its own name", () => {
-  assert.deepEqual(linesOf('({ n }) => n.divide(Decimal.of("0"), 0, "down")'), ["implementation-returns cause: urn:urn-smith:scenario-checking:rule:implementation-returns: Decimal.divide: the divisor is 0", ON_AN_INPUT]);
+  assert.deepEqual(linesOf('({ n }) => n.divide(Decimal.of("0"), 0, "down")'), onAnInput("implementation-returns cause: urn:urn-smith:scenario-checking:rule:implementation-returns: Decimal.divide: the divisor is 0"));
 });
 
 test("a call that breaks a rule of the operation that it calls is a bug of the caller", () => {
-  assert.deepEqual(linesOf('() => locks.inner(JSON.parse("{}"))'), ["output-keeps-rules cause: /n: Must have n", ON_AN_INPUT]);
+  assert.deepEqual(linesOf('() => locks.inner(JSON.parse("{}"))'), onAnInput("output-keeps-rules cause: /n: Must have n"));
 });
 
 test("a call that TypeScript can see is wrong is refused by its type too", () => {
-  assert.deepEqual(linesOf("() => locks.inner({})"), ["implementation-fits-types fix: Add n", "output-keeps-rules cause: /n: Must have n", ON_AN_INPUT]);
+  assert.deepEqual(linesOf("() => locks.inner({})"), ["implementation-fits-types fix: Add n", ...onAnInput("output-keeps-rules cause: /n: Must have n")]);
 });
 
 test("an implementation object that its author froze still runs", () => {

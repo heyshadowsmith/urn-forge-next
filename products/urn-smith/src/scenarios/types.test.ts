@@ -119,7 +119,7 @@ const found = (text: string, helper?: string): { misfits: TypePlace[]; forced: T
   if (helper !== undefined) writeFileSync(join(folder, "helper.ts"), helper);
   const sources = sourcesFrom(start);
   const read = readByGate(start, sources);
-  return { misfits: misfitsIn({ model, byUrn, start, generated: read.generated }, read.written, read.program()), forced: forcedTypesIn(read.written, sources) };
+  return { misfits: misfitsIn({ model, byUrn, start, generated: read.generated, folder: "bill" }, read.written, read.program()), forced: forcedTypesIn(read.written, sources) };
 };
 
 const misfit = (...given: Parameters<typeof found>): Partial<TypePlace> => {
@@ -176,6 +176,16 @@ test("each mistake has its message, its fix, and the text of TypeScript", () => 
   assert.deepEqual(told(written({ share: "({ total }) => nothing(total)" })), [5, undefined, undefined]);
   assert.deepEqual(told(written({ share: '() => "1"' })), [5, undefined, undefined]);
   assert.deepEqual(told(written({}, 'const text = (): Note => "a";')).slice(1), ["Must be a checked note, and nothing has checked this value yet", 'Check the value with parseOrFail(NoteSchema, "a", operation), or write UncheckedNote as the type of a function that gets it']);
+});
+
+test("two values of different definitions that a line compares get a fix in the contract, with the command", () => {
+  const FIX = "Change the contract, and not this line: of cents and people, let the one that allows fewer values narrow the other, with the URN of the other as its type. Then run urn-smith generate code --out bill bill";
+  for (const [compared, message] of [["note === title", "note with title"], ["title !== note", "title with note"], ["note > title", "note with title"]] as const) {
+    const told = misfit(written({}, `const same = (note: Note, title: SplitFields["title"]): boolean => ${compared};`));
+    assert.deepEqual([told.message, told.fix], [`Must compare two values of the same definition, and not ${message}`, FIX.replace("cents and people", "note and title")]);
+  }
+  const mixed = misfit(written({}, 'const same = (note: Note, paid: Paid): boolean => note === "a" && paid === note;'));
+  assert.equal(mixed.message, "Must compare two values of the same definition, and not paid with note");
 });
 
 test("the call that checks a value names a long value and a place outside an operation in general words", () => {

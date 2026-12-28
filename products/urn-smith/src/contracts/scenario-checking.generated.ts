@@ -156,7 +156,7 @@ export const generatedInputsPassRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:generated-inputs-pass",
   severity: "error",
   message: ["Must give an output that passes its rules, and not throw, for each generated input"],
-  fix: ["Add a scenario for the input below, then fix the implementation"],
+  fix: ["When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation"],
 };
 
 /**

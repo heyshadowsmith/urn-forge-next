@@ -9,7 +9,7 @@ interface Helper {
   to: number;
 }
 
-const namesIn = (node: ts.Node): Set<string> => {
+export const namesIn = (node: ts.Node): Set<string> => {
   const names = new Set<string>();
   const visit = (at: ts.Node): void => {
     if (ts.isIdentifier(at)) names.add(at.text);
@@ -19,7 +19,7 @@ const namesIn = (node: ts.Node): Set<string> => {
   return names;
 };
 
-const declaredBy = (statement: ts.Statement): string[] => {
+export const declaredBy = (statement: ts.Statement): string[] => {
   if (ts.isVariableStatement(statement)) return statement.declarationList.declarations.flatMap(({ name }) => [...namesIn(name)]);
   return (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name !== undefined ? [statement.name.text] : [];
 };

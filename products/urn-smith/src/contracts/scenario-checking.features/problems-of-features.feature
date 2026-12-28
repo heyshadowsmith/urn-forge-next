@@ -329,7 +329,7 @@ Feature: problems-of-features
       """
       - place: shop.features/price.feature:21
         rule: urn:urn-smith:scenario-checking:rule:known-step
-        message: Must be one of the eight steps
+        message: Must be one of the two When steps
         fix: 'Write the line in the form When I run "<operation URN>" with:'
         found: 'When I runs "urn:acme:shop:operation:price" with:'
         allowed: 'When I run "<operation URN>" with: | When I check a "<definition URN>" with:'
@@ -453,7 +453,7 @@ Feature: problems-of-features
       """
       - place: shop.features/price.feature:25
         rule: urn:urn-smith:scenario-checking:rule:known-step
-        message: Must be one of the eight steps
+        message: Must be one of the six Then steps
         fix: Write the line as one of the allowed steps
         found: Then it all goes well
         allowed: 'Then the output is "<output>": | Then the output is "<output>" | Then the input is refused by "<rule URN>" | Then the value is refused by "<rule URN>" | Then the run fails | Then the run fails with the reason "<reason>"'
@@ -515,7 +515,7 @@ Feature: problems-of-features
       """
       - place: shop.features/price.feature:25
         rule: urn:urn-smith:scenario-checking:rule:known-step
-        message: Must be one of the eight steps
+        message: Must be one of the six Then steps
         fix: Write Then the run fails, or Then the run fails with the reason "<reason>"
         found: Then the run fails with the reason ""
         allowed: 'Then the output is "<output>": | Then the output is "<output>" | Then the input is refused by "<rule URN>" | Then the value is refused by "<rule URN>" | Then the run fails | Then the run fails with the reason "<reason>"'

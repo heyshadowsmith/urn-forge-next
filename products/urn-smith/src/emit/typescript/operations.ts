@@ -1,5 +1,5 @@
-import { conditionsOf, type OperationModel, type OutputModel, type TypeModel } from "../../model/model.ts";
-import { stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
+import { type OperationModel, type OutputModel, type TypeModel } from "../../model/model.ts";
+import { refusingConditions, stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
 import { stateTags } from "./state-tags.ts";
 import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
 import { camel, escaped, functionName, outputNameFunction, partName, pascal, resultName } from "./names.ts";
@@ -43,7 +43,7 @@ const stateText = (context: Context, name: string, operation: OperationModel, ou
     const rule = { operation: operation.urn, lifecycle: lifecycle.urn, property: lifecycle.stateProperty, change };
     const text = (fields: Record<string, Parameters<typeof literal>[0]>): string => `{ ${Object.entries(fields).map(([field, item]) => `${field}: ${literal(item)}`).join(", ")} }`;
     if (before.from === "nothing") return `rt.firstStateOrFail(${value}, ${text({ ...rule, initial: lifecycle.initial })})`;
-    const refuse = conditionsOf(operation).map((condition) => functionName(partName(condition).name));
+    const refuse = refusingConditions(context.byUrn, context.model, operation).map((condition) => functionName(partName(condition).name));
     const held = before.from === "input" ? "input" : `input[${quote(before.name)}]`;
     return `rt.nextStateOrFail(${value}, ${held}, ${text({ ...rule, refuse, transitions: transitionsIn(lifecycle, operation.urn) })})`;
   }, given);

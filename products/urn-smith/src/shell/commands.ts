@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import type { Command } from "../command.ts";
 import { checkContractFiles, type ContractFile, type Problem } from "../contract/check-set.ts";
 import { contractStubText } from "../contract/contract-stub.ts";
@@ -11,6 +11,7 @@ import type { DomainModel } from "../model/model.ts";
 import { type JobCommand, nextCommandOf, type ProjectFact } from "../next-command.ts";
 import { operationGaps } from "../scenarios/coverage.ts";
 import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines, waiverProblemLines } from "../scenarios/domains.ts";
+import { callsIn, helpersFirst } from "../scenarios/blame.ts";
 import { type Engine, type Outcome, propertyLines, type Run, runOf, scenarioOutcome } from "../scenarios/judge.ts";
 import { problem } from "../scenarios/read.ts";
 import { missingStubs } from "../scenarios/stubs.ts";
@@ -232,7 +233,9 @@ const testScenariosJob: Job = async (set, domain, judging) => {
   const missing = ungraded(set, "test-scenarios", domain);
   if (missing.length > 0) return failed(missing);
   const files = invalidFiles(domain, await valid(domain));
-  const { lines, run } = await ran(domain);
+  const { reports, run } = await ran(domain);
+  const { path, sources } = judging.implementation(domain);
+  const lines = helpersFirst(reports, callsIn(sources.get(resolve(path)) ?? ""));
   return failed([...stopsAtScenarios(set, "test-scenarios", domain, "test scenarios can run each scenario", files), ...lines, ...unwrittenLines(domain, run)]);
 };
 

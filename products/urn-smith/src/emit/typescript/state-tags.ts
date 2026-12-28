@@ -1,5 +1,5 @@
 import { conditionsOf, type DomainModel, type LifecycleModel, type OperationModel } from "../../model/model.ts";
-import { stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
+import { refusingConditions, stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
 import { partName } from "./names.ts";
 
 type Models = ReadonlyMap<string, DomainModel>;
@@ -25,8 +25,8 @@ const initialTags = (models: Models, model: DomainModel, operation: OperationMod
 ];
 
 const refusesAlone = (models: Models, model: DomainModel, operation: OperationModel, condition: string): boolean => {
-  const guarded = operation.outputs.find(({ when }) => typeof when === "object" && when.operation === condition);
-  return conditionsOf(operation).length === 1 && stateChangesOf(models, model, operation, guarded?.value).length === 0;
+  const refusing = refusingConditions(models, model, operation);
+  return refusing.length === 1 && refusing[0] === condition;
 };
 
 export const stateTags = (models: Models, model: DomainModel, operation: OperationModel): string[] => {

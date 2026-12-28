@@ -126,7 +126,7 @@ test("an implementation that fails in the name of another operation for a genera
   withSplit(halve(body), (folder) => {
     const result = everyCommand(folder);
     assert.equal(result.status, 1);
-    assert.equal(result.stdout.split("\n").slice(0, 2).join("\n"), `${join(folder, "split.contract.yaml")}#/operations/halve error: breaks ${RULE}generated-inputs-pass\n  Must give an output that passes its rules, and not throw, for each generated input`);
+    assert.equal(result.stdout.split("\n").slice(0, 2).join("\n"), `${join(folder, "split.contract.yaml")}#/operations/halve error: breaks ${RULE}generated-inputs-pass\n  Must give an output for each generated input, and not throw`);
   });
 });
 

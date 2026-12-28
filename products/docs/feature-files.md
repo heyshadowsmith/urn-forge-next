@@ -409,6 +409,7 @@ A scenario that expects an output with no value passes when the run gives that o
 
 After the fix, a problem of `passing-scenario` has a line that starts with `  gave:`.
 It gives the value of the run as flow YAML, up to 500 characters, or the name of the output when that is the difference.
+When the whole value differs, such as one amount, the next line starts with `  expected:` and gives the value of the scenario.
 When the difference is inside the value, one more line gives the path of the first difference and the two values there:
 
 ```text
@@ -418,6 +419,9 @@ lamps.features/lamp.feature:3 error: breaks urn:urn-smith:scenario-checking:rule
   gave: { on: true, hours: 41 }
   at /hours: gave 41, expected 42
 ```
+
+When an operation uses the generated function of another operation, and scenarios of both fail, the problems of the used operation come first.
+The fix of each other problem then names it, such as `Fix pricePart first, because finishRepair uses it and a scenario of pricePart fails too. Then run the command again`.
 
 ### A pure implementation
 
@@ -552,6 +556,9 @@ The `found:` line has the first line of the message of TypeScript, up to 200 cha
 The `fix:` line has a call that you can paste over the value.
 The call names the value and the operation of the line.
 A value of more than 40 characters stays `value`, and a line outside an operation keeps `operation`.
+
+When a line compares values of two definitions that TypeScript cannot compare, the fix is in the contract.
+It says to let one of the two definitions narrow the other, and gives the `generate code` command to run after that.
 
 When no message of URN Smith fits, a `cause:` line has the last line of the message of TypeScript.
 A type that does not fit does not stop `test scenarios`, but it stops `verify` before the scenarios.
@@ -697,14 +704,17 @@ An input whose second call gives a different output breaks `same-output`, as [No
 
 At the first input that fails, the `test inputs` command reports that `<contract>#/operations/<name>` breaks `generated-inputs-pass`.
 Then it goes to the next operation.
-The problem has a fourth line with the input as flow YAML:
+The `cause:` line gives the error or the first broken rule of the output, and the `input:` line gives the input as flow YAML:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink error: breaks urn:urn-smith:scenario-checking:rule:generated-inputs-pass
   Must give an output that passes its rules, and not throw, for each generated input
-  fix: Add a scenario for the input below, then fix the implementation
+  fix: When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation
+  cause: Must be at least 0
   input: { n: 0 }
 ```
+
+When the implementation throws, the message is `Must give an output for each generated input, and not throw`.
 
 When the check of a rule throws, the operation breaks `implementation-returns`, and the problem has the input and the cause.
 
@@ -1015,7 +1025,7 @@ The next lines give the message, what the line has, what is allowed and the fix:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: breaks urn:urn-smith:scenario-checking:rule:known-step
-  Must be one of the eight steps
+  Must be one of the two When steps
   found: When I triple 2
   allowed: When I run "<operation URN>" with: | When I check a "<definition URN>" with:
   fix: Write the line as one of the allowed steps

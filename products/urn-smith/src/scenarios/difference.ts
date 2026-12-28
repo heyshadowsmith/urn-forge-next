@@ -43,5 +43,5 @@ const partOf = (value: unknown, path: readonly Key[]): string => {
 
 export const gaveLines = (gave: unknown, expected: unknown, path: readonly Key[]): string[] => [
   `  gave: ${shown(gave)}`,
-  ...(path.length === 0 ? [] : [`  at ${pathText(path)}: gave ${partOf(gave, path)}, expected ${partOf(expected, path)}`]),
+  ...(path.length === 0 ? [`  expected: ${shown(expected)}`] : [`  at ${pathText(path)}: gave ${partOf(gave, path)}, expected ${partOf(expected, path)}`]),
 ];
