@@ -62,9 +62,14 @@ test("a namespace that breaks a rule of its length or of its pattern is refused 
 });
 
 test("a number that is not a plain decimal stops the check at its path, with the message of plain-decimal", () => {
-  assert.deepEqual(found(header({ version: "1e3" })), [
-    "/contract/version urn:urn-smith:contract-checking:rule:plain-decimal: Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits",
+  assert.deepEqual(found(header({ namespace: "1e3" })), [
+    "/contract/namespace urn:urn-smith:contract-checking:rule:plain-decimal: Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits",
   ]);
+});
+
+test("a version is read as its text, so a version of two numbers gets the message of a version", () => {
+  const wrong = "/contract/version urn:urn-smith:core:rule:matches-pattern: Must be a version of three numbers joined by points";
+  for (const version of ["1.0", "1e3", "1.10"]) assert.deepEqual(found(header({ version })), [wrong], version);
 });
 
 test("a section in flow style is refused at its path, with the message of block-style", () => {

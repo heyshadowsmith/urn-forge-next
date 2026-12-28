@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { stringify } from "yaml";
 import { TIME_ZONE_FILE } from "./emit/typescript/time-zone-use.ts";
-import { generateAll, GENERATED, run } from "./shell/tally.ts";
+import { atEachPlace, generateAll, GENERATED, run } from "./shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const CORE = "urn:urn-smith:core";
@@ -246,12 +246,33 @@ test("test scenarios runs the filled scenario of a file, and names the file of o
 test("a rule whose function throws is reported with the name of the function, in test scenarios and in test inputs", () => {
   withPurse((folder) => {
     edit(join(folder, "coins.implementation.ts"), '({ value }) => !value.toString().includes(".")', '() => {\n    throw new Error("no coins");\n  }');
-    for (const name of ["test scenarios", "test inputs"]) {
+    for (const [name, input] of [["test scenarios", ""], ["test inputs", "  input: { coins: 3 }\n"]] as const) {
       const { status, stdout, stderr } = command(name, folder);
       assert.deepEqual([status, stderr], [1, ""], name);
-      assert.match(stdout, /implementation-returns\n.*\n {2}fix: Fix the error that wholeCheck throws in the implementation\n {2}cause: no coins$/mu, name);
+      assert.ok(stdout.includes(`implementation-returns\n  Must give an output, not throw\n  fix: Fix the error that wholeCheck throws in the implementation\n${input}  cause: no coins\n`), stdout);
     }
     assert.equal(command("check scenarios", folder).stdout, "");
+  });
+});
+
+test("a crash at many places is printed once, with a line for each other place, also when the inputs differ", () => {
+  withPurse((folder) => {
+    edit(join(folder, "coins.implementation.ts"), '({ value }) => !value.toString().includes(".")', '() => {\n    throw new Error("no coins");\n  }');
+    const place = `${join(folder, "purse.contract.yaml")}#/operations/`;
+    const block = ["  Must give an output, not throw", "  fix: Fix the error that wholeCheck throws in the implementation", "  input: { coins: 3 }", "  cause: no coins"];
+    const { stdout } = command("test inputs", folder);
+    assert.ok(stdout.endsWith([`${place}count error: breaks ${RULE}implementation-returns`, ...block, `  also: ${place}twice`, ""].join("\n")), stdout);
+    assert.deepEqual(placesIn(atEachPlace(stdout)).slice(-2), [`${place}count implementation-returns`, `${place}twice implementation-returns`]);
+  });
+});
+
+test("two problems with the same place and another message stay two problems", () => {
+  withPurse((folder) => {
+    edit(join(folder, "purse.implementation.ts"), "=> coins,", "=> { throw new Error(\"one\"); },");
+    edit(join(folder, "purse.implementation.ts"), "=> more.add(more),", "=> { throw new Error(\"two\"); },");
+    const { stdout } = command("test scenarios", folder);
+    assert.equal(placesIn(stdout).length, 2, stdout);
+    assert.doesNotMatch(stdout, /also: /u);
   });
 });
 

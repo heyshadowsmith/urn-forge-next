@@ -459,7 +459,7 @@ export const pinnedVersionRule: rt.Rule = {
 };
 
 /**
- * Each number is written in its shortest plain form
+ * Each number is written in its shortest plain form, and a version is no number
  *
  * @intent Reads each number exactly, the same way in every target
  * @see urn:urn-smith:contract-checking:rule:plain-decimal

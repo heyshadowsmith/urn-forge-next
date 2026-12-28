@@ -1,6 +1,6 @@
 # 0013: Write each map and list in block style
 
-Status: accepted
+Status: amended by 0120
 
 Date: 2026-12-08
 

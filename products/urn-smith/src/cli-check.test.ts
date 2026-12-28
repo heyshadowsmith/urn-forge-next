@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { atEachPlace } from "./shell/tally.ts";
 
 const cli = fileURLToPath(new URL("shell/cli.ts", import.meta.url));
 const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
@@ -76,15 +77,15 @@ test("check coverage reports each operation and each rule with no scenario as a 
     for (const file of readdirSync(domain).filter((name) => name.endsWith(".features"))) writeFileSync(join(domain, file, "empty.feature"), "");
     const result = spawnSync(process.execPath, [cli, "check", "coverage", domain], { encoding: "utf8" });
     assert.equal(result.status, 1);
-    const gaps = result.stdout
+    const gaps = atEachPlace(result.stdout)
       .split("\n")
       .filter((line) => line.includes(":covered-"))
       .map((line) => line.replace(domain, "").replace(/ error: breaks urn:urn-smith:scenario-checking:rule:(\S+)$/u, " $1"));
-    assert.deepEqual(gaps, [
+    assert.deepEqual(gaps.toSorted(), [
       "/checks.contract.yaml#/operations/total-check/outputs/0 covered-output",
       "/checks.contract.yaml#/rules/total covered-rule",
-      "/limits.contract.yaml#/operations/within/outputs/0 covered-output",
       "/limits.contract.yaml#/operations/halt/outputs/0 covered-output",
+      "/limits.contract.yaml#/operations/within/outputs/0 covered-output",
       "/math.contract.yaml#/operations/add/outputs/0 covered-output",
       "/payments.contract.yaml#/rules/has-id covered-rule",
     ]);
@@ -191,7 +192,7 @@ test("a file of a folder that holds a contract under another name gives a warnin
     const warning = (name: string): string => `${join(root, name)}# warning: breaks ${RULE}:contract-file-name\n  Must be named after the domain of the contract, with the suffix .contract.yaml\n  fix: Rename the file to billing.contract.yaml, or the command does not check it\n`;
     const usual = run(root);
     const strict = run("--strict", root);
-    assert.deepEqual([usual.status, usual.stdout], [0, warning("deep/billing.yaml") + warning("other.contract.yml")]);
+    assert.deepEqual([usual.status, usual.stdout], [0, `${warning("deep/billing.yaml")}  also: ${join(root, "other.contract.yml")}#\n`]);
     assert.deepEqual([strict.status, strict.stdout], [1, usual.stdout]);
     const { status, stdout } = spawnSync(process.execPath, [cli, "check", "coverage", root], { encoding: "utf8" });
     assert.deepEqual([status, stdout], [0, ""]);

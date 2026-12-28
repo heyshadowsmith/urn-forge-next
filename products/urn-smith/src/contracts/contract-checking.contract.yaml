@@ -1060,7 +1060,7 @@ rules:
     fix: Pin the version of the contract in the set
     severity: error
   plain-decimal:
-    description: Each number is written in its shortest plain form
+    description: Each number is written in its shortest plain form, and a version is no number
     intent: Reads each number exactly, the same way in every target
     applies-to:
       - map

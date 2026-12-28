@@ -268,6 +268,7 @@ const thrownTold = (run: Run, domain: ContractWithFeatures, error: unknown): Tol
 
 const PROPERTY_INPUTS = 100;
 const ENOUGH_INPUTS = 20;
+const CORE_RULES = "urn:urn-smith:core:rule:";
 
 const scenariosOf = (run: Run, domain: ContractWithFeatures): Map<string, Scenarios> => {
   const found = new Map<string, Scenarios>(Object.values(domain.model.operations).map(({ urn }) => [urn, { inputs: [], values: [] }]));
@@ -302,23 +303,42 @@ const statesTried = ({ model, byUrn }: ContractWithFeatures, operation: Operatio
       return lifecycle.states.flatMap((state) => [...given.flatMap((each) => withState(each, path, state) ?? []), ...inputsOf(pinnedModels(byUrn, lifecycle, state), input, checker).filter((each) => checker(input, each)?.length === 0).slice(0, EACH_STATE)]);
     });
 
-const parsedOrNoted = (run: Run, schema: Parameters<typeof Runtime.parse>[0], value: unknown, thrown: unknown[]): ReturnType<typeof Runtime.parse> => {
+const parsedOrNoted = (run: Run, schema: Parameters<typeof Runtime.parse>[0], value: unknown, note: (error: unknown) => void): ReturnType<typeof Runtime.parse> => {
   try {
     return run.rt.parse(schema, value);
   } catch (error) {
-    thrown.push(error);
+    note(error);
     throw error;
   }
 };
 
-const syncChecker = (run: Run, thrown: unknown[]): Checker => (type, value) => {
+interface Thrown {
+  error: unknown;
+  value: unknown;
+}
+
+const syncChecker = (run: Run, thrown: Thrown[]): Checker => (type, value) => {
   const schema = loadedSchema(run, type);
   if (schema === undefined) return undefined;
-  const parsed = parsedOrNoted(run, schema, run.engine.enter(plainOf(value, (decimal) => run.rt.Decimal.of(decimal))), thrown);
+  const plain = plainOf(value, (decimal) => run.rt.Decimal.of(decimal));
+  const parsed = parsedOrNoted(run, schema, run.engine.enter(plain), (error) => thrown.push({ error, value: plain }));
   if (parsed.ok) return [];
   noteUnwritten(run, parsed.issues);
   return parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
+
+const countedChecker =
+  (checker: Checker, refusals: Map<string, number>): Checker =>
+  (type, value) => {
+    const issues = checker(type, value);
+    for (const { rule } of issues ?? []) if (!rule.startsWith(CORE_RULES)) refusals.set(rule, (refusals.get(rule) ?? 0) + 1);
+    return issues;
+  };
+
+const mostRefusing = (refusals: Map<string, number>): string | undefined => [...refusals].toSorted(([, one], [, other]) => other - one)[0]?.[0];
+
+const keptFix = (rule: string): string =>
+  `Add scenarios with different inputs that keep ${rule}, because it refused each input that the generator made. When ${rule} is about what an operation works out, put it on that output, in place of the definition`;
 
 export const propertyLines = async (run: Run, domain: ContractWithFeatures, startLimit: () => TimeLimit): Promise<{ lines: string[]; warnings: string[] }> => {
   const { model } = domain;
@@ -327,6 +347,8 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
   const lines: string[] = [];
   const warnings: string[] = [];
   const failed: string[] = [];
+  const during: { input?: () => string } = {};
+  const duringLines = (): string[] => (during.input === undefined ? [] : [during.input()]);
   const scenarios = scenariosOf(run, domain);
   const runInputs = async (name: string, operation: OperationModel): Promise<void> => {
     const call = callOf(run, model.contract.domain, name);
@@ -335,17 +357,25 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
     const filled = (type: TypeModel): TypeModel => filledType(type, operation.typeParameters);
     const given = scenarios.get(operation.urn);
     await schemaOf(run, filled(operation.input));
-    const thrown: unknown[] = [];
-    const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, filled(operation.input), syncChecker(run, thrown), random, PROPERTY_INPUTS, given, statesTried(domain, operation, filled(operation.input), syncChecker(run, thrown), given?.inputs ?? [])));
+    const thrown: Thrown[] = [];
+    const refusals = new Map<string, number>();
+    const checker = countedChecker(syncChecker(run, thrown), refusals);
+    const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, filled(operation.input), checker, random, PROPERTY_INPUTS, given, statesTried(domain, operation, filled(operation.input), checker, given?.inputs ?? [])));
     if (generated === undefined) {
       lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, inputsInTimeRule)));
       return;
     }
-    const broken = thrown.find((error) => thrownTold(run, domain, error).fix !== undefined);
-    if (broken !== undefined) throw broken;
+    const broken = thrown.find(({ error }) => thrownTold(run, domain, error).fix !== undefined);
+    if (broken !== undefined) {
+      during.input = () => `  input: ${written(broken.value)}`;
+      throw broken.error;
+    }
     const { inputs, refused, own } = generated.made;
     let called = 0;
+    const late = startLimit();
     for (const input of inputs) {
+      const shownInput = (): string => `  input: ${written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal)))}`;
+      during.input = shownInput;
       const given = await checked(run, filled(operation.input), plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
       if (!given.ok) continue;
       if (typeof pick === "function") {
@@ -375,21 +405,30 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
         const transition = transitionIn(run, error);
         if (transition !== undefined) [broken, told] = [listedTransitionRule, { message: transition.message, fix: transition.fix }];
       }
+      if (passed && late()) {
+        failed.push(operation.urn);
+        const message = "Must answer its generated inputs within the time budget";
+        lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, inputsInTimeRule), message, fix: "Give the answer without a loop that grows with the input, such as one step for each day between two dates" }), `  inputs: ${String(called)} of ${String(inputs.length)}`, shownInput());
+        break;
+      }
       if (passed) continue;
       failed.push(operation.urn);
-      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, broken), ...told }), `  input: ${written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal)))}`);
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, broken), ...told }), shownInput());
       break;
     }
     if (!failed.includes(operation.urn) && own + called < ENOUGH_INPUTS && refused + inputs.length - called >= ENOUGH_INPUTS) {
-      warnings.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, enoughGeneratedInputsRule), severity: "warning" }), `  inputs: ${String(own + called)}`);
+      const refuser = mostRefusing(refusals);
+      const told = refuser === undefined || inputs.length > 0 ? {} : { fix: keptFix(partName(refuser).name) };
+      warnings.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, enoughGeneratedInputsRule), ...told, severity: "warning" }), `  inputs: ${String(own + called)}`, ...(refuser === undefined ? [] : [`  refused by: ${refuser}`]));
     }
   };
   for (const [name, operation] of Object.entries(model.operations)) {
+    delete during.input;
     try {
       await runInputs(name, operation);
     } catch (error) {
       failed.push(operation.urn);
-      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, implementationReturnsRule), ...thrownTold(run, domain, error) }), causeLine(error));
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, implementationReturnsRule), ...thrownTold(run, domain, error) }), ...duringLines(), causeLine(error));
     }
   }
   return { lines, warnings };

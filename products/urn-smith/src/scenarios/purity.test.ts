@@ -173,6 +173,16 @@ for (const [code, message, cause] of [
   });
 }
 
+for (const [cause, message, fix] of [
+  ["key(a).localeCompare", "Must not order or write a value by the language of the computer, because the same input must always give the same output", "Compare two texts with < and >, and write a date or an amount in one fixed form"],
+  ["value.toLocaleString", "Must not order or write a value by the language of the computer, because the same input must always give the same output", "Compare two texts with < and >, and write a date or an amount in one fixed form"],
+  ["Number", "Must call Number, not pass it on as a value", "Write (value) => Number(value)"],
+  ["globalThis", "Must not use globalThis, which is not in the pure subset", undefined],
+  ["key + 1", undefined, undefined],
+] as const) {
+  test(`${cause} gets one reason, and not the list of the pure subset`, () => assert.deepEqual([impureTold(cause).message, impureTold(cause).fix], [message, fix]));
+}
+
 test("the fix for Date names the operations of the core that count days and read a time", () => {
   assert.match(impureTold("Date.UTC").fix ?? "", /daysBetween.*addDays.*timestampOf.*core\.generated\.ts/u);
   assert.match(impureTold("Date.now").fix ?? "", /Add the time to the input/u);

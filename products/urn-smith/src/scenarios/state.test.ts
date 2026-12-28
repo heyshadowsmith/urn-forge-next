@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
-import { run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
+import { atEachPlace, run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const DOUBLES = `${scenario("double", "0", "result", "0")}${scenario("double", "2", "result", "4")}`;
@@ -14,7 +14,7 @@ const tested = (helpers: string, double: string, kind = "scenarios"): { status: 
   let found = { status: null as number | null, problems: [] as string[], causes: [] as string[], out: "" };
   withFilledTally(tallyImplementation(IMPORT + helpers, double), DOUBLES, (folder) => {
     const { status, stdout } = run("test", kind, folder);
-    const lines = stdout.split("\n");
+    const lines = atEachPlace(stdout).split("\n");
     const problems = lines.filter((line) => line.includes(": breaks ") && !line.endsWith(":killed-mutant")).map((line) => line.replace(`${join(folder, "tally.features")}/`, "").replace(`${folder}/`, "").replace(RULE, ""));
     found = { status, problems, causes: lines.filter((line) => line.startsWith("  cause: ")), out: stdout };
   });

@@ -84,11 +84,11 @@ export const TYPE_WORDS = words({
 
 export const RULE_WORDS = words({
   "one-of-choices": "enum choices oneof in",
-  "at-least-bound": "minimum min gte greaterthanorequal",
+  "at-least-bound": "minimum min minvalue gte greaterthanorequal",
   "more-than-bound": "exclusiveminimum gt greaterthan positive",
-  "at-most-bound": "maximum max lte lessthanorequal",
+  "at-most-bound": "maximum max maxvalue lte lessthanorequal",
   "less-than-bound": "exclusivemaximum lt lessthan",
-  "at-most-fraction-digits": "precision scale decimals",
+  "at-most-fraction-digits": "precision scale decimals maxdecimalplaces decimalplaces maxfractiondigits",
   "multiple-of-factor": "multipleof step",
   "at-least-characters": "minlength",
   "at-most-characters": "maxlength",

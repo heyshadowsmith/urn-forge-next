@@ -194,7 +194,7 @@ test("a changed constant in the implementation of an example fails test at each 
       assert.equal(result.status, 1);
       const failed = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`));
       assert.equal(lines.length, 4);
-      assert.deepEqual(failed, [lines[0], lines[1], lines[3]].map((place) => `${place ?? ""} error: breaks ${RULE}passing-scenario`));
+      assert.deepEqual(failed.toSorted(), [lines[0], lines[1], lines[3]].map((place) => `${place ?? ""} error: breaks ${RULE}passing-scenario`).toSorted());
     },
   );
 });

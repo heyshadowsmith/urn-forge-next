@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { implementationInterface, partName, pascal, schemaName, uncheckedName } from "../emit/typescript/names.ts";
+import { functionName, implementationInterface, partName, pascal, schemaName, uncheckedName } from "../emit/typescript/names.ts";
 import { type DomainModel } from "../model/model.ts";
 import type { Told } from "./told.ts";
 
@@ -26,25 +26,75 @@ const lineOf = (file: ts.SourceFile, position: number): number => file.getLineAn
 const NOT_ERASABLE = 1294;
 const IMPLICIT_ANY = new Set([7006, 7019, 7031]);
 
-const parseCall = ({ model, byUrn }: TypedDomain, urn: string): string | undefined => {
+interface ValuePlace {
+  value: string;
+  operation: string;
+}
+
+const smallestAt = (file: ts.SourceFile, start: number, length: number): ts.Node => {
+  let found: ts.Node = file;
+  const visit = (node: ts.Node): void => {
+    if (node.getStart(file) > start || node.end < start + length) return;
+    found = node;
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return found;
+};
+
+const LONGEST_VALUE = 40;
+
+const returned = (node: ts.Node): ts.Node | undefined => {
+  if (ts.isReturnStatement(node)) return node.expression;
+  if (!ts.isArrowFunction(node) && !ts.isFunctionExpression(node)) return node;
+  if (!ts.isBlock(node.body)) return node.body;
+  const last = node.body.statements.at(-1);
+  return last !== undefined && ts.isReturnStatement(last) ? last.expression : undefined;
+};
+
+const valueText = (file: ts.SourceFile, node: ts.Node): string => {
+  const { parent } = node;
+  const isName = parent !== undefined && ts.isPropertyAssignment(parent) && parent.name === node;
+  const value = returned(isName ? parent.initializer : node);
+  const text = value !== undefined && ts.isExpression(value) ? value.getText(file) : "";
+  return text === "" || text.length > LONGEST_VALUE || text.includes("\n") ? "value" : text;
+};
+
+const memberAt = (node: ts.Node): string | undefined => {
+  const names: string[] = [];
+  for (let current = node; !ts.isSourceFile(current); current = current.parent) {
+    if (ts.isPropertyAssignment(current) || ts.isMethodDeclaration(current)) names.push(current.name.getText());
+    if (ts.isVariableDeclaration(current) && ts.isIdentifier(current.name)) return current.name.text === "implementation" ? names.at(-1) : undefined;
+  }
+  return undefined;
+};
+
+const valuePlace = ({ model }: TypedDomain, file: ts.SourceFile, start: number, length: number): ValuePlace => {
+  const node = smallestAt(file, start, length);
+  const member = memberAt(node);
+  const operation = Object.entries(model.operations).find(([name]) => functionName(name) === member)?.[1].urn;
+  return { value: valueText(file, node), operation: operation === undefined ? "operation" : `"${operation}"` };
+};
+
+const parseCall = ({ model, byUrn }: TypedDomain, urn: string, { value, operation }: ValuePlace): string | undefined => {
   const { contract, name } = partName(urn);
   const definition = (contract === model.contract.urn ? model : byUrn.get(contract))?.definitions[name];
-  return definition === undefined || Object.keys(definition.typeParameters).length > 0 ? undefined : `parseOrFail(${schemaName(name, false)}, value, operation)`;
+  return definition === undefined || Object.keys(definition.typeParameters).length > 0 ? undefined : `parseOrFail(${schemaName(name, false)}, ${value}, ${operation})`;
 };
 
 const namesIn = ({ model, byUrn }: TypedDomain): Set<string> =>
   new Set([model, ...byUrn.values()].flatMap(({ definitions }) => Object.values(definitions).flatMap(({ properties }) => Object.keys(properties ?? {}))));
 
-const labelTold = (domain: TypedDomain, urn: string, given: string): Told => {
+const labelTold = (domain: TypedDomain, urn: string, given: string, place: ValuePlace): Told => {
   const { name } = partName(urn);
-  const call = parseCall(domain, urn);
+  const call = parseCall(domain, urn, place);
   return { message: `Must be ${name}, not ${partName(given).name}`, fix: `Give a value of ${name}${call === undefined ? "" : `, or check this one with ${call}`}` };
 };
 
-const uncheckedTold = (domain: TypedDomain, urn: string): Told => {
+const uncheckedTold = (domain: TypedDomain, urn: string, place: ValuePlace): Told => {
   const { name } = partName(urn);
-  const call = parseCall(domain, urn);
-  return { message: `Must be a checked ${name}, and nothing has checked this value yet`, fix: `Write ${uncheckedName(name)} as the type here${call === undefined ? "" : `, or check the value with ${call}`}` };
+  const call = parseCall(domain, urn, place);
+  return { message: `Must be a checked ${name}, and nothing has checked this value yet`, fix: call === undefined ? `Write ${uncheckedName(name)} as the type here` : `Check the value with ${call}, or write ${uncheckedName(name)} as the type of a function that gets it` };
 };
 
 const typeNames = ({ model, byUrn }: TypedDomain): Map<string, { urn: string; checked: boolean }> =>
@@ -59,26 +109,27 @@ const typeNames = ({ model, byUrn }: TypedDomain): Map<string, { urn: string; ch
 
 const PLAIN_BOOLEANS = new Set(["boolean", "true", "false"]);
 
-const namedTold = (domain: TypedDomain, given: string, wanted: string): Told | undefined => {
+const namedTold = (domain: TypedDomain, given: string, wanted: string, place: ValuePlace): Told | undefined => {
   const names = typeNames(domain);
   const [from, to] = [names.get(given), names.get(wanted)];
   if (to === undefined) return undefined;
-  if (from !== undefined && from.urn !== to.urn) return labelTold(domain, to.urn, from.urn);
-  return to.checked && (from?.checked === false || PLAIN_BOOLEANS.has(given)) ? uncheckedTold(domain, to.urn) : undefined;
+  if (from !== undefined && from.urn !== to.urn) return labelTold(domain, to.urn, from.urn, place);
+  return to.checked && (from?.checked === false || PLAIN_BOOLEANS.has(given)) ? uncheckedTold(domain, to.urn, place) : undefined;
 };
 
-const FORMS: { pattern: RegExp; told: (domain: TypedDomain, found: string[]) => Told | undefined }[] = [
+const FORMS: { pattern: RegExp; told: (domain: TypedDomain, found: string[], place: ValuePlace) => Told | undefined }[] = [
   {
     pattern: /^Property '"(urn:[^"]+)"' is missing in type '(.*)' but required in type /u,
-    told: (domain, [urn = "", type = ""]) => {
+    told: (domain, [urn = "", type = ""], place) => {
       const given = [...type.matchAll(/"(urn:[^"]+)":/gu)].at(-1)?.[1];
-      return given === undefined ? undefined : labelTold(domain, urn, given);
+      return given === undefined ? undefined : labelTold(domain, urn, given, place);
     },
   },
   {
     pattern: /^Property '\[BrandSymbol\]' is missing in type .* but required in type 'Brand<"(urn:[^"]+)">'/u,
-    told: (domain, [urn = ""]) => uncheckedTold(domain, urn),
+    told: (domain, [urn = ""], place) => uncheckedTold(domain, urn, place),
   },
+  { pattern: /^Type '[^']+' is not assignable to type 'Brand<"(urn:[^"]+)">'/u, told: (domain, [urn = ""], place) => uncheckedTold(domain, urn, place) },
   { pattern: /^Property '"?([^'"[]+)"?' is missing in type /u, told: (_, [name = ""]) => ({ message: `Must have ${name}`, fix: `Add ${name}` }) },
   {
     pattern: /is missing the following properties from type .*: ([^:]+)$/u,
@@ -91,13 +142,13 @@ const FORMS: { pattern: RegExp; told: (domain: TypedDomain, found: string[]) => 
       fix: `Remove ${name}, or add it to the ${type === implementationInterface(model.contract.domain) ? "operations of the contract" : "definition in the contract"} and run urn-smith generate code`,
     }),
   },
-  { pattern: /[Tt]ype '(?:\w+\.)?(\w+)' is not assignable to (?:parameter of )?type '(?:\w+\.)?(\w+)'/u, told: (domain, [given = "", wanted = ""]) => namedTold(domain, given, wanted) },
+  { pattern: /[Tt]ype '(?:\w+\.)?(\w+)' is not assignable to (?:parameter of )?type '(?:\w+\.)?(\w+)'/u, told: (domain, [given = "", wanted = ""], place) => namedTold(domain, given, wanted, place) },
 ];
 
-const formOf = (domain: TypedDomain, line: string): Told | undefined => {
+const formOf = (domain: TypedDomain, line: string, place: ValuePlace): Told | undefined => {
   for (const { pattern, told } of FORMS) {
     const found = pattern.exec(line);
-    const answer = found === null ? undefined : told(domain, found.slice(1));
+    const answer = found === null ? undefined : told(domain, found.slice(1), place);
     if (answer !== undefined) return answer;
   }
   return undefined;
@@ -115,13 +166,15 @@ const strippedFix = (file: ts.SourceFile, position: number): string => {
   return fix;
 };
 
-const misfitTold = (domain: TypedDomain, file: ts.SourceFile, { code, messageText, start = 0 }: ts.Diagnostic): Told & { cause?: string } => {
+const misfitTold = (domain: TypedDomain, file: ts.SourceFile, { code, messageText, start = 0, length = 0 }: ts.Diagnostic): Told & { cause?: string } => {
   const lines = ts.flattenDiagnosticMessageText(messageText, "\n").split("\n").map((line) => line.trim());
   const [first = ""] = lines;
   const last = lines.at(-1);
   const shown = { found: cut(first, LONGEST), ...(last === undefined || lines.length === 1 ? {} : { cause: cut(last, LONGEST) }) };
   if (code === NOT_ERASABLE) return { ...shown, message: "Must use only types that disappear when the code runs", fix: strippedFix(file, start) };
-  return { ...shown, ...lines.toReversed().map((line) => formOf(domain, line)).find((told) => told !== undefined) };
+  const place = valuePlace(domain, file, start, length);
+  const told = lines.toReversed().map((line) => formOf(domain, line, place)).find((each) => each !== undefined);
+  return told === undefined ? shown : { found: shown.found, ...told };
 };
 
 const exported = (checker: ts.TypeChecker, file: ts.SourceFile | undefined, name: string): ts.Symbol | undefined => {
@@ -174,7 +227,7 @@ export const misfitsIn = (domain: TypedDomain, files: readonly string[], program
   return onePerLine([...(missing === undefined ? [] : [missing]), ...misfits]);
 };
 
-const PLAIN = "Return the plain value without the cast, because URN Smith checks it for you";
+const PLAIN = "Write the plain value without the cast, and run check types again. When the value has another type, it gives the call that checks the value";
 const WRITTEN = "Write the type of the value, or unknown";
 const REMOVED = "Remove the comment, and fix the line that it hides";
 const UNPROMISED = "Remove the promise, and read an unknown value with isRecord and valueOf from the runtime";

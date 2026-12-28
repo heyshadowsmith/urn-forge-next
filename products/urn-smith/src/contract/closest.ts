@@ -3,6 +3,7 @@ const plain = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/gu
 const shortened = (text: string): string[] => [text, ...[...text].map((_letter, place) => text.slice(0, place) + text.slice(place + 1))];
 
 const isTypo = (given: string, name: string): boolean => {
+  if (given.length < 4 && name.length < 4 && name[0] !== given[0]) return false;
   const near = shortened(name);
   return shortened(given).some((text) => near.includes(text));
 };

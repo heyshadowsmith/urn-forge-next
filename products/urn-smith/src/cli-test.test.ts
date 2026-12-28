@@ -231,7 +231,7 @@ test("a domain that calls a zone operation in a folder with no time zone data is
     writeFileSync(join(folder, "nights.features/midnight.feature"), MIDNIGHT);
     writeFileSync(join(folder, "nights.implementation.ts"), PRAGUE);
     const before = everyCommand(folder);
-    assert.equal(before.stdout, `${data} error: breaks ${RULE}:generated-files-current\n  Must be the file that generate code writes from the contract now\n  fix: Run urn-smith generate code --out ${folder} ${folder}\n`);
+    assert.equal(before.stdout, `${data} error: breaks ${RULE}:generated-files-current\n  Must hold the data of every time zone, because the contract or its implementation now uses time zones\n  found: only UTC\n  fix: Run urn-smith generate code --out ${folder} ${folder}\n`);
     assert.equal(generateAll(folder, folder).stdout, `wrote ${data}\n`);
     assert.ok(statSync(data).size > 50_000);
     const after = everyCommand(folder);

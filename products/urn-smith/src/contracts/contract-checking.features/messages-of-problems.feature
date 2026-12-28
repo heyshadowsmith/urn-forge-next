@@ -638,10 +638,15 @@ Feature: problems-of-set
         path: /definitions/order-line/properties/quantity
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: Write decimal in place of integer
+        fix: 'Declare a definition with type: decimal and the rule at-most-fraction-digits, and write its URN in place of integer'
         severity: error
         line: 55
         found: integer
+        example: |-
+          type: decimal
+          rules:
+            - urn:urn-smith:core:rule:at-most-fraction-digits:
+                digits: 0
       - file: shop.contract.yaml
         path: /definitions/order/properties/tags/urn:urn-smith:core:definition:list-of
         rule: urn:urn-smith:contract-checking:rule:type-arguments-match
@@ -683,8 +688,8 @@ Feature: problems-of-set
         fix: Write quantity in place of quantity~
         severity: error
         line: 62
-        allowed: item, price, quantity, note
         found: quantity~
+        allowed: item, price, quantity, note
       - file: shop.contract.yaml
         path: /rules/paid-with-payment/check
         rule: urn:urn-smith:contract-checking:rule:rule-check-gives-boolean
@@ -716,8 +721,8 @@ Feature: problems-of-set
         fix: Write number in place of status
         severity: error
         line: 114
-        allowed: number, customer
         found: status
+        allowed: number, customer
       - file: shop.contract.yaml
         path: /operations/send/outputs/0/refused/when
         rule: urn:urn-smith:contract-checking:rule:condition-fits-operation
@@ -3020,7 +3025,7 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /definitions/sku/type
         rule: urn:urn-smith:contract-checking:rule:block-style
-        message: Must not be empty, because type has a value
+        message: Must not be empty, because type needs a value
         fix: Write a value for type, as the example does
         severity: error
         line: 34

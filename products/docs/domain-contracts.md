@@ -49,6 +49,22 @@ Then a line for each of these labels tells more, when the label helps to fix the
 - `allowed:` gives the values that the place takes.
 - `fix:` gives the change to make, and each problem has it.
 - `example:` gives correct YAML, when the form of the value is wrong.
+- `also:` gives one more place with the same problem.
+
+The command prints a problem that occurs at many places one time, with an `also:` line for each other place:
+
+```text
+billing.contract.yaml:7#/definitions/code/intent error: breaks urn:urn-smith:core:rule:required-properties
+  Must have intent, because a definition needs it
+  fix: Add intent, as the example does
+  example:
+    intent: Names one order in each program
+  also: billing.contract.yaml:11#/definitions/status/intent
+  also: billing.contract.yaml:18#/definitions/money/intent
+```
+
+Two problems are the same when all their lines but the place are equal.
+The count of the places does not change the exit code.
 
 When a name is almost the name of a part that exists, the fix gives that part:
 
@@ -156,7 +172,9 @@ A contract writes `none` only in these places:
 In each other place, `none` is a value of the wrong type, so an object definition with `properties: none` gives `urn:urn-smith:core:rule:value-fits-type`.
 In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-smith:core:rule:one-of-choices`.
 
-The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-smith:contract-checking:rule:block-style`, and checks nothing else.
+The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-smith:contract-checking:rule:block-style`.
+It still checks the rest of the file, so the other problems show in the same run.
+When the same place has a second problem, only one of the two shows.
 
 Each key is text, and a number as a key is read as its text.
 The check refuses a map or a list as a key under `urn:urn-smith:core:rule:value-fits-type`, and checks nothing else.
@@ -843,6 +861,7 @@ The check refuses each of these forms:
 - minus zero, `-0`.
 - trailing zeros after the point, such as `1.50`.
 
+A version is no number, so the check reads the version of a contract and each version in `uses` as its text.
 A number holds at most 100000 digits.
 When a number breaks this rule, the check reports it under `urn:urn-smith:contract-checking:rule:plain-decimal`, and checks nothing else.
 A number in quotes, such as `'007'`, is a string.
@@ -871,7 +890,7 @@ This rule also refuses a key that a map has two times, an alias that names nothi
 A type of `object`, `array`, `map` or `union` is correct only as the `type` of a definition, because only a definition tells what is in it.
 At each other place, it names `urn:urn-smith:contract-checking:rule:type-with-structure`.
 
-A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-smith:core:rule:value-fits-type`.
+The check reads a version of `1.2` without quotes as its text, so it names the same rule, with the fix `Write 1.2.0`.
 A file that is not a map also names `urn:urn-smith:core:rule:value-fits-type`.
 A file with any other name names `urn:urn-smith:contract-checking:rule:contract-file-name`.
 A `domain` that differs from the file name names `urn:urn-smith:contract-checking:rule:domain-matches-file`.

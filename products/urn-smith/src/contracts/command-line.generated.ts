@@ -511,7 +511,7 @@ export interface CommandLineImplementation {
    */
   exitCode(input: RunResultFields): rt.Decimal;
   /**
-   * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change
+   * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place
    *
    * @intent Prints each problem of each command in one form
    * @see urn:urn-smith:command-line:operation:problem-lines
@@ -619,7 +619,7 @@ export function exitCode(input: RunResultFields): rt.Decimal {
 }
 
 /**
- * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change
+ * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place
  *
  * @intent Prints each problem of each command in one form
  * @see urn:urn-smith:command-line:operation:problem-lines
