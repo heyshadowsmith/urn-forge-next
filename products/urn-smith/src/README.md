@@ -14,4 +14,5 @@ This directory contains the source code of the URN Smith product.
 - [`index.ts`](index.ts) is the entry point of the product, and exports its name.
 - [`paint.ts`](paint.ts) adds color to each line that the `urn-smith` command prints to a terminal.
 - [`command.ts`](command.ts) reads the arguments of the `urn-smith` command, gives its exit code, and holds its usage text.
+- [`next-command.ts`](next-command.ts) finds the command that must run before another one, from what is wrong in the files.
 - [`paths.ts`](paths.ts) joins a folder with a path, and leaves an absolute path as it is.

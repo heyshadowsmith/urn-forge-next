@@ -175,6 +175,53 @@ definitions:
     type-parameters: none
     items: string
     rules: none
+  command-name:
+    description: The name of one of the twelve commands that each do one job, with a hyphen between its words
+    intent: Names a command in what URN Smith knows about a project
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - check-contract
+            - generate-code
+            - generate-implementation-stub
+            - generate-scenario-stubs
+            - check-scenarios
+            - check-coverage
+            - check-types
+            - check-purity
+            - check-waivers
+            - test-scenarios
+            - test-inputs
+            - challenge-scenarios
+  project-facts:
+    description: 'The command to run, and what is wrong in the files that it reads. generated-files-old also says that a generated file is missing, and part-not-covered that a scenario is missing for a part of an operation'
+    intent: Types the input of the operations that find the command to run first
+    type: object
+    type-parameters: none
+    properties:
+      command: urn:urn-smith:command-line:definition:command-name
+      contract-broken: boolean
+      generated-files-old: boolean
+      implementation-missing: boolean
+      scenarios-missing: boolean
+      waivers-wrong: boolean
+      scenarios-invalid: boolean
+      scenario-fails: boolean
+      part-not-covered: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - command
+            - contract-broken
+            - generated-files-old
+            - implementation-missing
+            - scenarios-missing
+            - waivers-wrong
+            - scenarios-invalid
+            - scenario-fails
+            - part-not-covered
 rules: none
 operations:
   asks-for-help:
@@ -239,4 +286,30 @@ operations:
           value: urn:urn-smith:command-line:definition:printed-lines
           rules: none
           when: always
+    rules: none
+  needs-earlier-command:
+    description: 'True when a fact is true that stops the command. check contract needs nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command'
+    intent: Tells whether a command can do its whole job now
+    type-parameters: none
+    input: urn:urn-smith:command-line:definition:project-facts
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  next-command:
+    description: 'The command to run first, for the first fact that stops the command. A broken contract leads to check contract, and comes first. Then generate scenario-stubs, check types, check purity, test inputs, test scenarios and challenge scenarios need generated files that are not old, and an implementation. test scenarios, challenge scenarios, check scenarios and check coverage need scenarios. After that, check scenarios needs generated files that are not old, and challenge scenarios needs correct waivers. Next, check coverage, test scenarios and challenge scenarios need valid scenarios. Last, challenge scenarios needs scenarios that pass, and then a scenario for each part'
+    intent: Gives each command the same answer to what must happen before it
+    type-parameters: none
+    input: urn:urn-smith:command-line:definition:project-facts
+    outputs:
+      - run-first:
+          value: urn:urn-smith:command-line:definition:command-name
+          rules: none
+          when: urn:urn-smith:command-line:operation:needs-earlier-command
+      - go-on:
+          value: none
+          rules: none
+          when: otherwise
     rules: none
