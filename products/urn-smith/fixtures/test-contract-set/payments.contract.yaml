@@ -4,7 +4,8 @@ contract:
   version: 1.0.0
   description: The payments of a customer
   intent: Pays each invoice once
-uses: none
+uses:
+  urn:urn-smith:core: 0.1.0
 definitions:
   payment:
     description: A value of the fixture
@@ -26,12 +27,26 @@ definitions:
       t: any
     items: t
     rules: none
+  answer-to-check:
+    description: What an operation gets and gives
+    intent: Gives the check of has-id its input
+    type: object
+    type-parameters:
+      i: any
+      o: any
+    properties:
+      input: i
+      output: o
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - input
+            - output
 rules:
   has-id:
     description: A rule of the fixture
     intent: Gives the tests a rule to name
     applies-to:
-      - decimal
       - output
     check: urn:acme:payments:operation:has-id
     failure-message: Must keep the rule
@@ -41,8 +56,13 @@ operations:
   has-id:
     description: An operation of the fixture
     intent: Gives the tests an operation to name
-    type-parameters: none
-    input: decimal
+    type-parameters:
+      i: any
+      o: any
+    input:
+      urn:acme:payments:definition:answer-to-check:
+        i: i
+        o: o
     outputs:
       - result:
           value: boolean

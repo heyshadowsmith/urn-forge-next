@@ -49,7 +49,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on rule uses with a missing, an extra or a wrong-type argument or one that breaks a rule of its type, and on rule uses with correct arguments.
 - [`rule-check-gives-boolean-check.feature`](rule-check-gives-boolean-check.feature) runs `rule-check-gives-boolean-check` on rules whose check gives a decimal, one of two booleans or one boolean.
 - [`satisfiable-definition-check.feature`](satisfiable-definition-check.feature) runs `satisfiable-definition-check` on standard rules that refuse each value together, and on rules that leave at least one value.
-- [`i-regexp-pattern-check.feature`](i-regexp-pattern-check.feature) runs `i-regexp-pattern-check` on patterns that are not an I-Regexp or are too large, and on a correct pattern.
+- [`i-regexp-pattern-check.feature`](i-regexp-pattern-check.feature) runs `i-regexp-pattern-check` on patterns that are not an I-Regexp, are too large or have an anchor at an end, and on correct patterns.
 - [`state-property-with-choices-check.feature`](state-property-with-choices-check.feature) runs `state-property-with-choices-check` on a state property with no choices and one that is not required, and on one that keeps the rule.
 - [`string-keys-check.feature`](string-keys-check.feature) runs `string-keys-check` on maps whose keys are a decimal or a string, or a definition of one.
 - [`subject-in-and-out-check.feature`](subject-in-and-out-check.feature) runs `subject-in-and-out-check` on operations that do not take the subject or do not give it back, and on ones that do.

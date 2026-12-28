@@ -1,9 +1,9 @@
 import { freeKeyCheck, freeKeyRule } from "../contracts/contract-checking.generated.ts";
 import { define, parse, ruleCheck, string, valueOf } from "../contracts/runtime.ts";
-import { readPattern } from "../contracts/i-regexp.ts";
 import { NONE, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { brokenRules } from "./argument-rules.ts";
 import { listed } from "./explain.ts";
+import { isAllowedPattern } from "./patterns.ts";
 import { chainOf, closed } from "./chain.ts";
 import { createTypes, entries, type FindPart, keys, matches, requiredOf, type Scope, scopeOf } from "./types.ts";
 
@@ -12,6 +12,7 @@ const MESSAGES = new Map([
   ["i-regexp-pattern", "Must be an I-Regexp (RFC 9485) with at most 2000 steps"],
 ] as const);
 
+const KINDS_OF_ONE_VALUE = ["string", "decimal", "boolean", "array", "map", "union"];
 const REGEX = "urn:urn-smith:core:definition:regex";
 const ONE_OF_CHOICES = "urn:urn-smith:core:rule:one-of-choices";
 const FreeTextSchema = define<string>(freeKeyRule.urn, string(), ruleCheck(freeKeyRule, freeKeyCheck, {}));
@@ -33,7 +34,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     if (declared === NONE) return [problem(at, "listed-place")];
     const check = find(String(declared));
     const input = typeOf(valueOf(check, "input"), scopeOf(check, "variable"));
-    if (input.kind !== "object") return [];
+    if (input.kind !== "object") return KINDS_OF_ONE_VALUE.includes(input.kind) ? [problem(at, "listed-place")] : [];
     const properties = members(input, "properties");
     const bound: Scope = new Map();
     const places = Object.values<unknown>(Object(valueOf(rule, "applies-to")));
@@ -58,7 +59,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
         if (wrong.length > 0) return wrong.map(({ at: path, message }) => refused(path, `${message} for the parameter ${name}`, `Change the value of ${name}`));
         return brokenRules(find, closed(valueOf(valueOf(shape.part, "properties"), name), shape.scope), value, `${at}/${name}`).map(({ path, message }) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:rule-arguments`, message }));
       }),
-      ...entries(given).flatMap(([name, value]) => (valueOf(declaredTypes, name) === REGEX && readPattern(String(value)) === undefined ? [problem(`${at}/${name}`, "i-regexp-pattern")] : [])),
+      ...entries(given).flatMap(([name, value]) => (valueOf(declaredTypes, name) === REGEX && !isAllowedPattern(String(value)) ? [problem(`${at}/${name}`, "i-regexp-pattern")] : [])),
       ...(missing === "" ? [] : [refused(at, `Must give ${missing}, which the rule needs`, `Add ${missing} with a value`)]),
     ];
   };
