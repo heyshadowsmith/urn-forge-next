@@ -10,8 +10,7 @@ export const writeGenerated = (path: string, text: string): boolean => {
   return true;
 };
 
-export const writeImplementationStub = (path: string, text: string): boolean => {
-  if (!basename(path).endsWith(".implementation.ts")) throw new Error(`${path} is not an implementation file, so the build may not create it`);
+export const writeOnce = (path: string, text: string): boolean => {
   try {
     writeFileSync(path, text, { flag: "wx" });
     return true;
@@ -19,4 +18,9 @@ export const writeImplementationStub = (path: string, text: string): boolean => 
     if ((error as { code?: string }).code === "EEXIST") return false;
     throw error;
   }
+};
+
+export const writeImplementationStub = (path: string, text: string): boolean => {
+  if (!basename(path).endsWith(".implementation.ts")) throw new Error(`${path} is not an implementation file, so the build may not create it`);
+  return writeOnce(path, text);
 };

@@ -1,6 +1,24 @@
 Feature: read-command
   What the words ask for, with the options and the paths of the command.
 
+  Scenario: generate contract-stub reads its folder and the URN of the new contract
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'generate'
+        - 'contract-stub'
+        - '--out'
+        - 'shop'
+        - 'urn:acme:billing'
+      """
+    Then the output is "command":
+      """
+      kind: generate-contract-stub
+      out: shop
+      namespace: acme
+      domain: billing
+      """
+
   Scenario: check types reads its paths
     When I run "urn:urn-smith:command-line:operation:read-command" with:
       """
@@ -281,7 +299,8 @@ Feature: read-command
     Then the output is "help":
       """
       |
-        usage: urn-smith check contract [--strict] <file or folder>...
+        usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
+               urn-smith check contract [--strict] <file or folder>...
                urn-smith generate code --out <contract folder> <file or folder>...
                urn-smith generate implementation-stub --out <contract folder> <file or folder>...
                urn-smith generate scenario-stubs --out <contract folder> <file or folder>...
@@ -383,7 +402,8 @@ Feature: read-command
     Then the output is "wrong-usage":
       """
       |
-        usage: urn-smith check contract [--strict] <file or folder>...
+        usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
+               urn-smith check contract [--strict] <file or folder>...
                urn-smith generate code --out <contract folder> <file or folder>...
                urn-smith generate implementation-stub --out <contract folder> <file or folder>...
                urn-smith generate scenario-stubs --out <contract folder> <file or folder>...
@@ -397,4 +417,84 @@ Feature: read-command
                urn-smith challenge scenarios [--base <ref>] <file or folder>...
                urn-smith verify [--strict] [--base <ref>] <file or folder>...
                urn-smith [<command>] --help
+      """
+
+  Scenario: generate contract-stub without a folder gives its usage
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'generate'
+        - 'contract-stub'
+        - 'urn:acme:billing'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
+      """
+
+  Scenario: generate contract-stub with --strict gives its usage
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'generate'
+        - 'contract-stub'
+        - '--strict'
+        - '--out'
+        - 'shop'
+        - 'urn:acme:billing'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
+      """
+
+  Scenario: generate contract-stub with a base gives its usage
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'generate'
+        - 'contract-stub'
+        - '--base'
+        - 'main'
+        - 'urn:acme:billing'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
+      """
+
+  Scenario: generate contract-stub with two names gives its usage
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'generate'
+        - 'contract-stub'
+        - '--out'
+        - 'shop'
+        - 'urn:acme:billing'
+        - 'urn:acme:shop'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
+      """
+
+  Scenario: generate contract-stub with a plain word gives its usage
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'generate'
+        - 'contract-stub'
+        - '--out'
+        - 'shop'
+        - 'billing'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
       """

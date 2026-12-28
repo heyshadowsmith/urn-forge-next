@@ -47,6 +47,21 @@ definitions:
           properties:
             - strict
             - paths
+  stub-command:
+    description: 'The command that starts a contract, written as its name, then --out <contract folder> urn:<namespace>:<domain>'
+    intent: Types the command that runs before any contract exists
+    type: object
+    type-parameters: none
+    properties:
+      out: string
+      namespace: string
+      domain: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - out
+            - namespace
+            - domain
   out-command:
     description: 'A command that writes files, written as its name, then --out <contract folder> <file or folder>...'
     intent: Types the commands that write the files of a contract into a folder
@@ -100,11 +115,12 @@ definitions:
             - base
             - paths
   command:
-    description: One of the twelve commands that each do one job, or verify, with its options and its paths
+    description: One of the thirteen commands that each do one job, or verify, with its options and its paths
     intent: Tells the program what to do
     type: union
     type-parameters: none
     variants:
+      generate-contract-stub: urn:urn-smith:command-line:definition:stub-command
       check-contract: urn:urn-smith:command-line:definition:strict-command
       generate-code: urn:urn-smith:command-line:definition:out-command
       generate-implementation-stub: urn:urn-smith:command-line:definition:out-command
@@ -176,13 +192,14 @@ definitions:
     items: string
     rules: none
   command-name:
-    description: The name of one of the twelve commands that each do one job, with a hyphen between its words
+    description: The name of one of the thirteen commands that each do one job, with a hyphen between its words
     intent: Names a command in what URN Smith knows about a project
     type: string
     type-parameters: none
     rules:
       - urn:urn-smith:core:rule:one-of-choices:
           choices:
+            - generate-contract-stub
             - check-contract
             - generate-code
             - generate-implementation-stub
@@ -288,7 +305,7 @@ operations:
           when: always
     rules: none
   needs-earlier-command:
-    description: 'True when a fact is true that stops the command. check contract needs nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command'
+    description: 'True when a fact is true that stops the command. generate contract-stub and check contract need nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command'
     intent: Tells whether a command can do its whole job now
     type-parameters: none
     input: urn:urn-smith:command-line:definition:project-facts

@@ -106,6 +106,41 @@ export type UncheckedStrictCommand = {
 export const StrictCommandSchema: v.GenericSchema<unknown, StrictCommand> = rt.define<StrictCommand>("urn:urn-smith:command-line:definition:strict-command", rt.object({ strict: rt.boolean(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["strict", "paths"] }));
 
 /**
+ * The command that starts a contract, written as its name, then --out <contract folder> urn:<namespace>:<domain>
+ *
+ * @intent Types the command that runs before any contract exists
+ * @see urn:urn-smith:command-line:definition:stub-command
+ */
+export type StubCommandFields = {
+  out: string;
+  namespace: string;
+  domain: string;
+};
+
+/**
+ * The command that starts a contract, written as its name, then --out <contract folder> urn:<namespace>:<domain>
+ *
+ * @intent Types the command that runs before any contract exists
+ * @see urn:urn-smith:command-line:definition:stub-command
+ */
+export type StubCommand = StubCommandFields & v.Brand<"urn:urn-smith:command-line:definition:stub-command">;
+
+/** The command that starts a contract, written as its name, then --out <contract folder> urn:<namespace>:<domain>, before URN Smith checks it */
+export type UncheckedStubCommand = {
+  out: string;
+  namespace: string;
+  domain: string;
+};
+
+/**
+ * The command that starts a contract, written as its name, then --out <contract folder> urn:<namespace>:<domain>
+ *
+ * @intent Types the command that runs before any contract exists
+ * @see urn:urn-smith:command-line:definition:stub-command
+ */
+export const StubCommandSchema: v.GenericSchema<unknown, StubCommand> = rt.define<StubCommand>("urn:urn-smith:command-line:definition:stub-command", rt.object({ out: rt.string(), namespace: rt.string(), domain: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["out", "namespace", "domain"] }));
+
+/**
  * A command that writes files, written as its name, then --out <contract folder> <file or folder>...
  *
  * @intent Types the commands that write the files of a contract into a folder
@@ -238,23 +273,23 @@ export type UncheckedVerifyCommand = {
 export const VerifyCommandSchema: v.GenericSchema<unknown, VerifyCommand> = rt.define<VerifyCommand>("urn:urn-smith:command-line:definition:verify-command", rt.object({ strict: rt.boolean(), base: rt.string(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["strict", "base", "paths"] }));
 
 /**
- * One of the twelve commands that each do one job, or verify, with its options and its paths
+ * One of the thirteen commands that each do one job, or verify, with its options and its paths
  *
  * @intent Tells the program what to do
  * @see urn:urn-smith:command-line:definition:command
  */
-export type Command = (({ kind: "check-contract" } & StrictCommand) | ({ kind: "generate-code" } & OutCommand) | ({ kind: "generate-implementation-stub" } & OutCommand) | ({ kind: "generate-scenario-stubs" } & OutCommand) | ({ kind: "check-scenarios" } & PathsCommand) | ({ kind: "check-coverage" } & PathsCommand) | ({ kind: "check-types" } & PathsCommand) | ({ kind: "check-purity" } & PathsCommand) | ({ kind: "check-waivers" } & PathsCommand) | ({ kind: "test-scenarios" } & PathsCommand) | ({ kind: "test-inputs" } & StrictCommand) | ({ kind: "challenge-scenarios" } & BaseCommand) | ({ kind: "verify" } & VerifyCommand)) & v.Brand<"urn:urn-smith:command-line:definition:command">;
+export type Command = (({ kind: "generate-contract-stub" } & StubCommand) | ({ kind: "check-contract" } & StrictCommand) | ({ kind: "generate-code" } & OutCommand) | ({ kind: "generate-implementation-stub" } & OutCommand) | ({ kind: "generate-scenario-stubs" } & OutCommand) | ({ kind: "check-scenarios" } & PathsCommand) | ({ kind: "check-coverage" } & PathsCommand) | ({ kind: "check-types" } & PathsCommand) | ({ kind: "check-purity" } & PathsCommand) | ({ kind: "check-waivers" } & PathsCommand) | ({ kind: "test-scenarios" } & PathsCommand) | ({ kind: "test-inputs" } & StrictCommand) | ({ kind: "challenge-scenarios" } & BaseCommand) | ({ kind: "verify" } & VerifyCommand)) & v.Brand<"urn:urn-smith:command-line:definition:command">;
 
-/** One of the twelve commands that each do one job, or verify, with its options and its paths, before URN Smith checks it */
-export type UncheckedCommand = (({ kind: "check-contract" } & UncheckedStrictCommand) | ({ kind: "generate-code" } & UncheckedOutCommand) | ({ kind: "generate-implementation-stub" } & UncheckedOutCommand) | ({ kind: "generate-scenario-stubs" } & UncheckedOutCommand) | ({ kind: "check-scenarios" } & UncheckedPathsCommand) | ({ kind: "check-coverage" } & UncheckedPathsCommand) | ({ kind: "check-types" } & UncheckedPathsCommand) | ({ kind: "check-purity" } & UncheckedPathsCommand) | ({ kind: "check-waivers" } & UncheckedPathsCommand) | ({ kind: "test-scenarios" } & UncheckedPathsCommand) | ({ kind: "test-inputs" } & UncheckedStrictCommand) | ({ kind: "challenge-scenarios" } & UncheckedBaseCommand) | ({ kind: "verify" } & UncheckedVerifyCommand));
+/** One of the thirteen commands that each do one job, or verify, with its options and its paths, before URN Smith checks it */
+export type UncheckedCommand = (({ kind: "generate-contract-stub" } & UncheckedStubCommand) | ({ kind: "check-contract" } & UncheckedStrictCommand) | ({ kind: "generate-code" } & UncheckedOutCommand) | ({ kind: "generate-implementation-stub" } & UncheckedOutCommand) | ({ kind: "generate-scenario-stubs" } & UncheckedOutCommand) | ({ kind: "check-scenarios" } & UncheckedPathsCommand) | ({ kind: "check-coverage" } & UncheckedPathsCommand) | ({ kind: "check-types" } & UncheckedPathsCommand) | ({ kind: "check-purity" } & UncheckedPathsCommand) | ({ kind: "check-waivers" } & UncheckedPathsCommand) | ({ kind: "test-scenarios" } & UncheckedPathsCommand) | ({ kind: "test-inputs" } & UncheckedStrictCommand) | ({ kind: "challenge-scenarios" } & UncheckedBaseCommand) | ({ kind: "verify" } & UncheckedVerifyCommand));
 
 /**
- * One of the twelve commands that each do one job, or verify, with its options and its paths
+ * One of the thirteen commands that each do one job, or verify, with its options and its paths
  *
  * @intent Tells the program what to do
  * @see urn:urn-smith:command-line:definition:command
  */
-export const CommandSchema: v.GenericSchema<unknown, Command> = rt.define<Command>("urn:urn-smith:command-line:definition:command", rt.unionByTag("kind", { "check-contract": StrictCommandSchema, "generate-code": OutCommandSchema, "generate-implementation-stub": OutCommandSchema, "generate-scenario-stubs": OutCommandSchema, "check-scenarios": PathsCommandSchema, "check-coverage": PathsCommandSchema, "check-types": PathsCommandSchema, "check-purity": PathsCommandSchema, "check-waivers": PathsCommandSchema, "test-scenarios": PathsCommandSchema, "test-inputs": StrictCommandSchema, "challenge-scenarios": BaseCommandSchema, verify: VerifyCommandSchema }));
+export const CommandSchema: v.GenericSchema<unknown, Command> = rt.define<Command>("urn:urn-smith:command-line:definition:command", rt.unionByTag("kind", { "generate-contract-stub": StubCommandSchema, "check-contract": StrictCommandSchema, "generate-code": OutCommandSchema, "generate-implementation-stub": OutCommandSchema, "generate-scenario-stubs": OutCommandSchema, "check-scenarios": PathsCommandSchema, "check-coverage": PathsCommandSchema, "check-types": PathsCommandSchema, "check-purity": PathsCommandSchema, "check-waivers": PathsCommandSchema, "test-scenarios": PathsCommandSchema, "test-inputs": StrictCommandSchema, "challenge-scenarios": BaseCommandSchema, verify: VerifyCommandSchema }));
 
 /**
  * What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them.
@@ -377,23 +412,23 @@ export type UncheckedPrintedLines = string[] & Partial<v.Brand<"urn:urn-smith:co
 export const PrintedLinesSchema: v.GenericSchema<unknown, PrintedLines> = rt.define<PrintedLines>("urn:urn-smith:command-line:definition:printed-lines", rt.list(rt.string()));
 
 /**
- * The name of one of the twelve commands that each do one job, with a hyphen between its words
+ * The name of one of the thirteen commands that each do one job, with a hyphen between its words
  *
  * @intent Names a command in what URN Smith knows about a project
  * @see urn:urn-smith:command-line:definition:command-name
  */
 export type CommandName = string & v.Brand<"urn:urn-smith:command-line:definition:command-name">;
 
-/** The name of one of the twelve commands that each do one job, with a hyphen between its words, before URN Smith checks it */
+/** The name of one of the thirteen commands that each do one job, with a hyphen between its words, before URN Smith checks it */
 export type UncheckedCommandName = string & Partial<v.Brand<"urn:urn-smith:command-line:definition:command-name">>;
 
 /**
- * The name of one of the twelve commands that each do one job, with a hyphen between its words
+ * The name of one of the thirteen commands that each do one job, with a hyphen between its words
  *
  * @intent Names a command in what URN Smith knows about a project
  * @see urn:urn-smith:command-line:definition:command-name
  */
-export const CommandNameSchema: v.GenericSchema<unknown, CommandName> = rt.define<CommandName>("urn:urn-smith:command-line:definition:command-name", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["check-contract", "generate-code", "generate-implementation-stub", "generate-scenario-stubs", "check-scenarios", "check-coverage", "check-types", "check-purity", "check-waivers", "test-scenarios", "test-inputs", "challenge-scenarios"] }));
+export const CommandNameSchema: v.GenericSchema<unknown, CommandName> = rt.define<CommandName>("urn:urn-smith:command-line:definition:command-name", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["generate-contract-stub", "check-contract", "generate-code", "generate-implementation-stub", "generate-scenario-stubs", "check-scenarios", "check-coverage", "check-types", "check-purity", "check-waivers", "test-scenarios", "test-inputs", "challenge-scenarios"] }));
 
 /**
  * The command to run, and what is wrong in the files that it reads. generated-files-old also says that a generated file is missing, and part-not-covered that a scenario is missing for a part of an operation
@@ -483,7 +518,7 @@ export interface CommandLineImplementation {
    */
   problemLines(input: PrintedProblemFields): UncheckedPrintedLines;
   /**
-   * True when a fact is true that stops the command. check contract needs nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command
+   * True when a fact is true that stops the command. generate contract-stub and check contract need nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command
    *
    * @intent Tells whether a command can do its whole job now
    * @see urn:urn-smith:command-line:operation:needs-earlier-command
@@ -595,7 +630,7 @@ export function problemLines(input: PrintedProblemFields): PrintedLines {
 }
 
 /**
- * True when a fact is true that stops the command. check contract needs nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command
+ * True when a fact is true that stops the command. generate contract-stub and check contract need nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command
  *
  * @intent Tells whether a command can do its whole job now
  * @see urn:urn-smith:command-line:operation:needs-earlier-command

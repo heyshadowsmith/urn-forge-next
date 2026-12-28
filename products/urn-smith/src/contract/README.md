@@ -10,6 +10,7 @@ This directory contains the code that reads a domain contract file.
 - [`check-set.ts`](check-set.ts) checks each file of a set of contracts, and gives each contract it read and the severity of each problem.
 - [`closest.ts`](closest.ts) finds the name that is nearest to a wrong name, or none when no name is near.
 - [`conditions.ts`](conditions.ts) checks that each operation that a guard names takes the input of its own operation and gives one boolean, and that the check of each rule gives one boolean.
+- [`contract-stub.ts`](contract-stub.ts) gives the text of the contract that `generate contract-stub` writes, a small example with empty descriptions and intents.
 - [`cycles.ts`](cycles.ts) refuses each part that reaches itself, and each definition with no finite value.
 - [`explain.ts`](explain.ts) tells in words what is wrong with a name, a structure, a guard or a body, and gives the name to use.
 - [`forms.ts`](forms.ts) holds the form that each place of a contract takes, and writes a YAML example of it.

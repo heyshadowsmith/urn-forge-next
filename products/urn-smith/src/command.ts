@@ -8,7 +8,9 @@ export type PathsCommand = { kind: PathsKind; paths: string[] };
 export type BaseCommand = { kind: "challenge-scenarios"; base: string; paths: string[] };
 export type VerifyCommand = { kind: "verify"; strict: boolean; base: string; paths: string[] };
 
-export type Command = StrictCommand | OutCommand | PathsCommand | BaseCommand | VerifyCommand;
+export type StubCommand = { kind: "generate-contract-stub"; out: string; namespace: string; domain: string };
+
+export type Command = StubCommand | StrictCommand | OutCommand | PathsCommand | BaseCommand | VerifyCommand;
 
 export interface RunResult {
   understood: boolean;
@@ -27,6 +29,7 @@ interface Given {
 interface CommandForm {
   words: readonly string[];
   options: string;
+  target?: string;
   read: (given: Given) => Command | undefined;
 }
 
@@ -52,7 +55,18 @@ const pathsForm = (words: readonly string[], kind: PathsKind): CommandForm => ({
   read: ({ strict, out, base, paths }) => (strict || out !== undefined || base !== undefined ? undefined : { kind, paths }),
 });
 
+const CONTRACT_URN = /^urn:([^:/\s]+):([^:/\s]+)$/u;
+
 const FORMS: readonly CommandForm[] = [
+  {
+    words: ["generate", "contract-stub"],
+    options: OUT,
+    target: "urn:<namespace>:<domain>",
+    read: ({ strict, out, paths }) => {
+      const name = CONTRACT_URN.exec(paths[0]!);
+      return strict || out === undefined || paths.length > 1 || name === null ? undefined : { kind: "generate-contract-stub", out, namespace: name[1]!, domain: name[2]! };
+    },
+  },
   strictForm(["check", "contract"], "check-contract"),
   outForm(["generate", "code"], "generate-code"),
   outForm(["generate", "implementation-stub"], "generate-implementation-stub"),
@@ -84,7 +98,7 @@ export const helpAsked = (words: readonly string[]): boolean => words.includes("
 
 export const usageOf = (words: readonly string[]): string => {
   const shown = [words.slice(0, 2), words.slice(0, 1)].map(formsFrom).find((forms) => forms.length > 0) ?? FORMS;
-  const lines = [...shown.map((form) => `${form.words.join(" ")} ${form.options}<file or folder>...`), ...(shown.length === FORMS.length ? ["[<command>] --help"] : [])];
+  const lines = [...shown.map((form) => `${form.words.join(" ")} ${form.options}${form.target ?? "<file or folder>..."}`), ...(shown.length === FORMS.length ? ["[<command>] --help"] : [])];
   return `${lines.map((line, index) => `${index === 0 ? "usage:" : "      "} urn-smith ${line}`).join("\n")}\n`;
 };
 
