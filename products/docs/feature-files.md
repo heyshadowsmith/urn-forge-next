@@ -161,6 +161,10 @@ Then the parse of the `feature` definition runs the scenario rules of the [scena
 - The When step breaks `filled-input` when its doc string is empty.
 - The Then step breaks `filled-scenario` when its doc string is empty.
 
+Last, the Then step of a `When I run` scenario breaks `listed-transition` when it expects a change of state that no [lifecycle](domain-contracts.md#lifecycles) lists.
+A new value must start in an `initial` state.
+The fix gives the states to write, or the entry to add to the lifecycle.
+
 Each problem is an error, with the message and the fix of its rule in the scenario-checking contract.
 The command needs no generated file and no implementation to find these problems.
 
@@ -346,6 +350,9 @@ The command reports these problems:
 - Each output that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`.
 - Each operation that a guard names breaks `covered-condition` at `<contract>#/operations/<name>`, unless one filled scenario expects `true` and another expects `false`.
   The command does not report `covered-output` for such an operation.
+- Each operation that a [lifecycle](domain-contracts.md#lifecycles) lists breaks `covered-transition` at `<contract>#/operations/<name>`, unless each of its `from` states has a filled scenario.
+  Such a scenario starts from that state and expects an output that gives the subject.
+  The command does not report `covered-output` for such an output.
 - Each rule with a check breaks `covered-rule` at `<contract>#/rules/<name>`, unless a filled scenario expects that the rule refuses a value or an input, or that the check of the rule gives `false`.
 
 For each of these problems, the example gives a scenario to add, and the fix gives the file to add it to.
@@ -619,6 +626,11 @@ For each operation, the property run makes about 100 inputs in this order:
 2. The edge values that the input type accepts.
 3. The inputs of the scenarios of the operation, with small changes.
 4. Random values.
+
+An operation that gives the subject of a [lifecycle](domain-contracts.md#lifecycles) back gets more inputs before these.
+For each state of the lifecycle, the property run takes each scenario input of the operation and changes only its state.
+It adds up to five generated inputs in that state.
+Thus, it also tries each state that the operation must refuse.
 
 The third group has at most 50 inputs, which can bring the total to 150.
 A small change replaces, adds or removes one part, or uses a value from another scenario of the domain.

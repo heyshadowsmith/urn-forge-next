@@ -6,7 +6,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 
 - [`cause.ts`](cause.ts) gives the `cause:` line of an error.
 - [`changed.ts`](changed.ts) compares the texts of a domain now with its texts at a Git base, and gives the operations, the helper lines and the lines of each imported file that the mutation gate mutates.
-- [`coverage.ts`](coverage.ts) reports each output and condition that lacks a filled scenario, and each rule that no scenario breaks.
+- [`coverage.ts`](coverage.ts) reports each output, condition and `from` state of a transition that lacks a filled scenario, and each rule that no scenario breaks.
 - [`facts.ts`](facts.ts) declares the facts of a domain that the feature rules read in place of its contract, and gives the name in a URN and the path of the features folder.
 - [`features.ts`](features.ts) gives each problem that the feature files of a domain have without a run.
 - [`impure.ts`](impure.ts) gives the message and the fix of each construct that is not in the pure subset.
@@ -16,6 +16,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`nearest.ts`](nearest.ts) finds the operations that use a line outside the `implementation` object, nearest first, and orders the scenarios of a mutant by them and by the scenario that failed last.
 - [`purity.ts`](purity.ts) parses the texts of an implementation and its relative imports with the TypeScript compiler, gives each of these files to the mutation gate, and gives each line that breaks the pure subset to `check purity` as `pure-implementation`.
 - [`read.ts`](read.ts) reads one feature file into the `feature` value of the scenario-checking contract, and finds each problem in it.
+- [`states.ts`](states.ts) gives the state that a scenario starts from, and reports each scenario that expects a change of state that no lifecycle lists.
 - [`stubs.ts`](stubs.ts) gives the text of a missing scenario stub for each operation and each rule, with a generated input or an example of one, and with one scenario for each `from` state of a transition.
 - [`types.ts`](types.ts) gives each line of an implementation whose type does not fit the generated types, and each line that forces a type, with its message and fix.
 - [`waivers.ts`](waivers.ts) reads the waivers of the mutation gate from the text of `<domain>.waivers.yaml`.

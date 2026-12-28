@@ -1,10 +1,11 @@
 import type { ContractFile } from "../contract/check-set.ts";
 import { problemLines } from "../contract/problem-lines.ts";
 import { wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
-import { conditionsOf, type DomainModel, type TypeModel } from "../model/model.ts";
+import { conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
+import { stateChangesOf, transitionsIn } from "../model/state-changes.ts";
 import { coverageGaps, type Gap } from "./coverage.ts";
-import { type DomainFacts, nameOf, type OperationFact, type RuleFact } from "./facts.ts";
+import { type DomainFacts, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
 import { problem, type ReadFeature, readFeature } from "./read.ts";
 
 export interface FeatureFile {
@@ -26,8 +27,24 @@ const inputLines = (model: DomainModel, type: TypeModel): string[] => {
   return properties === undefined ? [`<${typeText(type)}>`] : Object.entries(properties).map(([name, property]) => `${name}: <${typeText(property.type)}>`);
 };
 
-const operationFacts = (model: DomainModel): OperationFact[] =>
-  Object.values(model.operations).map(({ urn, input, outputs }) => ({ urn, input: inputLines(model, input), outputs: outputs.map(({ name, value }) => ({ name, valued: value !== undefined })) }));
+const stateFacts = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel, operation: OperationModel): StateFact[] =>
+  operation.outputs.flatMap(({ name, value }) =>
+    stateChangesOf(byUrn, model, operation, value).map(({ lifecycle, before }) => ({
+      lifecycle: lifecycle.urn,
+      output: name,
+      property: lifecycle.stateProperty,
+      states: lifecycle.states,
+      ...(before.from === "property" ? { holder: before.name } : {}),
+      ...(before.from === "nothing" ? { initial: lifecycle.initial } : {}),
+      transitions: transitionsIn(lifecycle, operation.urn),
+    })),
+  );
+
+const operationFacts = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel): OperationFact[] =>
+  Object.values(model.operations).map((operation) => {
+    const states = stateFacts(byUrn, model, operation);
+    return { urn: operation.urn, input: inputLines(model, operation.input), outputs: operation.outputs.map(({ name, value }) => ({ name, valued: value !== undefined })), ...(states.length === 0 ? {} : { states }) };
+  });
 
 const ruleFacts = (model: DomainModel): RuleFact[] =>
   Object.values(model.rules).map(({ urn, check }) => {
@@ -41,8 +58,8 @@ export const factsOf = ({ contract, model, byUrn }: Omit<ContractWithFeatures, "
   const urns = (section: "definitions" | "rules"): string[] => [model, ...used].flatMap((each) => Object.values(each[section]).map(({ urn }) => urn));
   return {
     contract,
-    operations: operationFacts(model),
-    used: used.flatMap(operationFacts),
+    operations: operationFacts(byUrn, model),
+    used: used.flatMap((each) => operationFacts(byUrn, each)),
     definitions: urns("definitions"),
     rules: ruleFacts(model),
     refusals: urns("rules"),

@@ -41,6 +41,7 @@ const faultTold = ({ code, message }: YamlFault, line: string, above: string[]):
   if (code === "TAB_AS_INDENT") return { message: "Must be indented with spaces, and not with a tab", found, fix: `Write ${spacesBefore(above)} spaces at the start of the line in place of the tab` };
   if (code === "DUPLICATE_KEY") return { message: "Must not have the same name two times in one map", found, fix: "Rename this entry, or remove one of the two" };
   if (code === "MULTIPLE_DOCS") return { message: "Must be the only contract of the file", found, fix: "Remove the line with --- or ..., and write a second contract in its own file" };
+  if (code === "TOO_MANY_ALIASES") return { message: "Must not repeat aliases of aliases, because the value grows too large to read", found, fix: "Write the value itself in place of each alias" };
   if (code === "BAD_DQ_ESCAPE") return { message: "Must write each backslash two times in a text with double quotes", found, fix: `Write ${found.replaceAll("\\", "\\\\")}` };
   if (QUOTED_CODES.includes(code)) return { message: "Must have quotes around the text, because YAML gives a sign in it another meaning", found, fix: `Write ${quoted(line)}` };
   const start = [...above, line].findIndex((each) => /^\s*(?:- )?(?:[^:]+: )?(?:(["'])(?!.*\1\s*$)|[[{](?!.*[\]}]\s*$))/u.test(each));

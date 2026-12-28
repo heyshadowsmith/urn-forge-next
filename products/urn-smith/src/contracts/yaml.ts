@@ -55,8 +55,10 @@ export const readYaml = (text: string, schema: "core" | "failsafe" = "core"): Ya
   const flow = (path: readonly unknown[], node: { flow?: boolean }): void => {
     if (node.flow === true) flows.push(pathOf(path, node));
   };
+  let aliased = 1;
   visit(document, {
     Alias(_key, node) {
+      aliased = lineAt(node)!;
       if (node.resolve(document) === undefined) faults.push({ code: "UNKNOWN_ALIAS", line: lineAt(node)!, message: `Unknown alias ${node.source}` });
     },
     Pair(_key, node, path) {
@@ -87,5 +89,13 @@ export const readYaml = (text: string, schema: "core" | "failsafe" = "core"): Ya
     }
     return line;
   };
-  return { value: keys.length === 0 && faults.length === 0 ? document.toJS() : undefined, flows, keys, numbers, faults, lineOf };
+  const plain = (): unknown => {
+    try {
+      return document.toJS() as unknown;
+    } catch (error) {
+      faults.push({ code: "TOO_MANY_ALIASES", line: aliased, message: (error as Error).message });
+      return undefined;
+    }
+  };
+  return { value: keys.length === 0 && faults.length === 0 ? plain() : undefined, flows, keys, numbers, faults, lineOf };
 };

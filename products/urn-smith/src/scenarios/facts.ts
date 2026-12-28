@@ -3,10 +3,26 @@ export interface OutputFact {
   valued: boolean;
 }
 
+export interface TransitionFact {
+  from: readonly string[];
+  to: readonly string[];
+}
+
+export interface StateFact {
+  lifecycle: string;
+  output: string;
+  property: string;
+  states: readonly string[];
+  holder?: string;
+  initial?: readonly string[];
+  transitions: readonly TransitionFact[];
+}
+
 export interface OperationFact {
   urn: string;
   input: readonly string[];
   outputs: readonly OutputFact[];
+  states?: readonly StateFact[];
 }
 
 export interface RuleFact {

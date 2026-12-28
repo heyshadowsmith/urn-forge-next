@@ -370,3 +370,97 @@ Feature: feature-in-text
       """
       {}
       """
+
+  Scenario: A scenario that expects a change of state that is not listed is not part of the feature
+    When I run "urn:urn-smith:scenario-checking:operation:feature-in-text" with:
+      """
+      facts:
+        contract: doors.contract.yaml
+        operations:
+          - urn: urn:acme:doors:operation:open-door
+            input:
+              - 'name: <string>'
+              - 'status: <status>'
+              - 'lock: <lock>'
+            outputs:
+              - name: stuck
+                valued: false
+              - name: refused
+                valued: false
+              - name: done
+                valued: true
+            states:
+              - lifecycle: urn:acme:doors:lifecycle:status
+                output: done
+                property: status
+                states:
+                  - closed
+                  - open
+                  - removed
+                transitions:
+                  - from:
+                      - closed
+                    to:
+                      - open
+        used: []
+        definitions: []
+        rules: []
+        refusals: []
+        conditions: []
+        checks: []
+      lines:
+        - 'Feature: open-door'
+        - ''
+        - '  Scenario: A closed door opens'
+        - '    When I run "urn:acme:doors:operation:open-door" with:'
+        - '      """'
+        - '      name: front'
+        - '      status: closed'
+        - '      lock: locked'
+        - '      """'
+        - '    Then the output is "done":'
+        - '      """'
+        - '      name: front'
+        - '      status: open'
+        - '      lock: locked'
+        - '      """'
+        - ''
+        - '  Scenario: A removed door opens'
+        - '    When I run "urn:acme:doors:operation:open-door" with:'
+        - '      """'
+        - '      name: front'
+        - '      status: removed'
+        - '      lock: locked'
+        - '      """'
+        - '    Then the output is "done":'
+        - '      """'
+        - '      name: front'
+        - '      status: open'
+        - '      lock: locked'
+        - '      """'
+        - ''
+      """
+    Then the output is "result":
+      """
+      feature:
+        name: open-door
+        scenarios:
+          - title: A closed door opens
+            line: 3
+            when:
+              kind: run
+              line: 4
+              operation: urn:acme:doors:operation:open-door
+              input: |-
+                name: front
+                status: closed
+                lock: locked
+            then:
+              kind: output
+              line: 10
+              output: done
+              expected: |-
+                name: front
+                status: open
+                lock: locked
+      """

@@ -175,11 +175,48 @@ test("test inputs and test scenarios report a transition that is not listed unde
   ]);
   assert.match(inputs[at + 3] ?? "", /^ {2}input: \{ .*account-status: "pending-verification"/u);
   assert.equal(inputs.filter((line) => line.includes("error: breaks")).length, 1);
+  const code = join(accounts, "account-management.implementation.ts");
+  const right = readFileSync(code, "utf8");
+  writeFileSync(code, right.replace(/suspendAccount: .*/u, 'suspendAccount: { done: (account) => ({ ...account, "account-status": "active" }) },'));
+  assert.deepEqual(toldIn(run("test", "scenarios", accounts).stdout), [
+    "  Must not lead from active to active, because the lifecycle account lists only active to suspended",
+    "  fix: Change suspendAccount.done in the implementation so that it gives suspended, or add active to the to list of suspend-account when the contract must allow it",
+  ]);
+  writeFileSync(code, right);
+});
+
+const toldIn = (text: string): string[] => {
+  const lines = text.split("\n");
+  const place = lines.findIndex((line) => line.includes("suspend-account.feature") && line.endsWith(LISTED));
+  return lines.slice(place + 1, place + 3);
+};
+
+test("check scenarios refuses a scenario that expects a transition that is not listed, before any run", () => {
   const path = join(accounts, "account-management.features", "suspend-account.feature");
-  writeFileSync(path, readFileSync(path, "utf8").replace("account-status: active", "account-status: pending-verification"));
-  const scenarios = run("test", "scenarios", accounts).stdout.split("\n");
-  const place = scenarios.findIndex((line) => line.includes("suspend-account.feature") && line.endsWith(LISTED));
-  assert.deepEqual(scenarios.slice(place + 1, place + 3), inputs.slice(at + 1, at + 3));
+  const right = readFileSync(path, "utf8");
+  writeFileSync(path, right.replace("account-status: active", "account-status: pending-verification"));
+  assert.deepEqual(toldIn(run("check", "scenarios", accounts).stdout), [
+    "  Must not lead from pending-verification to suspended, because the lifecycle account lists only active to suspended",
+    "  fix: Expect the output refused, or change account-status in the When step to active, or add pending-verification to a from list of suspend-account when the contract must allow it",
+  ]);
+  writeFileSync(path, right);
+});
+
+test("test inputs tries each operation from every state, so a condition that accepts one wrong state fails", () => {
+  const folder = mkdtempSync(join(GENERATED, "wrong-states-"));
+  after(() => rmSync(folder, { recursive: true, force: true }));
+  cpSync(join(EXAMPLES, "account-management.contract.yaml"), join(folder, "account-management.contract.yaml"));
+  cpSync(join(EXAMPLES, "account-management.features"), join(folder, "account-management.features"), { recursive: true });
+  const accepts = { VerifyEmail: ["pending-verification", "deactivated"], RecordFailedLogin: ["active", "deactivated"], SuspendAccount: ["active", "deactivated"], RestoreAccount: ["suspended", "deactivated"], DeactivateAccount: ["pending-verification", "active", "suspended", "deactivated"] };
+  let code = readFileSync(join(EXAMPLES, "account-management.implementation.ts"), "utf8");
+  for (const [name, states] of Object.entries(accepts)) code = code.replace(new RegExp(`cannot${name}: .*`, "u"), `cannot${name}: ({ "account-status": status }) => ![${states.map((state) => `"${state}"`).join(", ")}].includes(status),`);
+  writeFileSync(join(folder, "account-management.implementation.ts"), code);
+  assert.equal(generateAll(folder, folder).status, 0);
+  const told = run("test", "inputs", folder).stdout.split("\n");
+  for (const name of ["verify-email", "record-failed-login", "suspend-account", "restore-account", "deactivate-account"]) {
+    const at = told.findIndex((line) => line.includes(`#/operations/${name} error`));
+    assert.match(told.slice(at, at + 4).join("\n"), /listed-transition\n {2}Must not lead from deactivated to /u, name);
+  }
 });
 
 const stub = (name: string): string => readFileSync(join(doors, "doors.features", `${name}.feature`), "utf8");

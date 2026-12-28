@@ -121,9 +121,9 @@ export const sameOutputRule: rt.Rule = {
 };
 
 /**
- * The implementation changes a state only as a lifecycle of the contract lists
+ * The implementation changes a state only as a lifecycle of the contract lists, and a scenario expects only such a change
  *
- * @intent Refuses an implementation that changes a state in a way that the contract does not allow
+ * @intent Refuses an implementation or a scenario that changes a state in a way that the contract does not allow
  * @see urn:urn-smith:scenario-checking:rule:listed-transition
  */
 export const listedTransitionRule: rt.Rule = {
@@ -316,7 +316,7 @@ export const coveredConditionRule: rt.Rule = {
 };
 
 /**
- * Each output, with or without a value, of each operation has a filled scenario. A condition or the check of a rule needs none, because covered-condition or covered-rule asks for its scenarios
+ * Each output, with or without a value, of each operation has a filled scenario. A condition, the check of a rule or an output of a transition needs none, because covered-condition, covered-rule or covered-transition asks for its scenarios
  *
  * @intent Makes each output show an input that gives it, and its value if it has one, in a scenario
  * @see urn:urn-smith:scenario-checking:rule:covered-output
@@ -326,6 +326,19 @@ export const coveredOutputRule: rt.Rule = {
   severity: "error",
   message: ["Must have a filled scenario that expects the output"],
   fix: ["Add a scenario that expects the output to the feature file of the operation"],
+};
+
+/**
+ * Each operation in the transitions of a lifecycle has a filled scenario for each of its from states, which expects the output that gives the subject
+ *
+ * @intent Makes each change of state that a lifecycle lists show an input that makes it, so that an implementation that refuses it fails
+ * @see urn:urn-smith:scenario-checking:rule:covered-transition
+ */
+export const coveredTransitionRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:covered-transition",
+  severity: "error",
+  message: ["Must have a filled scenario for each state that the operation leads from"],
+  fix: ["Add a scenario that starts in the missing state to the feature file of the operation"],
 };
 
 /**
@@ -890,7 +903,121 @@ export type UncheckedOutputFacts = UncheckedOutputFact[] & Partial<v.Brand<"urn:
 export const OutputFactsSchema: v.GenericSchema<unknown, OutputFacts> = rt.define<OutputFacts>("urn:urn-smith:scenario-checking:definition:output-facts", rt.list(OutputFactSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }));
 
 /**
- * The URN of an operation, the lines of an example of its input, and its outputs
+ * One entry of an operation in the transitions of a lifecycle, which has the states that it can start from and the states that it can lead to
+ *
+ * @intent Tells which changes of state a scenario can expect
+ * @see urn:urn-smith:scenario-checking:definition:transition-fact
+ */
+export type TransitionFactFields = {
+  from: Texts;
+  to: Texts;
+};
+
+/**
+ * One entry of an operation in the transitions of a lifecycle, which has the states that it can start from and the states that it can lead to
+ *
+ * @intent Tells which changes of state a scenario can expect
+ * @see urn:urn-smith:scenario-checking:definition:transition-fact
+ */
+export type TransitionFact = TransitionFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:transition-fact">;
+
+/** One entry of an operation in the transitions of a lifecycle, which has the states that it can start from and the states that it can lead to, before URN Smith checks it */
+export type UncheckedTransitionFact = {
+  from: UncheckedTexts;
+  to: UncheckedTexts;
+};
+
+/**
+ * One entry of an operation in the transitions of a lifecycle, which has the states that it can start from and the states that it can lead to
+ *
+ * @intent Tells which changes of state a scenario can expect
+ * @see urn:urn-smith:scenario-checking:definition:transition-fact
+ */
+export const TransitionFactSchema: v.GenericSchema<unknown, TransitionFact> = rt.define<TransitionFact>("urn:urn-smith:scenario-checking:definition:transition-fact", rt.object({ from: TextsSchema, to: TextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["from", "to"] }));
+
+/**
+ * The entries of an operation in the transitions of a lifecycle, in order
+ *
+ * @intent Holds each change of state of the operation that the lifecycle lists
+ * @see urn:urn-smith:scenario-checking:definition:transition-facts
+ */
+export type TransitionFacts = TransitionFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:transition-facts">;
+
+/** The entries of an operation in the transitions of a lifecycle, in order, before URN Smith checks it */
+export type UncheckedTransitionFacts = UncheckedTransitionFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:transition-facts">>;
+
+/**
+ * The entries of an operation in the transitions of a lifecycle, in order
+ *
+ * @intent Holds each change of state of the operation that the lifecycle lists
+ * @see urn:urn-smith:scenario-checking:definition:transition-facts
+ */
+export const TransitionFactsSchema: v.GenericSchema<unknown, TransitionFacts> = rt.define<TransitionFacts>("urn:urn-smith:scenario-checking:definition:transition-facts", rt.list(TransitionFactSchema));
+
+/**
+ * An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value
+ *
+ * @intent Tells the checks which state a scenario starts from, and which state it can expect
+ * @see urn:urn-smith:scenario-checking:definition:state-fact
+ */
+export type StateFactFields = {
+  lifecycle: string;
+  output: string;
+  property: string;
+  states: Texts;
+  holder?: string;
+  initial?: Texts;
+  transitions: TransitionFacts;
+};
+
+/**
+ * An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value
+ *
+ * @intent Tells the checks which state a scenario starts from, and which state it can expect
+ * @see urn:urn-smith:scenario-checking:definition:state-fact
+ */
+export type StateFact = StateFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:state-fact">;
+
+/** An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value, before URN Smith checks it */
+export type UncheckedStateFact = {
+  lifecycle: string;
+  output: string;
+  property: string;
+  states: UncheckedTexts;
+  holder?: string;
+  initial?: UncheckedTexts;
+  transitions: UncheckedTransitionFacts;
+};
+
+/**
+ * An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value
+ *
+ * @intent Tells the checks which state a scenario starts from, and which state it can expect
+ * @see urn:urn-smith:scenario-checking:definition:state-fact
+ */
+export const StateFactSchema: v.GenericSchema<unknown, StateFact> = rt.define<StateFact>("urn:urn-smith:scenario-checking:definition:state-fact", rt.object({ lifecycle: rt.string(), output: rt.string(), property: rt.string(), states: TextsSchema, holder: rt.string(), initial: TextsSchema, transitions: TransitionFactsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["lifecycle", "output", "property", "states", "transitions"] }));
+
+/**
+ * The outputs of an operation that give the subject of a lifecycle, one for each lifecycle and output
+ *
+ * @intent Holds each state that an operation can change
+ * @see urn:urn-smith:scenario-checking:definition:state-facts
+ */
+export type StateFacts = StateFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:state-facts">;
+
+/** The outputs of an operation that give the subject of a lifecycle, one for each lifecycle and output, before URN Smith checks it */
+export type UncheckedStateFacts = UncheckedStateFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:state-facts">>;
+
+/**
+ * The outputs of an operation that give the subject of a lifecycle, one for each lifecycle and output
+ *
+ * @intent Holds each state that an operation can change
+ * @see urn:urn-smith:scenario-checking:definition:state-facts
+ */
+export const StateFactsSchema: v.GenericSchema<unknown, StateFacts> = rt.define<StateFacts>("urn:urn-smith:scenario-checking:definition:state-facts", rt.list(StateFactSchema));
+
+/**
+ * The URN of an operation, the lines of an example of its input, its outputs, and the states that it can change when it has any
  *
  * @intent Tells the checks what a step can name and what an example shows
  * @see urn:urn-smith:scenario-checking:definition:operation-fact
@@ -899,30 +1026,32 @@ export type OperationFactFields = {
   urn: string;
   input: Texts;
   outputs: OutputFacts;
+  states?: StateFacts;
 };
 
 /**
- * The URN of an operation, the lines of an example of its input, and its outputs
+ * The URN of an operation, the lines of an example of its input, its outputs, and the states that it can change when it has any
  *
  * @intent Tells the checks what a step can name and what an example shows
  * @see urn:urn-smith:scenario-checking:definition:operation-fact
  */
 export type OperationFact = OperationFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:operation-fact">;
 
-/** The URN of an operation, the lines of an example of its input, and its outputs, before URN Smith checks it */
+/** The URN of an operation, the lines of an example of its input, its outputs, and the states that it can change when it has any, before URN Smith checks it */
 export type UncheckedOperationFact = {
   urn: string;
   input: UncheckedTexts;
   outputs: UncheckedOutputFacts;
+  states?: UncheckedStateFacts;
 };
 
 /**
- * The URN of an operation, the lines of an example of its input, and its outputs
+ * The URN of an operation, the lines of an example of its input, its outputs, and the states that it can change when it has any
  *
  * @intent Tells the checks what a step can name and what an example shows
  * @see urn:urn-smith:scenario-checking:definition:operation-fact
  */
-export const OperationFactSchema: v.GenericSchema<unknown, OperationFact> = rt.define<OperationFact>("urn:urn-smith:scenario-checking:definition:operation-fact", rt.object({ urn: rt.string(), input: TextsSchema, outputs: OutputFactsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["urn", "input", "outputs"] }));
+export const OperationFactSchema: v.GenericSchema<unknown, OperationFact> = rt.define<OperationFact>("urn:urn-smith:scenario-checking:definition:operation-fact", rt.object({ urn: rt.string(), input: TextsSchema, outputs: OutputFactsSchema, states: StateFactsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["urn", "input", "outputs"] }));
 
 /**
  * The operations of one or more contracts, in order
@@ -1433,6 +1562,13 @@ export interface ScenarioCheckingImplementation {
    */
   coveredOutputCheck(input: FeatureCheckInputFields): boolean;
   /**
+   * True when the feature files and their scenarios do not break the rule covered-transition
+   *
+   * @intent Checks the rule covered-transition
+   * @see urn:urn-smith:scenario-checking:operation:covered-transition-check
+   */
+  coveredTransitionCheck(input: FeatureCheckInputFields): boolean;
+  /**
    * True when the feature files and their scenarios do not break the rule covered-rule
    *
    * @intent Checks the rule covered-rule
@@ -1461,7 +1597,7 @@ export interface ScenarioCheckingImplementation {
    */
   knownStepCheck(input: FeatureCheckInputFields): boolean;
   /**
-   * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario
+   * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output, transition and rule with no scenario
    *
    * @intent Lets a scenario read what a command tells an author
    * @see urn:urn-smith:scenario-checking:operation:problems-of-features
@@ -1579,6 +1715,25 @@ export function coveredOutputCheck$(input: FeatureCheckInputFields): boolean {
 }
 
 /**
+ * True when the feature files and their scenarios do not break the rule covered-transition
+ *
+ * @intent Checks the rule covered-transition
+ * @see urn:urn-smith:scenario-checking:operation:covered-transition-check
+ */
+export function coveredTransitionCheck(input: FeatureCheckInputFields): boolean {
+  return coveredTransitionCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-transition-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:covered-transition-check
+ */
+export function coveredTransitionCheck$(input: FeatureCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.coveredTransitionCheck(input), "urn:urn-smith:scenario-checking:operation:covered-transition-check");
+}
+
+/**
  * True when the feature files and their scenarios do not break the rule covered-rule
  *
  * @intent Checks the rule covered-rule
@@ -1655,7 +1810,7 @@ export function knownStepCheck$(input: FeatureCheckInputFields): boolean {
 }
 
 /**
- * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario
+ * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output, transition and rule with no scenario
  *
  * @intent Lets a scenario read what a command tells an author
  * @see urn:urn-smith:scenario-checking:operation:problems-of-features

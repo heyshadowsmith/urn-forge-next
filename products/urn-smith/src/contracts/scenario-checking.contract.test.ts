@@ -9,7 +9,7 @@ const FILE = "scenario-checking.contract.yaml";
 const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
 const VALUE_RULES = ["scenario-shape", "filled-input", "filled-scenario"];
-const TEXT_RULES = ["plain-number", "well-formed-waiver", "covered-condition", "covered-output", "covered-rule", "known-step"];
+const TEXT_RULES = ["plain-number", "well-formed-waiver", "covered-condition", "covered-output", "covered-transition", "covered-rule", "known-step"];
 const FOLDER_RULES = [
   "generated-files-present",
   "generated-files-current",

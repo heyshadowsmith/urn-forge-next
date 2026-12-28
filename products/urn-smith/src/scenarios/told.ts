@@ -1,5 +1,5 @@
 import { closest } from "../contract/closest.ts";
-import { type DomainFacts, nameOf, type OperationFact } from "./facts.ts";
+import { type DomainFacts, nameOf, type OperationFact, type StateFact } from "./facts.ts";
 
 export interface Told {
   message?: string;
@@ -63,6 +63,12 @@ export const exampleOf = ({ operations }: DomainFacts, given: string | undefined
   if (operation === undefined) return SCENARIO_EXAMPLE;
   const output = operation.outputs.find(({ name }) => name === named) ?? operation.outputs[0]!;
   return runScenario("<what this scenario shows>", operation, output.name, output.valued ? EXPECTED : undefined);
+};
+
+export const transitionScenario = (operation: OperationFact, { output, property, holder }: StateFact, state: string): string => {
+  const line = `${holder ?? property}: `;
+  const input = operation.input.map((each) => (each.startsWith(line) ? `${line}${holder === undefined ? state : `<a value with ${property} ${state}>`}` : each));
+  return runScenario(`${nameOf(operation.urn)} gives ${output} from ${state}`, { ...operation, input }, output, EXPECTED);
 };
 
 export const refusedScenario = (title: string, definition: string, rule: string): string => scenario(title, `When I check a "${definition}" with:`, ["<a value that the rule refuses>"], `Then the value is refused by "${rule}"`);

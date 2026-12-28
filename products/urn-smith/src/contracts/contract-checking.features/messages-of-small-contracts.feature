@@ -5982,6 +5982,28 @@ Feature: problems-of-set
         found: ---
       """
 
+  Scenario: Aliases of aliases that grow without end
+    When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
+      """
+      value:
+        shop.contract.yaml: |
+          a: &a [x, x, x, x, x, x, x, x, x]
+          b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a]
+          c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b]
+          d: [*c, *c, *c, *c, *c, *c, *c, *c, *c]
+      """
+    Then the output is "result":
+      """
+      - file: shop.contract.yaml
+        path: ''
+        rule: urn:urn-smith:contract-checking:rule:valid-yaml
+        message: Must not repeat aliases of aliases, because the value grows too large to read
+        fix: Write the value itself in place of each alias
+        severity: error
+        line: 4
+        found: 'd: [*c, *c, *c, *c, *c, *c, *c, *c, *c]'
+      """
+
   Scenario: Last line with no colon
     When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
       """

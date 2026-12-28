@@ -230,7 +230,7 @@ const SHAPES = {
 
 type Shape = keyof typeof SHAPES;
 
-const listed = (names: string[], word: "and" | "or"): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} ${word} ${names.at(-1) ?? ""}`);
+const listed = (names: readonly string[], word: "and" | "or"): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} ${word} ${names.at(-1) ?? ""}`);
 
 const NAMED_SHAPES = {
   objectWith: (keys: string[]) => ["Must be an object", keys.length === 0 ? "Use an object" : `Use an object with ${keys.length === 1 ? "the key" : "the keys"} ${listed(keys, "and")}`],
@@ -595,31 +595,38 @@ export interface StateRule {
 
 const lastName = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
 
-const refuseState = ({ operation, property }: StateRule, message: string, fix: string): never => {
-  throw new Failure(operation, message, [{ rule: LISTED_TRANSITION, path: [property], message, fix }]);
+const unlisted = ({ property }: StateRule, message: string, fix: string): RuleIssue => ({ rule: LISTED_TRANSITION, path: [property], message, fix });
+
+const refuseUnlisted = <T>(value: T, { operation }: StateRule, issue: RuleIssue | undefined): T => {
+  if (issue !== undefined) throw new Failure(operation, issue.message, [issue]);
+  return value;
 };
 
-export const firstStateOrFail = <T>(value: T, rule: StateRule & { initial: string[]; change: string }): T => {
+export const firstStateIssue = (value: unknown, rule: StateRule & { initial: readonly string[]; change: string }): RuleIssue | undefined => {
   const state = String(valueOf(value, rule.property));
-  if (rule.initial.includes(state)) return value;
+  if (rule.initial.includes(state)) return undefined;
   const states = listed(rule.initial, "or");
-  return refuseState(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}`, `Change ${rule.change} in the implementation so that it gives ${states}, or add ${state} to initial in the lifecycle when the contract must allow it`);
+  return unlisted(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}`, `Change ${rule.change} in the implementation so that it gives ${states}, or add ${state} to initial in the lifecycle when the contract must allow it`);
 };
 
-export const nextStateOrFail = <T>(value: T, before: unknown, rule: StateRule & { transitions: { from: string[]; to: string[] }[]; change: string; refuse: string[] }): T => {
+export const nextStateIssue = (value: unknown, before: unknown, rule: StateRule & { transitions: readonly { from: readonly string[]; to: readonly string[] }[]; change: string; refuse: readonly string[] }): RuleIssue | undefined => {
   const { transitions, change, refuse } = rule;
   const from = String(valueOf(before, rule.property));
   const to = String(valueOf(value, rule.property));
   const next = transitions.find((transition) => transition.from.includes(from))?.to;
-  if (transitions.length === 0 ? from === to : next?.includes(to) === true) return value;
+  if (transitions.length === 0 ? from === to : next?.includes(to) === true) return undefined;
   const [lifecycle, operation] = [lastName(rule.lifecycle), lastName(rule.operation)];
   const start = `Must not lead from ${from} to ${to}, because the lifecycle ${lifecycle} lists`;
-  if (transitions.length === 0) return refuseState(rule, `${start} no transition of ${operation}`, `Change ${change} in the implementation so that it keeps ${from}, or add ${operation} to transitions in the lifecycle when the contract must allow it`);
+  if (transitions.length === 0) return unlisted(rule, `${start} no transition of ${operation}`, `Change ${change} in the implementation so that it keeps ${from}, or add ${operation} to transitions in the lifecycle when the contract must allow it`);
   const message = `${start} only ${transitions.map((each) => `${listed(each.from, "or")} to ${listed(each.to, "or")}`).join(", and ")}`;
-  if (next !== undefined) return refuseState(rule, message, `Change ${change} in the implementation so that it gives ${listed(next, "or")}, or add ${to} to the to list of ${operation} when the contract must allow it`);
+  if (next !== undefined) return unlisted(rule, message, `Change ${change} in the implementation so that it gives ${listed(next, "or")}, or add ${to} to the to list of ${operation} when the contract must allow it`);
   const refusal = refuse.length === 0 ? `Give ${operation} an output for ${from} that does not give the value back` : `Change ${listed(refuse, "or")} in the implementation so that ${operation} refuses ${from}`;
-  return refuseState(rule, message, `${refusal}, or add ${from} to a from list of ${operation} when the contract must allow it`);
+  return unlisted(rule, message, `${refusal}, or add ${from} to a from list of ${operation} when the contract must allow it`);
 };
+
+export const firstStateOrFail = <T>(value: T, rule: Parameters<typeof firstStateIssue>[1]): T => refuseUnlisted(value, rule, firstStateIssue(value, rule));
+
+export const nextStateOrFail = <T>(value: T, before: unknown, rule: Parameters<typeof nextStateIssue>[2]): T => refuseUnlisted(value, rule, nextStateIssue(value, before, rule));
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => jsonType(value) === "object";
 

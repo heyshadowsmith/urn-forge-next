@@ -995,7 +995,7 @@ export interface Scenarios {
   values: ValueModel[];
 }
 
-export const propertyInputsOf = (models: Models, type: TypeModel, checker: Checker, random: Random, count: number, scenarios: Scenarios = { inputs: [], values: [] }): PropertyInputs => {
+export const propertyInputsOf = (models: Models, type: TypeModel, checker: Checker, random: Random, count: number, scenarios: Scenarios = { inputs: [], values: [] }, first: readonly ValueModel[] = []): PropertyInputs => {
   const ctx: Ctx = { models, checker, memo: new Map() };
   const typed: Typed = { type, env: {} };
   const node = resolve(ctx, typed);
@@ -1018,10 +1018,12 @@ export const propertyInputsOf = (models: Models, type: TypeModel, checker: Check
     let stale = 0;
     for (let tries = 0; inputs.length < most && tries < count * TRIES && stale < STALE; tries += 1) stale = take(make()) ? 0 : stale + 1;
   };
-  for (const value of [sample, ...edgesAt(ctx, typed, 0).map((edge) => edge.accepted)]) if (inputs.length < count) take(value);
+  first.forEach(take);
+  const most = inputs.length + count;
+  for (const value of [sample, ...edgesAt(ctx, typed, 0).map((edge) => edge.accepted)]) if (inputs.length < most) take(value);
   const edges = inputs.length;
   if (seeds.inputs.length > 0) fill(edges + Math.ceil(count / 2), () => changedInput(ctx, typed, seeds, random));
-  fill(Math.max(count, inputs.length), () => randomNode(ctx, typed, random, 0));
+  fill(Math.max(most, inputs.length), () => randomNode(ctx, typed, random, 0));
   return { inputs, refused, own };
 };
 

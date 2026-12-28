@@ -222,8 +222,56 @@ definitions:
     rules:
       - urn:urn-smith:core:rule:at-least-items:
           count: 1
+  transition-fact:
+    description: One entry of an operation in the transitions of a lifecycle, which has the states that it can start from and the states that it can lead to
+    intent: Tells which changes of state a scenario can expect
+    type: object
+    type-parameters: none
+    properties:
+      from: urn:urn-smith:scenario-checking:definition:texts
+      to: urn:urn-smith:scenario-checking:definition:texts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - from
+            - to
+  transition-facts:
+    description: The entries of an operation in the transitions of a lifecycle, in order
+    intent: Holds each change of state of the operation that the lifecycle lists
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:transition-fact
+    rules: none
+  state-fact:
+    description: An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value
+    intent: Tells the checks which state a scenario starts from, and which state it can expect
+    type: object
+    type-parameters: none
+    properties:
+      lifecycle: string
+      output: string
+      property: string
+      states: urn:urn-smith:scenario-checking:definition:texts
+      holder: string
+      initial: urn:urn-smith:scenario-checking:definition:texts
+      transitions: urn:urn-smith:scenario-checking:definition:transition-facts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - lifecycle
+            - output
+            - property
+            - states
+            - transitions
+  state-facts:
+    description: The outputs of an operation that give the subject of a lifecycle, one for each lifecycle and output
+    intent: Holds each state that an operation can change
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:state-fact
+    rules: none
   operation-fact:
-    description: The URN of an operation, the lines of an example of its input, and its outputs
+    description: The URN of an operation, the lines of an example of its input, its outputs, and the states that it can change when it has any
     intent: Tells the checks what a step can name and what an example shows
     type: object
     type-parameters: none
@@ -231,6 +279,7 @@ definitions:
       urn: string
       input: urn:urn-smith:scenario-checking:definition:texts
       outputs: urn:urn-smith:scenario-checking:definition:output-facts
+      states: urn:urn-smith:scenario-checking:definition:state-facts
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -504,8 +553,8 @@ rules:
     fix: Keep no value between calls, and put a value that the next call needs in the output
     severity: error
   listed-transition:
-    description: The implementation changes a state only as a lifecycle of the contract lists
-    intent: Refuses an implementation that changes a state in a way that the contract does not allow
+    description: The implementation changes a state only as a lifecycle of the contract lists, and a scenario expects only such a change
+    intent: Refuses an implementation or a scenario that changes a state in a way that the contract does not allow
     applies-to: none
     check: none
     failure-message: Must make only a transition that the lifecycle lists
@@ -628,13 +677,22 @@ rules:
     fix: Add a scenario for the missing answer to the feature file of the operation
     severity: error
   covered-output:
-    description: Each output, with or without a value, of each operation has a filled scenario. A condition or the check of a rule needs none, because covered-condition or covered-rule asks for its scenarios
+    description: Each output, with or without a value, of each operation has a filled scenario. A condition, the check of a rule or an output of a transition needs none, because covered-condition, covered-rule or covered-transition asks for its scenarios
     intent: Makes each output show an input that gives it, and its value if it has one, in a scenario
     applies-to:
       - object
     check: urn:urn-smith:scenario-checking:operation:covered-output-check
     failure-message: Must have a filled scenario that expects the output
     fix: Add a scenario that expects the output to the feature file of the operation
+    severity: error
+  covered-transition:
+    description: Each operation in the transitions of a lifecycle has a filled scenario for each of its from states, which expects the output that gives the subject
+    intent: Makes each change of state that a lifecycle lists show an input that makes it, so that an implementation that refuses it fails
+    applies-to:
+      - object
+    check: urn:urn-smith:scenario-checking:operation:covered-transition-check
+    failure-message: Must have a filled scenario for each state that the operation leads from
+    fix: Add a scenario that starts in the missing state to the feature file of the operation
     severity: error
   covered-rule:
     description: Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false
@@ -728,6 +786,17 @@ operations:
           rules: none
           when: always
     rules: none
+  covered-transition-check:
+    description: True when the feature files and their scenarios do not break the rule covered-transition
+    intent: Checks the rule covered-transition
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:feature-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
   covered-rule-check:
     description: True when the feature files and their scenarios do not break the rule covered-rule
     intent: Checks the rule covered-rule
@@ -773,7 +842,7 @@ operations:
           when: always
     rules: none
   problems-of-features:
-    description: Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario
+    description: Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output, transition and rule with no scenario
     intent: Lets a scenario read what a command tells an author
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:feature-check-input

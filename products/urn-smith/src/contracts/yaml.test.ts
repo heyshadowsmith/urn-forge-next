@@ -29,3 +29,10 @@ test("readYaml lists the path of each key that is a map or a list, and gives no 
   assert.deepEqual(readYaml("? ? 1\n  : 2\n: 3\n").keys, ['/{"1":2}']);
   assert.deepEqual(readYaml("a: &x b\n*x : c\n").keys, []);
 });
+
+test("readYaml gives no value and a fault for aliases that grow without end", () => {
+  const nine = (name: string): string => Array.from({ length: 9 }, () => name).join(", ");
+  const { value, faults } = readYaml(`a: &a [${nine("x")}]\nb: &b [${nine("*a")}]\nc: &c [${nine("*b")}]\nd: [${nine("*c")}]\n`);
+  assert.equal(value, undefined);
+  assert.deepEqual(faults, [{ code: "TOO_MANY_ALIASES", line: 4, message: "Excessive alias count indicates a resource exhaustion attack" }]);
+});
