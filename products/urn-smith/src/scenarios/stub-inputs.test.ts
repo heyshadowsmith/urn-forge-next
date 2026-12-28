@@ -136,7 +136,7 @@ test("once the check of a rule is written, a new stub gives an input that keeps 
   assert.deepEqual([givenIn(stub(written, "first-of")), examplesIn(stub(written, "first-of"))], [["row: []"], []]);
 });
 
-const NO_REFUSED = "  The build found no value that this rule refuses, because its check is not written yet or takes each generated value";
+const NO_REFUSED = "  The build found no value that this rule refuses, because ";
 
 test("a stub with no input says why the build found none", () => {
   assert.deepEqual([givenIn(stub(written, "unseal")), examplesIn(stub(written, "unseal"))], [[""], ["  The build found no input, because each value that it made breaks a rule, such as:"]]);
@@ -144,8 +144,16 @@ test("a stub with no input says why the build found none", () => {
 });
 
 test("the stub of a rule says when the build found no value that the rule refuses", () => {
-  assert.deepEqual([givenIn(stub(fresh, "settled-check")), examplesIn(stub(fresh, "settled-check"))], [[""], [NO_REFUSED]]);
+  assert.deepEqual([givenIn(stub(fresh, "settled-check")), examplesIn(stub(fresh, "settled-check"))], [[""], [`${NO_REFUSED}its check settled-check is not written yet. Write it, delete this file and run generate scenario-stubs again`]]);
   assert.deepEqual([givenIn(stub(written, "settled-check")), examplesIn(stub(written, "settled-check"))], [["amount: 0"], []]);
+});
+
+test("the stub of a rule whose check takes each value says so, and does not say that the check is not written", () => {
+  const lenient = built(IMPLEMENTED.replace(/settledCheck: .*/u, "settledCheck: () => true,").replace(/dueCheck: .*/u, "dueCheck: () => true,"));
+  after(() => rmSync(lenient, { recursive: true, force: true }));
+  assert.deepEqual(examplesIn(stub(lenient, "settled-check")), [`${NO_REFUSED}its check gives true for each value that the build made. Write a value that breaks the rule`]);
+  assert.deepEqual(examplesIn(stub(lenient, "due-check")), [`${NO_REFUSED}its check gives true for each input that the build made. Write an input that breaks the rule`]);
+  assert.deepEqual(examplesIn(stub(fresh, "due-check")), [`${NO_REFUSED}its check due-check is not written yet. Write it, delete this file and run generate scenario-stubs again`]);
 });
 
 test("the problem of a generated input shows each decimal with its exact digits", () => {

@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } fro
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { stringify } from "yaml";
 import { buildContractSet } from "../shell/build.ts";
 import { partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
@@ -273,6 +274,36 @@ test("a rule of a contract gives no values without a checker", () => {
   assert.deepEqual(edgesOf(models, range), []);
 });
 
+test("an object whose rule ties a choice to its optional properties gives a value of each choice", () => {
+  const PARCELS = "urn:acme:parcels";
+  const about = { description: "A part of the parcels", intent: "Gives the test a part" };
+  const contract = {
+    contract: { namespace: "acme", domain: "parcels", version: "1.0.0", ...about },
+    uses: { "urn:urn-smith:core": "0.1.0" },
+    definitions: {
+      status: { ...about, type: "string", "type-parameters": "none", rules: [{ "urn:urn-smith:core:rule:one-of-choices": { choices: ["waiting", "sent", "received"] } }] },
+      parcel: {
+        ...about,
+        type: "object",
+        "type-parameters": "none",
+        properties: { status: `${PARCELS}:definition:status`, "sent-by": "string", "received-by": "string" },
+        rules: [{ "urn:urn-smith:core:rule:required-properties": { properties: ["status"] } }, { [`${PARCELS}:rule:told-people`]: "none" }],
+      },
+      "parcel-value": { ...about, type: "object", "type-parameters": "none", properties: { value: `${PARCELS}:definition:parcel` }, rules: [{ "urn:urn-smith:core:rule:required-properties": { properties: ["value"] } }] },
+    },
+    rules: { "told-people": { ...about, "applies-to": ["object"], check: `${PARCELS}:operation:told-people-check`, "failure-message": "Must hold", fix: "Change the parcel", severity: "error" } },
+    operations: { "told-people-check": { ...about, "type-parameters": "none", input: `${PARCELS}:definition:parcel-value`, outputs: [{ result: { value: "boolean", rules: "none", when: "always" } }], rules: "none" } },
+  };
+  const parcels = new Map([coreModel(), ...Object.values(buildModels([{ name: "parcels.contract.yaml", text: stringify(contract) }]).models ?? {})].map((model) => [model.contract.urn, model]));
+  const people: Record<string, string[]> = { waiting: [], sent: ["sent-by"], received: ["received-by", "sent-by"] };
+  const toldPeople: Checker = (_type, value) => {
+    const { status, ...told } = plainOf(value, text) as Record<string, string>;
+    return Object.keys(told).sort().join() === people[status ?? ""]?.join() ? [] : [{ rule: `${PARCELS}:rule:told-people`, path: [] }];
+  };
+  const given = inputsOf(parcels, { ref: `${PARCELS}:definition:parcel`, arguments: {} }, toldPeople).map((value) => plain(value) as Record<string, string>);
+  assert.deepEqual(given.slice(0, 3).map(({ status }) => status).sort(), ["received", "sent", "waiting"]);
+});
+
 interface Subject {
   model: DomainModel;
   name: string;
@@ -328,6 +359,10 @@ test("the built schema of each definition of the core, the tools, the examples a
     "urn:urn-smith-tools:github-retry:rule:within-limit",
     "urn:urn-smith:contract-checking:rule:guards-in-order",
     "urn:urn-smith:contract-checking:rule:one-entry",
+    "urn:urn-smith:contract-checking:rule:structure-of-a-map",
+    "urn:urn-smith:contract-checking:rule:structure-of-a-union",
+    "urn:urn-smith:contract-checking:rule:structure-of-an-array",
+    "urn:urn-smith:contract-checking:rule:structure-of-an-object",
     "urn:urn-smith:scenario-checking:rule:scenario-shape",
   ]);
   assert.ok(checked > 100, `only ${String(checked)} edges were checked`);

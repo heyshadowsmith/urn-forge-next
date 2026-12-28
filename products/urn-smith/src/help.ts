@@ -150,7 +150,7 @@ Next:    fill in each empty """ block, then urn-smith verify --strict shop
 
 Write the code first, and above all the checks of your own rules. The example inputs come from it, and without it they can break your rules.
 To get new stubs, delete the files that you have not filled in, and run it again.
-The lines above the first scenario are notes, such as Example input. Keep or remove them.
+The lines above the first scenario are notes, such as inputs that your code picked for the scenarios below. Check each answer against the contract before you use one. Keep or remove the notes.
 How to write a scenario: urn-smith --help`,
   },
   {
@@ -261,7 +261,7 @@ STEPS from an empty folder to done, here for the folder shop and the contract ur
 4. urn-smith generate implementation-stub --out shop shop
    Writes shop/billing.implementation.ts. Write the code in it before step 5, because step 5 makes its example inputs with your code.
 5. urn-smith generate scenario-stubs --out shop shop
-   Writes shop/billing.features/. Fill in the scenarios, and add your own. An input can be empty, or lead to another output than its title says, so check each one.
+   Writes shop/billing.features/. Fill in the scenarios, and add your own. When an input is empty, the first lines of the file show inputs to use, or say why there is none.
 6. urn-smith verify --strict shop
    Runs each check and each test. Fix what it finds, and run it again until it prints passed:
    Do this before you commit, because it challenges only code that is new since the last commit.

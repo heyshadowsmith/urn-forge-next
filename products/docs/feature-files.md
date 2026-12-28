@@ -37,7 +37,7 @@ A scenario stub holds one scenario for each output of the operation.
 Each scenario has a `When I run` step and a `Then the output is` step:
 
 - The When step holds a generated input as YAML.
-  When the operation has two or more outputs, it holds an empty doc string, because only the implementation knows which input gives each output.
+  When the operation has two or more outputs, [the implementation picks the input](#inputs-from-the-implementation).
   Each decimal in it has its exact digits and no exponent.
   In the input of an operation with type parameters, each parameter has the first kind that it allows and that the command can make, and `any` gives a decimal.
 - The Then step of an output with a value holds an empty doc string.
@@ -47,13 +47,37 @@ Each scenario has a `When I run` step and a `Then the output is` step:
 The scenario stub of an operation in the `transitions` of a [lifecycle](domain-contracts.md#lifecycles) holds one scenario for each `from` state, in place of the one for the output that gives the subject.
 Each title ends with the state, such as `deactivate-account gives done from active`.
 The When step holds a generated input in that state, also when the operation has two or more outputs.
-When the implementation is ready, the command prefers an input for which the operation gives that output.
-Your implementation can still refuse the input for another reason, so change the input when it does.
+When the implementation is ready, the operation gives that output for the input.
+When the command finds no such input, the When step holds an empty doc string, and a line before the first scenario names the state:
+
+```text
+The build found no input from waiting that the code gives collected for. For each one that it tried, the code gives refused
+```
+
+That can be a mistake in the implementation.
 
 The scenario stub of an operation that a [guard](domain-contracts.md#operations) names holds two scenarios, one that expects `true` and one that expects `false`.
 The Then step of each holds its answer, and the When step holds an empty doc string.
 
-When the command knows a valid input but not its output, the scenario stub gives that input in one line before its first scenario:
+### Inputs from the implementation
+
+When an operation has two or more outputs, only the implementation knows which input gives each output.
+Once the implementation is ready, the command runs it on many generated inputs and keeps the first input that leads to each output:
+
+- For an output with a value, the When step holds that input, and you write the expected value.
+- For an output with no value, and for the answers of an operation that a guard names, the When step holds an empty doc string.
+  A line before the first scenario shows the input for each answer.
+
+```text
+Inputs for the scenarios below. The code picked them, so check each answer against the contract before you use one:
+refused: { n: 0 }
+```
+
+The second kind stays empty, because the scenario would be complete with the input in it.
+It would then say only that the code does what the code does.
+When the command finds no input for an output, the When step holds an empty doc string.
+
+When the implementation is not ready, the scenario stub gives one valid input in one line before its first scenario:
 
 ```text
 Example input: { shape: { kind: "circle", radius: 0 } }
@@ -69,6 +93,8 @@ A line for each such rule follows the example.
 When the command finds no input at all, the scenario stub says so before its first scenario.
 It names the rules that the first generated value breaks, or says that the command could make no value of the input type.
 
+### The scenario stub of a rule
+
 The scenario stub of a rule holds one scenario, with a generated value or input that the rule refuses:
 
 - When a rule has the severity `warning`, the scenario runs the check of the rule and expects `false`, because no parse refuses such a value.
@@ -76,13 +102,17 @@ The scenario stub of a rule holds one scenario, with a generated value or input 
 - When only an operation uses the rule for its input, the scenario has a `When I run` step and a `Then the input is refused by` step.
 - In each other case, the scenario runs the check of the rule and expects `false`.
 
-When the check of the rule is not written yet, the When step holds an empty doc string.
 When a guard names the check of a rule, that check gets the scenario stub of a condition, and the rule gets no other.
 
-The When step also holds an empty doc string when no generated value or input breaks the rule.
-In these cases, a line before the scenario says that the command found no value that the rule refuses.
-It holds one too when the scenario stub runs the check of the rule.
-The command runs the implementation only for the rules that a value or an input must keep.
+The When step holds an empty doc string when the command finds no value that the rule refuses.
+A line before the scenario gives the cause:
+
+- The check of the rule is not written yet.
+  Write it, delete the scenario stub and run the command again.
+- The check gives `true` for each value or input that the command made.
+- The command could make no value of the type.
+
+The When step also holds an empty doc string when the scenario stub runs the check of the rule.
 
 When the command cannot make the inputs of the operation within the [time budget](#the-time-budget), the When step also holds an empty doc string.
 Then the command warns that `<contract>#/operations/<name>` or `<contract>#/rules/<name>` breaks `inputs-in-time`.

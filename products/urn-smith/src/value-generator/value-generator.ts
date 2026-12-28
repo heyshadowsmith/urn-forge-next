@@ -530,7 +530,28 @@ const sampleFresh = (ctx: Ctx, node: Node, depth: number): ValueModel | undefine
   const raw = rawSample(ctx, node, depth);
   if (raw === undefined || ownRules(node).length === 0) return raw;
   if (accepts(ctx, node, raw)) return raw;
-  return candidatesOf(ctx, node, raw, depth).find((value) => accepts(ctx, node, value));
+  return candidatesOf(ctx, node, raw, depth).find((value) => accepts(ctx, node, value)) ?? shapesOf(ctx, node, depth)[0];
+};
+
+const MOST_OPTIONAL = 6;
+
+const subsetsOf = <T>(items: T[]): T[][] => items.reduce<T[][]>((sets, item) => [...sets, ...sets.map((set) => [...set, item])], [[]]);
+
+const shapesOf = (ctx: Ctx, node: Node, depth: number): ValueModel[] => remembered(ctx, `shapes ${JSON.stringify(node.source)}`, () => shapesFresh(ctx, node, depth));
+
+const shapesFresh = (ctx: Ctx, node: Node, depth: number): ValueModel[] => {
+  const raw = rawSample(ctx, node, depth);
+  if (raw === undefined || !("map" in raw) || !("properties" in node.shape) || ownRules(node).length === 0) return [];
+  const optional = node.shape.properties.flatMap(([name, , required]) => (required || raw.map[name] === undefined ? [] : [name])).slice(0, MOST_OPTIONAL);
+  const choices = node.shape.properties.flatMap(([name, child]): [string, ValueModel[]][] => {
+    const inner = resolve(ctx, child);
+    const isChoice = inner !== undefined && (choicesOf(inner).length > 0 || ("kind" in inner.shape && inner.shape.kind === "boolean"));
+    const values = !isChoice || raw.map[name] === undefined ? [] : poolOf(ctx, child, depth + 1);
+    return values.length < 2 ? [] : [[name, values]];
+  });
+  const chosen = choices.reduce<Patch[]>((patches, [name, values]) => (patches.length * values.length > SEARCH ? patches : patches.flatMap((patch) => values.map((value): Patch => [...patch, [name, value]]))), [[]]);
+  const missing = subsetsOf(optional);
+  return chosen.flatMap((patch) => missing.map((names) => patched(raw, [...patch, ...names.map((name): Patch[number] => [name, undefined])])).find((value) => accepts(ctx, node, value)) ?? []);
 };
 
 const rawSample = (ctx: Ctx, node: Node, depth: number): ValueModel | undefined => {
@@ -711,7 +732,8 @@ const poolFresh = (ctx: Ctx, typed: Typed, depth: number): ValueModel[] => {
   if (node === undefined) return [];
   const sample = sampleNode(ctx, node, depth);
   const edges = sample === undefined ? [] : shapeEdges(ctx, node, sample, depth).map((edge) => edge.accepted);
-  return unique([...(sample === undefined ? [] : [sample]), ...edges, ...leafValues(node), ...(valuesOf(ctx, typed, 3, true, depth) ?? [])]).slice(0, POOL);
+  const shapes = shapesOf(ctx, node, depth);
+  return unique([...(sample === undefined ? [] : [sample]), ...shapes, ...edges, ...leafValues(node), ...(valuesOf(ctx, typed, 3, true, depth) ?? [])]).slice(0, POOL + shapes.length);
 };
 
 const patched = (value: ValueModel, patch: Patch): ValueModel => {
@@ -806,7 +828,8 @@ export const inputsOf = (models: Models, type: TypeModel, checker?: Checker): Va
   const sample = node === undefined ? undefined : sampleNode(ctx, node, 0);
   if (node === undefined || sample === undefined) return [];
   const tried = "map" in sample ? patchesOf(ctx, node, sample.map, 0).map((patch) => patched(sample, patch)) : candidatesOf(ctx, node, sample, 0);
-  return unique([sample, ...tried]);
+  const shapes = shapesOf(ctx, node, 0);
+  return unique([sample, ...shapes, ...tried, ...shapes.flatMap((each) => ("map" in each ? patchesOf(ctx, node, each.map, 0).map((patch) => patched(each, patch)) : []))]);
 };
 
 const SPREAD = 1000n;

@@ -1,6 +1,6 @@
 # 0112: Check each transition in the generated function
 
-Status: accepted
+Status: amended by 0125
 
 Date: 2026-12-27
 
