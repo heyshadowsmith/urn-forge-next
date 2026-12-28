@@ -1,5 +1,6 @@
 import { conditionsOf, type OperationModel, type OutputModel, type TypeModel } from "../../model/model.ts";
 import { stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
+import { stateTags } from "./state-tags.ts";
 import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
 import { camel, escaped, functionName, outputNameFunction, partName, pascal, resultName } from "./names.ts";
 
@@ -47,6 +48,8 @@ const stateText = (context: Context, name: string, operation: OperationModel, ou
     return `rt.nextStateOrFail(${value}, ${held}, ${text({ ...rule, refuse, transitions: transitionsIn(lifecycle, operation.urn) })})`;
   }, given);
 
+const operationDoc = (context: Context, operation: OperationModel, indent = ""): string[] => doc(operation, indent, stateTags(context.byUrn, context.model, operation));
+
 const PARSED_NOTE = " * The same operation for an input that is already parsed, which only the generated code calls";
 
 export const emitOperation = (context: Context, name: string, operation: OperationModel): string[] => {
@@ -82,9 +85,10 @@ export const emitOperation = (context: Context, name: string, operation: Operati
   const checks = checkLines(context, operation);
   const body = [...checks, ...lines];
   const header = (suffix: string): string => `export function ${call}${suffix}${declared}(input: ${inputType}): ${result} {`;
+  const about = operationDoc(context, operation);
   const functions = hasParsedForm(context, operation.urn)
-    ? [...doc(operation), header(""), `  return ${call}$(${parsed});`, "}", "", "/**", PARSED_NOTE, " *", ` * @see ${operation.urn}`, " */", header("$"), ...body, "}"]
-    : [...doc(operation), header(""), body.length === 0 ? `  ${parse};` : `  input = ${parsed};`, ...body, "}"];
+    ? [...about, header(""), `  return ${call}$(${parsed});`, "}", "", "/**", PARSED_NOTE, " *", ` * @see ${operation.urn}`, " */", header("$"), ...body, "}"]
+    : [...about, header(""), body.length === 0 ? `  ${parse};` : `  input = ${parsed};`, ...body, "}"];
   return [...results, ...schemas, ...functions, ...picker(context, name, operation, { parse, parsed, checks, inputType })];
 };
 
@@ -104,10 +108,10 @@ export const implementationMembers = (context: Context, operations: [string, Ope
     const input = fieldsText(context, operation.input);
     const outputs = valued(operation);
     const [only] = operation.outputs;
-    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${functionName(name)}${declared}(input: ${input}): ${uncheckedText(context, only.value)};`];
+    if (operation.outputs.length === 1 && only?.value !== undefined) return [...operationDoc(context, operation, "  "), `  ${functionName(name)}${declared}(input: ${input}): ${uncheckedText(context, only.value)};`];
     if (outputs.length === 0) return [];
     return [
-      ...doc(operation, "  "),
+      ...operationDoc(context, operation, "  "),
       `  ${functionName(name)}: {`,
       ...outputs.map((output) => `    ${escaped(camel(output.name))}${declared}(input: ${input}): ${output.value === undefined ? "void" : uncheckedText(context, output.value)};`),
       "  };",

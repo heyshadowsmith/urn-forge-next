@@ -33,7 +33,7 @@ export const buildPlan = (files: ContractFile[], strict: boolean): BuildPlan => 
     domains: models.map((model) => model.contract.domain),
     generated: models.map((model) => generatedFile(model, set)),
     stubs: models.flatMap((model) => {
-      const text = implementationStubText(model);
+      const text = implementationStubText(model, set);
       return text === undefined ? [] : [{ file: implementationFileName(model.contract.domain), text }];
     }),
   };

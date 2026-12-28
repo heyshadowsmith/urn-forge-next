@@ -5,6 +5,7 @@ import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, escaped, functionName, generatedNames, implementationInterface, type NamedParts, partName } from "./names.ts";
 import { readYaml } from "../../contract/read.ts";
 import { Decimal } from "../../contracts/runtime.ts";
+import { stateTags } from "./state-tags.ts";
 import { emitOperation, implementationMembers } from "./operations.ts";
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
@@ -44,21 +45,24 @@ export const emitContract = (model: DomainModel, set: DomainModel[]): string => 
   return [`import * as v from "valibot";`, `import * as rt from "./runtime.ts";`, ...imports, ...implementationImport, ...rules, ...parts, ...declared, ...functions, ""].join("\n");
 };
 
-export const implementationStubText = (model: DomainModel): string | undefined => {
+export const implementationStubText = (model: DomainModel, set: DomainModel[] = [model]): string | undefined => {
+  const byUrn = new Map(set.map((other) => [other.contract.urn, other]));
   const members = Object.entries(model.operations).flatMap(([name, operation]) => {
-    const missing = `missing(${quote(operation.urn)})`;
+    const tags = stateTags(byUrn, model, operation);
+    const missing = (indent: string): string => (tags.length === 0 ? `missing(${quote(operation.urn)})` : ["missing(", ...[operation.urn, ...tags].map((text) => `${indent}  ${quote(text)},`), `${indent})`].join("\n"));
     const valued = operation.outputs.filter((output) => output.value !== undefined);
-    if (operation.outputs.length === 1 && valued.length === 1) return [`  ${functionName(name)}: ${missing},`];
+    if (operation.outputs.length === 1 && valued.length === 1) return [`  ${functionName(name)}: ${missing("  ")},`];
     if (valued.length === 0) return [];
-    return [`  ${functionName(name)}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
+    return [`  ${functionName(name)}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing("    ")},`), "  },"];
   });
   if (members.length === 0) return undefined;
   const name = implementationInterface(model.contract.domain);
+  const shows = members.some((member) => member.includes("missing(\n"));
   return [
     `import type { ${name} } from ${quote(`./${fileName(model)}`)};`,
     `import { Failure } from "./runtime.ts";`,
     "",
-    "const missing = (operation: string) => (): never => {",
+    shows ? "const missing: (operation: string, ...states: string[]) => () => never = (operation) => () => {" : "const missing = (operation: string) => (): never => {",
     `  throw new Failure(operation, "is not written yet");`,
     "};",
     "",
