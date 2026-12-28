@@ -33,10 +33,34 @@ test("a change to an implementation that no scenario catches is a surviving muta
     assert.deepEqual(result.stdout.split("\n"), [
       `${lineOf(folder, "double:")} error: breaks ${RULE}killed-mutant`,
       "  Must make a scenario fail when this line of the implementation changes",
-      "  fix: Add a scenario that the changed line gives a wrong answer to",
+      "  fix: Add a scenario of double with this input, or one like it, and the answer that the contract gives",
       "  change: `input.n.add(input.n)` to `input.n`",
+      "  input: { n: 1 }",
       "",
     ]);
+    assert.equal(challenge(folder).stdout, result.stdout);
+  });
+});
+
+test("a surviving mutant that no generated input tells from the code says how many inputs gave the same answer", () => {
+  const code = 'import { Decimal } from "./runtime.ts";\nconst NONE = Decimal.of("0");\n';
+  withTally(code, "(input) => input.n.add(input.n).add(NONE)", scenario("double", "2", "result", "4"), (folder) => {
+    const lines = challenge(folder).stdout.split("\n");
+    const at = lines.indexOf("  change: `input.n.add(input.n).add(NONE)` to `input.n.add(input.n)`");
+    assert.match(lines[at + 1] ?? "", /^ {2}tried: \d{2,} generated inputs, and each gave the same answer$/u);
+    assert.deepEqual(lines.slice(at - 3, at + 1), [
+      `${lineOf(folder, "double:")} error: breaks ${RULE}killed-mutant`,
+      "  Must make a scenario fail when this line of the implementation changes",
+      "  fix: Add a scenario that the changed line gives a wrong answer to. When no input can do that, the line does more than the contract asks, so write it in a simpler way or remove it",
+      "  change: `input.n.add(input.n).add(NONE)` to `input.n.add(input.n)`",
+    ]);
+  });
+});
+
+test("a change to a helper shows an input of the operation that uses the helper", () => {
+  const helper = 'import type { Decimal } from "./runtime.ts";\nconst twice = (n: Decimal): Decimal => n.add(n);\n';
+  withTally(helper, "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
+    assert.match(challenge(folder).stdout, /fix: Add a scenario of double with this input.*\n {2}change: `n\.add\(n\)` to `n`\n {2}input: \{ n: /u);
   });
 });
 

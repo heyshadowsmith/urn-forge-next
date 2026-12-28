@@ -75,14 +75,33 @@ export const mutantTasks = ({ graded, mutants, waived }: FoundMutants, implement
   });
 };
 
-export const survivorLines = (tasks: MutantTask[], survived: boolean[], waived: ReadonlyMap<Mutant, Waiver>, waiversPath: string): { lines: string[]; notes: string[] } => {
+export interface Probed {
+  tried: number;
+  found?: { name: string; input: string };
+}
+
+const survivorTold = (place: string, mutant: Mutant, probed: Probed | undefined): string[] => {
+  const change = `  change: ${changeOf(mutant)}`;
+  if (probed?.found !== undefined) {
+    const { name, input } = probed.found;
+    return [...problemLines(place, { ...problem(0, killedMutantRule), fix: `Add a scenario of ${name} with this input, or one like it, and the answer that the contract gives` }), change, `  input: ${input}`];
+  }
+  if (probed === undefined || probed.tried === 0) return [...problemLines(place, problem(0, killedMutantRule)), change];
+  return [
+    ...problemLines(place, { ...problem(0, killedMutantRule), fix: "Add a scenario that the changed line gives a wrong answer to. When no input can do that, the line does more than the contract asks, so write it in a simpler way or remove it" }),
+    change,
+    `  tried: ${probed.tried === 1 ? "1 generated input, and it" : `${String(probed.tried)} generated inputs, and each`} gave the same answer`,
+  ];
+};
+
+export const survivorLines = (tasks: MutantTask[], survived: boolean[], waived: ReadonlyMap<Mutant, Waiver>, waiversPath: string, probed: ReadonlyMap<number, Probed>): { lines: string[]; notes: string[] } => {
   const lines: string[] = [];
   const notes: string[] = [];
   for (const [index, { file, mutant }] of tasks.entries()) {
     const waiver = waived.get(mutant);
     const place = `${file.shown}:${String(mutant.line)}`;
     if (waiver === undefined) {
-      if (survived[index] === true) lines.push(...problemLines(place, problem(0, killedMutantRule)), `  change: ${changeOf(mutant)}`);
+      if (survived[index] === true) lines.push(...survivorTold(place, mutant, probed.get(index)));
     } else if (survived[index] === true) notes.push(`${waiversPath}:${String(waiver.line)} waives a change to ${place}`, `  change: ${changeOf(mutant)}`, `  reason: ${waiver.reason}`);
     else lines.push(...unneeded(waiversPath, waiver));
   }

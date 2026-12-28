@@ -787,6 +787,15 @@ The gate makes one mutant for each of these changes:
 - A conditional expression turns into its then side, and into its else side.
 - The condition of an `if` statement turns into `true`, and into `false`.
 
+Two forms of code have fewer mutants, because the others give the same output or show only in one special order of the items:
+
+- **The larger or the smaller of two values**, such as `a > b ? a : b` or `a.compare(b) > 0 ? a : b`.
+  The gate leaves out the change to `>=`, because it only chooses between two equal values.
+- **An order for a sort**, such as `a < b ? -1 : a > b ? 1 : 0`.
+  Its only change is to its opposite, `-(a < b ? -1 : a > b ? 1 : 0)`, which a scenario with two different items catches.
+
+When one part of such a form is different, the gate makes each mutant of the list above.
+
 The gate never changes a type, an import, an export or the name of a property.
 
 ### Changed operations
@@ -854,14 +863,33 @@ The gate loads each mutant from memory into a sandbox of its own, so it writes n
 
 For each mutant that survives, the `challenge scenarios` command reports that `<file>:<line>` breaks `killed-mutant`.
 `<file>` is the implementation or the imported file, and `<line>` is the line of the change.
-The problem has a last line with the change:
+The gate then generates as many as 200 inputs from the contract, and runs the code and the mutant on each one.
+The inputs are the same in each run.
+When an input gives two different answers, the problem shows the shortest one:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
   Must make a scenario fail when this line of the implementation changes
-  fix: Add a scenario that the changed line gives a wrong answer to
+  fix: Add a scenario of is-ahead with this input, or one like it, and the answer that the contract gives
   change: `>=` to `>`
+  input: { left: 0, right: 0 }
 ```
+
+The problem does not show the answer of the code, because the code can be wrong.
+Write the answer that the contract gives.
+
+When each input gives the same answer, the problem says so:
+
+```text
+kennel.implementation.ts:9 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
+  Must make a scenario fail when this line of the implementation changes
+  fix: Add a scenario that the changed line gives a wrong answer to. When no input can do that, the line does more than the contract asks, so write it in a simpler way or remove it
+  change: `amount.add(ZERO)` to `amount`
+  tried: 200 generated inputs, and each gave the same answer
+```
+
+Such a line often does nothing, and then the simpler code is better.
+When the gate cannot run the inputs in 5 seconds, the problem has only the change.
 
 ### Waivers
 

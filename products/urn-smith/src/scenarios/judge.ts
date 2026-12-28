@@ -434,6 +434,45 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
   return { lines, warnings };
 };
 
+export interface Probe {
+  name: string;
+  input: ValueModel;
+  shown: string;
+  answer: Answer;
+}
+
+const PROBES = 200;
+
+const answerTo = async (run: Run, domain: ContractWithFeatures, name: string, input: ValueModel): Promise<Answer | undefined> => {
+  const { input: type, typeParameters } = domain.model.operations[name]!;
+  const module = await moduleOf(run, domain.model.contract.domain);
+  const given = await checked(run, filledType(type, typeParameters), plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
+  return given.ok ? answerOf(() => (module[camel(name)] as (input: unknown) => unknown)(given.value)) : undefined;
+};
+
+export const probesOf = async (run: Run, domain: ContractWithFeatures, name: string, startLimit: () => TimeLimit): Promise<Probe[]> => {
+  const operation = domain.model.operations[name]!;
+  const type = filledType(operation.input, operation.typeParameters);
+  await schemaOf(run, type);
+  const checker = syncChecker(run, []);
+  const given = scenariosOf(run, domain).get(operation.urn);
+  const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, type, checker, seeded(`${operation.urn}#probe`), PROBES, given, statesTried(domain, operation, type, checker, given?.inputs ?? [])));
+  const probes: Probe[] = [];
+  for (const input of generated?.made.inputs ?? []) {
+    const answer = await answerTo(run, domain, name, input);
+    if (answer !== undefined) probes.push({ name, input, shown: written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal))), answer });
+  }
+  return probes.toSorted((one, other) => one.shown.length - other.shown.length);
+};
+
+export const toldApart = async (changed: Run, domain: ContractWithFeatures, probes: readonly Probe[]): Promise<Probe | undefined> => {
+  for (const probe of probes) {
+    const answer = await answerTo(changed, domain, probe.name, probe.input);
+    if (answer !== undefined && !sameAnswer(probe.answer, answer)) return probe;
+  }
+  return undefined;
+};
+
 export interface Outcome {
   lines: string[];
   troubled: Set<string>;
