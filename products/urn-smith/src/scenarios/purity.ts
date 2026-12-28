@@ -140,7 +140,8 @@ const LONGEST = 60;
 const refuserOf = (file: ts.SourceFile, refused: Refused) => (node: ts.Node): void => {
   const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
   const { parent } = node;
-  const text = (ts.isIdentifier(node) && ts.isPropertyAccessExpression(parent) ? parent : node).getText(file).replace(/\s+/gu, " ");
+  const made = ts.isNewExpression(parent) && parent.expression === node;
+  const text = (ts.isIdentifier(node) && (ts.isPropertyAccessExpression(parent) || made) ? parent : node).getText(file).replace(/\s+/gu, " ");
   if (!refused.has(line)) refused.set(line, text.length > LONGEST ? `${text.slice(0, LONGEST - 1)}…` : text);
 };
 

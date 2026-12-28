@@ -1,6 +1,6 @@
 # 0084: Keep implementation out of contracts
 
-Status: accepted
+Status: amended by 0118
 
 Date: 2026-12-23
 

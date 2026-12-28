@@ -8,6 +8,93 @@
     "version": "0.1.0"
   },
   "definitions": {
+    "add-days-input": {
+      "deprecated": false,
+      "description": "A date text, such as 2026-12-31, and a whole number of days, below zero to go back",
+      "intent": "Types the input of add-days",
+      "kind": "object",
+      "properties": {
+        "date": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "days": {
+          "required": true,
+          "type": {
+            "kind": "decimal"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "date"
+                },
+                {
+                  "string": "days"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:definition:add-days-input"
+    },
+    "add-months-input": {
+      "deprecated": false,
+      "description": "A date text, such as 2026-12-31, a whole number of months, below zero to go back, and the choice for a day that the month does not have. last-day gives the last day of that month, first-of-next-month gives the first day of the month after it, and reject fails",
+      "intent": "Types the input of add-months",
+      "kind": "object",
+      "properties": {
+        "date": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "missing-day": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "months": {
+          "required": true,
+          "type": {
+            "kind": "decimal"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "date"
+                },
+                {
+                  "string": "months"
+                },
+                {
+                  "string": "missing-day"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:definition:add-months-input"
+    },
     "bound": {
       "deprecated": false,
       "description": "A number that a value is compared with",
@@ -221,6 +308,45 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:core:definition:day-of-year"
+    },
+    "days-between-input": {
+      "deprecated": false,
+      "description": "Two date texts, such as 2026-12-31",
+      "intent": "Types the input of days-between",
+      "kind": "object",
+      "properties": {
+        "end": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "start": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "start"
+                },
+                {
+                  "string": "end"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:definition:days-between-input"
     },
     "digits": {
       "deprecated": false,
@@ -1502,6 +1628,50 @@
     }
   },
   "operations": {
+    "add-days": {
+      "deprecated": false,
+      "description": "The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0000 to 9999 fail",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:add-days-input"
+      },
+      "intent": "Finds a due date or the next open day the same in every app, with no time zone",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "string"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:add-days"
+    },
+    "add-months": {
+      "deprecated": false,
+      "description": "The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0000 to 9999 fail",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:add-months-input"
+      },
+      "intent": "Finds a birthday, a renewal or the end of a term the same in every app, with no time zone",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "string"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:add-months"
+    },
     "at-least-bound-check": {
       "deprecated": false,
       "description": "True when the value is the bound or more",
@@ -1768,6 +1938,28 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:date"
+    },
+    "days-between": {
+      "deprecated": false,
+      "description": "The number of days from the start date to the end date, by the calendar alone. The end date itself does not count, and the number is below zero when the end is earlier. A text that is not a date fails",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:days-between-input"
+      },
+      "intent": "Counts nights, ages and deadlines the same in every app, with no time zone",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "decimal"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:days-between"
     },
     "distinct-items-check": {
       "deprecated": false,

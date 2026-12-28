@@ -456,6 +456,16 @@ products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks
   cause: Date.now
 ```
 
+`Date.UTC`, `Date.parse` and a `new Date` with a value in its brackets do not read the clock, so they get a different message:
+
+```text
+  Must not use Date, which is not in the pure subset
+  fix: Count days with daysBetween, add days with addDays and read a time with timestampOf, all from core.generated.ts
+  cause: Date.UTC
+```
+
+[Dates](domain-typescript.md#dates) shows how to use these operations.
+
 The last line names the code that `check purity` found.
 When an operation must have the time or a random value, add it to the input of the operation.
 To use a value in a subsequent call, put it in the output of the operation.

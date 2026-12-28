@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { impurePlaces, readByGate } from "../shell/implementation-files.ts";
+import { impureTold } from "./impure.ts";
 
 const folders: string[] = [];
 
@@ -152,6 +153,30 @@ for (const [kind, line] of REFUSED) {
     assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [`${join(folder, "tally.implementation.ts")}:2`]);
   });
 }
+
+const COUNTED = "Must not use Date, which is not in the pure subset";
+const CLOCK = "Must not read the clock, because the same input must always give the same output";
+
+for (const [code, message, cause] of [
+  ["Date.UTC(2026, 0, 1)", COUNTED, "Date.UTC"],
+  ["Date.parse(day)", COUNTED, "Date.parse"],
+  ["new Date(day)", COUNTED, "new Date(day)"],
+  ["new Date(day).getTime()", COUNTED, "new Date(day)"],
+  ["new Date()", CLOCK, "new Date()"],
+  ["Date.now()", CLOCK, "Date.now"],
+] as const) {
+  test(`${code} is refused with a message that is true`, () => {
+    const folder = folderWith({ "tally.implementation.ts": `export const found = (day: string): unknown => [day, ${code}];\n` });
+    const [place] = readByGate(join(folder, "tally.implementation.ts")).impure;
+    assert.equal(place?.found, cause);
+    assert.equal(impureTold(cause).message, message);
+  });
+}
+
+test("the fix for Date names the operations of the core that count days and read a time", () => {
+  assert.match(impureTold("Date.UTC").fix ?? "", /daysBetween.*addDays.*timestampOf.*core\.generated\.ts/u);
+  assert.match(impureTold("Date.now").fix ?? "", /Add the time to the input/u);
+});
 
 test("an implementation is refused once at each line that breaks the subset, in the order of the lines", () => {
   const core = ["export const a = (value: Record<string, number>, key: string) => value[key];", "export const b = 1;", "export const c = () => Date.now() + Math.random();", ""].join("\n");

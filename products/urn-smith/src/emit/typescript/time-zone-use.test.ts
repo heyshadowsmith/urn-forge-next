@@ -39,6 +39,7 @@ test("an implementation that calls a zone operation of the core uses time zones"
 
 test("an implementation that calls no zone operation of the core uses no time zones", () => {
   assert.ok(!uses('import { timestampOf, type Zone } from "./core.generated.ts";\nconst date = timestampOf;'));
+  assert.ok(!uses('import { addDays, addMonths, daysBetween } from "./core.generated.ts";\nexport const counts = [addDays, addMonths, daysBetween];'));
   assert.ok(!uses('import * as core from "./core.generated.ts";\nconst found = core.timestampOf({}).date;\nconst { sha256: date } = core;'));
   assert.ok(!uses('import { date } from "./calendar.ts";', { "calendar.ts": "export const date = 1;" }));
   assert.ok(!uses('import "./core.generated.ts";\nimport type Core from "./core.generated.ts";'));
