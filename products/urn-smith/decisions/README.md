@@ -126,3 +126,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0120-show-each-problem-one-time-in-one-run.md`](0120-show-each-problem-one-time-in-one-run.md) decides that one run shows each problem of a contract, that a problem at many places shows one time, and that slow code fails `test inputs`.
 - [`0121-start-dates-at-the-year-0001.md`](0121-start-dates-at-the-year-0001.md) decides that a date and a date-time are in the years 0001 to 9999, as a timestamp is.
 - [`0122-show-an-input-for-each-change-that-no-scenario-catches.md`](0122-show-an-input-for-each-change-that-no-scenario-catches.md) decides that `challenge scenarios` leaves out the changes that cannot matter, and shows an input that tells each other change from the code.
+- [`0123-print-one-line-when-verify-passes.md`](0123-print-one-line-when-verify-passes.md) decides that `verify` prints what it tried when it passes, and that a stub command names the files that it keeps.

@@ -27,6 +27,11 @@ const load = async (used: DomainModel[], out: string): Promise<BuiltModules | { 
   }
 };
 
+export const stubsKeptIn = (models: Record<string, DomainModel>, out: string): string[] => {
+  const { operations, rules } = missingStubs(models, out, new Map());
+  return [...new Set([...operations, ...rules].map(({ path }) => path))].filter((path) => existsSync(path));
+};
+
 export const stubsMissingIn = (models: Record<string, DomainModel>, out: string): MissingStubs => {
   const folders = [...new Set(Object.keys(models).map((file) => stubFolder(file, out)))].filter((folder) => existsSync(folder));
   return missingStubs(models, out, new Map(folders.flatMap(featureTexts).map(({ path, text }) => [normalize(path), text])));

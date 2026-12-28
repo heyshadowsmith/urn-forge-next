@@ -264,6 +264,13 @@ export type UncheckedTypeErrorFacts = {
  */
 export const TypeErrorFactsSchema: v.GenericSchema<unknown, TypeErrorFacts> = rt.define<TypeErrorFacts>("urn:urn-smith-tools:tool-build:definition:type-error-facts", rt.object({ folder: rt.string(), copy: rt.string(), errors: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "copy", "errors"] }));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface ToolBuildImplementation {
   /**
    * The paths of the folders that hold a file whose name ends with .contract.yaml, in order

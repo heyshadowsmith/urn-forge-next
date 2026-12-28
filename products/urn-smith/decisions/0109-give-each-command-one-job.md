@@ -1,6 +1,6 @@
 # 0109: Give each command one job
 
-Status: accepted
+Status: amended by 0123
 
 Date: 2026-12-27
 

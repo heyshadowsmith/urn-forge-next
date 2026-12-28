@@ -3,7 +3,7 @@ import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, s
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkScenarios, everyCommand, generateAll } from "./shell/tally.ts";
+import { checkScenarios, everyCommand, generateAll, withoutKept } from "./shell/tally.ts";
 
 const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const GENERATED = at("generated");
@@ -232,7 +232,7 @@ test("a domain that calls a zone operation in a folder with no time zone data is
     writeFileSync(join(folder, "nights.implementation.ts"), PRAGUE);
     const before = everyCommand(folder);
     assert.equal(before.stdout, `${data} error: breaks ${RULE}:generated-files-current\n  Must hold the data of every time zone, because the contract or its implementation now uses time zones\n  found: only UTC\n  fix: Run urn-smith generate code --out ${folder} ${folder}\n`);
-    assert.equal(generateAll(folder, folder).stdout, `wrote ${data}\n`);
+    assert.equal(withoutKept(generateAll(folder, folder).stdout), `wrote ${data}\n`);
     assert.ok(statSync(data).size > 50_000);
     const after = everyCommand(folder);
     assert.equal(after.status, 0, after.stdout);

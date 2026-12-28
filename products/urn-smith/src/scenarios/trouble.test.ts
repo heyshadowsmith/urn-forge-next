@@ -8,7 +8,7 @@ import { type Found, runCommand } from "../shell/commands.ts";
 import { contractsIn } from "../shell/contract-files.ts";
 import { domainsIn } from "../shell/feature-files.ts";
 import { engineFor } from "../shell/sandbox.ts";
-import { checkScenarios, everyCommand, generateAll, run } from "../shell/tally.ts";
+import { checkScenarios, everyCommand, generateAll, withoutKept, run } from "../shell/tally.ts";
 import { propertyLines, runOf } from "./judge.ts";
 
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
@@ -135,7 +135,7 @@ test("a text with a pattern and a cap of 20000 characters stalls neither the stu
     assert.deepEqual([tested.status, tested.stdout, tested.stderr], [0, "", ""]);
     rmSync(join(features, "size-of.feature"));
     const built = generateAll(folder, folder);
-    assert.deepEqual([built.status, built.stdout.trim()], [0, `wrote ${join(features, "size-of.feature")}`]);
+    assert.deepEqual([built.status, withoutKept(built.stdout).trim()], [0, `wrote ${join(features, "size-of.feature")}`]);
     assert.match(readFileSync(join(features, "size-of.feature"), "utf8"), /letters: /u);
   });
 });

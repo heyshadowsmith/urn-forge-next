@@ -5369,6 +5369,13 @@ export type UncheckedReport = {
  */
 export const ReportSchema: v.GenericSchema<unknown, Report> = rt.define<Report>("urn:urn-smith-tools:risk-scan:definition:report", rt.object({ "schema-version": FormatVersionSchema, rollout: RolloutSchema, base: rt.string(), head: rt.string(), verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, units: ScoredFilesSchema, unmatched: PathsSchema, invalid: ReportProblemsSchema, homogeneity: MixResultSchema, atomicity: AtomicityResultSchema, "split-plan": SplitPlanSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["schema-version", "rollout", "base", "head", "verdict", "risk", "band", "overrides", "units", "unmatched", "invalid", "homogeneity", "atomicity"] }));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface RiskScanImplementation {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph

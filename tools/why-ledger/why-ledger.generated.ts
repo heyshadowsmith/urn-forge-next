@@ -442,6 +442,13 @@ export type UncheckedReasonCheck = {
  */
 export const ReasonCheckSchema: v.GenericSchema<unknown, ReasonCheck> = rt.define<ReasonCheck>("urn:urn-smith-tools:why-ledger:definition:reason-check", rt.object({ path: rt.string(), lines: RecordLinesSchema, answers: AnswersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "lines", "answers"] }));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface WhyLedgerImplementation {
   /**
    * True when the command holds the name of the ledger file anywhere

@@ -465,6 +465,13 @@ export type UncheckedPullRequestFacts = {
  */
 export const PullRequestFactsSchema: v.GenericSchema<unknown, PullRequestFacts> = rt.define<PullRequestFacts>("urn:urn-smith-tools:pr-prep:definition:pull-request-facts", rt.object({ branch: rt.string(), "head-commit": rt.string(), "prepared-commit": rt.string(), verdict: rt.string(), base: rt.string(), "base-pull": PullNumberSchema, stacks: StacksSchema, "stacks-error": rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["branch", "head-commit", "base", "stacks"] }));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface PrPrepImplementation {
   /**
    * True when the subject starts with a word, an optional scope in parentheses, an optional ! and a colon

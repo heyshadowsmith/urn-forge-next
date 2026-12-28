@@ -35,6 +35,7 @@ const runGroup = (group: string, base: string, words: string[]) => {
 };
 
 export const generateAll = (out: string, ...paths: string[]) => runGroup("generate", "HEAD", ["--out", out, ...paths]);
+export const withoutKept = (output: string): string => output.replace(/^kept .*\n/gmu, "");
 export const checkScenarios = (...paths: string[]) => runGroup("scenarios", "HEAD", paths);
 export const everyCommand = (...paths: string[]) => runGroup("every", "HEAD", paths);
 export const everyCommandSince = (base: string, ...paths: string[]) => runGroup("every", base, paths);

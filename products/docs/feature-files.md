@@ -26,6 +26,7 @@ When one of them is not there, is old or does not load, the command reports it a
 
 The path of the scenario stub of an operation is `<name>.features/<operation>.feature`, where `<name>` is the name of the contract file before its `.contract` suffix.
 The command writes a scenario stub only when no file is at its path, so it never replaces a scenario stub that you edit.
+It prints a line that starts with `kept` for each features folder that already has scenario stubs.
 The scenario stub of a rule is at the path of its check, such as `total-check.feature`.
 The command writes it in place of a stub of the check, and skips it when a feature file in the folder already has a step that names the rule as the one that refuses.
 When two rules have the same check, the command writes the scenario stub of the first rule only.
@@ -987,6 +988,18 @@ stopped at urn-smith check types
 ```
 
 When `verify` exits with 0, each of the nine commands passes.
+It then prints one line, with the number of contracts, operations, scenarios and changes that `challenge scenarios` tried:
+
+```text
+passed: 1 contract, 17 operations, 55 scenarios, 86 changes
+```
+
+When the code of each domain is the same as in the base, the line says so:
+
+```text
+passed: 1 contract, 17 operations, 55 scenarios, 0 changes, because the code is the same as in HEAD. To try all of it, add --base with an older commit
+```
+
 It has no checks of its own.
 With `--strict`, it also stops at a warning.
 With `--base`, `challenge scenarios` uses that base.

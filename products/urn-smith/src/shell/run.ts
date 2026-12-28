@@ -173,6 +173,7 @@ export interface Challenge {
   errors: string[];
   notes: string[];
   changed: boolean;
+  tried: number;
 }
 
 export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipped }: { leftOut: Set<string>; skipped: string[] }, implementation: ImplementationRead, waivers: Waiver[], base: string): Promise<Challenge> => {
@@ -186,10 +187,10 @@ export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipp
   const touched = new Map(gradedFiles.map(({ path: file, own, text }) => [file, own ? scope.helperLines : changedLines(file, text, base)]));
   const changed = scope.operations.size > 0 || [...touched.values()].some((lines) => lines.size > 0);
   const tasks = found.graded.size === 0 ? [] : mutantTasks(found, sources.get(start) ?? "", scope, touched);
-  if (tasks.length === 0) return { errors: found.lines, notes: [], changed };
+  if (tasks.length === 0) return { errors: found.lines, notes: [], changed, tried: 0 };
   const { survived, probed } = await survivalOf(tasks, { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map((feature) => feature.path), skipped }, new Set(tasks.flatMap(({ mutant }, index) => (found.waived.has(mutant) ? [index] : []))));
   const { lines, notes } = survivorLines(tasks, survived, found.waived, waiversPath, probed);
-  return { errors: [...found.lines, ...lines], notes, changed: true };
+  return { errors: [...found.lines, ...lines], notes, changed: true, tried: tasks.length };
 };
 
 const throws = (load: () => unknown): { error: unknown } | undefined => {
