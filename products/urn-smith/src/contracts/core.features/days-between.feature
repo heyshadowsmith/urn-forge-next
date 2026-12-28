@@ -74,11 +74,11 @@ Feature: days-between
   Scenario: The first and the last date
     When I run "urn:urn-smith:core:operation:days-between" with:
       """
-      {"start": "0000-01-01", "end": "9999-12-31"}
+      {"start": "0001-01-01", "end": "9999-12-31"}
       """
     Then the output is "result":
       """
-      3652424
+      3652058
       """
 
   Scenario: A start that does not exist
@@ -86,11 +86,11 @@ Feature: days-between
       """
       {"start": "2026-02-30", "end": "2026-03-01"}
       """
-    Then the run fails with the reason "2026-02-30 is not an RFC 3339 full-date"
+    Then the run fails with the reason "2026-02-30 is not a date from 0001-01-01 to 9999-12-31"
 
   Scenario: An end that is a date-time
     When I run "urn:urn-smith:core:operation:days-between" with:
       """
       {"start": "2026-03-01", "end": "2026-03-02T00:00:00Z"}
       """
-    Then the run fails with the reason "2026-03-02T00:00:00Z is not an RFC 3339 full-date"
+    Then the run fails with the reason "2026-03-02T00:00:00Z is not a date from 0001-01-01 to 9999-12-31"

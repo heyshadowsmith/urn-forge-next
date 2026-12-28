@@ -39,7 +39,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
     },
     "format-name": {
-      "description": "The name of a standard text format",
+      "description": "The name of a standard text format. A date and a date-time are in the years 0001 to 9999",
       "intent": "Names a format by its standard, not by a hand-written pattern",
       "type": "string",
       "type-parameters": "none",
@@ -1165,7 +1165,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
     },
     "timestamp-of": {
-      "description": "The timestamp that an RFC 3339 date-time text names. Any other text fails",
+      "description": "The timestamp that an RFC 3339 date-time text in the years 0001 to 9999 names. Any other text fails",
       "intent": "Reads instants from data, whatever their offset",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:text-input",
@@ -1229,7 +1229,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
     },
     "add-days": {
-      "description": "The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0000 to 9999 fail",
+      "description": "The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0001 to 9999 fail",
       "intent": "Finds a due date or the next open day the same in every app, with no time zone",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:add-days-input",
@@ -1245,7 +1245,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
     },
     "add-months": {
-      "description": "The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0000 to 9999 fail",
+      "description": "The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0001 to 9999 fail",
       "intent": "Finds a birthday, a renewal or the end of a term the same in every app, with no time zone",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:add-months-input",

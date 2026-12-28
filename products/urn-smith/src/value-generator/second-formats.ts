@@ -17,7 +17,7 @@ export const lastDay = (year: number, month: number): number => (month === 2 ? (
 
 const isDate = (text: string): boolean => {
   const [year = "", month = "", day = "", ...rest] = text.split("-");
-  return rest.length === 0 && digits(year, 4) && between(month, 1, 12) && between(day, 1, lastDay(Number(year), Number(month)));
+  return rest.length === 0 && digits(year, 4) && Number(year) > 0 && between(month, 1, 12) && between(day, 1, lastDay(Number(year), Number(month)));
 };
 
 const isOffset = (text: string): boolean => {

@@ -186,7 +186,7 @@ export const addDays = (text: string, days: string): string | undefined => {
   const start = dayIn(text);
   if (start === undefined || days.includes(".") || Math.abs(Number(days)) > 4_000_000) return undefined;
   const { year, month, day } = civilOf(start + Number(days));
-  if (year < 0 || year > 9999) return undefined;
+  if (year < 1 || year > 9999) return undefined;
   return [String(year).padStart(4, "0"), String(month).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
 };
 
@@ -196,7 +196,7 @@ export const addMonths = (text: string, months: string, choice: string): string 
   const count = year * 12 + month - 1 + Number(months);
   const shown = (total: number, date: number): string | undefined => {
     const wanted = Math.floor(total / 12);
-    return wanted < 0 || wanted > 9999 ? undefined : [String(wanted).padStart(4, "0"), String(total - wanted * 12 + 1).padStart(2, "0"), String(date).padStart(2, "0")].join("-");
+    return wanted < 1 || wanted > 9999 ? undefined : [String(wanted).padStart(4, "0"), String(total - wanted * 12 + 1).padStart(2, "0"), String(date).padStart(2, "0")].join("-");
   };
   const same = shown(count, day);
   if (same === undefined || hasFormat("date", same)) return same;

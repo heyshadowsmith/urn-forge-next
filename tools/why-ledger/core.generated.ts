@@ -309,18 +309,18 @@ export type UncheckedRegex = string & Partial<v.Brand<"urn:urn-smith:core:defini
 export const RegexSchema: v.GenericSchema<unknown, Regex> = rt.define<Regex>("urn:urn-smith:core:definition:regex", rt.string());
 
 /**
- * The name of a standard text format
+ * The name of a standard text format. A date and a date-time are in the years 0001 to 9999
  *
  * @intent Names a format by its standard, not by a hand-written pattern
  * @see urn:urn-smith:core:definition:format-name
  */
 export type FormatName = string & v.Brand<"urn:urn-smith:core:definition:format-name">;
 
-/** The name of a standard text format, before URN Smith checks it */
+/** The name of a standard text format. A date and a date-time are in the years 0001 to 9999, before URN Smith checks it */
 export type UncheckedFormatName = string & Partial<v.Brand<"urn:urn-smith:core:definition:format-name">>;
 
 /**
- * The name of a standard text format
+ * The name of a standard text format. A date and a date-time are in the years 0001 to 9999
  *
  * @intent Names a format by its standard, not by a hand-written pattern
  * @see urn:urn-smith:core:definition:format-name
@@ -1477,7 +1477,7 @@ export interface CoreImplementation {
    */
   sha256(input: TextInputFields): string;
   /**
-   * The timestamp that an RFC 3339 date-time text names. Any other text fails
+   * The timestamp that an RFC 3339 date-time text in the years 0001 to 9999 names. Any other text fails
    *
    * @intent Reads instants from data, whatever their offset
    * @see urn:urn-smith:core:operation:timestamp-of
@@ -1505,14 +1505,14 @@ export interface CoreImplementation {
    */
   daysBetween(input: DaysBetweenInputFields): rt.Decimal;
   /**
-   * The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0000 to 9999 fail
+   * The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0001 to 9999 fail
    *
    * @intent Finds a due date or the next open day the same in every app, with no time zone
    * @see urn:urn-smith:core:operation:add-days
    */
   addDays(input: AddDaysInputFields): string;
   /**
-   * The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0000 to 9999 fail
+   * The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0001 to 9999 fail
    *
    * @intent Finds a birthday, a renewal or the end of a term the same in every app, with no time zone
    * @see urn:urn-smith:core:operation:add-months
@@ -1697,7 +1697,7 @@ export function sha256(input: TextInputFields): string {
 }
 
 /**
- * The timestamp that an RFC 3339 date-time text names. Any other text fails
+ * The timestamp that an RFC 3339 date-time text in the years 0001 to 9999 names. Any other text fails
  *
  * @intent Reads instants from data, whatever their offset
  * @see urn:urn-smith:core:operation:timestamp-of
@@ -1741,7 +1741,7 @@ export function daysBetween(input: DaysBetweenInputFields): rt.Decimal {
 }
 
 /**
- * The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0000 to 9999 fail
+ * The date that is a whole number of days after a date, or before it when the number is below zero. A text that is not a date, a part of a day, and a result outside the years 0001 to 9999 fail
  *
  * @intent Finds a due date or the next open day the same in every app, with no time zone
  * @see urn:urn-smith:core:operation:add-days
@@ -1752,7 +1752,7 @@ export function addDays(input: AddDaysInputFields): string {
 }
 
 /**
- * The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0000 to 9999 fail
+ * The date with the same day a whole number of months later, or earlier when the number is below zero. 12 months are a year. A text that is not a date, a part of a month, a missing day with the choice reject, another choice, and a result outside the years 0001 to 9999 fail
  *
  * @intent Finds a birthday, a renewal or the end of a term the same in every app, with no time zone
  * @see urn:urn-smith:core:operation:add-months
