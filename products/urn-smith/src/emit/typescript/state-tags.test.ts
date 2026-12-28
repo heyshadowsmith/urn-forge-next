@@ -75,7 +75,7 @@ const condition = operation(DOOR, output("result", "boolean"));
 const transition = (name: string, from: string[], to: string[]): object => ({ [guard(name)]: { from, to } });
 const lifecycle = (property: string, final: string[] | "none", initial: string[], ...transitions: object[]): object => ({ ...TOLD, subject: DOOR, "state-property": property, initial, final, transitions });
 
-const doors = (lifecycles: Record<string, object>): string =>
+const doors = (lifecycles: Record<string, object>, operations: Record<string, object> = {}): string =>
   stringify({
     contract: { namespace: "acme", domain: "doors", version: "1.0.0", ...TOLD },
     uses: { [CORE]: "0.1.0" },
@@ -89,11 +89,13 @@ const doors = (lifecycles: Record<string, object>): string =>
       "is-stuck": condition,
       "is-listed": condition,
       "can-shut": condition,
+      ...operations,
     },
     lifecycles,
   });
 
-const STATUS = lifecycle("status", ["removed"], ["closed"], transition("open-door", ["closed"], ["open"]), transition("shut-door", ["open"], ["closed"]), transition("remove-door", ["closed"], ["removed"]), transition("remove-door", ["open"], ["removed"]));
+const MOVES = [transition("open-door", ["closed"], ["open"]), transition("shut-door", ["open"], ["closed"]), transition("remove-door", ["closed"], ["removed"]), transition("remove-door", ["open"], ["removed"])];
+const STATUS = lifecycle("status", ["removed"], ["closed"], ...MOVES);
 
 test("a condition gives the states to refuse only when it alone decides the refusal", () => {
   const { stub } = textsOf(doors({ status: STATUS }));
@@ -101,6 +103,16 @@ test("a condition gives the states to refuse only when it alone decides the refu
   assert.deepEqual(tagsAbove(stub, "  isListed:"), ["@transition remove-door: from closed, to removed", "@transition remove-door: from open, to removed"]);
   assert.deepEqual(tagsAbove(stub, "  shutDoor: {"), ["@transition shut-door: from open, to closed", "@refuse closed, removed"]);
   assert.deepEqual(tagsAbove(stub, "  canShut:"), ["@transition shut-door: from open, to closed"]);
+});
+
+test("an output that gives the value back in another state is no refusal, so the one real refusal keeps its states", () => {
+  const status = lifecycle("status", ["removed"], ["closed"], ...MOVES, transition("slam-door", ["open"], ["closed", "removed"]));
+  const slam = operation(DOOR, output("refused", "none", guard("is-slammed")), output("lapsed", DOOR, guard("is-lapsed")), output("done", DOOR, "otherwise"));
+  const { generated, stub } = textsOf(doors({ status }, { "slam-door": slam, "is-slammed": condition, "is-lapsed": condition }));
+  const move = "@transition slam-door: from open, to closed or removed";
+  for (const start of ["  slamDoor: {", "  isSlammed:"]) assert.deepEqual(tagsAbove(stub, start), [move, "@refuse closed, removed"], start);
+  assert.deepEqual(tagsAbove(stub, "  isLapsed:"), [move]);
+  assert.match(generated, /refuse: \["isSlammed"\]/u);
 });
 
 test("a condition of two moves names the move of each list of states to refuse", () => {

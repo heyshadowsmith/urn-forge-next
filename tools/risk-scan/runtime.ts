@@ -622,8 +622,9 @@ export const nextStateIssue = (value: unknown, before: unknown, rule: StateRule 
   if (transitions.length === 0) return unlisted(rule, `${start} no transition of ${operation}`, `Change ${change} in the implementation so that it keeps ${from}, or add ${operation} to transitions in the lifecycle when the contract must allow it`);
   const message = `${start} only ${transitions.map((each) => `${listed(each.from, "or")} to ${listed(each.to, "or")}`).join(", and ")}`;
   if (next !== undefined) return unlisted(rule, message, `Change ${change} in the implementation so that it gives ${listed(next, "or")}, or add ${to} to the to list of ${operation} when the contract must allow it`);
-  const refusal = refuse.length === 0 ? `Give ${operation} an output for ${from} that does not give the value back` : `Change ${listed(refuse, "or")} in the implementation so that ${operation} refuses ${from}`;
-  return unlisted(rule, message, `${refusal}, or add ${from} to a from list of ${operation} when the contract must allow it`);
+  const allowed = listed([...new Set(transitions.flatMap((each) => each.from))], "or");
+  const own = refuse.length === 0 ? "" : ` If ${listed(refuse, "or")} is there to do that, change it in the implementation.`;
+  return unlisted(rule, message, `Refuse each ${rule.property} other than ${allowed}. If no output of ${operation} does that, add a first one to the contract with value: none, and an operation for its when.${own} Add ${from} to a from list of ${operation} only when the contract must allow this change`);
 };
 
 export const firstStateOrFail = <T>(value: T, rule: Parameters<typeof firstStateIssue>[1]): T => refuseUnlisted(value, rule, firstStateIssue(value, rule));

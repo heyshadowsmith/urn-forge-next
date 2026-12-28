@@ -4,6 +4,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 
 ## Contents
 
+- [`blame.ts`](blame.ts) reads which operations an implementation calls, and puts the problems of a called operation before those of its callers.
 - [`cause.ts`](cause.ts) gives the `cause:` line of an error.
 - [`changed.ts`](changed.ts) compares the texts of a domain now with its texts at a Git base, and gives the operations, the helper lines and the lines of each imported file that the mutation gate mutates.
 - [`coverage.ts`](coverage.ts) reports each output, condition and `from` state of a transition that lacks a filled scenario, and each rule that no scenario breaks.

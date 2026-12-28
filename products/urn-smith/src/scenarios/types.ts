@@ -14,6 +14,7 @@ export interface TypedDomain {
   byUrn: ReadonlyMap<string, DomainModel>;
   start: string;
   generated: string;
+  folder: string;
 }
 
 const LONGEST = 200;
@@ -117,6 +118,18 @@ const namedTold = (domain: TypedDomain, given: string, wanted: string, place: Va
   return to.checked && (from?.checked === false || PLAIN_BOOLEANS.has(given)) ? uncheckedTold(domain, to.urn, place) : undefined;
 };
 
+const comparedTold = (domain: TypedDomain, left: string, right: string): Told | undefined => {
+  const names = typeNames(domain);
+  const [one, other] = [names.get(left), names.get(right)];
+  if (one === undefined || other === undefined || one.urn === other.urn) return undefined;
+  const [first, second] = [partName(one.urn).name, partName(other.urn).name];
+  const both = [first, second].toSorted().join(" and ");
+  return {
+    message: `Must compare two values of the same definition, and not ${first} with ${second}`,
+    fix: `Change the contract, and not this line: of ${both}, let the one that allows fewer values narrow the other, with the URN of the other as its type. Then run urn-smith generate code --out ${domain.folder} ${domain.folder}`,
+  };
+};
+
 const FORMS: { pattern: RegExp; told: (domain: TypedDomain, found: string[], place: ValuePlace) => Told | undefined }[] = [
   {
     pattern: /^Property '"(urn:[^"]+)"' is missing in type '(.*)' but required in type /u,
@@ -142,6 +155,8 @@ const FORMS: { pattern: RegExp; told: (domain: TypedDomain, found: string[], pla
       fix: `Remove ${name}, or add it to the ${type === implementationInterface(model.contract.domain) ? "operations of the contract" : "definition in the contract"} and run urn-smith generate code`,
     }),
   },
+  { pattern: /^Operator '[<>]=?' cannot be applied to types '(?:\w+\.)?(\w+)' and '(?:\w+\.)?(\w+)'/u, told: (domain, [left = "", right = ""]) => comparedTold(domain, left, right) },
+  { pattern: /because the types '(?:\w+\.)?(\w+)' and '(?:\w+\.)?(\w+)' have no overlap/u, told: (domain, [left = "", right = ""]) => comparedTold(domain, left, right) },
   { pattern: /[Tt]ype '(?:\w+\.)?(\w+)' is not assignable to (?:parameter of )?type '(?:\w+\.)?(\w+)'/u, told: (domain, [given = "", wanted = ""], place) => namedTold(domain, given, wanted, place) },
 ];
 

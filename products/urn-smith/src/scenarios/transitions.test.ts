@@ -108,7 +108,7 @@ test("an app that calls the generated function cannot suspend a closed account, 
   assert.deepEqual(refusal(() => account["suspendAccount"]!(closed)), [
     `${LISTED} account-status`,
     "Must not lead from deactivated to suspended, because the lifecycle account lists only active to suspended",
-    "Change cannotSuspendAccount in the implementation so that suspend-account refuses deactivated, or add deactivated to a from list of suspend-account when the contract must allow it",
+    "Refuse each account-status other than active. If no output of suspend-account does that, add a first one to the contract with value: none, and an operation for its when. If cannotSuspendAccount is there to do that, change it in the implementation. Add deactivated to a from list of suspend-account only when the contract must allow this change",
   ]);
   assert.deepEqual(refusal(() => account["suspendAccount"]!({ ...closed, "account-status": "active" })), []);
 });
@@ -131,7 +131,7 @@ test("an operation with no condition that runs from a state of no entry is told 
   assert.deepEqual(refusal(() => door["openDoor"]!(given("removed", "open"))), [
     `${LISTED} status`,
     "Must not lead from removed to open, because the lifecycle status lists only closed to open",
-    "Give open-door an output for removed that does not give the value back, or add removed to a from list of open-door when the contract must allow it",
+    "Refuse each status other than closed. If no output of open-door does that, add a first one to the contract with value: none, and an operation for its when. Add removed to a from list of open-door only when the contract must allow this change",
   ]);
 });
 
@@ -171,7 +171,7 @@ test("test inputs and test scenarios report a transition that is not listed unde
   assert.deepEqual([inputs[at]?.split(" ").at(-1), ...inputs.slice(at + 1, at + 3)], [
     LISTED,
     "  Must not lead from pending-verification to suspended, because the lifecycle account lists only active to suspended",
-    "  fix: Change cannotSuspendAccount in the implementation so that suspend-account refuses pending-verification, or add pending-verification to a from list of suspend-account when the contract must allow it",
+    "  fix: Refuse each account-status other than active. If no output of suspend-account does that, add a first one to the contract with value: none, and an operation for its when. If cannotSuspendAccount is there to do that, change it in the implementation. Add pending-verification to a from list of suspend-account only when the contract must allow this change",
   ]);
   assert.match(inputs[at + 3] ?? "", /^ {2}input: \{ .*account-status: "pending-verification"/u);
   assert.equal(inputs.filter((line) => line.includes("error: breaks")).length, 1);
@@ -200,6 +200,17 @@ test("check scenarios refuses a scenario that expects a transition that is not l
     "  fix: Expect the output refused, or change account-status in the When step to active, or add pending-verification to a from list of suspend-account when the contract must allow it",
   ]);
   writeFileSync(path, right);
+});
+
+test("a scenario that expects a rule to refuse a transition that is not listed gets the message of the transition", () => {
+  const path = join(accounts, "account-management.features", "suspend-account.feature");
+  const right = readFileSync(path, "utf8");
+  writeFileSync(path, right.replace("account-status: active", "account-status: pending-verification").replace(/Then the output is "done":\n {6}"""[\s\S]*?"""/u, 'Then the input is refused by "urn:acme:account-management:rule:active-verified"'));
+  assert.notEqual(readFileSync(path, "utf8"), right);
+  const told = run("test", "scenarios", accounts).stdout;
+  writeFileSync(path, right);
+  assert.deepEqual(toldIn(told).slice(0, 1), ["  Must not lead from pending-verification to suspended, because the lifecycle account lists only active to suspended"]);
+  assert.doesNotMatch(told, /step-value-fits-type/u);
 });
 
 test("test inputs tries each operation from every state, so a condition that accepts one wrong state fails", () => {

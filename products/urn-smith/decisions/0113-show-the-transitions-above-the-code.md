@@ -29,6 +29,7 @@ The stub of the implementation shows the same lines as arguments of `missing`, t
 They are not comments there, because [decision 0007](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/decisions/0007-ban-code-comments.md) bans comments in the files of an agent.
 
 A condition has a `@refuse` line only when it alone decides the refusal, because each of several conditions can refuse a different state.
+A condition whose output gives the value back in another state does not count, because it refuses nothing.
 
 ## Consequences
 

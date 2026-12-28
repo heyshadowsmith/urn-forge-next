@@ -165,7 +165,7 @@ after(() => rmSync(folder, { recursive: true, force: true }));
 const problemsAt = (name: string): string[] => {
   const lines = output.split("\n");
   const at = lines.findIndex((line) => line.startsWith(`${join(folder, "inputs.contract.yaml")}#/operations/${name} `));
-  return at < 0 ? [] : [lines[at]?.split(RULE)[1] ?? "", ...lines.slice(at + 1, at + 4)];
+  return at < 0 ? [] : [lines[at]?.split(RULE)[1] ?? "", ...lines.slice(at + 1).slice(0, lines.slice(at + 1).findIndex((line) => !line.startsWith("  ")))];
 };
 
 for (const name of [...Object.keys(MISSED), "count-any"]) {
@@ -176,11 +176,11 @@ for (const name of [...Object.keys(MISSED), "count-any"]) {
 
 test("the property run changes the inputs of the scenarios, so it reaches an output that a guard picks for one text", () => {
   assert.equal(problemsAt("pay")[0], "generated-inputs-pass", output);
-  assert.match(problemsAt("pay")[3] ?? "", /^ {2}input: \{ code: "VIP", price: (?:[0-9]|[12][0-9])(?:\.\d+)? \}$/u);
+  assert.match(problemsAt("pay")[4] ?? "", /^ {2}input: \{ code: "VIP", price: (?:[0-9]|[12][0-9])(?:\.\d+)? \}$/u);
 });
 
 test("an operation whose rules refuse nearly each input gets a warning with the number of its inputs", () => {
-  assert.deepEqual(problemsAt("open"), ["enough-generated-inputs", "  Must run on at least 20 different inputs", "  fix: Add scenarios with different inputs, because the generator changes them into more inputs", "  inputs: 2"]);
+  assert.deepEqual(problemsAt("open"), ["enough-generated-inputs", "  Must run on at least 20 different inputs", "  fix: Add scenarios with different inputs, because the generator changes them into more inputs", "  inputs: 2", `  refused by: ${URN}:rule:known`]);
   assert.match(output, /#\/operations\/open warning: /u);
 });
 

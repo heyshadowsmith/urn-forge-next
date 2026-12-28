@@ -43,6 +43,8 @@ export const choiceTold = (given: string, names: readonly string[]): Told & { fi
   return near === undefined ? { found: given, allowed: names.join(", "), fix: "Write one of the allowed names" } : { found: given, fix: `Write ${near} in place of ${given}` };
 };
 
+const COUNTS: Record<number, string> = { 2: "two", 6: "six" };
+
 const words = (line: string): string => line.replace(/"[^"]*"?/gu, "").toLowerCase();
 
 export const stepTold = (line: string): Told => {
@@ -50,7 +52,7 @@ export const stepTold = (line: string): Told => {
   const form = STEP_FORMS.find((step) => words(step) === wanted);
   const [first] = line.split(" ");
   const alike = STEP_FORMS.filter((step) => step.startsWith(`${first!} `));
-  return { message: "Must be one of the eight steps", found: line, allowed: (alike.length === 0 ? STEP_FORMS : alike).join(" | "), fix: form === undefined ? "Write the line as one of the allowed steps" : `Write the line in the form ${form}` };
+  return { message: `Must be one of the ${alike.length === 0 ? "eight" : `${COUNTS[alike.length]!} ${first!}`} steps`, found: line, allowed: (alike.length === 0 ? STEP_FORMS : alike).join(" | "), fix: form === undefined ? "Write the line as one of the allowed steps" : `Write the line in the form ${form}` };
 };
 
 const CORE = "urn:urn-smith:core:";

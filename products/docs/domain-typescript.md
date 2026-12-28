@@ -106,7 +106,7 @@ cannotSuspendAccount(input: AccountFields): boolean;
 
 - `@transition` gives one entry of the operation in `transitions`.
 - `@refuse` gives each state that no entry of the operation has in `from`.
-  A condition has this line only when it is the only condition of the operation and picks an output that does not give the subject.
+  A condition has this line only when it is the only condition of the operation that picks an output that does not give the subject.
 - `@initial` gives the initial states, above an operation that makes a new value of the subject.
 
 When the contract has two or more lifecycles, each line also names the state property.

@@ -577,7 +577,7 @@ rules:
     applies-to: none
     check: none
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
-    fix: Add a scenario for the input below, then fix the implementation
+    fix: When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation
     severity: error
   enough-generated-inputs:
     description: The implementation runs on enough different inputs, unless the input type has only a few

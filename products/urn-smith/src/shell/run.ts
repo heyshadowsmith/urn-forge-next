@@ -261,7 +261,7 @@ export const implementationRead = (domain: ContractWithFeatures): Implementation
 export const typeProblems = (domain: ContractWithFeatures, { path, sources, gate }: ImplementationRead): string[] => {
   const { written, generated, program } = gate();
   const files = written.filter((file) => sources.has(file));
-  const misfits = files.length === 0 ? [] : misfitsIn({ model: domain.model, byUrn: domain.byUrn, start: resolve(path), generated }, files, program());
+  const misfits = files.length === 0 ? [] : misfitsIn({ model: domain.model, byUrn: domain.byUrn, start: resolve(path), generated, folder: dirname(path) }, files, program());
   return [...typeLines(misfits, implementationFitsTypesRule, shownFrom(path)), ...typeLines(forcedTypesIn(files, sources), unforcedTypesRule, shownFrom(path))];
 };
 

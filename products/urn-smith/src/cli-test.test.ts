@@ -116,7 +116,7 @@ test("an operation whose outputs each have a filled scenario is no gap", () => {
 
 test("an implementation that breaks a rule of its output for a generated input fails the property run", () => {
   reports(tested.stdout, contractAt("/operations/shrink"), "generated-inputs-pass");
-  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error: breaks .+\\n {2}.+\\n {2}fix: Add a scenario for the input below, then fix the implementation\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
+  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error: breaks .+\\n {2}.+\\n {2}fix: When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation\\n {2}cause: Must be at least 0\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
 });
 
 test("the property run tries each operation, also one whose scenarios fail, and check scenarios never runs it", () => {
