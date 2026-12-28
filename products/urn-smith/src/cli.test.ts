@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { usageOf } from "./command.ts";
-import { cli, generateAll, GENERATED } from "./shell/tally.ts";
+import { cli, generateAll, withoutKept, GENERATED } from "./shell/tally.ts";
 
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const EXAMPLES = at("../../examples");
@@ -91,7 +91,9 @@ test("the three generate commands write the files of the examples, a stub of eac
     const before = files(out);
     const second = generateAll(out, EXAMPLES);
     assert.equal(second.status, 0, second.stderr);
-    assert.equal(second.stdout, "");
+    assert.equal(withoutKept(second.stdout), "");
+    assert.equal(second.stdout.match(/^kept /gmu)?.length, 6);
+    assert.ok(second.stdout.includes(`kept 13 files in ${join(out, "account-management.features")}, because a file that exists is never changed. To get a new stub, move the old file away first\n`), second.stdout);
     assert.deepEqual(files(out), before);
   } finally {
     rmSync(out, { recursive: true, force: true });
@@ -137,7 +139,7 @@ test("generate contract-stub writes a contract that fails until it is written, a
     assert.equal(run("check", "contract", out).status, 1);
     const before = files(folder);
     const second = stub();
-    assert.deepEqual([second.status, second.stdout, second.stderr], [0, "", ""]);
+    assert.deepEqual([second.status, second.stdout, second.stderr], [0, `kept ${path}, because a file that exists is never changed. To read the types and the rules, write a stub into another folder\n`, ""]);
     assert.deepEqual(files(folder), before);
     const found = { "urn:My_Org:billing": "My_Org", "urn:acme:core": "core", "urn:acme:Billing": "Billing", "urn:acme:delete": "delete", "urn:acme:true": "true", "urn:acme:123": "123" };
     for (const [urn, name] of Object.entries(found)) {

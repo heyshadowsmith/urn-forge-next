@@ -315,6 +315,13 @@ export type UncheckedProblems = UncheckedProblem[] & Partial<v.Brand<"urn:urn-sm
  */
 export const ProblemsSchema: v.GenericSchema<unknown, Problems> = rt.define<Problems>("urn:urn-smith-tools:clause-check:definition:problems", rt.list(ProblemSchema));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface ClauseCheckImplementation {
   /**
    * For each place that the list does not have, a clause-exists problem for each name that is not the URN of a clause or a short name of the folder of the place, and a clause-named problem when it names no clause. A list-current problem for each place of the list that names a clause now or is gone, and a list-only-shrinks problem for each place of the list whose code the list at the base does not have as many times

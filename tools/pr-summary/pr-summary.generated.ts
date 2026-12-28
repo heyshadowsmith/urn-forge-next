@@ -775,6 +775,13 @@ export type UncheckedNumstatEntries = UncheckedNumstatEntry[] & Partial<v.Brand<
  */
 export const NumstatEntriesSchema: v.GenericSchema<unknown, NumstatEntries> = rt.define<NumstatEntries>("urn:urn-smith-tools:pr-summary:definition:numstat-entries", rt.list(NumstatEntrySchema));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface PrSummaryImplementation {
   /**
    * The callout at the top of a pull request description, with the headline of its verdict, where to look, what is missing, and the fold of its riskiest files

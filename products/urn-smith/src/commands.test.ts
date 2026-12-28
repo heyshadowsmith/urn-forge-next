@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { stringify } from "yaml";
 import { TIME_ZONE_FILE } from "./emit/typescript/time-zone-use.ts";
-import { atEachPlace, generateAll, GENERATED, run } from "./shell/tally.ts";
+import { atEachPlace, generateAll, withoutKept, GENERATED, run } from "./shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const CORE = "urn:urn-smith:core";
@@ -97,13 +97,16 @@ const runFixes = (stdout: string): void => {
   }
 };
 
-test("a folder with no mistake passes each command and verify with no output, and none of them changes a file", () => {
+test("a folder with no mistake passes each command with no output and verify with one line, and none of them changes a file", () => {
   withPurse((folder) => {
     const before = filesIn(folder);
-    for (const name of [...CHECKS, "verify"]) {
+    for (const name of CHECKS) {
       const { status, stdout, stderr } = command(name, folder);
       assert.deepEqual([status, stdout, stderr], [0, "", ""], name);
     }
+    const { status, stdout } = command("verify", folder);
+    assert.equal(status, 0);
+    assert.match(stdout, /^passed: 2 contracts, \d+ operations, \d+ scenarios, [1-9]\d* changes\n$/u);
     assert.deepEqual(filesIn(folder), before);
   });
 });
@@ -202,8 +205,8 @@ test("generate scenario-stubs names what the other generate commands must write 
       runFixes(stdout);
     }
     const { status, stdout } = stubs();
-    assert.deepEqual([status, stdout], [0, ["count", "twice"].map((name) => `wrote ${join(folder, "purse.features", `${name}.feature`)}\n`).join("")]);
-    assert.equal(stubs().stdout, "");
+    assert.deepEqual([status, withoutKept(stdout)], [0, ["count", "twice"].map((name) => `wrote ${join(folder, "purse.features", `${name}.feature`)}\n`).join("")]);
+    assert.equal(withoutKept(stubs().stdout), "");
   });
 });
 
@@ -225,10 +228,11 @@ test("a contract with no operation and no rule needs no features folder and no i
   const units = { contract: { namespace: "acme", domain: "units", version: "1.0.0", ...about }, uses: "none", definitions: { unit: { ...about, type: "string", "type-parameters": "none", rules: "none" } }, rules: "none", operations: "none" };
   withFolder({ "units.contract.yaml": stringify(units) }, (folder) => {
     assert.equal(command("generate code --out", folder, folder).status, 0);
-    for (const name of [`generate implementation-stub --out ${folder}`, `generate scenario-stubs --out ${folder}`, ...CHECKS, "verify"]) {
+    for (const name of [`generate implementation-stub --out ${folder}`, `generate scenario-stubs --out ${folder}`, ...CHECKS]) {
       const { status, stdout } = command(name, folder);
       assert.deepEqual([status, stdout], [0, ""], name);
     }
+    assert.deepEqual([command("verify", folder).status, command("verify", folder).stdout], [0, "passed: 1 contract, 0 operations, 0 scenarios, 0 changes\n"]);
   });
 });
 
@@ -291,12 +295,14 @@ test("a type that the code forces stops neither test, because check types report
   });
 });
 
+const gitIn = (folder: string) => (...args: string[]): void => {
+  const { status, stderr } = spawnSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { cwd: folder, encoding: "utf8" });
+  assert.equal(status, 0, stderr);
+};
+
 test("after a commit, challenge scenarios says that nothing changed, and with --base it finds the weak scenario", () => {
   withPurse((folder) => {
-    const git = (...args: string[]): void => {
-      const { status, stderr } = spawnSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { cwd: folder, encoding: "utf8" });
-      assert.equal(status, 0, stderr);
-    };
+    const git = gitIn(folder);
     const path = join(folder, "purse.implementation.ts");
     writeFileSync(join(folder, "purse.features/twice.feature"), `Feature: twice\n${scenario("none", "purse:operation:twice", "more: 0", "0")}`);
     edit(path, "more.add(more)", "more");
@@ -307,11 +313,44 @@ test("after a commit, challenge scenarios says that nothing changed, and with --
     git("commit", "-q", "-a", "-m", "work");
     const { status, stdout } = command("challenge scenarios", folder);
     assert.deepEqual([status, stdout], [0, ["coins", "purse"].map((name) => `${join(folder, `${name}.implementation.ts`)} has no change since HEAD, so challenge scenarios changed no code in it\n`).join("")]);
+    const verified = command("verify", folder);
+    assert.equal(verified.status, 0);
+    assert.match(verified.stdout, /^passed: 2 contracts, \d+ operations, \d+ scenarios, 0 changes, because the code is the same as in HEAD\. To try all of it, add --base with an older commit\n$/u);
     for (const name of ["challenge scenarios --base HEAD~1", "verify --base HEAD~1"]) {
       const found = command(name, folder);
       assert.equal(found.status, 1, name);
       assert.deepEqual([...new Set(placesIn(found.stdout))], [`${path}:5 killed-mutant`], name);
     }
+  });
+});
+
+test("verify names the code with no change when only some of the code has one", () => {
+  withPurse((folder) => {
+    const git = gitIn(folder);
+    const path = join(folder, "purse.implementation.ts");
+    edit(path, "more.add(more)", "more");
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-q", "-m", "base");
+    edit(path, "=> more", "=> more.add(more)");
+    const { status, stdout } = command("verify", folder);
+    assert.equal(status, 0, stdout);
+    assert.match(stdout, /^\S+coins\.implementation\.ts has no change since HEAD, so challenge scenarios changed no code in it\npassed: 2 contracts, \d+ operations, \d+ scenarios, [1-9]\d* changes?\n$/u);
+  });
+});
+
+test("a stub command keeps each file that exists, and says so", () => {
+  withPurse((folder) => {
+    const before = filesIn(folder);
+    const old = "because a file that exists is never changed";
+    const code = ["coins", "purse"].map((name) => `kept ${join(folder, `${name}.implementation.ts`)}, ${old}. check types names each operation that it does not have\n`);
+    const implementations = command(`generate implementation-stub --out ${folder}`, folder);
+    assert.deepEqual([implementations.status, implementations.stdout], [0, code.join("")]);
+    const scenarios = command(`generate scenario-stubs --out ${folder}`, folder);
+    assert.deepEqual([scenarios.status, scenarios.stdout], [0, `kept ${join(folder, "coins.features/whole-check.feature")}, ${old}. To get a new stub, move the old file away first\nkept 2 files in ${join(folder, "purse.features")}, ${old}. To get a new stub, move the old file away first\n`]);
+    const contract = command(`generate contract-stub --out ${folder}`, "urn:acme:purse");
+    assert.deepEqual([contract.status, contract.stdout], [0, `kept ${join(folder, "purse.contract.yaml")}, ${old}. To read the types and the rules, write a stub into another folder\n`]);
+    assert.deepEqual(filesIn(folder), before);
   });
 });
 

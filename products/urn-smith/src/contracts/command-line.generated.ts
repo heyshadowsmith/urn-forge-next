@@ -238,7 +238,7 @@ export type UncheckedBaseCommand = {
 export const BaseCommandSchema: v.GenericSchema<unknown, BaseCommand> = rt.define<BaseCommand>("urn:urn-smith:command-line:definition:base-command", rt.object({ base: rt.string(), paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["base", "paths"] }));
 
 /**
- * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD. When each command passes, it prints one line with the number of contracts, operations, scenarios and changes
  *
  * @intent Types the command that runs each check, each test and the challenge in their order
  * @see urn:urn-smith:command-line:definition:verify-command
@@ -250,14 +250,14 @@ export type VerifyCommandFields = {
 };
 
 /**
- * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD. When each command passes, it prints one line with the number of contracts, operations, scenarios and changes
  *
  * @intent Types the command that runs each check, each test and the challenge in their order
  * @see urn:urn-smith:command-line:definition:verify-command
  */
 export type VerifyCommand = VerifyCommandFields & v.Brand<"urn:urn-smith:command-line:definition:verify-command">;
 
-/** The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD, before URN Smith checks it */
+/** The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD. When each command passes, it prints one line with the number of contracts, operations, scenarios and changes, before URN Smith checks it */
 export type UncheckedVerifyCommand = {
   strict: boolean;
   base: string;
@@ -265,7 +265,7 @@ export type UncheckedVerifyCommand = {
 };
 
 /**
- * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+ * The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD. When each command passes, it prints one line with the number of contracts, operations, scenarios and changes
  *
  * @intent Types the command that runs each check, each test and the challenge in their order
  * @see urn:urn-smith:command-line:definition:verify-command
@@ -477,6 +477,13 @@ export type UncheckedProjectFacts = {
  */
 export const ProjectFactsSchema: v.GenericSchema<unknown, ProjectFacts> = rt.define<ProjectFacts>("urn:urn-smith:command-line:definition:project-facts", rt.object({ command: CommandNameSchema, "contract-broken": rt.boolean(), "generated-files-old": rt.boolean(), "implementation-missing": rt.boolean(), "scenarios-missing": rt.boolean(), "waivers-wrong": rt.boolean(), "scenarios-invalid": rt.boolean(), "scenario-fails": rt.boolean(), "part-not-covered": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "contract-broken", "generated-files-old", "implementation-missing", "scenarios-missing", "waivers-wrong", "scenarios-invalid", "scenario-fails", "part-not-covered"] }));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface CommandLineImplementation {
   /**
    * True when --help is the first word, or comes right after a command or the first word of one, such as check --help and check types --help

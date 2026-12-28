@@ -312,6 +312,7 @@ Its issue has the rule `urn:urn-smith:scenario-checking:rule:listed-transition`,
 
 An operation that has an output with a value needs an implementation.
 It is a member of the interface `<Domain>Implementation` in the generated file, such as `OrdersImplementation`.
+The comment above the interface tells how to add amounts, how to count days and what an implementation must not do.
 You write `<domain>.implementation.ts`, which exports the code of each member as `implementation`:
 
 ```ts
@@ -323,6 +324,7 @@ export const implementation: OrdersImplementation = {
 ```
 
 When the out folder has no such file, `generate implementation-stub` writes the stub of the implementation.
+When the file exists, the command does not change it, and prints a line that starts with `kept`.
 In the stub of the implementation, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
 A member of an operation with `@transition`, `@refuse` or `@initial` lines shows them too, after the URN, as [Names](#names) tells.
 Replace each member with your code.

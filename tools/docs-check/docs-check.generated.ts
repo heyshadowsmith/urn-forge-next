@@ -2278,6 +2278,13 @@ export type UncheckedPrStatus = {
  */
 export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrStatus>("urn:urn-smith-tools:docs-check:definition:pr-status", rt.object({ label: rt.string(), color: rt.string(), stale: ValuesSchema, state: StatusStateSchema, description: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["label", "color", "stale", "state", "description"] }));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface DocsCheckImplementation {
   /**
    * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose

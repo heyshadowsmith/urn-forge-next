@@ -79,4 +79,4 @@ node products/urn-smith/src/shell/cli.ts generate code --out my-examples my-exam
 node products/urn-smith/src/shell/cli.ts verify my-examples
 ```
 
-The `verify` command prints nothing and exits with 0, because the examples pass each command.
+The `verify` command prints [one line](feature-files.md#the-verify-command) that starts with `passed:` and exits with 0, because the examples pass each command.

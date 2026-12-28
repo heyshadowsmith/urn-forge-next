@@ -21,6 +21,16 @@ export const namedParts = (model: DomainModel): NamedParts => ({
   operations: Object.entries(model.operations).map(([name, { outputs, rules }]) => ({ name, outputs: outputs.length, valued: outputs.some((output) => output.value !== undefined), ruled: rules.length > 0 })),
 });
 
+const IMPLEMENTATION_NOTES = [
+  "/**",
+  " * What each function of the implementation takes and gives.",
+  " *",
+  ' * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").',
+  " * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.",
+  " * An implementation keeps no state, reads no clock and imports only the files beside it.",
+  " */",
+];
+
 export const emitContract = (model: DomainModel, set: DomainModel[]): string => {
   const byUrn = new Map(set.map((other) => [other.contract.urn, other]));
   const context: Context = { model, byUrn, aliases: aliasesOf(model), used: new Set(), pending: new Set(), declared: new Set(generatedNames(namedParts(model)).flatMap(({ text, space }) => (space === "value" ? [text] : []))) };
@@ -34,7 +44,7 @@ export const emitContract = (model: DomainModel, set: DomainModel[]): string => 
   });
   const operations = Object.entries(model.operations);
   const members = implementationMembers(context, operations);
-  const declared = members.length === 0 ? [] : ["", `export interface ${implementationInterface(model.contract.domain)} {`, ...members, "}"];
+  const declared = members.length === 0 ? [] : ["", ...(model.contract.urn === coreModel().contract.urn ? [] : IMPLEMENTATION_NOTES), `export interface ${implementationInterface(model.contract.domain)} {`, ...members, "}"];
   const functions = operations.flatMap(([name, operation]) => ["", ...emitOperation(context, name, operation)]);
   const path = (other: DomainModel): string => `./${fileName(other)}`;
   const imports = [...context.used]

@@ -27,13 +27,13 @@ export const generateCode = (files: ContractFile[], out: string): string[] => {
   return written.sort().map((file) => join(out, file));
 };
 
-export const generateImplementationStubs = (files: ContractFile[], out: string): string[] =>
-  buildPlan(files, false)
-    .stubs.map(({ file, text }) => ({ path: join(out, file), text }))
-    .filter(({ path, text }) => writeImplementationStub(path, text))
-    .map(({ path }) => path);
+export const generateImplementationStubs = (files: ContractFile[], out: string): { written: string[]; kept: string[] } => {
+  const stubs = buildPlan(files, false).stubs.map(({ file, text }) => ({ path: join(out, file), text }));
+  const { written = [], kept = [] } = Object.groupBy(stubs, ({ path, text }) => (writeImplementationStub(path, text) ? "written" : "kept"));
+  return { written: written.map(({ path }) => path), kept: kept.map(({ path }) => path) };
+};
 
 export const buildContractSet = (files: ContractFile[], out: string, strict = false): BuildResult => {
   const { lines, failed } = buildPlan(files, strict);
-  return { lines, failed, written: failed ? [] : [...generateImplementationStubs(files, out), ...generateCode(files, out)].sort() };
+  return { lines, failed, written: failed ? [] : [...generateImplementationStubs(files, out).written, ...generateCode(files, out)].sort() };
 };

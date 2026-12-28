@@ -23,7 +23,7 @@ import { type GeneratedFiles, generatedFilesIn } from "./generated-files.ts";
 import { readWaivers, textAt } from "./implementation-files.ts";
 import { challengeOf, generatedLoadProblem, implementationLoadProblem, implementationPathOf, implementationRead, type ImplementationRead, needsImplementation, purityProblems, standInEngine, typeProblems, usedBy, waiversPathOf } from "./run.ts";
 import { engineFor } from "./sandbox.ts";
-import { stubsMissingIn, writeStubs } from "./stubs.ts";
+import { stubsKeptIn, stubsMissingIn, writeStubs } from "./stubs.ts";
 import { writeOnce } from "./write.ts";
 
 export interface Found {
@@ -31,9 +31,11 @@ export interface Found {
   errors: string[];
   warnings: string[];
   notes: string[];
+  unchanged: string[];
+  tried: number;
 }
 
-const NOTHING: Found = { written: [], errors: [], warnings: [], notes: [] };
+const NOTHING: Found = { written: [], errors: [], warnings: [], notes: [], unchanged: [], tried: 0 };
 
 const failed = (errors: string[]): Found => ({ ...NOTHING, errors });
 
@@ -42,6 +44,8 @@ const joined = (parts: Found[]): Found => ({
   errors: parts.flatMap(({ errors }) => errors),
   warnings: parts.flatMap(({ warnings }) => warnings),
   notes: parts.flatMap(({ notes }) => notes),
+  unchanged: parts.flatMap(({ unchanged }) => unchanged),
+  tried: parts.reduce((sum, { tried }) => sum + tried, 0),
 });
 
 const kept = <T extends object, V>(make: (key: T) => V): ((key: T) => V) => {
@@ -269,9 +273,9 @@ const challengeJob =
       ...(failing.length === 0 ? [] : earlier(domain.contract, set, "challenge-scenarios", "scenario-fails", goal, failing)),
       ...(uncovered.length === 0 ? [] : earlier(domain.contract, set, "challenge-scenarios", "part-not-covered", goal, uncovered)),
     ];
-    const { errors, notes, changed } = await challengeOf(domain, { leftOut: new Set([...judged.troubled, ...troubled]), skipped: [...judged.refused, ...refused] }, implementation(domain), waivers, base);
+    const { errors, notes, changed, tried } = await challengeOf(domain, { leftOut: new Set([...judged.troubled, ...troubled]), skipped: [...judged.refused, ...refused] }, implementation(domain), waivers, base);
     const unchanged = changed || !needsImplementation(domain.model) ? [] : [`${implementation(domain).path} has no change since ${base}, so challenge scenarios changed no code in it`];
-    return { ...NOTHING, errors: [...left, ...errors], notes: [...notes, ...unchanged] };
+    return { ...NOTHING, errors: [...left, ...errors], notes, unchanged, tried };
   };
 
 const contractFound = ({ unread, problems }: ContractSet): Found => {
@@ -284,9 +288,18 @@ const stoppedAtContract = (set: ContractSet, kind: JobCommand): string[] => [
   ...Object.entries(set.problems).flatMap(([contract, problems]) => (errorsIn(problems).length === 0 ? [] : earlier(contract, set, kind, "contract-broken", `${nameOf(kind)} can run`))),
 ];
 
+const KEPT = "because a file that exists is never changed";
+
+const keptStubs = (paths: string[]): string[] => {
+  const [first] = paths;
+  if (first === undefined) return [];
+  return [`kept ${paths.length === 1 ? first : `${String(paths.length)} files in ${dirname(first)}`}, ${KEPT}. To get a new stub, move the old file away first`];
+};
+
 const scenarioStubs = async (set: ContractSet, out: string, budget: number): Promise<Found> => {
   const models = Object.fromEntries(set.domains.map(({ contract, model }) => [contract, model]));
   const missing = stubsMissingIn(models, out);
+  const old = set.domains.flatMap(({ contract, model }) => keptStubs(stubsKeptIn({ [contract]: model }, out)));
   const parts: Found[] = [];
   for (const domain of set.domains) {
     const own = { ...missing, operations: missing.operations.filter(({ file }) => file === domain.contract), rules: missing.rules.filter(({ file }) => file === domain.contract) };
@@ -300,7 +313,7 @@ const scenarioStubs = async (set: ContractSet, out: string, budget: number): Pro
     );
     parts.push(stopped.length > 0 ? failed(stopped) : { ...NOTHING, ...(await writeStubs(own, used, out, implementationPathOf(out, domain.model), budget)) });
   }
-  return joined(parts);
+  return joined([...parts, { ...NOTHING, notes: old }]);
 };
 
 const blocksIn = (lines: string[]): string[][] => {
@@ -362,7 +375,7 @@ const grouped = (lines: string[]): string[] => {
 
 const shown = (found: Found, print: Print): Found => {
   for (const path of found.written) print(`wrote ${path}`);
-  for (const line of [...grouped(found.errors), ...grouped(found.warnings), ...found.notes]) print(line);
+  for (const line of [...grouped(found.errors), ...grouped(found.warnings), ...found.notes, ...found.unchanged]) print(line);
   return found;
 };
 
@@ -370,18 +383,37 @@ const generated = async (set: ContractSet, command: Extract<Command, { out: stri
   const { kind, out } = command;
   mkdirSync(out, { recursive: true });
   if (kind === "generate-scenario-stubs") return withoutRepeats([await scenarioStubs(set, out, budget)]);
-  return { ...NOTHING, written: kind === "generate-code" ? generateCode(set.files, out) : generateImplementationStubs(set.files, out) };
+  if (kind === "generate-code") return { ...NOTHING, written: generateCode(set.files, out) };
+  const { written, kept: old } = generateImplementationStubs(set.files, out);
+  return { ...NOTHING, written, notes: old.map((path) => `kept ${path}, ${KEPT}. check types names each operation that it does not have`) };
+};
+
+const counted = (count: number, name: string): string => `${String(count)} ${name}${count === 1 ? "" : "s"}`;
+
+const allUnchanged = ({ domains }: ContractSet, { unchanged }: Found): boolean => unchanged.length > 0 && unchanged.length === domains.filter(({ model }) => needsImplementation(model)).length;
+
+const passedLine = (set: ContractSet, found: Found, base: string): string => {
+  const { domains } = set;
+  const operations = domains.flatMap(({ model }) => Object.keys(model.operations)).length;
+  const scenarios = domains.flatMap(({ features }) => features.flatMap(({ read }) => read.feature?.scenarios ?? [])).length;
+  const reason = allUnchanged(set, found) ? `, because the code is the same as in ${base}. To try all of it, add --base with an older commit` : "";
+  return `passed: ${[counted(domains.length, "contract"), counted(operations, "operation"), counted(scenarios, "scenario"), counted(found.tried, "change")].join(", ")}${reason}`;
 };
 
 const verified = async (set: ContractSet, { strict, base }: Extract<Command, { kind: "verify" }>, print: Print): Promise<Found> => {
   const judging = judgingOf();
   const steps: [string, () => Promise<Found> | Found][] = [["check contract", () => contractFound(set)], ...JUDGES.map((kind): [string, () => Promise<Found>] => [nameOf(kind), () => eachDomain(set, judging, jobOf(kind, { base }))])];
+  let all = NOTHING;
   for (const [name, run] of steps) {
-    const found = shown(await run(), print);
-    if (found.errors.length === 0 && (!strict || found.warnings.length === 0)) continue;
+    const found = await run();
+    const passes = found.errors.length === 0 && (!strict || found.warnings.length === 0);
+    all = joined([all, found]);
+    shown(passes && allUnchanged(set, found) ? { ...found, unchanged: [] } : found, print);
+    if (passes) continue;
     print(`stopped at urn-smith ${name}`);
     return found;
   }
+  print(passedLine(set, all, base));
   return NOTHING;
 };
 
@@ -391,7 +423,8 @@ const contractStub = ({ out, namespace, domain }: Extract<Command, { kind: "gene
   const problem = problems.find((each) => each.path.startsWith("/contract/")) ?? problems[0];
   if (problem !== undefined) return failed(problemLines(`urn:${namespace}:${domain}`, problem));
   mkdirSync(out, { recursive: true });
-  return { ...NOTHING, written: writeOnce(path, contractStubText(namespace, domain)) ? [path] : [] };
+  if (writeOnce(path, contractStubText(namespace, domain))) return { ...NOTHING, written: [path] };
+  return { ...NOTHING, notes: [`kept ${path}, ${KEPT}. To read the types and the rules, write a stub into another folder`] };
 };
 
 export const runCommand = async (command: Command, print: Print, budget = INPUT_BUDGET): Promise<Found> => {

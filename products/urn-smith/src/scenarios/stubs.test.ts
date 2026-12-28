@@ -3,7 +3,7 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { checkScenarios, cutUnreachable, everyCommand, generateAll, GENERATED, IS_NEGATIVE, scenario, STUBS, tallyImplementation, withFilledTally } from "../shell/tally.ts";
+import { checkScenarios, cutUnreachable, everyCommand, generateAll, withoutKept, GENERATED, IS_NEGATIVE, scenario, STUBS, tallyImplementation, withFilledTally } from "../shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const withTally = (check: (folder: string, features: string) => void): void => {
@@ -121,7 +121,7 @@ test("a second build keeps each stub as the agent left it", () => {
     writeFileSync(stub, edited);
     const again = generateAll(folder, folder);
     assert.equal(again.status, 0, again.stdout);
-    assert.equal(again.stdout, "");
+    assert.equal(withoutKept(again.stdout), "");
     assert.equal(readFileSync(stub, "utf8"), edited);
   });
 });

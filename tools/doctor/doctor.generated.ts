@@ -300,6 +300,13 @@ export type UncheckedResultsText = {
  */
 export const ResultsTextSchema: v.GenericSchema<unknown, ResultsText> = rt.define<ResultsText>("urn:urn-smith-tools:doctor:definition:results-text", rt.object({ results: CheckResultsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["results"] }));
 
+/**
+ * What each function of the implementation takes and gives.
+ *
+ * Numbers are Decimal, from ./runtime.ts: Decimal.of("2.50"), and the methods add, negate, multiply, compare and equals. divide needs the digits and the rounding, as in divide(by, 2, "half-up").
+ * The core counts days and reads times: daysBetween, addDays, addMonths and timestampOf, from ./core.generated.ts.
+ * An implementation keeps no state, reads no clock and imports only the files beside it.
+ */
 export interface DoctorImplementation {
   /**
    * True when the version, after any spaces at its start, starts with digits after an optional v

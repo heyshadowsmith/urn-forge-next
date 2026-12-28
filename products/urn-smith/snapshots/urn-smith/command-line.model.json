@@ -666,7 +666,7 @@
     },
     "verify-command": {
       "deprecated": false,
-      "description": "The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD",
+      "description": "The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD. When each command passes, it prints one line with the number of contracts, operations, scenarios and changes",
       "intent": "Types the command that runs each check, each test and the challenge in their order",
       "kind": "object",
       "properties": {
