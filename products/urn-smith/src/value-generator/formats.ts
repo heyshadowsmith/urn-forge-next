@@ -83,7 +83,15 @@ export const fewOfFormat = (format: string): string[] => {
   return found === undefined ? [] : Array.from({ length: FEW }, (_, index) => found.few(index));
 };
 
-export const manyOfFormat = (format: string): string[] => [...fewOfFormat(format), ...(FORMATS[format]?.many() ?? [])];
+const many = new Map<string, string[]>();
+
+export const manyOfFormat = (format: string): string[] => {
+  const known = many.get(format);
+  if (known !== undefined) return known;
+  const made = [...fewOfFormat(format), ...(FORMATS[format]?.many() ?? [])];
+  many.set(format, made);
+  return made;
+};
 
 export const randomOfFormat = (format: string, random: Random): string | undefined => FORMATS[format]?.random(random);
 

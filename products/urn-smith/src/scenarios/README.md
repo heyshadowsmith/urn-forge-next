@@ -17,6 +17,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`nearest.ts`](nearest.ts) finds the operations that use a line outside the `implementation` object, nearest first, and orders the scenarios of a mutant by them and by the scenario that failed last.
 - [`purity.ts`](purity.ts) parses the texts of an implementation and its relative imports with the TypeScript compiler, gives each of these files to the mutation gate, and gives each line that breaks the pure subset to `check purity` as `pure-implementation`.
 - [`read.ts`](read.ts) reads one feature file into the `feature` value of the scenario-checking contract, and finds each problem in it.
+- [`slow.ts`](slow.ts) gives the `found:` text of a problem of time, with the type that took most of it.
 - [`states.ts`](states.ts) gives the state that a scenario starts from, and reports each scenario that expects a change of state that no lifecycle lists.
 - [`stubs.ts`](stubs.ts) gives the text of a missing scenario stub for each operation and each rule, with inputs that lead to its outputs, and with one scenario for each `from` state of a transition.
 - [`types.ts`](types.ts) gives each line of an implementation whose type does not fit the generated types, and each line that forces a type, with its message and fix.

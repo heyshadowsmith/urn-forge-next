@@ -7,10 +7,10 @@ import { stringify } from "yaml";
 import { buildContractSet } from "../shell/build.ts";
 import { partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
-import type { DomainModel } from "../model/model.ts";
+import type { DomainModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 import { checkingModel, commandModel, scenarioModel } from "../shell/own-contracts.ts";
-import { type Checker, type Edge, edgesOf, inputsOf, plainOf, sampleOf } from "./value-generator.ts";
+import { type Checker, type Edge, edgesOf, inputsOf, plainOf, propertyInputsOf, sampleOf, seeded } from "./value-generator.ts";
 
 const EDGES = fileURLToPath(new URL("../../fixtures/edges/edges.contract.yaml", import.meta.url));
 const EXAMPLES = fileURLToPath(new URL("../../../../examples/", import.meta.url));
@@ -227,6 +227,26 @@ test("a long cap on a text with a pattern gives its edges at once, from a charac
 test("a short cap on a text with a pattern keeps the edges that the search finds", () => {
   assert.deepEqual(patterned("[A-Za-z]*", 3)["at-most-characters []"], ["aaa", "aaaa"]);
   assert.deepEqual(patterned("[0-9]*", 3)["at-most-characters []"], ["000", "0000"]);
+});
+
+const sizedBy = (rules: string): [number, number | undefined] => {
+  const byUrn = generated("sizes", `    type:\n      ${"urn:urn-smith:core:definition:list-of"}:\n        t: boolean\n    rules:\n${rules}`);
+  const edge = edgesOf(byUrn, { ref: "urn:acme:sizes:definition:value", arguments: {} }).find(({ rule }) => rule === `${CORE}at-most-items`);
+  const size = (value: ValueModel | undefined): number | undefined => (value !== undefined && "list" in value ? value.list.length : undefined);
+  return [size(edge?.accepted) ?? 0, size(edge?.refused)];
+};
+const itemRule = (name: string, count: number): string => `      - ${CORE}${name}:\n          count: ${String(count)}\n`;
+
+test("a list is tried at its limit, but with 1000 items when its limit is higher and no rule asks for more", () => {
+  assert.deepEqual(sizedBy(itemRule("at-most-items", 1000)), [1000, 1001]);
+  assert.deepEqual(sizedBy(itemRule("at-most-items", 100_000)), [1000, undefined]);
+  assert.deepEqual(sizedBy(itemRule("at-least-items", 1200) + itemRule("at-most-items", 100_000)), [1200, undefined]);
+});
+
+test("a text with two patterns has values that match both, although the first pattern alone finds none", () => {
+  const byUrn = generated("days", `    type: string\n    rules:\n      - ${CORE}standard-format:\n          format: date\n      - ${CORE}matches-pattern:\n          pattern: "[0-9]{4}-[0-9]{2}-[0-9]{2}"\n      - ${CORE}matches-pattern:\n          pattern: "2027-0[1-3]-15"\n`);
+  const { inputs } = propertyInputsOf(byUrn, { ref: "urn:acme:days:definition:value", arguments: {} }, () => [], seeded("days"), 20);
+  assert.deepEqual(inputs.map(plain).toSorted(), ["2027-01-15", "2027-02-15", "2027-03-15"]);
 });
 
 test("the inputs of an object with many properties do not take the square of their number", () => {

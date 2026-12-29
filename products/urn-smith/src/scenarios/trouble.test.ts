@@ -174,6 +174,28 @@ test("an operation that answers its inputs too slowly ends with a problem, the n
   });
 });
 
+test("an operation whose inputs run out of time still runs on the inputs that it made, and shows at most 500 characters of one", async () => {
+  await withTrouble({}, async (folder) => {
+    const path = join(folder, "trouble.implementation.ts");
+    writeFileSync(path, readFileSync(path, "utf8").replace("sizeOf: (input) => input.letters.slice(0, 1)", 'sizeOf: (input) => { if (input.letters.length > 5000) throw new Error("too long"); return "a"; }'));
+    const [domain] = domainsIn(contractsIn([folder]).files);
+    const limitedTo = (steps: number) => () => {
+      let asked = 0;
+      return () => (asked += 1) > steps;
+    };
+    const place = `${join(folder, "trouble.contract.yaml")}#/operations/size-of error: breaks ${RULE}`;
+    const linesWith = async (steps: number): Promise<string[]> => (await propertyLines(runOf(engineFor(folder), domain!), domain!, limitedTo(steps))).lines;
+    const sizes = Array.from({ length: 12 }, (_, index) => 2 ** index * 10);
+    const runs: string[][] = [];
+    for (const steps of sizes) runs.push(await linesWith(steps));
+    const both = runs.find((lines) => lines.includes(`${place}inputs-in-time`) && lines.includes(`${place}generated-inputs-pass`));
+    assert.notEqual(both, undefined);
+    const shown = both!.slice(both!.indexOf(`${place}generated-inputs-pass`)).find((line) => line.startsWith("  input: "));
+    assert.equal(shown?.length, "  input: ".length + 501);
+    assert.ok(shown?.endsWith("…"));
+  });
+});
+
 test("a generated file that someone broke is refused by check and test at that file, before it loads", async () => {
   await withTrouble({ expected: "{ name: b, kids: [] }" }, (folder) => {
     const path = join(folder, "trouble.generated.ts");
