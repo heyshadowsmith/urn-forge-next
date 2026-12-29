@@ -220,7 +220,7 @@ test("test inputs tries each operation from every state, so a condition that acc
   cpSync(join(EXAMPLES, "account-management.features"), join(folder, "account-management.features"), { recursive: true });
   const accepts = { VerifyEmail: ["pending-verification", "deactivated"], RecordFailedLogin: ["active", "deactivated"], SuspendAccount: ["active", "deactivated"], RestoreAccount: ["suspended", "deactivated"], DeactivateAccount: ["pending-verification", "active", "suspended", "deactivated"] };
   let code = readFileSync(join(EXAMPLES, "account-management.implementation.ts"), "utf8");
-  for (const [name, states] of Object.entries(accepts)) code = code.replace(new RegExp(`cannot${name}: .*`, "u"), `cannot${name}: ({ "account-status": status }) => ![${states.map((state) => `"${state}"`).join(", ")}].includes(status),`);
+  for (const [name, states] of Object.entries(accepts)) code = code.replace(new RegExp(`cannot${name}: .*`, "u"), `cannot${name}: ({ "account-status": status, "email-verified": verified }) => ![${states.map((state) => `"${state}"`).join(", ")}].includes(status)${name === "RestoreAccount" ? " || !verified" : ""},`);
   writeFileSync(join(folder, "account-management.implementation.ts"), code);
   assert.equal(generateAll(folder, folder).status, 0);
   const told = run("test", "inputs", folder).stdout.split("\n");
@@ -232,6 +232,27 @@ test("test inputs tries each operation from every state, so a condition that acc
 
 const stub = (name: string): string => readFileSync(join(doors, "doors.features", `${name}.feature`), "utf8");
 const titles = (name: string): string[] => [...stub(name).matchAll(/Scenario: (.*)/gu)].map(([, title = ""]) => title);
+
+test("a scenario stub with the code written leaves out an input that leads to another output, and says so", () => {
+  const folder = mkdtempSync(join(GENERATED, "stuck-doors-"));
+  after(() => rmSync(folder, { recursive: true, force: true }));
+  writeFileSync(join(folder, "doors.contract.yaml"), stringify(CONTRACT));
+  const written = (stuck: string): string => {
+    rmSync(join(folder, "doors.features"), { recursive: true, force: true });
+    writeFileSync(join(folder, "doors.implementation.ts"), IMPLEMENTATION.replace(/isStuck: .*/u, `isStuck: ${stuck},`));
+    assert.equal(generateAll(folder, folder).status, 0);
+    return readFileSync(join(folder, "doors.features", "turn-key.feature"), "utf8");
+  };
+  const locksIn = (text: string): string[] => [...text.matchAll(/^ {8}lock: (.*)$/gmu)].map(([, lock = ""]) => lock);
+  const never = written('({ door }) => door.lock === "unlocked"');
+  assert.match(never, /\n {2}The build found no input from unlocked that the code gives done for\. For each one that it tried, the code gives refused\n/u);
+  assert.match(never, /\n {2}Inputs for the scenarios below\. The code picked them, so check each answer against the contract before you use one:\n {2}refused: \{ door: \{ .*lock: "unlocked"/u);
+  assert.deepEqual(locksIn(never), ["locked"]);
+  const sometimes = written('({ door }) => door.lock === "unlocked" && door["next-status"] === "closed"');
+  assert.doesNotMatch(sometimes, /found no input/u);
+  assert.deepEqual(locksIn(sometimes), ["locked", "unlocked"]);
+  assert.match(sometimes, /lock: unlocked\n(?:.*\n)*? {8}next-status: (?:open|removed)/u);
+});
 
 test("a scenario stub has one scenario for each from state, with an input in that state", () => {
   assert.deepEqual(titles("remove-door"), ["remove-door gives result from closed", "remove-door gives result from open"]);

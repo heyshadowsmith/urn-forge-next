@@ -51,7 +51,7 @@ test("a stub runs the operation with a generated input, and leaves its expected 
   });
 });
 
-test("a stub whose guards are conditions shows an example input and leaves each input as a hole, and an output with no value has no hole of its own", () => {
+test("a stub whose guards are conditions has an input for each output with a value, and shows one for an output with no value, whose input stays a hole", () => {
   withTally((_folder, features) => {
     assert.equal(
       readFileSync(join(features, "sign.feature"), "utf8"),
@@ -59,11 +59,13 @@ test("a stub whose guards are conditions shows an example input and leaves each 
         "Feature: sign",
         "  The size of the number, as negative or positive, or zero for 0",
         "  Gives the fixture an operation whose outputs a guard picks, and an output with no value",
-        "  Example input: { n: 0 }",
+        "  Inputs for the scenarios below. The code picked them, so check each answer against the contract before you use one:",
+        "  zero: { n: 0 }",
         "",
         "  Scenario: sign gives negative",
         '    When I run "urn:acme:tally:operation:sign" with:',
         '      """',
+        "      n: -945",
         '      """',
         '    Then the output is "negative":',
         '      """',
@@ -78,6 +80,7 @@ test("a stub whose guards are conditions shows an example input and leaves each 
         "  Scenario: sign gives positive",
         '    When I run "urn:acme:tally:operation:sign" with:',
         '      """',
+        "      n: 1",
         '      """',
         '    Then the output is "positive":',
         '      """',
@@ -92,8 +95,8 @@ test("check scenarios names each hole of a stub at its step, the inputs and the 
     const checked = checkScenarios(folder);
     assert.equal(checked.status, 1);
     const placesOf = (rule: string): string[] => checked.stdout.split("\n").filter((line) => line.includes(`${RULE}${rule}`)).map((line) => (line.split(" ")[0] ?? "").replace(`${features}/`, ""));
-    assert.deepEqual(placesOf("filled-input"), ["is-negative.feature:7", "is-negative.feature:16", "is-past-itself.feature:7", "is-past-itself.feature:16", "is-zero.feature:7", "is-zero.feature:16", "sign.feature:7", "sign.feature:15", "sign.feature:21", "unreachable.feature:7", "unreachable.feature:15"]);
-    assert.deepEqual(placesOf("filled-scenario"), ["double.feature:10", "sign.feature:10", "sign.feature:24", "unreachable.feature:10"]);
+    assert.deepEqual(placesOf("filled-input"), ["is-negative.feature:9", "is-negative.feature:18", "is-past-itself.feature:8", "is-past-itself.feature:17", "is-zero.feature:9", "is-zero.feature:18", "sign.feature:17", "unreachable.feature:8", "unreachable.feature:16"]);
+    assert.deepEqual(placesOf("filled-scenario"), ["double.feature:10", "sign.feature:12", "sign.feature:27", "unreachable.feature:11"]);
   });
 });
 
@@ -150,7 +153,7 @@ const DOUBLE_TWO = `
 
 const inputs = (path: string, values: string[]): void => {
   let index = 0;
-  writeFileSync(path, readFileSync(path, "utf8").replace(/( with:\n {6}""")\n( {6}""")/gu, (_match, head: string, tail: string) => `${head}\n      n: ${values[index++] ?? ""}\n${tail}`));
+  writeFileSync(path, readFileSync(path, "utf8").replace(/( with:\n {6}""")\n(?: {6}n: .*\n)?( {6}""")/gu, (_match, head: string, tail: string) => `${head}\n      n: ${values[index++] ?? ""}\n${tail}`));
 };
 
 const NINETY_NINE = `
@@ -209,7 +212,7 @@ test("an output that no input reaches stays a gap, and an input that reaches ano
     inputs(stub, ["0", "0"]);
     const uncovered = `${contract}#/operations/is-past-itself error: breaks ${RULE}covered-condition`;
     fill(stub, ["0"]);
-    assert.deepEqual(errorPlaces(everyCommand(folder).stdout), [uncovered, `${stub}:6 error: breaks ${RULE}passing-scenario`]);
+    assert.deepEqual(errorPlaces(everyCommand(folder).stdout), [uncovered, `${stub}:7 error: breaks ${RULE}passing-scenario`]);
     rmSync(stub);
     assert.deepEqual(
       errorPlaces(everyCommand(folder).stdout),
@@ -249,7 +252,7 @@ test("an output with no value needs a scenario that expects it, with no doc stri
     writeFileSync(ping, `${PING}\n`);
     writeFileSync(sign, filled.replace("\n      n: 0", "\n      n: 5"));
     assert.deepEqual(errorPlaces(checkScenarios(folder).stdout), []);
-    assert.deepEqual(errorPlaces(everyCommand(folder).stdout), [`${sign}:16 error: breaks ${RULE}passing-scenario`]);
+    assert.deepEqual(errorPlaces(everyCommand(folder).stdout), [`${sign}:17 error: breaks ${RULE}passing-scenario`]);
   });
 });
 
@@ -320,7 +323,7 @@ test("test scenarios runs a condition of the implementation, and check scenarios
     assert.deepEqual(problems(everyCommand), []);
     implement(folder, "  isNegative: () => false,\n");
     assert.deepEqual(problems(checkScenarios), []);
-    assert.deepEqual(problems(everyCommand), [`${join(features, "is-negative.feature")}:6 error: breaks ${RULE}passing-scenario`, `${join(features, "sign.feature")}:6 error: breaks ${RULE}passing-scenario`]);
+    assert.deepEqual(problems(everyCommand), [`${join(features, "is-negative.feature")}:8 error: breaks ${RULE}passing-scenario`, `${join(features, "sign.feature")}:7 error: breaks ${RULE}passing-scenario`]);
     implement(folder, '  isNegative: () => {\n    throw new Error("broken");\n  },\n');
     assert.deepEqual([...new Set(problems(everyCommand).map((line) => line.split(RULE)[1]))], ["implementation-returns", "generated-inputs-pass"]);
     implement(folder, '  isNegative: (input) => {\n    if (input.n.toString().length > 2) throw new Error("broken");\n    return input.n.toString().startsWith("-");\n  },\n');
