@@ -721,6 +721,10 @@ It also keeps an input for which a condition throws, so that input fails.
 The random values come from a seed of the contract URN, its version and the name of the operation.
 Thus, the same contract and the same scenarios give the same inputs on each run.
 
+The property run also tries the first and the last day that the rules of each `date` and `date-time` allow.
+It puts them in its own inputs, and in the inputs of up to 10 scenarios.
+Thus, code that adds a day to a date fails for `9999-12-31`, unless the contract [limits the years](#dates-near-the-end-of-the-calendar).
+
 A text can have a pattern and a limit of more than 64 characters.
 Its edge values at that limit can then repeat one character that the pattern accepts.
 
@@ -748,6 +752,17 @@ When the implementation throws, the message is `Must give an output for each gen
 
 When the check of a rule throws, the operation breaks `implementation-returns`, and the problem has the input and the cause.
 
+### Dates near the end of the calendar
+
+The operations `add-days` and `add-months` of the core fail for a date outside the years 0001 to 9999.
+When the implementation passes such an input to them, the fix names what to change in the contract:
+
+- Give the date a `matches-pattern` rule with the years that make sense.
+- When the operation gives the new date back, give that date a definition with more years, and let the first one narrow it.
+
+When the new date can come in again, no pattern is wide enough.
+Then also add a rule on the input that keeps the date close to another date.
+
 ### Too few inputs
 
 The rules of an input type can refuse nearly each input that the generator makes.
@@ -757,7 +772,7 @@ The count includes the inputs of the scenarios, and the fourth line gives it:
 ```text
 shop.contract.yaml#/operations/open warning: breaks urn:urn-smith:scenario-checking:rule:enough-generated-inputs
   Must run on at least 20 different inputs
-  fix: Add scenarios with different inputs, because the generator changes them into more inputs
+  fix: Add 18 more scenarios with different inputs, because the rules of the contract refuse most inputs that the generator makes
   inputs: 2
   refused by: urn:acme:shop:rule:known
 ```
@@ -768,7 +783,13 @@ Then add scenarios with inputs that keep the rule.
 Some rules are about what an operation works out, such as a total that must add up.
 Put such a rule on that output, in place of the definition.
 
-An input type with only a few values, such as one boolean, gives no warning.
+An input type with only a few values, such as one boolean or one of three choices, gives no warning.
+The property run lists each value of such a type and runs the implementation on all of them, up to 100.
+It knows them for booleans, for `one-of-choices`, for decimals with a lowest value, a highest value and a step, and for an object or a union of these.
+
+The check of a rule gives no warning when the type of its input already has that rule.
+The input type refuses each value that breaks the rule, so that check can only give `true`.
+
 The warning does not fail `test inputs`, unless `--strict` comes first.
 
 ### The time budget

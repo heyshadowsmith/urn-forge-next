@@ -43,9 +43,11 @@ const stateText = (context: Context, name: string, operation: OperationModel, ou
     const rule = { operation: operation.urn, lifecycle: lifecycle.urn, property: lifecycle.stateProperty, change };
     const text = (fields: Record<string, Parameters<typeof literal>[0]>): string => `{ ${Object.entries(fields).map(([field, item]) => `${field}: ${literal(item)}`).join(", ")} }`;
     if (before.from === "nothing") return `rt.firstStateOrFail(${value}, ${text({ ...rule, initial: lifecycle.initial })})`;
+    const transitions = transitionsIn(lifecycle, operation.urn);
+    if (before.from === "among") return `rt.someStateOrFail(${value}, input, ${text({ ...rule, initial: lifecycle.initial, transitions })})`;
     const refuse = refusingConditions(context.byUrn, context.model, operation).map((condition) => functionName(partName(condition).name));
     const held = before.from === "input" ? "input" : `input[${quote(before.name)}]`;
-    return `rt.nextStateOrFail(${value}, ${held}, ${text({ ...rule, refuse, transitions: transitionsIn(lifecycle, operation.urn) })})`;
+    return `rt.nextStateOrFail(${value}, ${held}, ${text({ ...rule, refuse, transitions })})`;
   }, given);
 
 const operationDoc = (context: Context, operation: OperationModel, indent = ""): string[] => doc(operation, indent, stateTags(context.byUrn, context.model, operation));

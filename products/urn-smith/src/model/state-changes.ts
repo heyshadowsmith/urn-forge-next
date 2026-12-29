@@ -2,7 +2,7 @@ import type { DefinitionModel, DomainModel, LifecycleModel, OperationModel, Type
 
 type Models = ReadonlyMap<string, DomainModel>;
 
-export type StateBefore = { from: "nothing" } | { from: "input" } | { from: "property"; name: string };
+export type StateBefore = { from: "nothing" } | { from: "input" } | { from: "property"; name: string } | { from: "among" };
 
 export interface StateChange {
   lifecycle: LifecycleModel;
@@ -33,21 +33,20 @@ const holds = (models: Models, type: TypeModel, subject: string): boolean => {
   return seen.has(subject);
 };
 
-const beforeOf = (models: Models, input: TypeModel, subject: string): StateBefore | undefined => {
+const beforeOf = (models: Models, input: TypeModel, subject: string): StateBefore => {
   const base = baseOf(models, input);
   if (base === subject) return { from: "input" };
   const held = Object.entries((base === undefined ? undefined : definitionOf(models, base)?.properties) ?? {}).filter(([, { type }]) => baseOf(models, type) === subject);
   const [only, ...others] = held;
   if (only !== undefined && others.length === 0 && only[1].required) return { from: "property", name: only[0] };
-  return holds(models, input, subject) ? undefined : { from: "nothing" };
+  return holds(models, input, subject) ? { from: "among" } : { from: "nothing" };
 };
 
 export const stateChangesOf = (models: Models, { lifecycles = {} }: DomainModel, operation: OperationModel, value: TypeModel | undefined): StateChange[] =>
   Object.values(lifecycles).flatMap((lifecycle) => {
     const subject = baseOf(models, { ref: lifecycle.subject, arguments: {} });
     if (subject === undefined || baseOf(models, value) !== subject) return [];
-    const before = beforeOf(models, operation.input, subject);
-    return before === undefined ? [] : [{ lifecycle, before }];
+    return [{ lifecycle, before: beforeOf(models, operation.input, subject) }];
   });
 
 export const refusingConditions = (models: Models, model: DomainModel, operation: OperationModel): string[] => [

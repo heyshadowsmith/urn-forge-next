@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { stringify } from "yaml";
+import { someStateIssue } from "../contracts/runtime.ts";
 import { EXAMPLES } from "../shell/snapshots.ts";
 import { GENERATED, generateAll, run } from "../shell/tally.ts";
 
@@ -108,7 +109,7 @@ test("an app that calls the generated function cannot suspend a closed account, 
   assert.deepEqual(refusal(() => account["suspendAccount"]!(closed)), [
     `${LISTED} account-status`,
     "Must not lead from deactivated to suspended, because the lifecycle account lists only active to suspended",
-    "Refuse each account-status other than active. If no output of suspend-account does that, add a first one to the contract with value: none, and an operation for its when. If cannotSuspendAccount is there to do that, change it in the implementation. Add deactivated to a from list of suspend-account only when the contract must allow this change",
+    "Refuse each account-status other than active. If no output of suspend-account does that, add a first one to the contract with value: none, and an operation for its when. If the contract says that cannotSuspendAccount does that, change it in the implementation. Add deactivated to a from list of suspend-account only when the contract must allow this change",
   ]);
   assert.deepEqual(refusal(() => account["suspendAccount"]!({ ...closed, "account-status": "active" })), []);
 });
@@ -161,8 +162,34 @@ test("an operation that makes a new value gives an initial state of each lifecyc
   ]);
 });
 
-test("an operation that takes several values and gives one of them back can give any state", () => {
+test("an operation that takes several values can give a state that one of them has, or an initial state", () => {
   assert.deepEqual(door["newestDoor"]!([given("removed", "open")]), given("removed", "open"));
+  assert.deepEqual(refusal(() => door["newestDoor"]!([])), []);
+});
+
+test("an operation that takes several values and starts a new one in another state is refused", () => {
+  const issue = (state: string, held: string[], transitions: { from: string[]; to: string[] }[]) =>
+    someStateIssue({ status: state }, { doors: held.map((status) => ({ status })) }, { operation: `${URN}:operation:add-door`, lifecycle: `${URN}:lifecycle:status`, property: "status", initial: ["closed"], transitions, change: "addDoor" });
+  assert.deepEqual(issue("removed", ["open"], []), {
+    rule: LISTED,
+    path: ["status"],
+    message: "Must not start in removed, because the lifecycle status starts in closed, and no value in the input leads to removed",
+    fix: "Change addDoor in the implementation so that it gives closed, or add removed to initial in the lifecycle when the contract must allow it",
+  });
+  assert.notEqual(issue("removed", [], [{ from: ["open"], to: ["removed"] }]), undefined);
+  assert.equal(issue("removed", ["open"], [{ from: ["open"], to: ["removed"] }]), undefined);
+  assert.equal(issue("open", ["open"], [{ from: ["open"], to: ["removed"] }]), undefined);
+  assert.equal(issue("closed", [], []), undefined);
+});
+
+test("test inputs reports a new value among others that starts in a state that is not initial", () => {
+  const folder = mkdtempSync(join(GENERATED, "new-doors-"));
+  after(() => rmSync(folder, { recursive: true, force: true }));
+  writeFileSync(join(folder, "doors.contract.yaml"), stringify(CONTRACT));
+  writeFileSync(join(folder, "doors.implementation.ts"), IMPLEMENTATION.replace('{ name: "a", status: "closed"', '{ name: "a", status: "removed"'));
+  assert.equal(generateAll(folder, folder).status, 0);
+  assert.match(run("test", "inputs", folder).stdout, /#\/operations\/newest-door error: breaks \S+:listed-transition\n {2}Must not start in removed, because the lifecycle status starts in closed, and no value in the input leads to removed\n.*\n {2}input: \[\]/u);
+  assert.match(readFileSync(join(folder, "doors.generated.ts"), "utf8"), /@see urn:acme:doors:operation:newest-door\n \* @initial status closed\n \* @initial lock locked, unlocked\n/u);
 });
 
 test("test inputs and test scenarios report a transition that is not listed under its own rule, with the fix", () => {
@@ -171,7 +198,7 @@ test("test inputs and test scenarios report a transition that is not listed unde
   assert.deepEqual([inputs[at]?.split(" ").at(-1), ...inputs.slice(at + 1, at + 3)], [
     LISTED,
     "  Must not lead from pending-verification to suspended, because the lifecycle account lists only active to suspended",
-    "  fix: Refuse each account-status other than active. If no output of suspend-account does that, add a first one to the contract with value: none, and an operation for its when. If cannotSuspendAccount is there to do that, change it in the implementation. Add pending-verification to a from list of suspend-account only when the contract must allow this change",
+    "  fix: Refuse each account-status other than active. If no output of suspend-account does that, add a first one to the contract with value: none, and an operation for its when. If the contract says that cannotSuspendAccount does that, change it in the implementation. Add pending-verification to a from list of suspend-account only when the contract must allow this change",
   ]);
   assert.match(inputs[at + 3] ?? "", /^ {2}input: \{ .*account-status: "pending-verification"/u);
   assert.equal(inputs.filter((line) => line.includes("error: breaks")).length, 1);

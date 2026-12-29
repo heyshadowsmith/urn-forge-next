@@ -180,7 +180,7 @@ test("the property run changes the inputs of the scenarios, so it reaches an out
 });
 
 test("an operation whose rules refuse nearly each input gets a warning with the number of its inputs", () => {
-  assert.deepEqual(problemsAt("open"), ["enough-generated-inputs", "  Must run on at least 20 different inputs", "  fix: Add scenarios with different inputs, because the generator changes them into more inputs", "  inputs: 2", `  refused by: ${URN}:rule:known`]);
+  assert.deepEqual(problemsAt("open"), ["enough-generated-inputs", "  Must run on at least 20 different inputs", "  fix: Add 18 more scenarios with different inputs, because the rules of the contract refuse most inputs that the generator makes", "  inputs: 2", `  refused by: ${URN}:rule:known`]);
   assert.match(output, /#\/operations\/open warning: /u);
 });
 
@@ -189,11 +189,73 @@ test("the warning about too few inputs names the rule that refused most of them"
 });
 
 test("an operation that runs on 12 different inputs still gets the warning, because it needs 20", () => {
-  assert.deepEqual([problemsAt("spell")[0], problemsAt("spell")[3]], ["enough-generated-inputs", "  inputs: 12"]);
+  assert.deepEqual([problemsAt("spell")[0], ...problemsAt("spell").slice(2, 4)], ["enough-generated-inputs", "  fix: Add 8 more scenarios with different inputs that keep early, because it refused each input that the generator made. When early is about what an operation works out, put it on that output, in place of the definition", "  inputs: 12"]);
 });
 
 test("an operation whose input type has only a few values gets no warning", () => {
   assert.deepEqual(problemsAt("flag"), []);
+});
+
+const FEW = {
+  ...CONTRACT,
+  definitions: {
+    zone: scalar("string", core("one-of-choices", { choices: ["near", "middle", "far"] })),
+    grade: scalar("decimal", core("at-least-bound", { bound: 1 }), core("at-most-bound", { bound: 3 }), core("at-most-fraction-digits", { digits: 0 })),
+    "zone-input": object({ zone: D("zone") }),
+    "grade-input": { ...object({ grade: D("grade"), late: "boolean" }), rules: [core("required-properties", { properties: ["grade"] })] },
+    parts: { ...object({ first: "decimal", second: "decimal", total: "decimal" }), rules: [core("required-properties", { properties: ["first", "second", "total"] }), { [`${URN}:rule:adds-up`]: "none" }] },
+    "parts-value": object({ value: D("parts") }),
+    day: scalar("string", format("date")),
+    "day-input": object({ day: D("day") }),
+    "near-day": scalar("string", format("date"), patterned("20[0-9]{2}-[0-9]{2}-[0-9]{2}")),
+    "near-day-input": object({ day: D("near-day") }),
+  },
+  rules: { "adds-up": { ...rule("adds-up-check"), "applies-to": ["object"] } },
+  operations: {
+    "zone-price": operation(D("zone-input"), [result("decimal")]),
+    "grade-price": operation(D("grade-input"), [result("decimal")]),
+    "adds-up-check": operation(D("parts-value"), [result("boolean")]),
+    settle: operation(D("parts"), [result("decimal")]),
+    "day-after": operation(D("day-input"), [result(D("day"))]),
+    "near-day-after": operation(D("near-day-input"), [result(D("day"))]),
+  },
+};
+
+const FEW_CODE = `import { addDays } from "./core.generated.ts";
+import type { InputsImplementation } from "./inputs.generated.ts";
+import { Decimal } from "./runtime.ts";
+
+export const implementation: InputsImplementation = {
+  zonePrice: ({ zone }) => Decimal.of(zone === "far" ? "2" : "1"),
+  gradePrice: ({ grade }) => grade,
+  addsUpCheck: ({ value }) => value.first.add(value.second).compare(value.total) === 0,
+  settle: ({ total }) => total,
+  dayAfter: ({ day }) => addDays({ date: day, days: Decimal.of("1") }),
+  nearDayAfter: ({ day }) => addDays({ date: day, days: Decimal.of("1") }),
+};
+`;
+
+test("test inputs leaves an operation alone that ran on each possible input, or whose check can only give true, and tries the first and the last day", () => {
+  const few = written(FEW, FEW_CODE, {});
+  try {
+    const problems = run("test", "inputs", few).stdout.split("\n");
+    const at = (name: string): string[] => {
+      const from = problems.findIndex((line) => line.includes(`#/operations/${name} `));
+      return from < 0 ? [] : problems.slice(from + 1, from + 5);
+    };
+    assert.deepEqual(["zone-price", "grade-price", "adds-up-check", "near-day-after"].map(at), [[], [], [], []], problems.join("\n"));
+    assert.match(at("settle")[1] ?? "", /^ {2}fix: Add \d+ more scenarios with different inputs, /u);
+    assert.deepEqual(at("day-after"), [
+      "  Must give an output for each generated input, and not throw",
+      '  fix: Limit the years of the date in the contract with matches-pattern, such as pattern: "20[0-9]{2}-[0-9]{2}-[0-9]{2}". When the operation gives the new date back, give that date a definition with more years, and let the first one narrow it. When the new date can come in again, as when a loan is extended two times, also add a rule on the input that keeps it close to another date',
+      `  cause: ${CORE}:operation:add-days: 9999-12-31 and 1 days give a date outside the years 0001 to 9999`,
+      '  input: { day: "9999-12-31" }',
+    ]);
+    writeFileSync(join(few, "inputs.implementation.ts"), FEW_CODE.replace('gradePrice: ({ grade }) => grade', 'gradePrice: ({ grade, late }) => { if (late === false && grade.toString() === "2") throw new Error("broken"); return grade; }'));
+    assert.match(run("test", "inputs", few).stdout, /#\/operations\/grade-price error(?:.*\n)+? {2}input: \{ grade: 2, late: false \}/u);
+  } finally {
+    rmSync(few, { recursive: true, force: true });
+  }
 });
 
 test("a warning about too few inputs fails test inputs only with --strict", () => {
@@ -217,7 +279,7 @@ export const implementation: InputsImplementation = {
     assert.equal(usual.stdout, strict.stdout);
     writeFileSync(join(thin, "inputs.implementation.ts"), implementation.replace(' || value === "a"', ""));
     const none = run("test", "inputs", thin).stdout;
-    assert.ok(none.includes("\n  fix: Add scenarios with different inputs that keep known, because it refused each input that the generator made. When known is about what an operation works out, put it on that output, in place of the definition\n  inputs: 1\n  refused by: "), none);
+    assert.ok(none.includes("\n  fix: Add 19 more scenarios with different inputs that keep known, because it refused each input that the generator made. When known is about what an operation works out, put it on that output, in place of the definition\n  inputs: 1\n  refused by: "), none);
   } finally {
     rmSync(thin, { recursive: true, force: true });
   }

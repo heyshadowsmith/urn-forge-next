@@ -6,7 +6,7 @@ import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { enoughGeneratedInputsRule, generatedInputsPassRule, implementationReturnsRule, inputsInTimeRule, listedTransitionRule, outputKeepsRulesRule, passingScenarioRule, plainNumberRule, sameOutputRule, stepValueFitsTypeRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
-import { conditionsOf, type DomainModel, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
+import { conditionsOf, type DefinitionModel, type DomainModel, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { pinnedModels, stateChangesOf } from "../model/state-changes.ts";
 import { type TimeLimit, within } from "../value-generator/budget.ts";
 import { type Checker, filledType, inputsOf, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
@@ -267,6 +267,11 @@ const thrownTold = (run: Run, domain: ContractWithFeatures, error: unknown): Tol
   return thrower === undefined ? {} : { fix: `Fix the error that ${camel(thrower.name)} throws in the implementation` };
 };
 
+const TOO_FAR =
+  'Limit the years of the date in the contract with matches-pattern, such as pattern: "20[0-9]{2}-[0-9]{2}-[0-9]{2}". When the operation gives the new date back, give that date a definition with more years, and let the first one narrow it. When the new date can come in again, as when a loan is extended two times, also add a rule on the input that keeps it close to another date';
+
+const isTooFar = (run: Run, error: unknown): boolean => error instanceof run.rt.Failure && partName(error.operation).domain === "core" && error.reason.includes("outside the years");
+
 const PROPERTY_INPUTS = 100;
 const ENOUGH_INPUTS = 20;
 const CORE_RULES = "urn:urn-smith:core:rule:";
@@ -299,10 +304,18 @@ const statesTried = ({ model, byUrn }: ContractWithFeatures, operation: Operatio
   operation.outputs
     .flatMap(({ value }) => stateChangesOf(byUrn, model, operation, value))
     .flatMap(({ lifecycle, before }) => {
-      if (before.from === "nothing") return [];
+      if (before.from === "nothing" || before.from === "among") return [];
       const path = [...(before.from === "property" ? [before.name] : []), lifecycle.stateProperty];
       return lifecycle.states.flatMap((state) => [...given.flatMap((each) => withState(each, path, state) ?? []), ...inputsOf(pinnedModels(byUrn, lifecycle, state), input, checker).filter((each) => checker(input, each)?.length === 0).slice(0, EACH_STATE)]);
     });
+
+const alwaysHolds = (domain: ContractWithFeatures, operation: OperationModel): boolean => {
+  const checksRule = Object.values(domain.model.rules).find(({ check }) => check === operation.urn);
+  if (checksRule === undefined || !("ref" in operation.input)) return false;
+  const definitionOf = (type: TypeModel | undefined): DefinitionModel | undefined => (type === undefined || !("ref" in type) ? undefined : modelOf(domain, partName(type.ref).contract)?.definitions[partName(type.ref).name]);
+  const keeps = (definition: DefinitionModel | undefined): boolean => definition !== undefined && (definition.rules.some(({ rule }) => rule === checksRule.urn) || keeps(definitionOf(definition.narrows)));
+  return keeps(definitionOf(definitionOf(operation.input)?.properties?.["value"]?.type));
+};
 
 const parsedOrNoted = (run: Run, schema: Parameters<typeof Runtime.parse>[0], value: unknown, note: (error: unknown) => void): ReturnType<typeof Runtime.parse> => {
   try {
@@ -338,8 +351,10 @@ const countedChecker =
 
 const mostRefusing = (refusals: Map<string, number>): string | undefined => [...refusals].toSorted(([, one], [, other]) => other - one)[0]?.[0];
 
-const keptFix = (rule: string): string =>
-  `Add scenarios with different inputs that keep ${rule}, because it refused each input that the generator made. When ${rule} is about what an operation works out, put it on that output, in place of the definition`;
+const moreFix = (missing: number): string => `Add ${String(missing)} more scenarios with different inputs, because the rules of the contract refuse most inputs that the generator makes`;
+
+const keptFix = (rule: string, missing: number): string =>
+  `Add ${String(missing)} more scenarios with different inputs that keep ${rule}, because it refused each input that the generator made. When ${rule} is about what an operation works out, put it on that output, in place of the definition`;
 
 export const propertyLines = async (run: Run, domain: ContractWithFeatures, startLimit: () => TimeLimit): Promise<{ lines: string[]; warnings: string[] }> => {
   const { model } = domain;
@@ -371,7 +386,7 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
       during.input = () => `  input: ${written(broken.value)}`;
       throw broken.error;
     }
-    const { inputs, refused, own } = generated.made;
+    const { inputs, refused, own, every } = generated.made;
     let called = 0;
     const late = startLimit();
     for (const input of inputs) {
@@ -407,7 +422,7 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
         passed = failedAs(run, error, operation.urn);
         const [refusal] = refusalsOf(run, error);
         cause = refusal === undefined ? error : causeOf([refusal]);
-        if (refusal === undefined) told = { message: "Must give an output for each generated input, and not throw" };
+        if (refusal === undefined) told = { message: "Must give an output for each generated input, and not throw", ...(isTooFar(run, error) ? { fix: TOO_FAR } : {}) };
         if (error instanceof OutputChanged) [broken, told, cause] = [sameOutputRule, {}, undefined];
         const transition = transitionIn(run, error);
         if (transition !== undefined) [broken, told, cause] = [listedTransitionRule, { message: transition.message, fix: transition.fix }, undefined];
@@ -423,10 +438,12 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
       lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, broken), ...told }), ...(cause === undefined ? [] : [causeLine(cause)]), shownInput());
       break;
     }
-    if (!failed.includes(operation.urn) && own + called < ENOUGH_INPUTS && refused + inputs.length - called >= ENOUGH_INPUTS) {
+    const ran = own + called;
+    const isWhole = (every && ran > 0) || alwaysHolds(domain, operation);
+    if (!failed.includes(operation.urn) && !isWhole && ran < ENOUGH_INPUTS && refused + inputs.length - called >= ENOUGH_INPUTS) {
       const refuser = mostRefusing(refusals);
-      const told = refuser === undefined || inputs.length > 0 ? {} : { fix: keptFix(partName(refuser).name) };
-      warnings.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, enoughGeneratedInputsRule), ...told, severity: "warning" }), `  inputs: ${String(own + called)}`, ...(refuser === undefined ? [] : [`  refused by: ${refuser}`]));
+      const told = { fix: refuser === undefined || inputs.length > 0 ? moreFix(ENOUGH_INPUTS - ran) : keptFix(partName(refuser).name, ENOUGH_INPUTS - ran) };
+      warnings.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, enoughGeneratedInputsRule), ...told, severity: "warning" }), `  inputs: ${String(ran)}`, ...(refuser === undefined ? [] : [`  refused by: ${refuser}`]));
     }
   };
   for (const [name, operation] of Object.entries(model.operations)) {

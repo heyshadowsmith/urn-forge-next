@@ -44,7 +44,6 @@ const CONTRACT = `- It is YAML with one entry on each line, so no [a, b] and no 
 - A rule of your own has a check: an operation with one boolean output, true when the rule holds. For a rule on a definition, its input is an object with value. For a rule on an output, its input is an object with input and output.
 - States, such as open and paid, go in lifecycles, as in the stub. A lifecycle lists the correct changes, and does not refuse a wrong one for you. So give each operation that changes the state a refusal for the wrong states, as pay-order has in the stub. One refusal can be for all of them.
 - An operation changes a state when it gets the whole value, such as the order, and gives it back. The order can be its input, or one required property of its input, next to others such as the days. What it works out, such as a fee, is then a property of the order that it gives back. An operation that makes a new value is not in the lifecycle, and the state that it starts in is not always checked, so write a scenario for it.
-- An operation needs an input that can have 20 or more different values. A lookup with fewer, such as the price of one of three zones, is no operation: write it as a helper function in the code, and tell its values in the description of the operation that uses it.
 - What stands only in a description is not checked. Say it with a rule, or with a scenario when it is a calculation.`;
 
 const SCENARIOS = `  Feature: place-order
@@ -79,7 +78,7 @@ const SCENARIOS = `  Feature: place-order
 - For the check of a rule on a definition, write the refused value with When I check a, and a good value with When I run. For the check of a rule on an output, use When I run for both, with the answers false and true.
 - There is no step for a value that is accepted. Use the value in an input.
 - verify also runs your code on inputs that it makes: at the edges of what the contract allows, and from the inputs of your scenarios. When one makes no sense in your domain, add a rule to the contract that refuses it.
-- With --strict it wants 20 different inputs for each operation, and says so when it finds fewer. Then add scenarios with different inputs, or make the operation a helper function when no more inputs exist.
+- With --strict it wants 20 different inputs for each operation, and says so when it finds fewer. Then add as many scenarios as it says.
 - The last step of verify tries your code with one small change at a time, and names each change that no scenario notices. Your file stays as it is. When it prints an input: line, write a scenario with that input and the answer of the contract. When it prints tried: in its place, write the line in another way, as in the list for the code above.`;
 
 export interface Page {

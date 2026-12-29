@@ -108,6 +108,7 @@ cannotSuspendAccount(input: AccountFields): boolean;
 - `@refuse` gives each state that no entry of the operation has in `from`.
   A condition has this line only when it is the only condition of the operation that picks an output that does not give the subject.
 - `@initial` gives the initial states, above an operation that makes a new value of the subject.
+  An operation that takes several values and has no transition has this line too.
 
 When the contract has two or more lifecycles, each line also names the state property.
 
@@ -302,8 +303,14 @@ It does this after it parses the value of the output:
 - When no entry names the operation, the state must stay the same.
 - When the input holds no subject, the value is new, so its state must be in `initial`.
 
-An operation that takes the subject in another way, such as in a list, can give back a value in any state.
-The function cannot tell which of the values came before.
+An operation can also take the subject in another way, such as in a list.
+The function cannot tell which of the values came before, so it accepts three kinds of state:
+
+- a state in `initial`.
+- a state that a value in the input has.
+- a state to which the operation can move a value in the input.
+
+Thus, a new value that starts in the state of another value in the input still passes.
 
 A state that the lifecycle does not list makes the function throw a `Failure`, in your app as well as in the commands.
 Its issue has the rule `urn:urn-smith:scenario-checking:rule:listed-transition`, and its `fix` names the function of the implementation to change.

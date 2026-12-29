@@ -21,7 +21,7 @@ const refuseTags = (model: DomainModel, operation: OperationModel, named: string
   });
 
 const initialTags = (models: Models, model: DomainModel, operation: OperationModel): string[] => [
-  ...new Set(operation.outputs.flatMap(({ value }) => stateChangesOf(models, model, operation, value).flatMap(({ lifecycle, before }) => (before.from === "nothing" ? [`@initial ${ofState(model, lifecycle)}${lifecycle.initial.join(", ")}`] : [])))),
+  ...new Set(operation.outputs.flatMap(({ value }) => stateChangesOf(models, model, operation, value).flatMap(({ lifecycle, before }) => (before.from === "nothing" || (before.from === "among" && transitionsIn(lifecycle, operation.urn).length === 0) ? [`@initial ${ofState(model, lifecycle)}${lifecycle.initial.join(", ")}`] : [])))),
 ];
 
 const refusesAlone = (models: Models, model: DomainModel, operation: OperationModel, condition: string): boolean => {
