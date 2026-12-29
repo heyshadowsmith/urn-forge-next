@@ -332,7 +332,13 @@ const withoutRepeats = (parts: Found[]): Found => {
   return { ...all, errors: [...new Map(blocksIn(all.errors).toReversed().map((block) => [keyOf(block), block])).values()].toReversed().flat() };
 };
 
-const eachDomain = async (set: ContractSet, judging: Judging, job: Job): Promise<Found> => withoutRepeats(await Promise.all(set.domains.map(async (domain) => job(set, domain, judging))));
+const eachDomain = async (set: ContractSet, judging: Judging, kind: JudgeKind, limits: Limits): Promise<Found> => {
+  const job = jobOf(kind, limits);
+  if (kind !== "test-inputs") return withoutRepeats(await Promise.all(set.domains.map(async (domain) => job(set, domain, judging))));
+  const parts: Found[] = [];
+  for (const domain of set.domains) parts.push(await job(set, domain, judging));
+  return withoutRepeats(parts);
+};
 
 type JudgeKind = "check-scenarios" | "check-coverage" | "check-types" | "check-purity" | "check-waivers" | "test-scenarios" | "test-inputs" | "challenge-scenarios";
 
@@ -405,7 +411,7 @@ const passedLine = (set: ContractSet, found: Found, base: string): string => {
 
 const verified = async (set: ContractSet, { strict, base }: Extract<Command, { kind: "verify" }>, print: Print): Promise<Found> => {
   const judging = judgingOf();
-  const steps: [string, () => Promise<Found> | Found][] = [["check contract", () => contractFound(set)], ...JUDGES.map((kind): [string, () => Promise<Found>] => [nameOf(kind), () => eachDomain(set, judging, jobOf(kind, { base }))])];
+  const steps: [string, () => Promise<Found> | Found][] = [["check contract", () => contractFound(set)], ...JUDGES.map((kind): [string, () => Promise<Found>] => [nameOf(kind), () => eachDomain(set, judging, kind, { base })])];
   let all = NOTHING;
   for (const [name, run] of steps) {
     const found = await run();
@@ -438,13 +444,13 @@ export const runCommand = async (command: Command, print: Print, budget = INPUT_
   const stopped = stoppedAtContract(set, command.kind);
   if (stopped.length > 0) return shown(failed(stopped), print);
   if ("out" in command) return shown(await generated(set, command, budget), print);
-  return shown(await eachDomain(set, judgingOf(), jobOf(command.kind, { budget, ...("base" in command ? { base: command.base } : {}) })), print);
+  return shown(await eachDomain(set, judgingOf(), command.kind, { budget, ...("base" in command ? { base: command.base } : {}) }), print);
 };
 
 export const judgeDomains = async (domains: ContractWithFeatures[], limits: Limits = {}, kinds: readonly JudgeKind[] = JUDGES): Promise<Found> => {
   const set: ContractSet = { paths: domains.map(({ contract }) => contract), files: [], unread: { errors: [], warnings: [] }, problems: {}, domains, graded: gradedIn(domains) };
   const judging = judgingOf();
   const parts: Found[] = [];
-  for (const kind of kinds) parts.push(await eachDomain(set, judging, jobOf(kind, limits)));
+  for (const kind of kinds) parts.push(await eachDomain(set, judging, kind, limits));
   return joined(parts);
 };

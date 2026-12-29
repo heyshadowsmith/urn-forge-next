@@ -12,6 +12,7 @@ import { tick, type TimeLimit, within } from "../value-generator/budget.ts";
 import { written } from "./difference.ts";
 import type { GeneratedModule } from "./judge.ts";
 import { problem } from "./read.ts";
+import { slowTold } from "./slow.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
 
@@ -346,7 +347,7 @@ export const missingStubs = (models: Record<string, DomainModel>, out: string, p
   return { set, operations, rules };
 };
 
-const outOfTime = (place: string): string[] => problemLines(place, { ...problem(0, inputsInTimeRule), severity: "warning" });
+const outOfTime = (place: string, slowest: string | undefined): string[] => problemLines(place, { ...problem(0, inputsInTimeRule), ...slowTold(slowest), severity: "warning" });
 
 export const stubFiles = ({ set, operations, rules }: MissingStubs, built: BuiltModules | undefined, startLimit: () => TimeLimit): { files: StubFile[]; lines: string[] } => {
   const models = new Map(set.map((model) => [model.contract.urn, model]));
@@ -354,14 +355,12 @@ export const stubFiles = ({ set, operations, rules }: MissingStubs, built: Built
   const files = new Map<string, StubFile>();
   const lines: string[] = [];
   for (const { file, model, name, operation, condition, folder, path } of operations) {
-    const inputs = loaded === undefined ? undefined : within(startLimit(), () => stubInputFor(loaded, model, name, operation, condition));
-    if (inputs === undefined && loaded !== undefined) lines.push(...outOfTime(`${file}#/operations/${name}`));
+    const inputs = loaded === undefined ? undefined : within(startLimit(), () => stubInputFor(loaded, model, name, operation, condition), (slowest) => lines.push(...outOfTime(`${file}#/operations/${name}`, slowest)));
     files.set(path, { folder, path, text: stubOf(name, operation, condition, inputs?.made ?? {}) });
   }
   for (const { file, model, name, ruleName, rule, operation, folder, path } of rules) {
     if (files.has(path)) continue;
-    const found = loaded === undefined ? undefined : within(startLimit(), () => ruleStubOf(loaded, models, model, operation, rule));
-    if (found === undefined && loaded !== undefined) lines.push(...outOfTime(`${file}#/rules/${ruleName}`));
+    const found = loaded === undefined ? undefined : within(startLimit(), () => ruleStubOf(loaded, models, model, operation, rule), (slowest) => lines.push(...outOfTime(`${file}#/rules/${ruleName}`, slowest)));
     files.set(path, { folder, path, text: ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, models, model, operation, rule)) });
   }
   return { files: [...files.values()], lines };

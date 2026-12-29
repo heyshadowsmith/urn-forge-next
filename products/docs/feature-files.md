@@ -797,8 +797,12 @@ The warning does not fail `test inputs`, unless `--strict` comes first.
 The commands have a time budget of 10 seconds to make the inputs of each operation.
 Only the time that the processor works on them counts, so a busy computer does not use up the budget.
 When the property run spends the budget, `test inputs` reports that `<contract>#/operations/<name>` breaks `inputs-in-time`.
-It does not call the implementation in the property run of that operation, and goes to the next operation.
+The `found:` line names the type that took most of the time, when one type took at least half of it.
+The command still runs the implementation on the inputs that it made, so other problems of the operation show in the same run.
 To correct the problem, make the counts or the pattern of the input type smaller.
+
+The commands try a list or a map with at most 1,000 items, unless a rule asks for more.
+Thus, a higher limit does not make a command slower, but no command tries a list of that size.
 
 The implementation has a second budget of 10 seconds to answer the inputs of each operation.
 When it spends that budget, the operation breaks `inputs-in-time` too, and the problem says how many inputs it answered:
@@ -813,6 +817,8 @@ lodge.contract.yaml#/operations/count-nights error: breaks urn:urn-smith:scenari
 
 The budget cannot stop one call that never ends.
 The `generate scenario-stubs` command has the same budget for each [scenario stub](#scenario-stubs), but it only prints a warning.
+
+An `input:` line shows at most 500 characters of an input, and ends with `…` when there are more.
 
 ## The mutation gate
 

@@ -1,5 +1,6 @@
 import { basename } from "node:path";
 import { type Document, parseDocument, visit } from "yaml";
+import { slowTold } from "./slow.ts";
 import { choiceTold, type Told } from "./told.ts";
 import { problemLines } from "../contract/problem-lines.ts";
 import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
@@ -11,7 +12,7 @@ import { pinnedModels, stateChangesOf } from "../model/state-changes.ts";
 import { type TimeLimit, within } from "../value-generator/budget.ts";
 import { type Checker, filledType, inputsOf, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
 import type { Report } from "./blame.ts";
-import { differenceAt, gaveLines, pathText, shown, written } from "./difference.ts";
+import { differenceAt, gaveLines, pathText, shown } from "./difference.ts";
 import type { ContractWithFeatures } from "./domains.ts";
 import { notPlainIn } from "./numbers.ts";
 import { causeLine } from "./cause.ts";
@@ -376,21 +377,25 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
     const thrown: Thrown[] = [];
     const refusals = new Map<string, number>();
     const checker = countedChecker(syncChecker(run, thrown), refusals);
-    const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, filled(operation.input), checker, random, PROPERTY_INPUTS, given, statesTried(domain, operation, filled(operation.input), checker, given?.inputs ?? [])));
-    if (generated === undefined) {
-      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, inputsInTimeRule)));
-      return;
-    }
+    const made: ValueModel[] = [];
+    const generated = within(
+      startLimit(),
+      () => propertyInputsOf(domain.byUrn, filled(operation.input), checker, random, PROPERTY_INPUTS, given, statesTried(domain, operation, filled(operation.input), checker, given?.inputs ?? []), made),
+      (slowest) => {
+        failed.push(operation.urn);
+        lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, inputsInTimeRule), ...slowTold(slowest) }));
+      },
+    );
     const broken = thrown.find(({ error }) => thrownTold(run, domain, error).fix !== undefined);
     if (broken !== undefined) {
-      during.input = () => `  input: ${written(broken.value)}`;
+      during.input = () => `  input: ${shown(broken.value)}`;
       throw broken.error;
     }
-    const { inputs, refused, own, every } = generated.made;
+    const { inputs, refused, own, every } = generated?.made ?? { inputs: made, refused: 0, own: 0, every: false };
     let called = 0;
     const late = startLimit();
     for (const input of inputs) {
-      const shownInput = (): string => `  input: ${written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal)))}`;
+      const shownInput = (): string => `  input: ${shown(plainOf(input, (decimal) => run.rt.Decimal.of(decimal)))}`;
       during.input = shownInput;
       const given = await checked(run, filled(operation.input), plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
       if (!given.ok) continue;
@@ -428,6 +433,7 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
         if (transition !== undefined) [broken, told, cause] = [listedTransitionRule, { message: transition.message, fix: transition.fix }, undefined];
       }
       if (passed && late()) {
+        if (generated === undefined) break;
         failed.push(operation.urn);
         const message = "Must answer its generated inputs within the time budget";
         lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, inputsInTimeRule), message, fix: "Give the answer without a loop that grows with the input, such as one step for each day between two dates" }), `  inputs: ${String(called)} of ${String(inputs.length)}`, shownInput());
@@ -480,11 +486,12 @@ export const probesOf = async (run: Run, domain: ContractWithFeatures, name: str
   await schemaOf(run, type);
   const checker = syncChecker(run, []);
   const given = scenariosOf(run, domain).get(operation.urn);
-  const generated = within(startLimit(), () => propertyInputsOf(domain.byUrn, type, checker, seeded(`${operation.urn}#probe`), PROBES, given, statesTried(domain, operation, type, checker, given?.inputs ?? [])));
+  const inputs: ValueModel[] = [];
+  within(startLimit(), () => propertyInputsOf(domain.byUrn, type, checker, seeded(`${operation.urn}#probe`), PROBES, given, statesTried(domain, operation, type, checker, given?.inputs ?? []), inputs));
   const probes: Probe[] = [];
-  for (const input of generated?.made.inputs ?? []) {
+  for (const input of inputs) {
     const answer = await answerTo(run, domain, name, input);
-    if (answer !== undefined) probes.push({ name, input, shown: written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal))), answer });
+    if (answer !== undefined) probes.push({ name, input, shown: shown(plainOf(input, (decimal) => run.rt.Decimal.of(decimal))), answer });
   }
   return probes.toSorted((one, other) => one.shown.length - other.shown.length);
 };

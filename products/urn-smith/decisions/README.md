@@ -132,3 +132,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0126-check-the-state-of-a-new-value-among-others.md`](0126-check-the-state-of-a-new-value-among-others.md) decides that a new value must start in an initial state, also when the input holds other values of its kind.
 - [`0127-try-the-first-and-the-last-day-of-each-date.md`](0127-try-the-first-and-the-last-day-of-each-date.md) decides that the property run tries the first and the last day of each date, and each value of a small input type.
 - [`0128-refuse-a-type-that-would-not-compile.md`](0128-refuse-a-type-that-would-not-compile.md) decides that a definition cannot reach itself through a narrowing or a union with a type parameter.
+- [`0129-try-long-lists-at-a-fixed-size.md`](0129-try-long-lists-at-a-fixed-size.md) decides that no command tries a list of more than 1,000 items, unless a rule asks for it.
