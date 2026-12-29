@@ -155,7 +155,7 @@ const reachedFor = (loaded: LoadedModules, model: DomainModel, name: string, ope
 
 const changedOutputOf = (models: ReadonlyMap<string, DomainModel>, model: DomainModel, operation: OperationModel) => {
   for (const output of operation.outputs) {
-    const states = stateChangesOf(models, model, operation, output.value).flatMap(({ lifecycle }) => transitionsIn(lifecycle, operation.urn).flatMap(({ from }) => from.map((state) => ({ lifecycle, state }))));
+    const states = stateChangesOf(models, model, operation, output.value).filter(({ before }) => before.from !== "among").flatMap(({ lifecycle }) => transitionsIn(lifecycle, operation.urn).flatMap(({ from }) => from.map((state) => ({ lifecycle, state }))));
     if (states.length > 0) return { output: output.name, states };
   }
   return undefined;

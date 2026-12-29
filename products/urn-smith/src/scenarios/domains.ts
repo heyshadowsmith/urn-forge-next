@@ -29,7 +29,7 @@ const inputLines = (model: DomainModel, type: TypeModel): string[] => {
 
 const stateFacts = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel, operation: OperationModel): StateFact[] =>
   operation.outputs.flatMap(({ name, value }) =>
-    stateChangesOf(byUrn, model, operation, value).map(({ lifecycle, before }) => ({
+    stateChangesOf(byUrn, model, operation, value).filter(({ before }) => before.from !== "among").map(({ lifecycle, before }) => ({
       lifecycle: lifecycle.urn,
       output: name,
       property: lifecycle.stateProperty,

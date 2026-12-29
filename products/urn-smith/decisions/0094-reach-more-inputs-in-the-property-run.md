@@ -1,6 +1,6 @@
 # 0094: Reach more inputs in the property run
 
-Status: accepted
+Status: amended by 0127
 
 Date: 2026-12-24
 

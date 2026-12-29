@@ -623,9 +623,26 @@ export const nextStateIssue = (value: unknown, before: unknown, rule: StateRule 
   const message = `${start} only ${transitions.map((each) => `${listed(each.from, "or")} to ${listed(each.to, "or")}`).join(", and ")}`;
   if (next !== undefined) return unlisted(rule, message, `Change ${change} in the implementation so that it gives ${listed(next, "or")}, or add ${to} to the to list of ${operation} when the contract must allow it`);
   const allowed = listed([...new Set(transitions.flatMap((each) => each.from))], "or");
-  const own = refuse.length === 0 ? "" : ` If ${listed(refuse, "or")} is there to do that, change it in the implementation.`;
+  const own = refuse.length === 0 ? "" : ` If the contract says that ${listed(refuse, "or")} does that, change it in the implementation.`;
   return unlisted(rule, message, `Refuse each ${rule.property} other than ${allowed}. If no output of ${operation} does that, add a first one to the contract with value: none, and an operation for its when.${own} Add ${from} to a from list of ${operation} only when the contract must allow this change`);
 };
+
+const statesIn = (value: unknown, property: string): string[] => {
+  if (Array.isArray(value)) return value.flatMap((item) => statesIn(item, property));
+  if (jsonType(value) !== "object") return [];
+  const own = valueOf(value, property);
+  return [...(typeof own === "string" ? [own] : []), ...Object.values(value as object).flatMap((item) => statesIn(item, property))];
+};
+
+export const someStateIssue = (value: unknown, input: unknown, rule: StateRule & { initial: readonly string[]; transitions: readonly { from: readonly string[]; to: readonly string[] }[]; change: string }): RuleIssue | undefined => {
+  const state = String(valueOf(value, rule.property));
+  const held = statesIn(input, rule.property);
+  if (rule.initial.includes(state) || held.includes(state) || rule.transitions.some(({ from, to }) => to.includes(state) && from.some((each) => held.includes(each)))) return undefined;
+  const states = listed(rule.initial, "or");
+  return unlisted(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}, and no value in the input leads to ${state}`, `Change ${rule.change} in the implementation so that it gives ${states}, or add ${state} to initial in the lifecycle when the contract must allow it`);
+};
+
+export const someStateOrFail = <T>(value: T, input: unknown, rule: Parameters<typeof someStateIssue>[2]): T => refuseUnlisted(value, rule, someStateIssue(value, input, rule));
 
 export const firstStateOrFail = <T>(value: T, rule: Parameters<typeof firstStateIssue>[1]): T => refuseUnlisted(value, rule, firstStateIssue(value, rule));
 

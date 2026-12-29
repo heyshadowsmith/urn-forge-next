@@ -1004,6 +1004,87 @@ const changedInput = (ctx: Ctx, typed: Typed, seeds: Seeds, random: Random): Val
   return value;
 };
 
+const DAY_ENDS: Record<string, [string, string]> = { date: ["", ""], "date-time": ["T00:00:00Z", "T23:59:59Z"] };
+const EACH_YEAR = Array.from({ length: 10_000 }, (_, year) => String(year).padStart(4, "0"));
+
+const lastDays = (ctx: Ctx, node: Node): ValueModel[] =>
+  remembered(ctx, `days ${JSON.stringify(node.source)}`, () => {
+    const ends = DAY_ENDS[stringsOf(node, "standard-format", "format")[0] ?? ""];
+    if (ends === undefined || choicesOf(node).length > 0) return [];
+    const first = EACH_YEAR.map((year) => `${year}-01-01${ends[0]}`).find((value) => stringHolds(node, value));
+    const last = EACH_YEAR.map((year) => `${year}-12-31${ends[1]}`).findLast((value) => stringHolds(node, value));
+    return [first, last].flatMap((value) => (value === undefined ? [] : [{ string: value }]));
+  });
+
+const withLastDays = (ctx: Ctx, typed: Typed, value: ValueModel, depth: number): ValueModel[] => {
+  const node = depth > DEPTH ? undefined : resolve(ctx, typed);
+  if (node === undefined) return [];
+  const { shape } = node;
+  if ("kind" in shape) return shape.kind === "string" ? lastDays(ctx, node) : [];
+  if (!("properties" in shape) || !("map" in value)) return [];
+  return shape.properties.flatMap(([name, child]) => {
+    const inner = value.map[name];
+    return inner === undefined ? [] : withLastDays(ctx, child, inner, depth + 1).map((next) => patched(value, [[name, next]]));
+  });
+};
+
+const DAY_BASES = 10;
+
+const dayEdges = (ctx: Ctx, typed: Typed, node: Node, sample: ValueModel | undefined, given: ValueModel[]): ValueModel[] => {
+  if (sample === undefined) return [];
+  const { shape } = node;
+  const shapesAt = (child: Typed): ValueModel[] => {
+    const inner = resolve(ctx, child);
+    return inner === undefined ? [] : shapesOf(ctx, inner, 1);
+  };
+  const held = "properties" in shape ? shape.properties.flatMap(([name, child]) => shapesAt(child).map((value) => patched(sample, [[name, value]]))) : [];
+  return unique([sample, ...shapesOf(ctx, node, 0), ...held, ...given.slice(0, DAY_BASES)]).flatMap((value) => withLastDays(ctx, typed, value, 0));
+};
+
+const FEW = 100;
+
+const fewDecimals = (node: Node): ValueModel[] | undefined => {
+  if (choicesOf(node).length > 0) return unique(choicesOf(node)[0] ?? []).filter((value) => "decimal" in value && decimalHolds(node, dec(value.decimal)));
+  const lows = [...boundsOf(node, "at-least-bound"), ...boundsOf(node, "more-than-bound")].map(({ bound }) => bound);
+  const highs = [...boundsOf(node, "at-most-bound"), ...boundsOf(node, "less-than-bound")].map(({ bound }) => bound);
+  const hasStep = uses(node, "at-most-fraction-digits").length > 0 || uses(node, "multiple-of-factor").length > 0;
+  const [low] = lows.toSorted((one, other) => compare(other, one));
+  const [high] = highs.toSorted(compare);
+  if (!hasStep || low === undefined || high === undefined) return undefined;
+  const step = stepOf(node);
+  const found: Dec[] = [];
+  for (let next = ceilTo(low, step); compare(next, high) <= 0; next = add(next, step)) if (found.push(next) > FEW) return undefined;
+  return found.filter((value) => decimalHolds(node, value)).map((value) => ({ decimal: text(value) }));
+};
+
+const fewProperties = (ctx: Ctx, properties: [string, Typed, boolean][], depth: number): ValueModel[] | undefined => {
+  let patches: Patch[] = [[]];
+  for (const [name, child, required] of properties) {
+    const values = fewValues(ctx, child, depth + 1);
+    if (values === undefined) return undefined;
+    const choices: Patch[number][] = [...values.map((value): Patch[number] => [name, value]), ...(required ? [] : [[name, undefined] as Patch[number]])];
+    if (patches.length * choices.length > FEW) return undefined;
+    patches = patches.flatMap((patch) => choices.map((choice): Patch => [...patch, choice]));
+  }
+  return patches.map((patch) => patched({ map: {} }, patch));
+};
+
+const fewValues = (ctx: Ctx, typed: Typed, depth: number): ValueModel[] | undefined => {
+  const node = depth > DEPTH ? undefined : resolve(ctx, typed);
+  if (node === undefined) return undefined;
+  const { shape } = node;
+  if ("properties" in shape) return fewProperties(ctx, shape.properties, depth);
+  if ("variants" in shape) {
+    const found = shape.variants.map(([name, variant]) => fewValues(ctx, variant, depth + 1)?.map((value) => patched(value, [[shape.tag, { string: name }]])));
+    const values = found.includes(undefined) ? undefined : found.flatMap((each) => each ?? []);
+    return values === undefined || values.length > FEW ? undefined : values;
+  }
+  if (!("kind" in shape)) return undefined;
+  if (shape.kind === "boolean") return booleanValues(node).map((value) => ({ boolean: value }));
+  if (shape.kind === "decimal") return fewDecimals(node);
+  return choicesOf(node).length === 0 ? undefined : stringCandidates(node, 1).filter((value) => stringHolds(node, value)).map((value) => ({ string: value }));
+};
+
 const TRIES = 10;
 const STALE = 200;
 
@@ -1011,6 +1092,7 @@ export interface PropertyInputs {
   inputs: ValueModel[];
   refused: number;
   own: number;
+  every: boolean;
 }
 
 export interface Scenarios {
@@ -1022,7 +1104,7 @@ export const propertyInputsOf = (models: Models, type: TypeModel, checker: Check
   const ctx: Ctx = { models, checker, memo: new Map() };
   const typed: Typed = { type, env: {} };
   const node = resolve(ctx, typed);
-  if (node === undefined) return { inputs: [], refused: Number.POSITIVE_INFINITY, own: 0 };
+  if (node === undefined) return { inputs: [], refused: Number.POSITIVE_INFINITY, own: 0, every: false };
   const leaves = unique(scenarios.values.flatMap(leavesOf));
   const seeds: Seeds = { inputs: scenarios.inputs, leaves: { decimal: leaves.filter((value) => "decimal" in value), string: leaves.filter((value) => "string" in value) } };
   const seen = new Set(scenarios.inputs.map(identityOf));
@@ -1042,12 +1124,15 @@ export const propertyInputsOf = (models: Models, type: TypeModel, checker: Check
     for (let tries = 0; inputs.length < most && tries < count * TRIES && stale < STALE; tries += 1) stale = take(make()) ? 0 : stale + 1;
   };
   first.forEach(take);
+  dayEdges(ctx, typed, node, sample, scenarios.inputs).forEach(take);
+  const few = fewValues(ctx, typed, 0);
+  few?.forEach(take);
   const most = inputs.length + count;
   for (const value of [sample, ...edgesAt(ctx, typed, 0).map((edge) => edge.accepted)]) if (inputs.length < most) take(value);
   const edges = inputs.length;
   if (seeds.inputs.length > 0) fill(edges + Math.ceil(count / 2), () => changedInput(ctx, typed, seeds, random));
   fill(Math.max(most, inputs.length), () => randomNode(ctx, typed, random, 0));
-  return { inputs, refused, own };
+  return { inputs, refused, own, every: few !== undefined };
 };
 
 export const modelOf = (value: unknown): ValueModel | undefined => {
