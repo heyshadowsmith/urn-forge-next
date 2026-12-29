@@ -29,6 +29,25 @@ const shop = (text: string): ContractFile => ({ name: "shop.contract.yaml", text
 const people = (text = PEOPLE): ContractFile => ({ name: "people.contract.yaml", text });
 
 const CHAIN = [{ after: "  note:", find: "type: string", write: "type: urn:acme:shop:definition:sku" }, { after: "  sku:", find: "type: string", write: "type: urn:acme:shop:definition:note" }];
+const LOOP = `definitions:
+  few:
+    description: A list with one item or more
+    intent: Holds what is not empty
+    type:
+      urn:urn-smith:core:definition:list-of:
+        t: t
+    type-parameters:
+      t: any
+    rules: none
+  bundle:
+    description: A bundle of bundles
+    intent: Packs an order
+    type:
+      urn:acme:shop:definition:few:
+        t: urn:acme:shop:definition:bundle
+    type-parameters: none
+    rules: none
+`;
 const SETS: Record<string, ContractFile[]> = {
   "acyclic-parts": [shop(shopWith(...CHAIN)), people()],
   "acyclic-uses": [shop(SHOP), people(PEOPLE.replace("uses:\n", "uses:\n  urn:acme:shop: 1.0.0\n"))],
@@ -37,6 +56,7 @@ const SETS: Record<string, ContractFile[]> = {
   "free-generated-name": [shop(SHOP.replaceAll("operation:total", "operation:delete").replace("  total:\n", "  delete:\n")), people()],
   "identified-contract": [shop(shopWith({ after: "  note:", find: "    type: string\n", write: "    type: string\n    identifies: urn:acme:persons\n" })), people()],
   "loaded-contract": [shop(SHOP)],
+  "no-cycle-through-generic": [shop(shopWith({ find: "definitions:\n", write: LOOP })), people()],
   "one-file-per-contract": [shop(SHOP), people(), { name: "copy/shop.contract.yaml", text: SHOP }],
   "parse-rule-in-core": [shop(shopWith({ find: "check: urn:acme:shop:operation:paid-with-payment-check", write: "check: none" })), people()],
   "unique-domain": [shop(SHOP), people(), { name: "other/shop.contract.yaml", text: SHOP.replaceAll("urn:acme:shop:", "urn:other:shop:").replace("namespace: acme", "namespace: other") }],

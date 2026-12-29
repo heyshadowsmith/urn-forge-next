@@ -225,6 +225,19 @@ export const finiteDefinitionRule: rt.Rule = {
 };
 
 /**
+ * No definition reaches itself through a definition that has a type parameter and narrows another one or is a union
+ *
+ * @intent Refuses a type that would not compile
+ * @see urn:urn-smith:contract-checking:rule:no-cycle-through-generic
+ */
+export const noCycleThroughGenericRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:no-cycle-through-generic",
+  severity: "error",
+  message: ["Must not lead back to itself through a definition that has a type parameter and narrows another one or is a union"],
+  fix: ["Write a definition with no type parameter, and use it here in place of the one with a type parameter"],
+};
+
+/**
  * No domain has the name of a file that URN Smith ships, such as case-folding
  *
  * @intent Keeps generate code from writing the file of a domain over a file that it ships
@@ -2595,6 +2608,13 @@ export interface ContractCheckingImplementation {
    */
   finiteDefinitionCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule no-cycle-through-generic
+   *
+   * @intent Checks the rule no-cycle-through-generic across the whole set
+   * @see urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check
+   */
+  noCycleThroughGenericCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule free-domain-name
    *
    * @intent Checks the rule free-domain-name across the whole set
@@ -3396,6 +3416,25 @@ export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
  */
 export function finiteDefinitionCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.finiteDefinitionCheck(input), "urn:urn-smith:contract-checking:operation:finite-definition-check");
+}
+
+/**
+ * True when no file of the set breaks the rule no-cycle-through-generic
+ *
+ * @intent Checks the rule no-cycle-through-generic across the whole set
+ * @see urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check
+ */
+export function noCycleThroughGenericCheck(input: SetCheckInputFields): boolean {
+  return noCycleThroughGenericCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check
+ */
+export function noCycleThroughGenericCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.noCycleThroughGenericCheck(input), "urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check");
 }
 
 /**

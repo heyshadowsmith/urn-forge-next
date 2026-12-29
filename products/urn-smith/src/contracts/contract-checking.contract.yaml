@@ -897,6 +897,15 @@ rules:
     failure-message: 'Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it'
     fix: Make a list, a map, an optional property or another variant end the chain
     severity: error
+  no-cycle-through-generic:
+    description: No definition reaches itself through a definition that has a type parameter and narrows another one or is a union
+    intent: Refuses a type that would not compile
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check
+    failure-message: Must not lead back to itself through a definition that has a type parameter and narrows another one or is a union
+    fix: Write a definition with no type parameter, and use it here in place of the one with a type parameter
+    severity: error
   free-domain-name:
     description: No domain has the name of a file that URN Smith ships, such as case-folding
     intent: Keeps generate code from writing the file of a domain over a file that it ships
@@ -1609,6 +1618,17 @@ operations:
   finite-definition-check:
     description: True when no file of the set breaks the rule finite-definition
     intent: Checks the rule finite-definition across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  no-cycle-through-generic-check:
+    description: True when no file of the set breaks the rule no-cycle-through-generic
+    intent: Checks the rule no-cycle-through-generic across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

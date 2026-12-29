@@ -2700,6 +2700,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:named-contract-check"
     },
+    "no-cycle-through-generic-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule no-cycle-through-generic",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule no-cycle-through-generic across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check"
+    },
     "no-transition-from-final-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule no-transition-from-final",
@@ -3840,6 +3862,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:named-contract"
+    },
+    "no-cycle-through-generic": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check",
+      "deprecated": false,
+      "description": "No definition reaches itself through a definition that has a type parameter and narrows another one or is a union",
+      "failureMessage": [
+        "Must not lead back to itself through a definition that has a type parameter and narrows another one or is a union"
+      ],
+      "fix": [
+        "Write a definition with no type parameter, and use it here in place of the one with a type parameter"
+      ],
+      "intent": "Refuses a type that would not compile",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:no-cycle-through-generic"
     },
     "no-transition-from-final": {
       "appliesTo": [

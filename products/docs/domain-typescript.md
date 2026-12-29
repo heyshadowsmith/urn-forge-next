@@ -145,7 +145,8 @@ export type TreeFields = {
 export type Tree = TreeFields & v.Brand<"urn:acme:billing:definition:tree">;
 ```
 
-TypeScript refuses a definition that reaches itself through a generic definition that narrows a different one.
+TypeScript refuses a definition that reaches itself through a generic definition that is a union or narrows a different one.
+`check contract` [refuses it first](domain-contracts.md#cycles-and-finite-values).
 
 A file lists each definition after the definitions that it uses.
 Only a reference in a cycle reads its schema through `v.lazy`.
