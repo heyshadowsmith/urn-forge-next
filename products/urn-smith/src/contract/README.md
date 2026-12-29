@@ -25,6 +25,7 @@ This directory contains the code that reads a domain contract file.
 - [`rule-arguments.ts`](rule-arguments.ts) checks each rule use against its places, the input of its check and the words in its choices, and checks the parameters in messages.
 - [`satisfiable.ts`](satisfiable.ts) refuses each definition whose standard rules together refuse each value, and each required property that the object does not have.
 - [`types.ts`](types.ts) gives the type of each type reference with its members, and names each argument of a rule use that does not fit its type.
+- [`type-loops.ts`](type-loops.ts) refuses each definition that reaches itself through a narrowing or a union with a type parameter.
 - [`tagged.ts`](tagged.ts) turns the YAML of a contract into tagged values, keeps the path that the author wrote, and tells what each place takes.
 - [`found.ts`](found.ts) picks the contract files from the files of each path that a command gets, and tells of a folder with no contract and of a contract with another file name.
 - [`vocabulary.ts`](vocabulary.ts) holds the fields of each section, and the words that writers use for a key, a type or a rule of the contract language.

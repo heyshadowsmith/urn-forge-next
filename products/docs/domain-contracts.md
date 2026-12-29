@@ -847,6 +847,32 @@ So a tree whose node has a list of child nodes has a finite value.
 A node whose required `next` property is a node has no finite value.
 The check refuses such a definition under `urn:urn-smith:contract-checking:rule:finite-definition`.
 
+A definition cannot reach itself through a definition with a type parameter that narrows another one or is a union.
+TypeScript cannot compile the type of such a definition.
+The check refuses it under `urn:urn-smith:contract-checking:rule:no-cycle-through-generic`.
+For example, a `node` is a union with the variant `named-box` of `node`, and `named-box` narrows `box`:
+
+```yaml
+branch:
+  urn:acme:tree:definition:named-box:
+    t: urn:acme:tree:definition:node
+```
+
+To correct it, write a definition with no type parameter, and use it as the variant:
+
+```yaml
+node-box:
+  description: A branch of the tree
+  intent: Holds more of the tree
+  type:
+    urn:acme:tree:definition:box:
+      t: urn:acme:tree:definition:node
+  type-parameters: none
+  rules: none
+```
+
+A definition can reach itself through an object, an array or a map with a type parameter, such as `box` or `list-of`.
+
 ## Numbers
 
 A contract writes each number as a plain decimal, such as `0`, `42`, `-3` or `0.25`, and URN Smith reads every digit exactly.

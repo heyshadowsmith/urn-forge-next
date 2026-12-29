@@ -33,6 +33,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`messages-of-problems.feature`](messages-of-problems.feature) runs `problems-of-set` on the mistakes of [`fixtures/messages`](../../../fixtures/messages/README.md), and reads what each message found, allows, tells to change and shows.
 - [`messages-of-small-contracts.feature`](messages-of-small-contracts.feature) runs `problems-of-set` on small contracts with one or two mistakes, one for each part of a message that no other scenario needs.
 - [`named-contract-check.feature`](named-contract-check.feature) runs `named-contract-check` on a `uses` section that lists this contract or a contract that no part names, and on files that keep the rule.
+- [`no-cycle-through-generic-check.feature`](no-cycle-through-generic-check.feature) runs `no-cycle-through-generic-check` on definitions that reach themselves through a narrowing or a union with a type parameter, and on ones that reach themselves in another way.
 - [`no-transition-from-final-check.feature`](no-transition-from-final-check.feature) runs `no-transition-from-final-check` on a transition that leaves a final state, and on a lifecycle that keeps the rule.
 - [`one-entry-per-from-state-check.feature`](one-entry-per-from-state-check.feature) runs `one-entry-per-from-state-check` on two entries of an operation that lead from the same state, and on two that lead from different states.
 - [`one-file-per-contract-check.feature`](one-file-per-contract-check.feature) runs `one-file-per-contract-check` on two files of one contract, and on files that do not break the rule.
@@ -41,6 +42,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`path-to-final-state-check.feature`](path-to-final-state-check.feature) runs `path-to-final-state-check` on a state with no way to a final state and one that nothing leaves, and on a lifecycle that keeps the rule.
 - [`pinned-version-check.feature`](pinned-version-check.feature) runs `pinned-version-check` on a `uses` version that the file of its contract does not have, and on files that do not break the rule.
 - [`plain-decimal-check.feature`](plain-decimal-check.feature) runs `plain-decimal-check` on versions and bounds in forms other than the shortest plain digits, and on files that keep the rule.
+- [`problems-of-generic-cycles.feature`](problems-of-generic-cycles.feature) runs `problems-of-set` on small contracts whose definition reaches itself through one with a type parameter.
 - [`problems-of-lifecycles.feature`](problems-of-lifecycles.feature) runs `problems-of-set` on a small contract with one lifecycle, with one mistake or none in each scenario.
 - [`problems-of-set.feature`](problems-of-set.feature) runs `problems-of-set` on sets with different problems, and reads each message and fix that `check contract` gives.
 - [`reachable-state-check.feature`](reachable-state-check.feature) runs `reachable-state-check` on a state that no transition leads to, and on a lifecycle that keeps the rule.

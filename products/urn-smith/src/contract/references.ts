@@ -7,6 +7,7 @@ import { checkIdentity } from "./identity.ts";
 import { checkLifecycles } from "./lifecycles.ts";
 import { checkMessageParameters, checkRuleArguments } from "./rule-arguments.ts";
 import { checkSatisfiable } from "./satisfiable.ts";
+import { checkTypeLoops } from "./type-loops.ts";
 import { createTypes, type FindPart, type Scope, scopeOf } from "./types.ts";
 
 const KINDS = ["boolean", "decimal", "string", "object", "array", "map", "union"];
@@ -157,6 +158,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
     ...checkRuleArguments(own, file, find),
     ...checkCycles(own, file, find),
     ...checkSatisfiable(own, file, find),
+    ...checkTypeLoops(own, file, find),
     ...checkRuleAnswers(own, valueOf(file, "operations"), valueOf(file, "rules"), find),
     ...checkMessageParameters(file, find),
     ...checkIdentity(file, find, contractOf),

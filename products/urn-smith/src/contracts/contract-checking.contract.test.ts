@@ -21,6 +21,7 @@ const SET_RULES = [
   "string-keys",
   "domain-matches-file",
   "finite-definition",
+  "no-cycle-through-generic",
   "free-domain-name",
   "free-generated-name",
   "identified-contract",

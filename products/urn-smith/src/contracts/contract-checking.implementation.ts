@@ -84,6 +84,7 @@ export const implementation: ContractCheckingImplementation = {
   stringKeysCheck: holds("string-keys"),
   domainMatchesFileCheck: holds("domain-matches-file"),
   finiteDefinitionCheck: holds("finite-definition"),
+  noCycleThroughGenericCheck: holds("no-cycle-through-generic"),
   freeDomainNameCheck: holds("free-domain-name"),
   freeGeneratedNameCheck: holds("free-generated-name"),
   identifiedContractCheck: holds("identified-contract"),
