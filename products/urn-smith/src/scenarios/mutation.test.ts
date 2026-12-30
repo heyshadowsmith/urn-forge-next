@@ -11,6 +11,8 @@ const challenge = (folder: string) => run("challenge", "scenarios", folder);
 const unchanged = (folder: string): string => `${join(folder, "tally.implementation.ts")} has no change since HEAD, so challenge scenarios changed no code in it\n`;
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
+const ZERO = scenario("double", "0", "result", "0");
+const TWICE_RIGHT = `${ZERO}${scenario("double", "2", "result", "4")}`;
 const withTally = (helpers: string, double: string, doubleScenario: string, check: (folder: string) => void): void => withFilledTally(tallyImplementation(helpers, double), doubleScenario, check);
 
 const lineOf = (folder: string, text: string): string => {
@@ -19,7 +21,7 @@ const lineOf = (folder: string, text: string): string => {
 };
 
 test("an implementation whose scenarios catch each change to it passes the mutation gate", () => {
-  withTally("", "(input) => input.n.add(input.n)", scenario("double", "2", "result", "4"), (folder) => {
+  withTally("", "(input) => input.n.add(input.n)", TWICE_RIGHT, (folder) => {
     const result = challenge(folder);
     assert.equal(result.stdout, "");
     assert.equal(result.status, 0);
@@ -27,7 +29,7 @@ test("an implementation whose scenarios catch each change to it passes the mutat
 });
 
 test("a change to an implementation that no scenario catches is a surviving mutant, with the change", () => {
-  withTally("", "(input) => input.n.add(input.n)", scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", "(input) => input.n.add(input.n)", ZERO, (folder) => {
     const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.deepEqual(result.stdout.split("\n"), [
@@ -44,7 +46,7 @@ test("a change to an implementation that no scenario catches is a surviving muta
 
 test("a change that no generated input tells from the code is a note with the number of inputs, and the gate passes", () => {
   const code = 'import { Decimal } from "./runtime.ts";\nconst NONE = Decimal.of("0");\n';
-  withTally(code, "(input) => input.n.add(input.n).add(NONE)", scenario("double", "2", "result", "4"), (folder) => {
+  withTally(code, "(input) => input.n.add(input.n).add(NONE)", TWICE_RIGHT, (folder) => {
     const result = challenge(folder);
     const lines = result.stdout.split("\n");
     const at = lines.indexOf("  change: `input.n.add(input.n).add(NONE)` to `input.n.add(input.n)`");
@@ -57,7 +59,7 @@ test("a change that no generated input tells from the code is a note with the nu
 
 test("a number in the code is tried as an input, so the edge that no scenario reaches is still a problem", () => {
   const code = 'import { Decimal } from "./runtime.ts";\nconst MOST = Decimal.of("57");\n';
-  withTally(code, "(input) => (input.n.compare(MOST) > 0 ? MOST : input.n.add(input.n))", scenario("double", "2", "result", "4") + scenario("double", "90", "result", "57"), (folder) => {
+  withTally(code, "(input) => (input.n.compare(MOST) > 0 ? MOST : input.n.add(input.n))", TWICE_RIGHT + scenario("double", "90", "result", "57"), (folder) => {
     const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, /change: `>` to `>=`\n {2}input: \{ n: 57 \}/u);
@@ -66,7 +68,7 @@ test("a number in the code is tried as an input, so the edge that no scenario re
 
 test("a change that check types refuses is left out, unless an input gives a different answer", () => {
   const code = "const times = (n: Decimal, by?: Decimal): Decimal => (by !== undefined && n.compare(n) === 0 ? n.multiply(by) : n);\n";
-  withTally(`import { Decimal } from "./runtime.ts";\n${code}`, '(input) => times(input.n, Decimal.of("2"))', scenario("double", "0", "result", "0"), (folder) => {
+  withTally(`import { Decimal } from "./runtime.ts";\n${code}`, '(input) => times(input.n, Decimal.of("2"))', ZERO, (folder) => {
     const { stdout } = challenge(folder);
     assert.doesNotMatch(stdout, /change: `by !== undefined && n\.compare\(n\) === 0` to `n\.compare\(n\) === 0`/u);
     assert.match(stdout, /change: `by !== undefined && n\.compare\(n\) === 0` to `by !== undefined`/u);
@@ -76,7 +78,7 @@ test("a change that check types refuses is left out, unless an input gives a dif
 
 test("a change to a helper shows an input of the operation that uses the helper", () => {
   const helper = 'import type { Decimal } from "./runtime.ts";\nconst twice = (n: Decimal): Decimal => n.add(n);\n';
-  withTally(helper, "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
+  withTally(helper, "(input) => twice(input.n)", ZERO, (folder) => {
     assert.match(challenge(folder).stdout, /fix: Add a scenario of double with this input.*\n {2}change: `n\.add\(n\)` to `n`\n {2}input: \{ n: /u);
   });
 });
@@ -84,11 +86,11 @@ test("a change to a helper shows an input of the operation that uses the helper"
 test("a change to a helper outside the operations must be caught by a scenario of an operation", () => {
   const helper = "const twice = (n: Decimal): Decimal => n.add(n);\n";
   const imports = 'import type { Decimal } from "./runtime.ts";\n';
-  withTally(imports + helper, "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
+  withTally(imports + helper, "(input) => twice(input.n)", ZERO, (folder) => {
     const result = challenge(folder);
     assert.match(result.stdout, new RegExp(`^${lineOf(folder, "const twice").replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error: breaks ${RULE}killed-mutant\\n {2}`, "u"), result.stdout);
   });
-  withTally(imports + helper, "(input) => twice(input.n)", scenario("double", "2", "result", "4"), (folder) => {
+  withTally(imports + helper, "(input) => twice(input.n)", TWICE_RIGHT, (folder) => {
     assert.equal(challenge(folder).stdout, "");
   });
 });
@@ -96,7 +98,7 @@ test("a change to a helper outside the operations must be caught by a scenario o
 test("a change to a helper is caught when only a scenario of an operation that does not name the helper sees it", () => {
   const under = 'import { Decimal } from "./runtime.ts";\nconst under = (n: Decimal): boolean => n.compare(Decimal.of("0")) < 0;\n';
   const implementation = tallyImplementation(under, "(input) => input.n.add(input.n)", "  isNegative: (input) => under(input.n),\n");
-  withFilledTally(implementation, scenario("double", "2", "result", "4"), (folder) => {
+  withFilledTally(implementation, TWICE_RIGHT, (folder) => {
     writeFileSync(join(folder, "tally.features", "is-negative.feature"), `Feature: is-negative\n${scenario("is-negative", "-3", "result", "true")}${scenario("is-negative", "5", "result", "false")}`);
     const sign = (...inputs: string[]): void => writeFileSync(join(folder, "tally.features", "sign.feature"), `Feature: sign\n${inputs.join("")}`);
     const others = [scenario("sign", "-1", "negative", "1"), scenario("sign", "5", "positive", "5")];
@@ -108,7 +110,7 @@ test("a change to a helper is caught when only a scenario of an operation that d
 });
 
 test("the mutation gate writes no file in the folder of the implementation", () => {
-  withTally("", "(input) => input.n.add(input.n)", scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", "(input) => input.n.add(input.n)", ZERO, (folder) => {
     const before = readdirSync(folder, { recursive: true }).sort();
     challenge(folder);
     assert.deepEqual(readdirSync(folder, { recursive: true }).sort(), before);
@@ -123,7 +125,7 @@ const twice = (n: Decimal): Decimal => {
   return sum;
 };
 `;
-  withTally(helper, "(input) => twice(input.n)", scenario("double", "2", "result", "4"), (folder) => {
+  withTally(helper, "(input) => twice(input.n)", TWICE_RIGHT, (folder) => {
     const result = spawnSync(process.execPath, [cli, "challenge", "scenarios", folder], { encoding: "utf8", timeout: 120_000 });
     assert.equal(result.stdout, "");
     assert.equal(result.status, 0);
@@ -177,7 +179,7 @@ const WEAK = "(input) => input.n.add(input.n)";
 const survivorAt = (folder: string, text: string): RegExp => new RegExp(`^${lineOf(folder, text).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error: breaks ${RULE}killed-mutant\\n {2}`, "mu");
 
 test("with a base, an operation whose code, scenarios and contract match the base is not mutated", () => {
-  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", WEAK, ZERO, (folder) => {
     committed(folder);
     const result = challenge(folder);
     assert.equal(result.stdout, unchanged(folder));
@@ -186,7 +188,7 @@ test("with a base, an operation whose code, scenarios and contract match the bas
 });
 
 test("with no base named, the gate compares with HEAD, so only an uncommitted change is mutated", () => {
-  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", WEAK, ZERO, (folder) => {
     committed(folder);
     assert.equal(challenge(folder).stdout, unchanged(folder));
     edit(join(folder, "tally.implementation.ts"), WEAK, "(value) => value.n.add(value.n)");
@@ -197,7 +199,7 @@ test("with no base named, the gate compares with HEAD, so only an uncommitted ch
 });
 
 test("an operation whose code changed since the base is mutated", () => {
-  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", WEAK, ZERO, (folder) => {
     committed(folder);
     edit(join(folder, "tally.implementation.ts"), WEAK, "(value) => value.n.add(value.n)");
     const result = challenge(folder);
@@ -207,7 +209,7 @@ test("an operation whose code changed since the base is mutated", () => {
 });
 
 test("an operation whose scenarios changed since the base is mutated, though its line numbers alone do not count", () => {
-  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", WEAK, ZERO, (folder) => {
     committed(folder);
     const feature = join(folder, "tally.features", "double.feature");
     edit(feature, "Feature: double\n", "Feature: double\n\n");
@@ -220,7 +222,7 @@ test("an operation whose scenarios changed since the base is mutated, though its
 });
 
 test("an operation whose part of the contract changed since the base is mutated", () => {
-  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", WEAK, ZERO, (folder) => {
     committed(folder);
     edit(join(folder, "tally.contract.yaml"), "description: Two times the count", "description: The count added to itself");
     assert.equal(generateAll(folder, folder).status, 0);
@@ -231,7 +233,7 @@ test("an operation whose part of the contract changed since the base is mutated"
 });
 
 test("a change to a file that the implementation imports mutates each operation", () => {
-  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", WEAK, ZERO, (folder) => {
     const runtime = join(folder, "runtime.ts");
     const text = readFileSync(runtime, "utf8");
     writeFileSync(runtime, `${text}\n`);
@@ -246,7 +248,7 @@ test("a change to a file that the implementation imports mutates each operation"
 test("a changed helper is mutated, and an unchanged operation that calls it is not", () => {
   const imports = 'import type { Decimal } from "./runtime.ts";\n';
   const helper = "const twice = (n: Decimal): Decimal => n.add(n);\n";
-  withTally(imports + helper, "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
+  withTally(imports + helper, "(input) => twice(input.n)", ZERO, (folder) => {
     committed(folder);
     assert.equal(challenge(folder).stdout, unchanged(folder));
     edit(join(folder, "tally.implementation.ts"), helper, "const twice = (value: Decimal): Decimal => value.add(value);\n");
@@ -257,7 +259,7 @@ test("a changed helper is mutated, and an unchanged operation that calls it is n
 });
 
 test("an implementation that the base does not have is mutated in full", () => {
-  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+  withTally("", WEAK, ZERO, (folder) => {
     git(folder, "init", "-q");
     git(folder, "add", "tally.contract.yaml");
     git(folder, "commit", "-q", "-m", "base");
@@ -271,19 +273,19 @@ const HELPER_FILE = 'import type { Decimal } from "./runtime.ts";\n\nexport cons
 const survivorIn = (path: string, line: number): RegExp => new RegExp(`^${`${path}:${String(line)}`.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error: breaks ${RULE}killed-mutant\\n {2}`, "mu");
 
 test("a change to a file that the implementation imports must be caught by a scenario too", () => {
-  withTally('import { twice } from "./rules.ts";', "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
+  withTally('import { twice } from "./rules.ts";', "(input) => twice(input.n)", ZERO, (folder) => {
     const rules = join(folder, "rules.ts");
     writeFileSync(rules, HELPER_FILE.split("\n").slice(0, 3).join("\n"));
     const result = challenge(folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorIn(rules, 3));
-    edit(join(folder, "tally.features", "double.feature"), scenario("double", "0", "result", "0"), scenario("double", "2", "result", "4"));
+    edit(join(folder, "tally.features", "double.feature"), ZERO, TWICE_RIGHT);
     assert.equal(challenge(folder).stdout, "");
   });
 });
 
 test("a file that an imported file imports is mutated too", () => {
-  withTally('import { twice } from "./parts/rules.ts";', "(input) => twice(input.n)", scenario("double", "0", "result", "0"), (folder) => {
+  withTally('import { twice } from "./parts/rules.ts";', "(input) => twice(input.n)", ZERO, (folder) => {
     mkdirSync(join(folder, "parts"));
     writeFileSync(join(folder, "parts", "rules.ts"), 'import { plus } from "../sums.ts";\nimport type { Decimal } from "../runtime.ts";\n\nexport const twice = (n: Decimal): Decimal => plus(n, n);\n');
     writeFileSync(join(folder, "sums.ts"), 'import type { Decimal } from "./runtime.ts";\n\nexport const plus = (a: Decimal, b: Decimal): Decimal => a.add(b);\n');
@@ -292,7 +294,7 @@ test("a file that an imported file imports is mutated too", () => {
 });
 
 test("since a base, an imported file counts as changed whatever its quotes and its folder, and only its changed statements are mutated", () => {
-  withTally("import { same, twice } from './parts/rules.ts';", "(input) => same(twice(input.n))", scenario("double", "0", "result", "0"), (folder) => {
+  withTally("import { same, twice } from './parts/rules.ts';", "(input) => same(twice(input.n))", ZERO, (folder) => {
     mkdirSync(join(folder, "parts"));
     const rules = join(folder, "parts", "rules.ts");
     writeFileSync(rules, HELPER_FILE.replace("./runtime.ts", "../runtime.ts"));
@@ -305,7 +307,6 @@ test("since a base, an imported file counts as changed whatever its quotes and i
   });
 });
 
-const ZERO = scenario("double", "0", "result", "0");
 const TWICE = "(input) => input.n.add(input.n)";
 const waiver = (fields: Record<string, string>): string => Object.entries({ function: "double", from: '"input.n.add(input.n)"', to: "input.n", occurrence: "1", reason: "Shows the edge", ...fields }).filter(([, value]) => value !== "").map(([key, value], index) => `${index === 0 ? "- " : "  "}${key}: ${value}\n`).join("");
 const waiversIn = (folder: string, text: string): string => {
@@ -326,7 +327,7 @@ test("a waiver lets the one change that it names survive, and test lists it with
 });
 
 test("a waiver of a change that a scenario catches, that is not there or that another waiver names is not needed", () => {
-  withTally("", TWICE, scenario("double", "2", "result", "4"), (folder) => {
+  withTally("", TWICE, TWICE_RIGHT, (folder) => {
     committed(folder);
     const path = waiversIn(folder, waiver({}));
     const result = challenge(folder);

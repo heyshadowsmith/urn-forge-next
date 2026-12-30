@@ -1,7 +1,8 @@
-import { readYaml } from "../contracts/yaml.ts";
-import { coveredConditionRule, coveredOutputRule, coveredRuleRule, coveredStateRule, coveredTransitionRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
+import { Decimal } from "../contracts/runtime.ts";
+import { readYaml, YamlNumber } from "../contracts/yaml.ts";
+import { coveredBoundRule, coveredConditionRule, coveredOutputRule, coveredRuleRule, coveredStateRule, coveredTransitionRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
 import type { FeatureFile } from "./domains.ts";
-import { type DomainFacts, featureName, featuresFolder, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
+import { type BoundFact, type DomainFacts, featureName, featuresFolder, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
 import { type FeatureProblem, ruleTold } from "./read.ts";
 import { stateBefore, stateIn } from "./states.ts";
 import { EXPECTED, refusedScenario, runScenario, type Told, transitionScenario } from "./told.ts";
@@ -111,13 +112,27 @@ const transitionGaps = (contract: string, operation: OperationFact, shown: Shown
   });
 };
 
+const valuesAt = (value: unknown, [key, ...rest]: readonly string[]): unknown[] => {
+  if (key === undefined) return [value];
+  return Object.entries(value ?? {}).filter(([name]) => key === "*" || name === key).flatMap(([, each]) => valuesAt(each, rest));
+};
+
+const isBound = (value: unknown, bound: string): boolean => value instanceof YamlNumber && Decimal.read(value.source)?.equals(Decimal.of(bound)) === true;
+
+const boundGaps = (contract: string, { definition, rule, bound, places }: BoundFact, endsOf: (operation: string) => Shown[]): OperationGap[] => {
+  const shown = places.flatMap(({ operation, path }) => endsOf(operation).filter(({ output }) => output !== undefined).map(({ input }) => valuesAt(readYaml(input!).value, path)));
+  if (shown.length === 0 || shown.flat().some((value) => isBound(value, bound))) return [];
+  const name = nameOf(definition);
+  return [{ operation: places[0]!.operation, gap: gapOf(`${contract}#/definitions/${name}`, coveredBoundRule, { message: `Must have a filled scenario whose input has the ${name} ${bound}, the ${nameOf(rule) === "at-most-bound" ? "most" : "least"} that the contract allows` }) }];
+};
+
 const ruleGap = (contract: string, { urn, definition }: RuleFact): Gap => {
   const name = nameOf(urn);
   return gapOf(`${contract}#/rules/${name}`, coveredRuleRule, definition === undefined ? {} : { fix: `Add the scenario to a feature file in ${featuresFolder(contract)}, with a value that the rule refuses`, example: refusedScenario(`${name} refuses a value`, definition, urn) });
 };
 
 export const operationGaps = (facts: DomainFacts, features: readonly FeatureFile[]): OperationGap[] => {
-  const { contract, operations, rules, conditions, checks } = facts;
+  const { contract, operations, rules, conditions, checks, bounds = [] } = facts;
   const shown = features.flatMap(({ read }) => read.feature?.scenarios ?? []).map(shownBy);
   const endsOf = (operation: string): Shown[] => shown.filter((each) => each.operation === operation);
   const answers = (operation: string): unknown[] => endsOf(operation).map(({ answer }) => answer);
@@ -130,7 +145,7 @@ export const operationGaps = (facts: DomainFacts, features: readonly FeatureFile
   });
   const refusing = shown.map((each) => each.refusing);
   const uncovered = rules.filter(({ urn, check }) => check !== "none" && !refusing.includes(urn) && !answers(check).includes(false));
-  return [...found, ...initialGaps(facts, endsOf), ...uncovered.map((rule) => ({ operation: rule.check, gap: ruleGap(contract, rule) }))];
+  return [...found, ...initialGaps(facts, endsOf), ...bounds.flatMap((bound) => boundGaps(contract, bound, endsOf)), ...uncovered.map((rule) => ({ operation: rule.check, gap: ruleGap(contract, rule) }))];
 };
 
 export const coverageGaps = (facts: DomainFacts, features: readonly FeatureFile[]): Gap[] => {

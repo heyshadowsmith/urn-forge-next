@@ -4,6 +4,7 @@ This directory contains the scenarios of the operations of `urn:urn-smith:scenar
 
 ## Contents
 
+- [`covered-bound-check.feature`](covered-bound-check.feature) covers the check that a scenario has each least and each most number of the contract.
 - [`covered-condition-check.feature`](covered-condition-check.feature) covers the check that a condition has a scenario for true and one for false.
 - [`covered-output-check.feature`](covered-output-check.feature) covers the check that each output has a scenario.
 - [`covered-rule-check.feature`](covered-rule-check.feature) covers the check that each rule has a scenario that it refuses.

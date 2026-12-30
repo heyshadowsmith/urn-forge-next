@@ -30,3 +30,13 @@ Feature: at-most-fraction-digits-check
       """
       false
       """
+
+  Scenario: One digit when no digit is allowed
+    When I run "urn:urn-smith:core:operation:at-most-fraction-digits-check" with:
+      """
+      {"value": 1.5, "digits": 0}
+      """
+    Then the output is "result":
+      """
+      false
+      """

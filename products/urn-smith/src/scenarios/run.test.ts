@@ -42,7 +42,7 @@ const unchangedNote = (tool: string): string => {
   const [name] = readdirSync(join(TOOLS, tool)).filter((each) => each.endsWith(".implementation.ts") && !each.startsWith("core."));
   assert.ok(name !== undefined, tool);
   const file = join(TOOLS, tool, name);
-  const { status } = spawnSync("git", ["diff", "--quiet", BRANCH_BASE, "--", file, ...["runtime.ts", "core.generated.ts", "core.implementation.ts"].map((shared) => join(TOOLS, tool, shared))], { cwd: TOOLS });
+  const { status } = spawnSync("git", ["diff", "--quiet", BRANCH_BASE, "--", file, ...[name.replace("implementation.ts", "contract.yaml"), name.replace("implementation.ts", "features"), "runtime.ts", "core.generated.ts", "core.implementation.ts"].map((shared) => join(TOOLS, tool, shared))], { cwd: TOOLS });
   return status === 0 ? `${file} has no change since ${BRANCH_BASE}, so challenge scenarios changed no code in it\n` : "";
 };
 
@@ -162,7 +162,10 @@ test("removing the scenarios of an example operation fails check at its output",
       const result = checkScenarios(folder);
       assert.equal(result.status, 1);
       const gaps = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`)).map((line) => line.replace(folder, "<folder>"));
-      assert.deepEqual(gaps, [`<folder>/invoice-management.contract.yaml#/operations/calculate-subtotal/outputs/0 error: breaks ${RULE}covered-output`]);
+      assert.deepEqual(gaps, [
+        `<folder>/invoice-management.contract.yaml#/operations/calculate-subtotal/outputs/0 error: breaks ${RULE}covered-output`,
+        `<folder>/invoice-management.contract.yaml#/definitions/quantity error: breaks ${RULE}covered-bound`,
+      ]);
     },
   );
 });

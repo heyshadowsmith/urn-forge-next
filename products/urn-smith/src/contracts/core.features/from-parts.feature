@@ -55,3 +55,43 @@ Feature: from-parts
       {"parts": {"year": 2023, "month": 2, "day": 29, "hour": 0, "minute": 0, "second": 0, "weekday": 3, "day-of-year": 60}, "zone": "+00:00"}
       """
     Then the run fails
+
+  Scenario: The first year
+    When I run "urn:urn-smith:core:operation:from-parts" with:
+      """
+      {"parts": {"year": 1, "month": 7, "day": 1, "hour": 12, "minute": 0, "second": 0, "weekday": 7, "day-of-year": 182}, "zone": "+00:00"}
+      """
+    Then the output is "result":
+      """
+      {"seconds": -62119915200}
+      """
+
+  Scenario: The last year
+    When I run "urn:urn-smith:core:operation:from-parts" with:
+      """
+      {"parts": {"year": 9999, "month": 7, "day": 1, "hour": 12, "minute": 0, "second": 0, "weekday": 4, "day-of-year": 182}, "zone": "+00:00"}
+      """
+    Then the output is "result":
+      """
+      {"seconds": 253386446400}
+      """
+
+  Scenario: The first moment of a year
+    When I run "urn:urn-smith:core:operation:from-parts" with:
+      """
+      {"parts": {"year": 2024, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0, "weekday": 1, "day-of-year": 1}, "zone": "+00:00"}
+      """
+    Then the output is "result":
+      """
+      {"seconds": 1704067200}
+      """
+
+  Scenario: The last moment of a leap year
+    When I run "urn:urn-smith:core:operation:from-parts" with:
+      """
+      {"parts": {"year": 2024, "month": 12, "day": 31, "hour": 23, "minute": 59, "second": 59.999999999, "weekday": 2, "day-of-year": 366}, "zone": "+00:00"}
+      """
+    Then the output is "result":
+      """
+      {"seconds": 1735689599.999999999}
+      """

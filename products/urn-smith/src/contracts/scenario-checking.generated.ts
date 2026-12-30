@@ -355,6 +355,19 @@ export const coveredStateRule: rt.Rule = {
 };
 
 /**
+ * Each least and each most number that a definition of the contract allows, and that the input of an operation can have, is in the input of a filled scenario
+ *
+ * @intent Makes a change to a limit of the contract fail until the implementation has the new limit
+ * @see urn:urn-smith:scenario-checking:rule:covered-bound
+ */
+export const coveredBoundRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:covered-bound",
+  severity: "error",
+  message: ["Must have a filled scenario whose input has the number at each limit of the contract"],
+  fix: ["Add a scenario of an operation that takes this number, with the number at this limit"],
+};
+
+/**
  * Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false
  *
  * @intent Makes each rule show a value or an input that breaks it
@@ -1142,7 +1155,115 @@ export type UncheckedRuleFacts = UncheckedRuleFact[] & Partial<v.Brand<"urn:urn-
 export const RuleFactsSchema: v.GenericSchema<unknown, RuleFacts> = rt.define<RuleFacts>("urn:urn-smith:scenario-checking:definition:rule-facts", rt.list(RuleFactSchema));
 
 /**
- * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
+ * The URN of an operation, and the path in its input to a number, in which an asterisk stands for each item of a list or each value of a map
+ *
+ * @intent Tells where a scenario can have the number
+ * @see urn:urn-smith:scenario-checking:definition:bound-place
+ */
+export type BoundPlaceFields = {
+  operation: string;
+  path: Texts;
+};
+
+/**
+ * The URN of an operation, and the path in its input to a number, in which an asterisk stands for each item of a list or each value of a map
+ *
+ * @intent Tells where a scenario can have the number
+ * @see urn:urn-smith:scenario-checking:definition:bound-place
+ */
+export type BoundPlace = BoundPlaceFields & v.Brand<"urn:urn-smith:scenario-checking:definition:bound-place">;
+
+/** The URN of an operation, and the path in its input to a number, in which an asterisk stands for each item of a list or each value of a map, before URN Smith checks it */
+export type UncheckedBoundPlace = {
+  operation: string;
+  path: UncheckedTexts;
+};
+
+/**
+ * The URN of an operation, and the path in its input to a number, in which an asterisk stands for each item of a list or each value of a map
+ *
+ * @intent Tells where a scenario can have the number
+ * @see urn:urn-smith:scenario-checking:definition:bound-place
+ */
+export const BoundPlaceSchema: v.GenericSchema<unknown, BoundPlace> = rt.define<BoundPlace>("urn:urn-smith:scenario-checking:definition:bound-place", rt.object({ operation: rt.string(), path: TextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["operation", "path"] }));
+
+/**
+ * Each place of an input that can have one number
+ *
+ * @intent Holds each place where a scenario can reach a limit
+ * @see urn:urn-smith:scenario-checking:definition:bound-places
+ */
+export type BoundPlaces = BoundPlace[] & v.Brand<"urn:urn-smith:scenario-checking:definition:bound-places">;
+
+/** Each place of an input that can have one number, before URN Smith checks it */
+export type UncheckedBoundPlaces = UncheckedBoundPlace[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-places">>;
+
+/**
+ * Each place of an input that can have one number
+ *
+ * @intent Holds each place where a scenario can reach a limit
+ * @see urn:urn-smith:scenario-checking:definition:bound-places
+ */
+export const BoundPlacesSchema: v.GenericSchema<unknown, BoundPlaces> = rt.define<BoundPlaces>("urn:urn-smith:scenario-checking:definition:bound-places", rt.list(BoundPlaceSchema));
+
+/**
+ * The URN of a definition, the URN of its rule at-least-bound or at-most-bound, the bound as text, and the places of the inputs that can have the number
+ *
+ * @intent Tells which limits of the contract need a scenario
+ * @see urn:urn-smith:scenario-checking:definition:bound-fact
+ */
+export type BoundFactFields = {
+  definition: string;
+  rule: string;
+  bound: string;
+  places: BoundPlaces;
+};
+
+/**
+ * The URN of a definition, the URN of its rule at-least-bound or at-most-bound, the bound as text, and the places of the inputs that can have the number
+ *
+ * @intent Tells which limits of the contract need a scenario
+ * @see urn:urn-smith:scenario-checking:definition:bound-fact
+ */
+export type BoundFact = BoundFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:bound-fact">;
+
+/** The URN of a definition, the URN of its rule at-least-bound or at-most-bound, the bound as text, and the places of the inputs that can have the number, before URN Smith checks it */
+export type UncheckedBoundFact = {
+  definition: string;
+  rule: string;
+  bound: string;
+  places: UncheckedBoundPlaces;
+};
+
+/**
+ * The URN of a definition, the URN of its rule at-least-bound or at-most-bound, the bound as text, and the places of the inputs that can have the number
+ *
+ * @intent Tells which limits of the contract need a scenario
+ * @see urn:urn-smith:scenario-checking:definition:bound-fact
+ */
+export const BoundFactSchema: v.GenericSchema<unknown, BoundFact> = rt.define<BoundFact>("urn:urn-smith:scenario-checking:definition:bound-fact", rt.object({ definition: rt.string(), rule: rt.string(), bound: rt.string(), places: BoundPlacesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["definition", "rule", "bound", "places"] }));
+
+/**
+ * The number limits of the definitions of a contract, in order
+ *
+ * @intent Holds each limit that a scenario must reach
+ * @see urn:urn-smith:scenario-checking:definition:bound-facts
+ */
+export type BoundFacts = BoundFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:bound-facts">;
+
+/** The number limits of the definitions of a contract, in order, before URN Smith checks it */
+export type UncheckedBoundFacts = UncheckedBoundFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-facts">>;
+
+/**
+ * The number limits of the definitions of a contract, in order
+ *
+ * @intent Holds each limit that a scenario must reach
+ * @see urn:urn-smith:scenario-checking:definition:bound-facts
+ */
+export const BoundFactsSchema: v.GenericSchema<unknown, BoundFacts> = rt.define<BoundFacts>("urn:urn-smith:scenario-checking:definition:bound-facts", rt.list(BoundFactSchema));
+
+/**
+ * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names. It has the number limits of its definitions when an input can have one
  *
  * @intent Lets the checks run without a read of the contract
  * @see urn:urn-smith:scenario-checking:definition:domain-facts
@@ -1156,17 +1277,18 @@ export type DomainFactsFields = {
   refusals: Texts;
   conditions: Texts;
   checks: Texts;
+  bounds?: BoundFacts;
 };
 
 /**
- * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
+ * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names. It has the number limits of its definitions when an input can have one
  *
  * @intent Lets the checks run without a read of the contract
  * @see urn:urn-smith:scenario-checking:definition:domain-facts
  */
 export type DomainFacts = DomainFactsFields & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-facts">;
 
-/** What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names, before URN Smith checks it */
+/** What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names. It has the number limits of its definitions when an input can have one, before URN Smith checks it */
 export type UncheckedDomainFacts = {
   contract: string;
   operations: UncheckedOperationFacts;
@@ -1176,15 +1298,16 @@ export type UncheckedDomainFacts = {
   refusals: UncheckedTexts;
   conditions: UncheckedTexts;
   checks: UncheckedTexts;
+  bounds?: UncheckedBoundFacts;
 };
 
 /**
- * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
+ * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names. It has the number limits of its definitions when an input can have one
  *
  * @intent Lets the checks run without a read of the contract
  * @see urn:urn-smith:scenario-checking:definition:domain-facts
  */
-export const DomainFactsSchema: v.GenericSchema<unknown, DomainFacts> = rt.define<DomainFacts>("urn:urn-smith:scenario-checking:definition:domain-facts", rt.object({ contract: rt.string(), operations: OperationFactsSchema, used: OperationFactsSchema, definitions: TextsSchema, rules: RuleFactsSchema, refusals: TextsSchema, conditions: TextsSchema, checks: TextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["contract", "operations", "used", "definitions", "rules", "refusals", "conditions", "checks"] }));
+export const DomainFactsSchema: v.GenericSchema<unknown, DomainFacts> = rt.define<DomainFacts>("urn:urn-smith:scenario-checking:definition:domain-facts", rt.object({ contract: rt.string(), operations: OperationFactsSchema, used: OperationFactsSchema, definitions: TextsSchema, rules: RuleFactsSchema, refusals: TextsSchema, conditions: TextsSchema, checks: TextsSchema, bounds: BoundFactsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["contract", "operations", "used", "definitions", "rules", "refusals", "conditions", "checks"] }));
 
 /**
  * The lines of each feature file of a domain, by its path
@@ -1598,6 +1721,13 @@ export interface ScenarioCheckingImplementation {
    */
   coveredStateCheck(input: FeatureCheckInputFields): boolean;
   /**
+   * True when the feature files and their scenarios do not break the rule covered-bound
+   *
+   * @intent Checks the rule covered-bound
+   * @see urn:urn-smith:scenario-checking:operation:covered-bound-check
+   */
+  coveredBoundCheck(input: FeatureCheckInputFields): boolean;
+  /**
    * True when the feature files and their scenarios do not break the rule covered-rule
    *
    * @intent Checks the rule covered-rule
@@ -1779,6 +1909,25 @@ export function coveredStateCheck(input: FeatureCheckInputFields): boolean {
  */
 export function coveredStateCheck$(input: FeatureCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.coveredStateCheck(input), "urn:urn-smith:scenario-checking:operation:covered-state-check");
+}
+
+/**
+ * True when the feature files and their scenarios do not break the rule covered-bound
+ *
+ * @intent Checks the rule covered-bound
+ * @see urn:urn-smith:scenario-checking:operation:covered-bound-check
+ */
+export function coveredBoundCheck(input: FeatureCheckInputFields): boolean {
+  return coveredBoundCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-bound-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:covered-bound-check
+ */
+export function coveredBoundCheck$(input: FeatureCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.coveredBoundCheck(input), "urn:urn-smith:scenario-checking:operation:covered-bound-check");
 }
 
 /**

@@ -159,3 +159,21 @@ Feature: diff-coverage
       measured: true
       percent: 100
       """
+
+  Scenario: The lowest line number is a line like each other
+    When I run "urn:urn-smith-tools:risk-scan:operation:diff-coverage" with:
+      """
+      coverage:
+        - path: "a.ts"
+          lines:
+            - line: 0
+              hits: 1
+      path: "a.ts"
+      added:
+        - 0
+      """
+    Then the output is "result":
+      """
+      measured: true
+      percent: 100
+      """

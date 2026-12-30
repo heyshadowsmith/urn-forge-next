@@ -32,6 +32,18 @@ export interface RuleFact {
   definition?: string;
 }
 
+export interface BoundPlace {
+  operation: string;
+  path: readonly string[];
+}
+
+export interface BoundFact {
+  definition: string;
+  rule: string;
+  bound: string;
+  places: readonly BoundPlace[];
+}
+
 export interface DomainFacts {
   contract: string;
   operations: readonly OperationFact[];
@@ -41,6 +53,7 @@ export interface DomainFacts {
   refusals: readonly string[];
   conditions: readonly string[];
   checks: readonly string[];
+  bounds?: readonly BoundFact[];
 }
 
 export const nameOf = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
