@@ -180,7 +180,8 @@ const refuseByType = (files: Map<string, Refused>, program: ts.Program): void =>
   }
 };
 
-const readOne = (path: string, folder: string, sources: Sources, imported: (path: string) => void): { refused: Refused; typed: boolean } => {
+const readOne = (path: string, start: string, sources: Sources, imported: (path: string) => void): { refused: Refused; typed: boolean } => {
+  const folder = dirname(start);
   const { file, checker } = parsed(path, sources.get(path) ?? "");
   const refused: Refused = new Map();
   let typed = false;
@@ -200,6 +201,10 @@ const readOne = (path: string, folder: string, sources: Sources, imported: (path
   const moduleOf = (node: ts.Node, specifier: ts.Expression, follow: boolean): void => {
     const target = ts.isStringLiteral(specifier) ? located(path, specifier.text) : undefined;
     if (target !== undefined && trusted(folder, target)) return;
+    if (target?.endsWith(".implementation.ts") === true && target !== start) {
+      refuse(specifier);
+      return;
+    }
     if (follow && target?.endsWith(".ts") === true && sources.has(target)) imported(target);
     else refuse(node);
   };
@@ -253,7 +258,7 @@ const readAll = (start: string, sources: Sources): { files: Map<string, Refused>
   const queue = [start];
   const seen = new Set(queue);
   for (const path of queue) {
-    const read = readOne(path, folder, sources, (next) => {
+    const read = readOne(path, start, sources, (next) => {
       if (seen.has(next)) return;
       seen.add(next);
       queue.push(next);

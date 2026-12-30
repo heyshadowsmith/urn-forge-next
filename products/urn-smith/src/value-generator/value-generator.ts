@@ -228,15 +228,24 @@ const closed = ({ type, env }: Typed): TypeModel => {
   return "ref" in type ? { ref: type.ref, arguments: Object.fromEntries(Object.entries(type.arguments).map(([name, argument]) => [name, closed({ type: argument, env })])) } : type;
 };
 
-const LARGE = 10_000;
+const LARGE = 500;
+
+const partsOf = (value: ValueModel): ValueModel[] => ("list" in value ? value.list : "map" in value ? Object.values(value.map) : []);
+
+const sizeOf = (value: ValueModel, most: number): number => {
+  let size = 1;
+  for (const part of partsOf(value)) {
+    if (size > most) return size;
+    size += sizeOf(part, most - size);
+  }
+  return size;
+};
 
 const largestIn = (ctx: Ctx, typed: Typed, value: ValueModel): Typed => {
   const shape = resolve(ctx, typed)?.shape;
   if (shape === undefined || !("properties" in shape) || !("map" in value)) return typed;
-  const { map } = value;
-  const half = JSON.stringify(value).length / 2;
-  const found = shape.properties.find(([name]) => map[name] !== undefined && JSON.stringify(map[name]).length > half);
-  return found === undefined || half < LARGE ? typed : largestIn(ctx, found[1], map[found[0]] as ValueModel);
+  const found = shape.properties.find(([name]) => value.map[name] !== undefined && sizeOf(value.map[name], LARGE) > LARGE);
+  return found === undefined ? typed : largestIn(ctx, found[1], value.map[found[0]] as ValueModel);
 };
 
 const issuesOf = (ctx: Ctx, node: Node, value: ValueModel): { rule: string; path: Path }[] | undefined =>

@@ -5,6 +5,7 @@ import { fewOfFormat, manyOfFormat, missOfFormat, randomOfFormat } from "./forma
 import { seeded } from "./random.ts";
 import { randomFree, randomMatch } from "./random-text.ts";
 import { hasFormat } from "./second-formats.ts";
+import { matchesOf } from "./regex.ts";
 import { regexOf } from "./second-pattern.ts";
 
 const COUNT = 2000;
@@ -47,4 +48,9 @@ test("random free text has the given number of characters, and some are outside 
 
 test("one seed gives the same values each time", () => {
   assert.deepEqual(made("same", (next) => randomFree(6, next)), made("same", (next) => randomFree(6, next)));
+});
+
+test("the search for the matches of a pattern gives each text once, the shortest first, and at most four of each length", () => {
+  assert.deepEqual(matchesOf("(aa|a)*", 0), ["", "a", "aa", "aaa", "aaaa", "aaaaa", "aaaaaa"]);
+  assert.deepEqual(matchesOf("(ab|c)[d-z]*", 0), ["c", "cd", "ce", "cf", "ab", "cdd", "cde", "cdf", "ced", "cddd", "cdde", "cddf", "cded", "abddd", "abdde", "abddf", "abded"]);
 });

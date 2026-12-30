@@ -28,7 +28,23 @@ const shortest = (values: string[]): string[] => {
 
 const join = (lefts: string[], rights: string[]): string[] => {
   tick();
-  return shortest(lefts.flatMap((left) => rights.map((right) => `${left}${right}`)));
+  const ends = rights.map((right) => ({ right, size: [...right].length }));
+  const pairs: [string, string][][] = [];
+  for (const left of lefts) {
+    const size = [...left].length;
+    for (const end of ends) (pairs[size + end.size] ??= []).push([left, end.right]);
+  }
+  const kept: string[] = [];
+  for (const group of pairs) {
+    const alike = new Set<string>();
+    for (const [left, right] of group ?? []) {
+      if (alike.size === PER_LENGTH) break;
+      alike.add(`${left}${right}`);
+    }
+    kept.push(...alike);
+    if (kept.length >= LONG) break;
+  }
+  return kept.slice(0, LONG);
 };
 
 const matches = (pattern: Pattern, extra: number): string[] => {
