@@ -81,7 +81,7 @@ It also holds these fields:
 - `appliesTo` lists the places where a contract can use the rule.
 - `parameters` maps each parameter of the rule to its `type` and to `required`.
   The parameters are the properties of the input of its check, except the names that its places reserve.
-- `failureMessage` and `fix` are lists of parts.
+- `failureMessage` is a list of parts.
   A part is a string of text, or an object such as `{"parameter": "bound"}`.
   An emitter replaces each such object with the argument of its parameter.
 

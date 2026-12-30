@@ -67,7 +67,6 @@ rules:
       - decimal
     check: urn:acme:tally:operation:small-check
     failure-message: Must be 99 or less
-    fix: Use a count of 99 or less
     severity: error
 operations:
   double:

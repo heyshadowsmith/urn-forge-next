@@ -69,7 +69,6 @@ Feature: problems-of-set
         path: /definitions/node/variants/branch
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through named-box, because named-box has a type parameter and narrows box
-        fix: "Write a definition with no type parameter that narrows urn:acme:lab:definition:box with t: urn:acme:lab:definition:node, and use it here in place of named-box"
         severity: error
         line: 52
         found: "urn:acme:lab:definition:named-box with t: urn:acme:lab:definition:node"
@@ -117,7 +116,6 @@ Feature: problems-of-set
         path: /definitions/node/type
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through few, because few has a type parameter and narrows list-of
-        fix: "Write a definition with no type parameter that narrows urn:urn-smith:core:definition:list-of with t: urn:acme:lab:definition:node, add the rules of few to it, and use it here in place of few"
         severity: error
         line: 26
         found: "urn:acme:lab:definition:few with t: urn:acme:lab:definition:node"
@@ -191,7 +189,6 @@ Feature: problems-of-set
         path: /definitions/node/type
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through either, because either has a type parameter and is a union
-        fix: Write a definition with no type parameter that is a union with the variants of either, with urn:acme:lab:definition:node in place of t, and use it here in place of either
         severity: error
         line: 52
         found: "urn:acme:lab:definition:either with t: urn:acme:lab:definition:node"
@@ -282,7 +279,6 @@ Feature: problems-of-set
         path: /definitions/node/variants/branch
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through full-box, because full-box has a type parameter and narrows named-box
-        fix: "Write a definition with no type parameter that narrows urn:acme:lab:definition:box with t: urn:acme:lab:definition:node, add the rules of full-box and named-box to it, and use it here in place of full-box"
         severity: error
         line: 69
         found: "urn:acme:lab:definition:full-box with t: urn:acme:lab:definition:node"
@@ -358,7 +354,6 @@ Feature: problems-of-set
         path: /definitions/node/variants/branch
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through list-box, because list-box has a type parameter and narrows box
-        fix: "Write a definition with no type parameter that narrows urn:acme:lab:definition:box with t: urn:urn-smith:core:definition:list-of with t: urn:acme:lab:definition:node, and use it here in place of list-box"
         severity: error
         line: 54
         found: "urn:acme:lab:definition:list-box with t: urn:acme:lab:definition:node"
@@ -436,7 +431,6 @@ Feature: problems-of-set
         path: /definitions/node/variants/branch
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through named-pair, because named-pair has a type parameter and narrows pair
-        fix: "Write a definition with no type parameter that narrows urn:acme:lab:definition:pair with a: string and b: urn:acme:lab:definition:node, and use it here in place of named-pair"
         severity: error
         line: 55
         found: "urn:acme:lab:definition:named-pair with a: string and b: urn:acme:lab:definition:node"
@@ -516,7 +510,6 @@ Feature: problems-of-set
         path: /definitions/branch/type
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to branch through named-box, because named-box has a type parameter and narrows box
-        fix: "Write a definition with no type parameter that narrows urn:acme:lab:definition:box with t: urn:acme:lab:definition:node, and use it here in place of named-box"
         severity: error
         line: 49
         found: "urn:acme:lab:definition:named-box with t: urn:acme:lab:definition:node"
@@ -592,7 +585,6 @@ Feature: problems-of-set
         path: /definitions/node/variants/branch
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through named-box, because named-box has a type parameter and narrows box
-        fix: "Write a definition with no type parameter that narrows urn:acme:lab:definition:box with t: urn:acme:lab:definition:named-box with t: urn:acme:lab:definition:node, and use it here in place of named-box"
         severity: error
         line: 52
         found: "urn:acme:lab:definition:named-box with t: urn:acme:lab:definition:named-box with t: urn:acme:lab:definition:node"
@@ -679,7 +671,6 @@ Feature: problems-of-set
         path: /definitions/node/variants/branch
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through named-box, because named-box has a type parameter and narrows box
-        fix: "Write a definition with no type parameter that narrows urn:acme:boxes:definition:box with t: urn:acme:lab:definition:node, and use it here in place of named-box"
         severity: error
         line: 30
         found: "urn:acme:boxes:definition:named-box with t: urn:acme:lab:definition:node"
@@ -734,7 +725,6 @@ Feature: problems-of-set
         path: /definitions/node/type
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through mark, because mark has a type parameter and narrows leaf
-        fix: Write a definition with no type parameter that narrows urn:acme:lab:definition:leaf, and use it here in place of mark
         severity: error
         line: 33
         found: "urn:acme:lab:definition:mark with t: urn:acme:lab:definition:node"
@@ -778,7 +768,6 @@ Feature: problems-of-set
         path: /definitions/node/type
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through code, because code has a type parameter and narrows string
-        fix: Write a definition with no type parameter that narrows string, and use it here in place of code
         severity: error
         line: 22
         found: "urn:acme:lab:definition:code with t: urn:acme:lab:definition:node"
@@ -842,7 +831,6 @@ Feature: problems-of-set
         path: /definitions/node/type
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to node through mark, because mark has a type parameter and narrows part
-        fix: Write a definition with no type parameter that narrows urn:acme:lab:definition:part, and use it here in place of mark
         severity: error
         line: 42
         found: "urn:acme:lab:definition:mark with t: urn:acme:lab:definition:node"
@@ -924,7 +912,6 @@ Feature: problems-of-set
         path: /definitions/tree/variants/branch
         rule: urn:urn-smith:contract-checking:rule:no-cycle-through-generic
         message: Must not lead back to tree through named-box, because named-box has a type parameter and narrows box
-        fix: "Write a definition with no type parameter that narrows urn:acme:lab:definition:box with t: urn:acme:lab:definition:tree, and use it here in place of named-box"
         severity: error
         line: 52
         found: "urn:acme:lab:definition:named-box with t: urn:acme:lab:definition:tree"
@@ -979,7 +966,6 @@ Feature: problems-of-set
         path: /definitions/left
         rule: urn:urn-smith:contract-checking:rule:acyclic-parts
         message: Must not reach the definition itself through other parts
-        fix: Change one part of the chain so that it does not name the next part
         severity: error
         line: 10
         found: urn:acme:lab:definition:left -> urn:acme:lab:definition:right -> urn:acme:lab:definition:left
@@ -987,7 +973,6 @@ Feature: problems-of-set
         path: /definitions/right
         rule: urn:urn-smith:contract-checking:rule:acyclic-parts
         message: Must not reach the definition itself through other parts
-        fix: Change one part of the chain so that it does not name the next part
         severity: error
         line: 19
         found: urn:acme:lab:definition:right -> urn:acme:lab:definition:left -> urn:acme:lab:definition:right
@@ -995,7 +980,6 @@ Feature: problems-of-set
         path: /definitions/node
         rule: urn:urn-smith:contract-checking:rule:finite-definition
         message: "Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it"
-        fix: Make a list, a map, an optional property or another variant end the chain
         severity: error
         line: 28
       """

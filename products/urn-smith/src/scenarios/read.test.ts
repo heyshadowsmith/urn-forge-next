@@ -103,11 +103,10 @@ test("a file without a Feature line, or a Feature without a scenario, is refused
   assert.deepEqual(found(lines("Feature: double", "  Two times n.")), ["1 scenario-shape"]);
 });
 
-test("a file with no text is refused at its first line, with a whole file as the example", () => {
+test("a file with no text is refused at its first line", () => {
   assert.deepEqual([found(""), found("\n  \n")], [["1 scenario-shape"], ["1 scenario-shape"]]);
   const [problem] = readFeature("", PARTS).problems;
-  assert.deepEqual([problem?.message, problem?.fix], ["Must have a Feature line and a scenario", "Write a Feature line with the name of the operation, then a scenario, in the form of the example"]);
-  assert.match(problem?.example ?? "", /^Feature: <operation name>\n\n {2}Scenario: /u);
+  assert.equal(problem?.message, "Must have a Feature line and a scenario");
 });
 
 test("a doc string that never closes is refused at its first line", () => {
@@ -116,7 +115,7 @@ test("a doc string that never closes is refused at its first line", () => {
 
 test("a line that is no step gives the steps that are allowed", () => {
   const [problem] = readFeature(feature("    When I triple 2", ...output()), PARTS).problems;
-  assert.deepEqual([problem?.line, problem?.rule, problem?.message, problem?.found, problem?.fix], [5, `${RULE}known-step`, "Must be one of the two When steps", "When I triple 2", "Write the line as one of the allowed steps"]);
+  assert.deepEqual([problem?.line, problem?.rule, problem?.message, problem?.found], [5, `${RULE}known-step`, "Must be one of the two When steps", "When I triple 2"]);
   assert.equal(problem?.allowed?.split(" | ").length, 2);
   const [other] = readFeature(feature("    Given 2 lines", ...output()), PARTS).problems;
   assert.deepEqual([other?.message, other?.allowed?.split(" | ").length], ["Must be one of the eight steps", 8]);
@@ -153,12 +152,9 @@ test("a Then step with no colon for an output with a value breaks scenario-shape
   assert.deepEqual(found(halt(step, ...doc("      ", "4"))), ["9 scenario-shape"]);
 });
 
-test("a problem in the doc string of an output says how to write that output", () => {
+test("a problem in the doc string of an output says what that output takes", () => {
   const [problem] = readFeature(halt('    Then the output is "stopped":'), PARTS).problems;
-  assert.deepEqual([problem?.message, problem?.fix], [
-    "Must have no colon and no value, because the output stopped has no value",
-    'Write Then the output is "stopped", and remove the doc string',
-  ]);
+  assert.equal(problem?.message, "Must have no colon and no value, because the output stopped has no value");
 });
 
 test("a check of a value followed by an output with no value breaks scenario-shape at the Then step", () => {

@@ -122,7 +122,7 @@ test("generate code prints a path it cannot read the way check contract does, wr
     const missing = at("fixtures/missing-folder");
     const result = run("generate", "code", "--out", out, DOMAIN, missing);
     assert.equal(result.status, 1);
-    assert.match(result.stdout, new RegExp(`^${missing}# error: breaks urn:urn-smith:contract-checking:rule:readable-path\\n {2}Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "mu"));
+    assert.match(result.stdout, new RegExp(`^${missing}# error: breaks urn:urn-smith:contract-checking:rule:readable-path\\n {2}Must be a file or folder that can be read\\n {2}cause: ENOENT: `, "mu"));
     assert.deepEqual(Object.keys(files(out)), []);
   } finally {
     rmSync(out, { recursive: true, force: true });

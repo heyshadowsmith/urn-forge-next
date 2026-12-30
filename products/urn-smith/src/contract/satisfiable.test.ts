@@ -132,7 +132,7 @@ const checkedBy = (outputs: unknown): string[] =>
   found(
     { in: object({ value: "decimal" }), yes: part("boolean") },
     {
-      rules: { even: { ...about, "applies-to": ["decimal"], check: own("even-check", "operation"), "failure-message": "Must be even", fix: "Change it", severity: "error" } },
+      rules: { even: { ...about, "applies-to": ["decimal"], check: own("even-check", "operation"), "failure-message": "Must be even", severity: "error" } },
       operations: { "even-check": operation(outputs), odd: operation(answer("boolean")) },
     },
   );

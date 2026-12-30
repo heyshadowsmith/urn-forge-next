@@ -35,4 +35,4 @@ A pattern that starts with a real ^ must write \^, and one that ends with a real
 
 - [`products/urn-smith/src/contract/patterns.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/patterns.ts)
 - [`products/urn-smith/src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
-- [`products/urn-smith/src/contract/advice.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/advice.ts)
+- [`products/urn-smith/src/contract/facts.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/facts.ts)

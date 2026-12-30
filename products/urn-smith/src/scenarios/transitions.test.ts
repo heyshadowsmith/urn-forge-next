@@ -98,8 +98,8 @@ const refusal = (call: () => unknown): string[] => {
   try {
     call();
   } catch (error) {
-    const { issues } = error as { issues: { rule: string; path: string[]; message: string; fix: string }[] };
-    return issues.flatMap(({ rule, path, message, fix }) => [`${rule} ${path.join("/")}`, message, fix]);
+    const { issues } = error as { issues: { rule: string; path: string[]; message: string }[] };
+    return issues.flatMap(({ rule, path, message }) => [`${rule} ${path.join("/")}`, message]);
   }
   return [];
 };
@@ -109,7 +109,6 @@ test("an app that calls the generated function cannot suspend a closed account, 
   assert.deepEqual(refusal(() => account["suspendAccount"]!(closed)), [
     `${LISTED} account-status`,
     "Must not lead from deactivated to suspended, because the lifecycle account lists only active to suspended",
-    "Refuse each account-status other than active. If no output of suspend-account does that, add a first one to the contract with value: none, and an operation for its when. If the contract says that cannotSuspendAccount does that, change it in the implementation. Add deactivated to a from list of suspend-account only when the contract must allow this change",
   ]);
   assert.deepEqual(refusal(() => account["suspendAccount"]!({ ...closed, "account-status": "active" })), []);
 });
@@ -124,7 +123,6 @@ test("a new state that the lifecycle does not list for the old one is refused, w
   assert.deepEqual(refusal(() => door["removeDoor"]!(given("closed", "closed"))), [
     `${LISTED} status`,
     "Must not lead from closed to closed, because the lifecycle status lists only closed to removed, and open to closed or removed",
-    "Change removeDoor in the implementation so that it gives removed, or add closed to the to list of remove-door when the contract must allow it",
   ]);
 });
 
@@ -132,7 +130,6 @@ test("an operation with no condition that runs from a state of no entry is told 
   assert.deepEqual(refusal(() => door["openDoor"]!(given("removed", "open"))), [
     `${LISTED} status`,
     "Must not lead from removed to open, because the lifecycle status lists only closed to open",
-    "Refuse each status other than closed. If no output of open-door does that, add a first one to the contract with value: none, and an operation for its when. Add removed to a from list of open-door only when the contract must allow this change",
   ]);
 });
 
@@ -140,7 +137,6 @@ test("the subject in a property of the input is compared too", () => {
   assert.deepEqual(refusal(() => door["turnKey"]!({ door: given("open", "open", "locked", "locked"), key: "a" })), [
     `${LISTED} lock`,
     "Must not lead from locked to locked, because the lifecycle lock lists only locked to unlocked, and unlocked to locked",
-    "Change turnKey.done in the implementation so that it gives unlocked, or add locked to the to list of turn-key when the contract must allow it",
   ]);
   assert.deepEqual(door["turnKey"]!({ door: given("open", "open", "locked", "locked"), key: "bent" }), { output: "refused" });
 });
@@ -149,7 +145,6 @@ test("an operation that one of two lifecycles does not list keeps the state of t
   assert.deepEqual(refusal(() => door["openDoor"]!(given("closed", "open", "locked", "unlocked"))), [
     `${LISTED} lock`,
     "Must not lead from locked to unlocked, because the lifecycle lock lists no transition of open-door",
-    "Change openDoor in the implementation so that it keeps locked, or add open-door to transitions in the lifecycle when the contract must allow it",
   ]);
 });
 
@@ -158,7 +153,6 @@ test("an operation that makes a new value gives an initial state of each lifecyc
   assert.deepEqual(refusal(() => door["makeDoor"]!({ name: "front", status: "open", lock: "locked" })), [
     `${LISTED} status`,
     "Must not start in open, because the lifecycle status starts in closed",
-    "Change makeDoor in the implementation so that it gives closed, or add open to initial in the lifecycle when the contract must allow it",
   ]);
 });
 
@@ -169,12 +163,11 @@ test("an operation that takes several values can give a state that one of them h
 
 test("an operation that takes several values and starts a new one in another state is refused", () => {
   const issue = (state: string, held: string[], transitions: { from: string[]; to: string[] }[]) =>
-    someStateIssue({ status: state }, { doors: held.map((status) => ({ status })) }, { operation: `${URN}:operation:add-door`, lifecycle: `${URN}:lifecycle:status`, property: "status", initial: ["closed"], transitions, change: "addDoor" });
+    someStateIssue({ status: state }, { doors: held.map((status) => ({ status })) }, { operation: `${URN}:operation:add-door`, lifecycle: `${URN}:lifecycle:status`, property: "status", initial: ["closed"], transitions });
   assert.deepEqual(issue("removed", ["open"], []), {
     rule: LISTED,
     path: ["status"],
     message: "Must not start in removed, because the lifecycle status starts in closed, and no value in the input leads to removed",
-    fix: "Change addDoor in the implementation so that it gives closed, or add removed to initial in the lifecycle when the contract must allow it",
   });
   assert.notEqual(issue("removed", [], [{ from: ["open"], to: ["removed"] }]), undefined);
   assert.equal(issue("removed", ["open"], [{ from: ["open"], to: ["removed"] }]), undefined);
@@ -188,26 +181,24 @@ test("test inputs reports a new value among others that starts in a state that i
   writeFileSync(join(folder, "doors.contract.yaml"), stringify(CONTRACT));
   writeFileSync(join(folder, "doors.implementation.ts"), IMPLEMENTATION.replace('{ name: "a", status: "closed"', '{ name: "a", status: "removed"'));
   assert.equal(generateAll(folder, folder).status, 0);
-  assert.match(run("test", "inputs", folder).stdout, /#\/operations\/newest-door error: breaks \S+:listed-transition\n {2}Must not start in removed, because the lifecycle status starts in closed, and no value in the input leads to removed\n.*\n {2}input: \[\]/u);
+  assert.match(run("test", "inputs", folder).stdout, /#\/operations\/newest-door error: breaks \S+:listed-transition\n {2}Must not start in removed, because the lifecycle status starts in closed, and no value in the input leads to removed\n {2}input: \[\]/u);
   assert.match(readFileSync(join(folder, "doors.generated.ts"), "utf8"), /@see urn:acme:doors:operation:newest-door\n \* @initial status closed\n \* @initial lock locked, unlocked\n/u);
 });
 
-test("test inputs and test scenarios report a transition that is not listed under its own rule, with the fix", () => {
+test("test inputs and test scenarios report a transition that is not listed under its own rule", () => {
   const inputs = run("test", "inputs", accounts).stdout.split("\n");
   const at = inputs.findIndex((line) => line.includes("#/operations/suspend-account error"));
-  assert.deepEqual([inputs[at]?.split(" ").at(-1), ...inputs.slice(at + 1, at + 3)], [
+  assert.deepEqual([inputs[at]?.split(" ").at(-1), ...inputs.slice(at + 1, at + 2)], [
     LISTED,
     "  Must not lead from pending-verification to suspended, because the lifecycle account lists only active to suspended",
-    "  fix: Refuse each account-status other than active. If no output of suspend-account does that, add a first one to the contract with value: none, and an operation for its when. If the contract says that cannotSuspendAccount does that, change it in the implementation. Add pending-verification to a from list of suspend-account only when the contract must allow this change",
   ]);
-  assert.match(inputs[at + 3] ?? "", /^ {2}input: \{ .*account-status: "pending-verification"/u);
+  assert.match(inputs[at + 2] ?? "", /^ {2}input: \{ .*account-status: "pending-verification"/u);
   assert.equal(inputs.filter((line) => line.includes("error: breaks")).length, 1);
   const code = join(accounts, "account-management.implementation.ts");
   const right = readFileSync(code, "utf8");
   writeFileSync(code, right.replace(/suspendAccount: .*/u, 'suspendAccount: { done: (account) => ({ ...account, "account-status": "active" }) },'));
   assert.deepEqual(toldIn(run("test", "scenarios", accounts).stdout), [
     "  Must not lead from active to active, because the lifecycle account lists only active to suspended",
-    "  fix: Change suspendAccount.done in the implementation so that it gives suspended, or add active to the to list of suspend-account when the contract must allow it",
   ]);
   writeFileSync(code, right);
 });
@@ -215,7 +206,7 @@ test("test inputs and test scenarios report a transition that is not listed unde
 const toldIn = (text: string): string[] => {
   const lines = text.split("\n");
   const place = lines.findIndex((line) => line.includes("suspend-account.feature") && line.endsWith(LISTED));
-  return lines.slice(place + 1, place + 3);
+  return lines.slice(place + 1, place + 2);
 };
 
 test("check scenarios refuses a scenario that expects a transition that is not listed, before any run", () => {
@@ -224,7 +215,6 @@ test("check scenarios refuses a scenario that expects a transition that is not l
   writeFileSync(path, right.replace("account-status: active", "account-status: pending-verification"));
   assert.deepEqual(toldIn(run("check", "scenarios", accounts).stdout), [
     "  Must not lead from pending-verification to suspended, because the lifecycle account lists only active to suspended",
-    "  fix: Expect the output refused, or change account-status in the When step to active, or add pending-verification to a from list of suspend-account when the contract must allow it",
   ]);
   writeFileSync(path, right);
 });

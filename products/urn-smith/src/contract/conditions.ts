@@ -1,3 +1,4 @@
+import { nearestTold } from "./closest.ts";
 import { valueOf } from "../contracts/runtime.ts";
 import { CONTRACT_CHECKING_URN, isRecord, type ProblemWithoutSeverity } from "./problem.ts";
 import { createTypes, entries, type FindPart, keys, matches, scopeOf } from "./types.ts";
@@ -15,10 +16,9 @@ const outputsOf = (operation: unknown): unknown[] => {
 
 const outputTypes = (operation: unknown): unknown[] => outputsOf(operation).flatMap((output) => entries(output).map(([, fields]) => valueOf(fields, "value")));
 
-const chosen = (names: string[], given: string, none: string, best?: string): Pick<ProblemWithoutSeverity, "allowed" | "fix"> => {
+const chosen = (names: string[], best?: string): Pick<ProblemWithoutSeverity, "allowed" | "nearest"> => {
   const [only, ...others] = names.includes(String(best)) ? [best] : names;
-  if (only === undefined) return { fix: none };
-  return others.length === 0 ? { fix: `Write ${only} in place of ${given}` } : { allowed: names.join(", "), fix: "Write one of the allowed operations" };
+  return others.length === 0 ? nearestTold(only) : { allowed: names.join(", ") };
 };
 
 export const checkRuleAnswers = (own: string, operations: unknown, rules: unknown, find: FindPart): ProblemWithoutSeverity[] => {
@@ -32,7 +32,7 @@ export const checkRuleAnswers = (own: string, operations: unknown, rules: unknow
     const urn = String(valueOf(rule, "check"));
     const check = urn.includes(":operation:") ? find(urn) : undefined;
     if (check === undefined || answers(check)) return [];
-    return [{ path: `/rules/${name}/check`, rule: `${CONTRACT_CHECKING_URN}:rule:rule-check-gives-boolean`, message: "Must name an operation whose only output is a boolean", ...chosen(fitting, urn, "Declare an operation whose only output is a boolean, and write its URN here", `${own}:operation:${name}-check`) }];
+    return [{ path: `/rules/${name}/check`, rule: `${CONTRACT_CHECKING_URN}:rule:rule-check-gives-boolean`, message: "Must name an operation whose only output is a boolean", ...chosen(fitting, `${own}:operation:${name}-check`) }];
   });
 };
 
@@ -55,7 +55,7 @@ export const checkConditions = (own: string, operations: unknown, find: FindPart
         const path = `/operations/${name}/outputs/${String(index)}/${outputName}/when`;
         const { problems, part } = resolve(when, "operation", path);
         if (part === undefined || fits(operation, part)) return problems;
-        return [...problems, { path, rule: `${CONTRACT_CHECKING_URN}:rule:condition-fits-operation`, message: "Must name an operation that takes the same input and gives one boolean", ...chosen(entries(operations).flatMap(([other, condition]) => (fits(operation, condition) ? [`${own}:operation:${other}`] : [])), when, `Declare an operation with the input of ${name} whose only output is a boolean, and write its URN here`) }];
+        return [...problems, { path, rule: `${CONTRACT_CHECKING_URN}:rule:condition-fits-operation`, message: "Must name an operation that takes the same input and gives one boolean", ...chosen(entries(operations).flatMap(([other, condition]) => (fits(operation, condition) ? [`${own}:operation:${other}`] : []))) }];
       }),
     ),
   );

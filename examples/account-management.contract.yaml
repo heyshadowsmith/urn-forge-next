@@ -104,7 +104,6 @@ rules:
       - object
     check: urn:acme:account-management:operation:active-under-limit-check
     failure-message: An active account must have fewer than 5 failed login attempts
-    fix: Call record-failed-login on each failed login, which suspends the account on the fifth
     severity: error
   active-verified:
     description: An active account has a verified email address
@@ -113,7 +112,6 @@ rules:
       - object
     check: urn:acme:account-management:operation:active-verified-check
     failure-message: An active account must have a verified email address
-    fix: Verify the email address before the account becomes active
     severity: error
 operations:
   active-under-limit-check:

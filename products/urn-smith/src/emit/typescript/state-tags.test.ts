@@ -108,11 +108,10 @@ test("a condition gives the states to refuse only when it alone decides the refu
 test("an output that gives the value back in another state is no refusal, so the one real refusal keeps its states", () => {
   const status = lifecycle("status", ["removed"], ["closed"], ...MOVES, transition("slam-door", ["open"], ["closed", "removed"]));
   const slam = operation(DOOR, output("refused", "none", guard("is-slammed")), output("lapsed", DOOR, guard("is-lapsed")), output("done", DOOR, "otherwise"));
-  const { generated, stub } = textsOf(doors({ status }, { "slam-door": slam, "is-slammed": condition, "is-lapsed": condition }));
+  const { stub } = textsOf(doors({ status }, { "slam-door": slam, "is-slammed": condition, "is-lapsed": condition }));
   const move = "@transition slam-door: from open, to closed or removed";
   for (const start of ["  slamDoor: {", "  isSlammed:"]) assert.deepEqual(tagsAbove(stub, start), [move, "@refuse closed, removed"], start);
   assert.deepEqual(tagsAbove(stub, "  isLapsed:"), [move]);
-  assert.match(generated, /refuse: \["isSlammed"\]/u);
 });
 
 test("a condition of two moves names the move of each list of states to refuse", () => {

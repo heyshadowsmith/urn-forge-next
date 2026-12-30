@@ -84,8 +84,8 @@
       write: "intnet: Holds each"
 - name: key-synonym
   edits:
-    - find: "fix: Add the payment"
-      write: "solution: Add the payment"
+    - find: "failure-message: An order"
+      write: "message: An order"
 - name: key-type-params
   edits:
     - after: "  note:"
@@ -277,7 +277,6 @@
               - object
             check: urn:acme:shop:operation:paid-with-payment-check
             failure-message: An order that is paid must have a payment
-            fix: Add the payment to the order
             severity: error
       write: |-
         

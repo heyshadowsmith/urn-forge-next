@@ -88,7 +88,6 @@ rules:
       - object
     check: urn:acme:lamp:operation:known-lamp-check
     failure-message: Must be a lamp that the check knows
-    fix: Use a known lamp
     severity: error
 operations:
   known-lamp-check:

@@ -19,3 +19,5 @@ export const closest = (given: string, names: string[]): string | undefined => {
   const begun = names.filter((name) => startsLike(given, name));
   return same ?? (begun.length === 1 ? begun[0] : names.find((name) => isTypo(plain(given), plain(name))));
 };
+
+export const nearestTold = (name = ""): { nearest?: string } => (name === "" ? {} : { nearest: name });

@@ -173,20 +173,15 @@ for (const [code, message, cause] of [
   });
 }
 
-for (const [cause, message, fix] of [
-  ["key(a).localeCompare", "Must not order or write a value by the language of the computer, because the same input must always give the same output", "Compare two texts with < and >, and write a date or an amount in one fixed form"],
-  ["value.toLocaleString", "Must not order or write a value by the language of the computer, because the same input must always give the same output", "Compare two texts with < and >, and write a date or an amount in one fixed form"],
-  ["Number", "Must call Number, not pass it on as a value", "Write (value) => Number(value)"],
-  ["globalThis", "Must not use globalThis, which is not in the pure subset", undefined],
-  ["key + 1", undefined, undefined],
+for (const [cause, message] of [
+  ["key(a).localeCompare", "Must not order or write a value by the language of the computer, because the same input must always give the same output"],
+  ["value.toLocaleString", "Must not order or write a value by the language of the computer, because the same input must always give the same output"],
+  ["Number", "Must call Number, not pass it on as a value"],
+  ["globalThis", "Must not use globalThis, which is not in the pure subset"],
+  ["key + 1", undefined],
 ] as const) {
-  test(`${cause} gets one reason, and not the list of the pure subset`, () => assert.deepEqual([impureTold(cause).message, impureTold(cause).fix], [message, fix]));
+  test(`${cause} gets one reason, and not the list of the pure subset`, () => assert.equal(impureTold(cause).message, message));
 }
-
-test("the fix for Date names the operations of the core that count days and read a time", () => {
-  assert.match(impureTold("Date.UTC").fix ?? "", /daysBetween.*addDays.*timestampOf.*core\.generated\.ts/u);
-  assert.match(impureTold("Date.now").fix ?? "", /Add the time to the input/u);
-});
 
 test("an implementation is refused once at each line that breaks the subset, in the order of the lines", () => {
   const core = ["export const a = (value: Record<string, number>, key: string) => value[key];", "export const b = 1;", "export const c = () => Date.now() + Math.random();", ""].join("\n");
@@ -215,9 +210,8 @@ test("an import of the implementation of another contract is refused, also in a 
     { place: `${join(folder, "tally.implementation.ts")}:3`, found: '"./rental.implementation.ts"' },
     { place: `${join(folder, "helper.ts")}:1`, found: '"../lodge/lodge.implementation.ts"' },
   ]);
-  assert.deepEqual(impure.map(({ found }) => impureTold(found)), ["rental", "lodge"].map((domain) => ({
+  assert.deepEqual(impure.map(({ found }) => impureTold(found)), ["rental", "lodge"].map(() => ({
     message: "Must not import the implementation of another contract, because the scenarios of this contract would then judge its code",
-    fix: `Make the function an operation of that contract, and import it from ${domain}.generated.ts`,
   })));
 });
 

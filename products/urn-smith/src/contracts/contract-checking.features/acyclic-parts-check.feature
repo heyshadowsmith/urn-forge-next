@@ -199,7 +199,6 @@ Feature: acyclic-parts-check
                 - operation
               check: urn:acme:billing:operation:c
               failure-message: Must hold
-              fix: Change it
               severity: error
           operations:
             c:
@@ -300,7 +299,6 @@ Feature: acyclic-parts-check
                 - operation
               check: urn:acme:billing:operation:c
               failure-message: Must hold
-              fix: Change it
               severity: error
           operations:
             c:

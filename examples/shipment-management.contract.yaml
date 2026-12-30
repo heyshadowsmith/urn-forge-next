@@ -108,7 +108,6 @@ rules:
       - object
     check: urn:acme:shipment-management:operation:weighed-past-manifest-check
     failure-message: A shipment past manifested must have a weight
-    fix: Weigh the shipment before it is dispatched
     severity: error
 operations:
   weighed-past-manifest-check:

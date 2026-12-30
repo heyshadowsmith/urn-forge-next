@@ -33,7 +33,6 @@ rules:
       - decimal
     check: urn:acme:parity:operation:even-check
     failure-message: Must be even
-    fix: Use an even number
     severity: error
 operations:
   even-check:

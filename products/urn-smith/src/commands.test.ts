@@ -22,7 +22,7 @@ const COINS = {
   contract: { namespace: "acme", domain: "coins", version: "1.0.0", ...about },
   uses: { [CORE]: "0.1.0" },
   definitions: { coin: { ...about, type: "decimal", "type-parameters": "none", rules: [{ "urn:acme:coins:rule:whole": "none" }] }, given: held("value", "decimal") },
-  rules: { whole: { ...about, check: "urn:acme:coins:operation:whole-check", "applies-to": ["decimal"], severity: "error", "failure-message": "Must be a whole number of coins", fix: "Write a whole number" } },
+  rules: { whole: { ...about, check: "urn:acme:coins:operation:whole-check", "applies-to": ["decimal"], severity: "error", "failure-message": "Must be a whole number of coins" } },
   operations: { "whole-check": operation("urn:acme:coins:definition:given", "boolean") },
 };
 
@@ -217,7 +217,7 @@ test("a contract with an error stops each other command, which names check contr
     const before = filesIn(folder);
     for (const name of [...CHECKS.slice(1), "generate code --out", "generate implementation-stub --out", "generate scenario-stubs --out"]) {
       const { status, stdout } = name.endsWith("--out") ? command(name, folder, folder) : command(name, folder);
-      assert.deepEqual([status, stdout], [1, `${path} error: breaks ${RULE}earlier-command-passes\n  Must pass check contract before ${name.replace(" --out", "")} can run\n  fix: Run urn-smith check contract ${folder}, and fix what it finds\n`], name);
+      assert.deepEqual([status, stdout], [1, `${path} error: breaks ${RULE}earlier-command-passes\n  Must pass check contract before ${name.replace(" --out", "")} can run\n  fix: Run urn-smith check contract ${folder}\n`], name);
     }
     assert.ok(command("verify", folder).stdout.endsWith("\nstopped at urn-smith check contract\n"));
     assert.deepEqual(filesIn(folder), before);
@@ -253,7 +253,7 @@ test("a rule whose function throws is reported with the name of the function, in
     for (const [name, input] of [["test scenarios", ""], ["test inputs", "  input: { coins: 3 }\n"]] as const) {
       const { status, stdout, stderr } = command(name, folder);
       assert.deepEqual([status, stderr], [1, ""], name);
-      assert.ok(stdout.includes(`implementation-returns\n  Must give an output, not throw\n  fix: Fix the error that wholeCheck throws in the implementation\n${input}  cause: no coins\n`), stdout);
+      assert.ok(stdout.includes(`implementation-returns\n  Must give an output, not throw\n  found: wholeCheck throws an error\n${input}  cause: no coins\n`), stdout);
     }
     assert.equal(command("check scenarios", folder).stdout, "");
   });
@@ -263,7 +263,7 @@ test("a crash at many places is printed once, with a line for each other place, 
   withPurse((folder) => {
     edit(join(folder, "coins.implementation.ts"), '({ value }) => !value.toString().includes(".")', '() => {\n    throw new Error("no coins");\n  }');
     const place = `${join(folder, "purse.contract.yaml")}#/operations/`;
-    const block = ["  Must give an output, not throw", "  fix: Fix the error that wholeCheck throws in the implementation", "  input: { coins: 3 }", "  cause: no coins"];
+    const block = ["  Must give an output, not throw", "  found: wholeCheck throws an error", "  input: { coins: 3 }", "  cause: no coins"];
     const { stdout } = command("test inputs", folder);
     assert.ok(stdout.endsWith([`${place}count error: breaks ${RULE}implementation-returns`, ...block, `  also: ${place}twice`, ""].join("\n")), stdout);
     assert.deepEqual(placesIn(atEachPlace(stdout)).slice(-2), [`${place}count implementation-returns`, `${place}twice implementation-returns`]);

@@ -933,7 +933,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:one-of-choices-check",
       "failure-message": "Must be one of {choices}",
-      "fix": "Use one of {choices}",
       "severity": "error",
     },
     "at-least-bound": {
@@ -944,7 +943,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-least-bound-check",
       "failure-message": "Must be at least {bound}",
-      "fix": "Use {bound} or more",
       "severity": "error",
     },
     "more-than-bound": {
@@ -955,7 +953,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:more-than-bound-check",
       "failure-message": "Must be more than {bound}",
-      "fix": "Use a number more than {bound}",
       "severity": "error",
     },
     "at-most-bound": {
@@ -966,7 +963,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-most-bound-check",
       "failure-message": "Must be at most {bound}",
-      "fix": "Use {bound} or less",
       "severity": "error",
     },
     "less-than-bound": {
@@ -977,7 +973,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:less-than-bound-check",
       "failure-message": "Must be less than {bound}",
-      "fix": "Use a number less than {bound}",
       "severity": "error",
     },
     "at-most-fraction-digits": {
@@ -988,7 +983,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-most-fraction-digits-check",
       "failure-message": "Must have at most {digits} digits after the point",
-      "fix": "Round the number to {digits} digits after the point",
       "severity": "error",
     },
     "multiple-of-factor": {
@@ -999,7 +993,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:multiple-of-factor-check",
       "failure-message": "Must be a multiple of {factor}",
-      "fix": "Use a multiple of {factor}",
       "severity": "error",
     },
     "at-least-characters": {
@@ -1010,7 +1003,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-least-characters-check",
       "failure-message": "Must have {count} or more characters",
-      "fix": "Write {count} or more characters",
       "severity": "error",
     },
     "at-most-characters": {
@@ -1021,7 +1013,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-most-characters-check",
       "failure-message": "Must have {count} or fewer characters",
-      "fix": "Shorten the text to {count} or fewer characters",
       "severity": "error",
     },
     "matches-pattern": {
@@ -1032,7 +1023,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:matches-pattern-check",
       "failure-message": "Must match {pattern}",
-      "fix": "Change the text so that all of it matches {pattern}",
       "severity": "error",
     },
     "standard-format": {
@@ -1043,7 +1033,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:standard-format-check",
       "failure-message": "Must be a {format}",
-      "fix": "Write a valid {format}",
       "severity": "error",
     },
     "at-least-items": {
@@ -1054,7 +1043,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-least-items-check",
       "failure-message": "Must have {count} or more items",
-      "fix": "Add items until there are {count} or more",
       "severity": "error",
     },
     "at-most-items": {
@@ -1065,7 +1053,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-most-items-check",
       "failure-message": "Must have {count} or fewer items",
-      "fix": "Remove items until there are {count} or fewer",
       "severity": "error",
     },
     "distinct-items": {
@@ -1076,7 +1063,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:distinct-items-check",
       "failure-message": "Must not have an item two times",
-      "fix": "Remove each item that repeats another",
       "severity": "error",
     },
     "at-least-entries": {
@@ -1087,7 +1073,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-least-entries-check",
       "failure-message": "Must have {count} or more entries",
-      "fix": "Add entries until there are {count} or more",
       "severity": "error",
     },
     "at-most-entries": {
@@ -1098,7 +1083,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:at-most-entries-check",
       "failure-message": "Must have {count} or fewer entries",
-      "fix": "Remove entries until there are {count} or fewer",
       "severity": "error",
     },
     "required-properties": {
@@ -1109,7 +1093,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "check": "urn:urn-smith:core:operation:required-properties-check",
       "failure-message": "Must have {properties}",
-      "fix": "Add each property of {properties}",
       "severity": "error",
     },
     "value-fits-type": {
@@ -1118,7 +1101,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "applies-to": "none",
       "check": "none",
       "failure-message": "Must be a value of its type",
-      "fix": "Use a value of the type",
       "severity": "error",
     },
     "known-key": {
@@ -1127,7 +1109,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "applies-to": "none",
       "check": "none",
       "failure-message": "Must not be here",
-      "fix": "Remove the key",
       "severity": "error",
     },
   },

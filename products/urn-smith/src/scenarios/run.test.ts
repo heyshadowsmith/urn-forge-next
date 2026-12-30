@@ -214,7 +214,7 @@ test("a doctor implementation that gives a wrong major number fails each scenari
       const failed = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`)).map((line) => line.split(" ")[0]);
       const lines = scenarioLines(join(folder, "doctor.features", "major-of.feature"));
       assert.deepEqual(failed, [lines[4], lines[5], lines[6]], result.stdout);
-      assert.match(result.stdout, new RegExp(` error: breaks ${RULE}passing-scenario\\n {2}.+\\n {2}fix: .+`, "u"));
+      assert.match(result.stdout, new RegExp(` error: breaks ${RULE}passing-scenario\\n {2}.+\\n {2}(?:gave|decided by): .+`, "u"));
     },
   );
 });

@@ -68,7 +68,7 @@ test("a number that is not a plain decimal stops the check at its path, with the
 });
 
 test("a version is read as its text, so a version of two numbers gets the message of a version", () => {
-  const wrong = "/contract/version urn:urn-smith:core:rule:matches-pattern: Must be a version of three numbers joined by points";
+  const wrong = "/contract/version urn:urn-smith:core:rule:matches-pattern: Must be a version of three numbers joined by points, such as 1.0.0";
   for (const version of ["1.0", "1e3", "1.10"]) assert.deepEqual(found(header({ version })), [wrong], version);
 });
 

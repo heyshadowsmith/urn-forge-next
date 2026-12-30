@@ -168,9 +168,9 @@ test("an operation that answers its inputs too slowly ends with a problem, the n
     };
     const { lines } = await propertyLines(runOf(engineFor(folder), domain!), domain!, startLimit);
     const place = `${join(folder, "trouble.contract.yaml")}#/operations/grow`;
-    assert.deepEqual(lines.slice(0, 3), [`${place} error: breaks ${RULE}inputs-in-time`, "  Must answer its generated inputs within the time budget", "  fix: Give the answer without a loop that grows with the input, such as one step for each day between two dates"]);
-    assert.match(lines[3] ?? "", /^ {2}inputs: 4 of \d+$/u);
-    assert.match(lines[4] ?? "", /^ {2}input: \{ .+ \}$/u);
+    assert.deepEqual(lines.slice(0, 2), [`${place} error: breaks ${RULE}inputs-in-time`, "  Must answer its generated inputs within the time budget"]);
+    assert.match(lines[2] ?? "", /^ {2}inputs: 4 of \d+$/u);
+    assert.match(lines[3] ?? "", /^ {2}input: \{ .+ \}$/u);
   });
 });
 

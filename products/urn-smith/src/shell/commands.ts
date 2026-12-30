@@ -105,7 +105,7 @@ const earlier = (place: string, set: ContractSet, kind: JobCommand, fact: Projec
       ...problem(0, earlierCommandPassesRule),
       message: `Must pass ${before} before ${goal}`,
       ...(found.length === 0 ? {} : { found: found.join(", ") }),
-      fix: `Run urn-smith ${before} ${set.paths.join(" ")}, and fix what it finds`,
+      fix: `Run urn-smith ${before} ${set.paths.join(" ")}`,
     }),
   );
 

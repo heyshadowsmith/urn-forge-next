@@ -37,7 +37,6 @@ const EVEN = {
   "applies-to": ["object"],
   check: own("operation", "even-check"),
   "failure-message": "Must be even",
-  fix: "Make it even",
   severity: "error",
 };
 const DEFINITIONS = {

@@ -20,7 +20,6 @@ rules:
       - decimal
     check: urn:acme:checks:operation:total
     failure-message: Must keep the rule
-    fix: Change the value
     severity: error
 operations:
   total:

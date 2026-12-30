@@ -1,6 +1,6 @@
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { type Chain, chainOf, closed, keeps, list, type Use } from "./chain.ts";
-import { closest } from "./closest.ts";
+import { closest, nearestTold } from "./closest.ts";
 import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { entries, type FindPart, keys } from "./types.ts";
 
@@ -99,11 +99,6 @@ const conflictOf = (find: FindPart, chain: Chain): string | undefined => {
   return conflict;
 };
 
-const nearest = (given: string, properties: string[]): { fix?: string } => {
-  const name = closest(given, properties);
-  return name === undefined ? {} : { fix: `Write ${name} in place of ${given}` };
-};
-
 export const checkSatisfiable = (own: string, file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] =>
   entries(valueOf(file, "definitions")).flatMap(([name, part]) => {
     const at = `/definitions/${name}/rules`;
@@ -113,7 +108,7 @@ export const checkSatisfiable = (own: string, file: Record<string, unknown>, fin
       list(valueOf(valueOf(use, REQUIRED), "properties")).flatMap((property, position) =>
         properties.length === 0 || properties.includes(String(property))
           ? []
-          : [{ path: `${at}/${String(index)}/${REQUIRED}/properties/${String(position)}`, rule: `${CONTRACT_CHECKING_URN}:rule:known-property`, message: "Must be a property of the object", allowed: properties.join(", "), ...nearest(String(property), properties) }],
+          : [{ path: `${at}/${String(index)}/${REQUIRED}/properties/${String(position)}`, rule: `${CONTRACT_CHECKING_URN}:rule:known-property`, message: "Must be a property of the object", allowed: properties.join(", "), ...nearestTold(closest(String(property), properties)) }],
       ),
     );
     const reason = conflictOf(find, chain);

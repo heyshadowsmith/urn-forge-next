@@ -13,7 +13,6 @@ export const acyclicPartsRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:acyclic-parts",
   severity: "error",
   message: ["Must not reach the part itself through other parts"],
-  fix: ["Break the chain of parts that leads back to the part"],
 };
 
 /**
@@ -26,7 +25,6 @@ export const acyclicUsesRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:acyclic-uses",
   severity: "error",
   message: ["Must not use a contract that uses this contract in turn"],
-  fix: ["Remove one entry of uses from the chain"],
 };
 
 /**
@@ -39,7 +37,6 @@ export const listedPlaceRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:listed-place",
   severity: "error",
   message: ["Must use the rule only at a place that its applies-to lists and that its check can read"],
-  fix: ["Use the rule at another place, or add the place to its applies-to"],
 };
 
 /**
@@ -52,7 +49,6 @@ export const blockStyleRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:block-style",
   severity: "error",
   message: ["Must be written in block style, one entry on each line, and none when empty"],
-  fix: ["Write one entry on each line, and none for an empty map or list"],
 };
 
 /**
@@ -65,7 +61,6 @@ export const boundsInOrderRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:bounds-in-order",
   severity: "error",
   message: ["Must have each lower bound at most its upper bound, and below it when either is exclusive"],
-  fix: ["Lower the lower bound or raise the upper bound"],
 };
 
 /**
@@ -78,7 +73,6 @@ export const satisfiableDefinitionRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:satisfiable-definition",
   severity: "error",
   message: ["Must have a value that keeps each of its standard rules"],
-  fix: ["Change or remove one of the rules that the message names, here or in the definition that this one narrows"],
 };
 
 /**
@@ -91,7 +85,6 @@ export const knownPropertyRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:known-property",
   severity: "error",
   message: ["Must be a property of the object"],
-  fix: ["Name a property of the object, or add the property to it"],
 };
 
 /**
@@ -104,7 +97,6 @@ export const ruleCheckGivesBooleanRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:rule-check-gives-boolean",
   severity: "error",
   message: ["Must name an operation whose only output is a boolean"],
-  fix: ["Give the check one output that is a boolean, or name another operation"],
 };
 
 /**
@@ -117,7 +109,6 @@ export const contractInFolderRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:contract-in-folder",
   severity: "error",
   message: ["Must be a folder that holds a contract file"],
-  fix: ["Give a folder that holds a file named <domain>.contract.yaml, or make one with urn-smith generate contract-stub --out <folder> urn:<namespace>:<domain>"],
 };
 
 /**
@@ -130,7 +121,6 @@ export const conditionFitsOperationRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:condition-fits-operation",
   severity: "error",
   message: ["Must name an operation that takes the same input and gives one boolean"],
-  fix: ["Name an operation that takes the same input as the operation of this output, and whose only output is a boolean"],
 };
 
 /**
@@ -143,7 +133,6 @@ export const contractFileNameRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:contract-file-name",
   severity: "error",
   message: ["Must be named after the domain of the contract, with the suffix .contract.yaml"],
-  fix: ["Rename the file to the domain of the contract followed by .contract.yaml"],
 };
 
 /**
@@ -156,7 +145,6 @@ export const deprecatedPartRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:deprecated-part",
   severity: "warning",
   message: ["Must not name a part that its contract marks deprecated"],
-  fix: ["Name the part that replaces it"],
 };
 
 /**
@@ -169,7 +157,6 @@ export const statedRequiredPropertiesRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:stated-required-properties",
   severity: "warning",
   message: ["Must say which properties are required, because a property is optional until required-properties names it"],
-  fix: ["Add required-properties with each property that the object always has, or with none when each one can be missing"],
 };
 
 /**
@@ -182,7 +169,6 @@ export const iRegexpPatternRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:i-regexp-pattern",
   severity: "error",
   message: ["Must be an I-Regexp (RFC 9485) with at most 2000 steps"],
-  fix: ["Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?"],
 };
 
 /**
@@ -195,7 +181,6 @@ export const stringKeysRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:string-keys",
   severity: "error",
   message: ["Must be string, or a definition that narrows string"],
-  fix: ["Use string or a definition of a string, and write each other key as text"],
 };
 
 /**
@@ -208,7 +193,6 @@ export const domainMatchesFileRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:domain-matches-file",
   severity: "error",
   message: ["Must be the name of the file"],
-  fix: ["Rename the domain or the file so that they match"],
 };
 
 /**
@@ -221,7 +205,6 @@ export const finiteDefinitionRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:finite-definition",
   severity: "error",
   message: ["Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it"],
-  fix: ["Make a list, a map, an optional property or another variant end the chain"],
 };
 
 /**
@@ -234,7 +217,6 @@ export const noCycleThroughGenericRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:no-cycle-through-generic",
   severity: "error",
   message: ["Must not lead back to itself through a definition that has a type parameter and narrows another one or is a union"],
-  fix: ["Write a definition with no type parameter, and use it here in place of the one with a type parameter"],
 };
 
 /**
@@ -247,7 +229,6 @@ export const freeDomainNameRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:free-domain-name",
   severity: "error",
   message: ["Must not be the name of a file that URN Smith ships, such as case-folding"],
-  fix: ["Rename the domain"],
 };
 
 /**
@@ -260,7 +241,6 @@ export const freeGeneratedNameRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:free-generated-name",
   severity: "error",
   message: ["Must not give a generated name that another part, a used domain, the language or the generated file already has"],
-  fix: ["Rename the part"],
 };
 
 /**
@@ -273,7 +253,6 @@ export const freeKeyRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:free-key",
   severity: "error",
   message: ["Must not hold constructor, prototype or __proto__"],
-  fix: ["Choose another word"],
 };
 
 /**
@@ -286,7 +265,6 @@ export const guardsInOrderRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:guards-in-order",
   severity: "error",
   message: ["A single output has the guard always; with more, each names an operation and only the last has otherwise"],
-  fix: ["Give each output but the last the URN of an operation as its guard, and the last one otherwise"],
 };
 
 /**
@@ -299,7 +277,6 @@ export const identifiedContractRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:identified-contract",
   severity: "error",
   message: ["Must name a contract in uses that has a definition with an identifier"],
-  fix: ["Name a contract in uses that has a definition with an identifier"],
 };
 
 /**
@@ -312,7 +289,6 @@ export const identifierPropertyRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:identifier-property",
   severity: "error",
   message: ["Must name a required property of the object that is a string or a decimal"],
-  fix: ["Name a required property of the object that is a string or a decimal"],
 };
 
 /**
@@ -325,7 +301,6 @@ export const knownPartRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:known-part",
   severity: "error",
   message: ["Must name a kind, a type parameter of this part, or a part of this contract that exists"],
-  fix: ["Name a kind, a type parameter or a part that exists"],
 };
 
 /**
@@ -338,7 +313,6 @@ export const listedContractRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:listed-contract",
   severity: "error",
   message: ["Must list the contract in uses with its version"],
-  fix: ["Add the contract to uses with its version"],
 };
 
 /**
@@ -351,7 +325,6 @@ export const readablePathRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:readable-path",
   severity: "error",
   message: ["Must be a file or folder that can be read"],
-  fix: ["Give the path of a contract file or of a folder"],
 };
 
 /**
@@ -364,11 +337,10 @@ export const loadedContractRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:loaded-contract",
   severity: "error",
   message: ["Must give the file of each contract in uses with the contract"],
-  fix: ["Give the file of the contract with the set"],
 };
 
 /**
- * The failure message and the fix of a rule name in braces only parameters of the rule
+ * The failure message of a rule names in braces only parameters of the rule
  *
  * @intent Fills each name in braces from the rule use
  * @see urn:urn-smith:contract-checking:rule:message-parameters
@@ -377,7 +349,6 @@ export const messageParametersRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:message-parameters",
   severity: "error",
   message: ["Must name in braces only parameters of the rule"],
-  fix: ["Remove each name in braces that is not a parameter of the rule"],
 };
 
 /**
@@ -390,7 +361,6 @@ export const namedContractRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:named-contract",
   severity: "error",
   message: ["Must be another contract whose parts this contract names"],
-  fix: ["Remove the entry from uses"],
 };
 
 /**
@@ -403,7 +373,6 @@ export const notReservedRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:not-reserved",
   severity: "error",
   message: ["Must not be a kind or one of none, always, otherwise and any"],
-  fix: ["Choose another name for the part"],
 };
 
 /**
@@ -416,7 +385,6 @@ export const oneBoundPerSideRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:one-bound-per-side",
   severity: "error",
   message: ["Must have at most one lower and one upper bound for each measure"],
-  fix: ["Keep one bound on each side and remove the others"],
 };
 
 /**
@@ -429,7 +397,6 @@ export const oneEntryRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:one-entry",
   severity: "error",
   message: ["Must be one name with its value"],
-  fix: ["Keep one entry and remove the others"],
 };
 
 /**
@@ -442,7 +409,6 @@ export const oneFilePerContractRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:one-file-per-contract",
   severity: "error",
   message: ["Must be the only file of the contract in the set"],
-  fix: ["Remove the other file of the contract"],
 };
 
 /**
@@ -455,7 +421,6 @@ export const parseRuleInCoreRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:parse-rule-in-core",
   severity: "error",
   message: ["Must have a check and places, since only the core holds rules that the parse enforces"],
-  fix: ["Name the operation that checks the rule and the places where it applies"],
 };
 
 /**
@@ -468,7 +433,6 @@ export const pinnedVersionRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:pinned-version",
   severity: "error",
   message: ["Must pin the version of the contract that is given"],
-  fix: ["Pin the version of the contract in the set"],
 };
 
 /**
@@ -481,7 +445,6 @@ export const plainDecimalRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:plain-decimal",
   severity: "error",
   message: ["Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits"],
-  fix: ["Write the number with digits, an optional minus and fraction, and no extra zeros"],
 };
 
 /**
@@ -494,7 +457,6 @@ export const rightSectionRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:right-section",
   severity: "error",
   message: ["Must name a part of the section that this place needs"],
-  fix: ["Name a definition, a rule or an operation, as the place needs"],
 };
 
 /**
@@ -507,7 +469,6 @@ export const ruleArgumentsRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:rule-arguments",
   severity: "error",
   message: ["Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
-  fix: ["Give each parameter that the check needs, and remove the others"],
 };
 
 /**
@@ -520,7 +481,6 @@ export const structureOfAMapRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:structure-of-a-map",
   severity: "error",
   message: ["A map needs keys and values, and only a map has keys or values"],
-  fix: ["Give a map keys and values, and remove them from any other kind"],
 };
 
 /**
@@ -533,7 +493,6 @@ export const structureOfAUnionRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:structure-of-a-union",
   severity: "error",
   message: ["A union needs variants, and only a union has variants"],
-  fix: ["Give a union variants, and remove variants from any other kind"],
 };
 
 /**
@@ -546,7 +505,6 @@ export const structureOfAnArrayRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:structure-of-an-array",
   severity: "error",
   message: ["An array needs items, and only an array has items"],
-  fix: ["Give an array items, and remove items from any other kind"],
 };
 
 /**
@@ -559,7 +517,6 @@ export const structureOfAnObjectRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:structure-of-an-object",
   severity: "error",
   message: ["An object needs properties, and only an object has properties or an identifier"],
-  fix: ["Give an object properties, and remove properties and identifier from any other kind"],
 };
 
 /**
@@ -572,7 +529,6 @@ export const taggedVariantsRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:tagged-variants",
   severity: "error",
   message: ["Must be an object with no property kind, because the union writes the name of the variant there"],
-  fix: ["Name an object definition with no property kind, and put a value of another kind in one of its properties"],
 };
 
 /**
@@ -585,7 +541,6 @@ export const typeArgumentsMatchRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:type-arguments-match",
   severity: "error",
   message: ["Must give each type parameter of the definition once, and no other"],
-  fix: ["Give each type parameter once, and remove the others"],
 };
 
 /**
@@ -598,7 +553,6 @@ export const typeWithStructureRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:type-with-structure",
   severity: "error",
   message: ["Must not be object, array, map or union alone, because only a definition says what is in it"],
-  fix: ["Declare a definition of this kind, and write its URN here"],
 };
 
 /**
@@ -611,7 +565,6 @@ export const validYamlRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:valid-yaml",
   severity: "error",
   message: ["Must be YAML that can be read"],
-  fix: ["Correct the YAML at the line"],
 };
 
 /**
@@ -624,7 +577,6 @@ export const uniqueDomainRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:unique-domain",
   severity: "error",
   message: ["Must be a domain that no other contract of the set has"],
-  fix: ["Rename the domain of one of the two contracts"],
 };
 
 /**
@@ -637,7 +589,6 @@ export const statePropertyWithChoicesRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:state-property-with-choices",
   severity: "error",
   message: ["Must be a required property of the subject whose type has the rule one-of-choices"],
-  fix: ["Name a required property of the subject whose type has the rule one-of-choices"],
 };
 
 /**
@@ -650,7 +601,6 @@ export const knownStateRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:known-state",
   severity: "error",
   message: ["Must be one of the choices of the state property"],
-  fix: ["Write one of the choices of the state property"],
 };
 
 /**
@@ -663,7 +613,6 @@ export const reachableStateRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:reachable-state",
   severity: "error",
   message: ["Must have transitions that lead from an initial state to each state"],
-  fix: ["Add the state to the to list of a transition, or to initial"],
 };
 
 /**
@@ -676,7 +625,6 @@ export const noTransitionFromFinalRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:no-transition-from-final",
   severity: "error",
   message: ["Must not be a final state"],
-  fix: ["Remove the state from this list, or from final"],
 };
 
 /**
@@ -689,7 +637,6 @@ export const pathToFinalStateRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:path-to-final-state",
   severity: "error",
   message: ["Must have transitions that lead from each state to a final state"],
-  fix: ["Add a transition from the state, or add the state to final"],
 };
 
 /**
@@ -702,7 +649,6 @@ export const subjectInAndOutRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:subject-in-and-out",
   severity: "error",
   message: ["Must take the subject of the lifecycle and give it back"],
-  fix: ["Give the operation the subject as its input and as the value of an output"],
 };
 
 /**
@@ -715,7 +661,6 @@ export const oneEntryPerFromStateRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:one-entry-per-from-state",
   severity: "error",
   message: ["Must not name a state that an earlier entry of the same operation has"],
-  fix: ["Remove the state here, and write each next state in the earlier entry"],
 };
 
 /**
@@ -728,7 +673,6 @@ export const operationInTransitionsRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:operation-in-transitions",
   severity: "error",
   message: ["Must have each operation that takes the subject and gives it back"],
-  fix: ["Add the operation to transitions, with the states that it leads from and to"],
 };
 
 /**
@@ -791,7 +735,7 @@ export const VersionSchema: v.GenericSchema<unknown, Version> = rt.define<Versio
 /**
  * One line of text that is not blank
  *
- * @intent Holds a description, an intent, a message or a fix
+ * @intent Holds a description, an intent or a message
  * @see urn:urn-smith:contract-checking:definition:text
  */
 export type Text = string & v.Brand<"urn:urn-smith:contract-checking:definition:text">;
@@ -802,7 +746,7 @@ export type UncheckedText = string & Partial<v.Brand<"urn:urn-smith:contract-che
 /**
  * One line of text that is not blank
  *
- * @intent Holds a description, an intent, a message or a fix
+ * @intent Holds a description, an intent or a message
  * @see urn:urn-smith:contract-checking:definition:text
  */
 export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:contract-checking:definition:text", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
@@ -1575,7 +1519,7 @@ export type UncheckedSeverity = string & Partial<v.Brand<"urn:urn-smith:contract
 export const SeveritySchema: v.GenericSchema<unknown, Severity> = rt.define<Severity>("urn:urn-smith:contract-checking:definition:severity", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["error", "warning"] }));
 
 /**
- * A rule: where it applies, the operation that checks it, its message, its fix and its severity
+ * A rule: where it applies, the operation that checks it, its message and its severity
  *
  * @intent Declares one constraint of the domain, with one meaning in every target
  * @see urn:urn-smith:contract-checking:definition:rule-declaration
@@ -1586,38 +1530,36 @@ export type RuleDeclarationFields = {
   "applies-to": Places;
   check: CheckOrNone;
   "failure-message": Text;
-  fix: Text;
   severity: Severity;
   deprecated?: Deprecated;
 };
 
 /**
- * A rule: where it applies, the operation that checks it, its message, its fix and its severity
+ * A rule: where it applies, the operation that checks it, its message and its severity
  *
  * @intent Declares one constraint of the domain, with one meaning in every target
  * @see urn:urn-smith:contract-checking:definition:rule-declaration
  */
 export type RuleDeclaration = RuleDeclarationFields & v.Brand<"urn:urn-smith:contract-checking:definition:rule-declaration">;
 
-/** A rule: where it applies, the operation that checks it, its message, its fix and its severity, before URN Smith checks it */
+/** A rule: where it applies, the operation that checks it, its message and its severity, before URN Smith checks it */
 export type UncheckedRuleDeclaration = {
   description: UncheckedText;
   intent: UncheckedText;
   "applies-to": UncheckedPlaces;
   check: UncheckedCheckOrNone;
   "failure-message": UncheckedText;
-  fix: UncheckedText;
   severity: UncheckedSeverity;
   deprecated?: UncheckedDeprecated;
 };
 
 /**
- * A rule: where it applies, the operation that checks it, its message, its fix and its severity
+ * A rule: where it applies, the operation that checks it, its message and its severity
  *
  * @intent Declares one constraint of the domain, with one meaning in every target
  * @see urn:urn-smith:contract-checking:definition:rule-declaration
  */
-export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-smith:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
+export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-smith:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "applies-to", "check", "failure-message", "severity"] }));
 
 /**
  * The rules of a contract by name
@@ -2261,9 +2203,9 @@ export type UncheckedSetCheckInput = {
 export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.define<SetCheckInput>("urn:urn-smith:contract-checking:definition:set-check-input", rt.object({ value: ContractSetSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
- * A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example
+ * A problem that check finds, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote
  *
- * @intent Tells an author what is wrong and how to fix it
+ * @intent Tells an author what is wrong and where
  * @see urn:urn-smith:contract-checking:definition:found-problem
  */
 export type FoundProblemFields = {
@@ -2271,43 +2213,41 @@ export type FoundProblemFields = {
   path: string;
   rule: string;
   message: string;
-  fix: string;
   severity: Severity;
   line: rt.Decimal;
   found?: string;
   allowed?: string;
-  example?: string;
+  nearest?: string;
 };
 
 /**
- * A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example
+ * A problem that check finds, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote
  *
- * @intent Tells an author what is wrong and how to fix it
+ * @intent Tells an author what is wrong and where
  * @see urn:urn-smith:contract-checking:definition:found-problem
  */
 export type FoundProblem = FoundProblemFields & v.Brand<"urn:urn-smith:contract-checking:definition:found-problem">;
 
-/** A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example, before URN Smith checks it */
+/** A problem that check finds, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote, before URN Smith checks it */
 export type UncheckedFoundProblem = {
   file: string;
   path: string;
   rule: string;
   message: string;
-  fix: string;
   severity: UncheckedSeverity;
   line: rt.Decimal;
   found?: string;
   allowed?: string;
-  example?: string;
+  nearest?: string;
 };
 
 /**
- * A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example
+ * A problem that check finds, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote
  *
- * @intent Tells an author what is wrong and how to fix it
+ * @intent Tells an author what is wrong and where
  * @see urn:urn-smith:contract-checking:definition:found-problem
  */
-export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.define<FoundProblem>("urn:urn-smith:contract-checking:definition:found-problem", rt.object({ file: rt.string(), path: rt.string(), rule: rt.string(), message: rt.string(), fix: rt.string(), severity: SeveritySchema, line: rt.decimal(), found: rt.string(), allowed: rt.string(), example: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file", "path", "rule", "message", "fix", "severity", "line"] }));
+export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.define<FoundProblem>("urn:urn-smith:contract-checking:definition:found-problem", rt.object({ file: rt.string(), path: rt.string(), rule: rt.string(), message: rt.string(), severity: SeveritySchema, line: rt.decimal(), found: rt.string(), allowed: rt.string(), nearest: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file", "path", "rule", "message", "severity", "line"] }));
 
 /**
  * Each problem that check finds in a set of contract files, in order
@@ -2762,7 +2702,7 @@ export interface ContractCheckingImplementation {
    */
   validYamlCheck(input: SetCheckInputFields): boolean;
   /**
-   * Each problem that check finds in a set of contract files, with its message and its fix
+   * Each problem that check finds in a set of contract files, with its message
    *
    * @intent Lets a scenario read what check tells an author
    * @see urn:urn-smith:contract-checking:operation:problems-of-set
@@ -3837,7 +3777,7 @@ export function validYamlCheck$(input: SetCheckInputFields): boolean {
 }
 
 /**
- * Each problem that check finds in a set of contract files, with its message and its fix
+ * Each problem that check finds in a set of contract files, with its message
  *
  * @intent Lets a scenario read what check tells an author
  * @see urn:urn-smith:contract-checking:operation:problems-of-set

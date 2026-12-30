@@ -123,6 +123,5 @@ export const emitRule = (name: string, rule: RuleModel): string[] => [
   `  urn: ${quote(rule.urn)},`,
   `  severity: ${quote(rule.severity)},`,
   `  message: ${message(rule.failureMessage)},`,
-  `  fix: ${message(rule.fix)},`,
   "};",
 ];

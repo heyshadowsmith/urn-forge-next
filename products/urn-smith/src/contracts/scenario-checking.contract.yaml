@@ -407,25 +407,23 @@ definitions:
             - facts
             - texts
   found-problem:
-    description: A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
-    intent: Tells an author what is wrong and how to fix it
+    description: A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote
+    intent: Tells an author what is wrong and where
     type: object
     type-parameters: none
     properties:
       place: string
       rule: string
       message: string
-      fix: string
       found: string
       allowed: string
-      example: urn:urn-smith:scenario-checking:definition:texts
+      nearest: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - place
             - rule
             - message
-            - fix
   found-problems:
     description: Each problem of the features of a domain, in order
     intent: Types the output of problems-of-features
@@ -534,7 +532,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must give an output that passes the rules of the output
-    fix: Change the implementation so that the output passes its rules
     severity: error
   generated-files-present:
     description: The folder of a contract holds the files that generate code writes for it
@@ -542,7 +539,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must have the files that generate code writes beside the contract
-    fix: Run urn-smith generate code with --out set to the folder of the contract
     severity: error
   generated-files-current:
     description: Each file that generate code wrote for a contract is the file that it writes from the contract now, with the time zones when the code uses them
@@ -550,7 +546,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must be the file that generate code writes from the contract now
-    fix: Run urn-smith generate code with --out set to the folder of the contract
     severity: error
   generated-files-load:
     description: Each file that generate code writes for a contract loads
@@ -558,7 +553,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must load, so that the scenarios can run
-    fix: Correct the cause below, then run urn-smith generate code again
     severity: error
   scenarios-present:
     description: The folder of a contract that needs scenarios holds a features folder with at least one feature file
@@ -566,7 +560,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must have a features folder with scenarios beside the contract
-    fix: Run urn-smith generate scenario-stubs with --out set to the folder of the contract
     severity: error
   earlier-command-passes:
     description: What a command reads passes the commands that come before it, such as check scenarios before test scenarios
@@ -574,7 +567,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must pass the earlier commands
-    fix: Run the earlier command, and fix what it finds
     severity: error
   implementation-present:
     description: The folder of a contract holds its implementation, and the implementation writes each operation that a command runs
@@ -582,7 +574,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must have an implementation that writes each operation
-    fix: Write each operation that is not written yet, or run urn-smith generate implementation-stub to write the stub of the implementation
     severity: error
   implementation-returns:
     description: The implementation gives an output for each scenario and does not throw
@@ -590,7 +581,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must give an output, not throw
-    fix: Write the operation in the implementation, or fix the error that it throws
     severity: error
   same-output:
     description: The implementation gives the same output for the same input, also when it is called again
@@ -598,7 +588,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must give the same output each time for the same input
-    fix: Keep no value between calls, and put a value that the next call needs in the output
     severity: error
   listed-transition:
     description: The implementation changes a state only as a lifecycle of the contract lists, and a scenario expects only such a change
@@ -606,7 +595,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must make only a transition that the lifecycle lists
-    fix: Change the implementation so that it refuses the state or gives one that the lifecycle lists
     severity: error
   plain-number:
     description: Each number in a doc string of a feature file is a plain decimal, so that a command reads it exactly
@@ -615,7 +603,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:plain-number-check
     failure-message: Must write each number as digits, such as 1000
-    fix: Write the number as digits with an optional minus and fraction
     severity: error
   generated-inputs-pass:
     description: The implementation gives an output that passes its rules for each generated input
@@ -623,7 +610,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
-    fix: When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation
     severity: error
   enough-generated-inputs:
     description: The implementation runs on enough different inputs, unless the input type has only a few
@@ -631,7 +617,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must run on at least 20 different inputs
-    fix: Add scenarios with different inputs, because the generator changes them into more inputs
     severity: warning
   inputs-in-time:
     description: The generator makes the inputs of each operation within its time budget, and the operation answers them within another
@@ -639,7 +624,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must have an input type whose values can be made within the time budget
-    fix: Make the counts or the pattern of the input type smaller
     severity: error
   pure-implementation:
     description: The implementation and each relative module that it imports use only the pure subset of its language
@@ -647,7 +631,6 @@ rules:
     applies-to: none
     check: none
     failure-message: "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state"
-    fix: Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls
     severity: error
   implementation-fits-types:
     description: The implementation and each relative module that it imports fit the types that generate code writes from the contract
@@ -655,7 +638,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must fit the types that generate code writes from the contract
-    fix: Change this line so that the value has the type that it needs
     severity: error
   unforced-types:
     description: The implementation and each relative module that it imports force no type, with no cast, no any, no comment that hides a type problem and no function that promises a type
@@ -663,7 +645,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must not force a type, because then nothing finds a value that does not fit
-    fix: Write the plain value without the cast, and run check types again. When the value has another type, it gives the call that checks the value
     severity: error
   step-value-fits-type:
     description: The doc string of each step is a value of the type that its step needs, and keeps the rules of that type and of the operation
@@ -671,7 +652,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must be a value of the type that the step needs
-    fix: Change the doc string to a value of that type, or name the output that the operation gives for the input
     severity: error
   passing-scenario:
     description: The implementation gives the output and the value that each scenario expects
@@ -679,7 +659,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must give the output and the value that the scenario expects
-    fix: Change the implementation so that it gives what the scenario expects
     severity: error
   scenario-shape:
     description: Each feature file has a scenario, and each scenario has one When step and one Then step that fits it. Each step has the doc string that its kind needs
@@ -688,7 +667,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:scenario-shape-check
     failure-message: Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value
-    fix: Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step
     severity: error
   killed-mutant:
     description: Each small change to a changed part of the implementation makes a scenario fail, or has a waiver. A change that gives the same answer for every value is left out, and so is one that shows only with two equal items in one order of a sort. A part is an operation or a helper, and it is changed when it is different from its copy at the base commit
@@ -696,7 +674,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must make a scenario fail when this line of the implementation changes
-    fix: Add a scenario that the changed line gives a wrong answer to
     severity: error
   well-formed-waiver:
     description: Each entry of a waivers file names one change and gives a reason
@@ -705,7 +682,6 @@ rules:
       - string
     check: urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
     failure-message: Must be a list in which each waiver has a function, from, to, occurrence and reason, with file as the only other key
-    fix: Write each of these keys once with a value that is not empty, and write a whole number from 1 as the occurrence
     severity: error
   needed-waiver:
     description: Each waiver names a change to the implementation that no scenario catches
@@ -713,7 +689,6 @@ rules:
     applies-to: none
     check: none
     failure-message: Must name one change to the implementation that no scenario catches and no other waiver names
-    fix: Remove the waiver when a scenario catches the change, or correct its function, file, from, to or occurrence
     severity: error
   covered-condition:
     description: Each operation that a guard names has a filled scenario that gives true and one that gives false
@@ -722,7 +697,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:covered-condition-check
     failure-message: Must have a filled scenario that expects true and one that expects false
-    fix: Add a scenario for the missing answer to the feature file of the operation
     severity: error
   covered-output:
     description: Each output, with or without a value, of each operation has a filled scenario. A condition, the check of a rule or an output of a transition needs none, because covered-condition, covered-rule or covered-transition asks for its scenarios
@@ -731,7 +705,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:covered-output-check
     failure-message: Must have a filled scenario that expects the output
-    fix: Add a scenario that expects the output to the feature file of the operation
     severity: error
   covered-transition:
     description: Each operation in the transitions of a lifecycle has a filled scenario for each of its from states, which expects the output that gives the subject
@@ -740,7 +713,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:covered-transition-check
     failure-message: Must have a filled scenario for each state that the operation leads from
-    fix: Add a scenario that starts in the missing state to the feature file of the operation
     severity: error
   covered-state:
     description: Each state in a to list of a lifecycle, and each initial state that an operation can start a value in, has a filled scenario that gives it
@@ -749,7 +721,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:covered-state-check
     failure-message: Must have a filled scenario that gives each listed state
-    fix: Add a scenario that gives the state, or remove the state from this list when no operation gives it
     severity: error
   covered-bound:
     description: Each least and each most number that a definition of the contract allows, and that the input of an operation can have, is in the input of a filled scenario
@@ -758,7 +729,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:covered-bound-check
     failure-message: Must have a filled scenario whose input has the number at each limit of the contract
-    fix: Add a scenario of an operation that takes this number, with the number at this limit
     severity: error
   covered-rule:
     description: Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false
@@ -767,7 +737,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:covered-rule-check
     failure-message: Must have a filled scenario that the rule refuses
-    fix: Add a scenario with a value or an input that the rule refuses, or one in which its check gives false
     severity: error
   filled-input:
     description: The doc string of each When step is not empty
@@ -776,7 +745,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:filled-input-check
     failure-message: Must have an input or a value, not an empty doc string
-    fix: Write the input or the value as YAML in the doc string
     severity: error
   filled-scenario:
     description: The doc string of each output step is not empty
@@ -785,7 +753,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:filled-scenario-check
     failure-message: Must have an expected value, not an empty doc string
-    fix: Write the value that the contract says the operation gives, as YAML in the doc string
     severity: error
   known-step:
     description: 'The first line is a Feature line, and each step is one of the eight steps and names a part of the domain or of a contract it uses. The steps are: When I run "<operation URN>" with: | When I check a "<definition URN>" with: | Then the output is "<output>": | Then the output is "<output>" | Then the input is refused by "<rule URN>" | Then the value is refused by "<rule URN>" | Then the run fails | Then the run fails with the reason "<reason>"'
@@ -794,7 +761,6 @@ rules:
       - object
     check: urn:urn-smith:scenario-checking:operation:known-step-check
     failure-message: Must be one of the eight steps and name a known part by its URN
-    fix: Write the step as one of the eight steps, with the full URN of a known part
     severity: error
 operations:
   plain-number-check:

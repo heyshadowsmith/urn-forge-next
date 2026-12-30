@@ -1,8 +1,8 @@
 import { type OperationModel, type OutputModel, type TypeModel } from "../../model/model.ts";
-import { refusingConditions, stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
+import { stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
 import { stateTags } from "./state-tags.ts";
 import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
-import { camel, escaped, functionName, outputNameFunction, partName, pascal, resultName } from "./names.ts";
+import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
 
 const valued = (operation: OperationModel): OutputModel[] => operation.outputs.filter((output) => output.value !== undefined);
 
@@ -39,15 +39,13 @@ const literal = (value: string | string[] | { from: string[]; to: string[] }[]):
 
 const stateText = (context: Context, name: string, operation: OperationModel, output: OutputModel, given: string): string =>
   stateChangesOf(context.byUrn, context.model, operation, output.value).reduce((value, { lifecycle, before }) => {
-    const change = operation.outputs.length === 1 ? functionName(name) : `${functionName(name)}.${camel(output.name)}`;
-    const rule = { operation: operation.urn, lifecycle: lifecycle.urn, property: lifecycle.stateProperty, change };
+    const rule = { operation: operation.urn, lifecycle: lifecycle.urn, property: lifecycle.stateProperty };
     const text = (fields: Record<string, Parameters<typeof literal>[0]>): string => `{ ${Object.entries(fields).map(([field, item]) => `${field}: ${literal(item)}`).join(", ")} }`;
     if (before.from === "nothing") return `rt.firstStateOrFail(${value}, ${text({ ...rule, initial: lifecycle.initial })})`;
     const transitions = transitionsIn(lifecycle, operation.urn);
     if (before.from === "among") return `rt.someStateOrFail(${value}, input, ${text({ ...rule, initial: lifecycle.initial, transitions })})`;
-    const refuse = refusingConditions(context.byUrn, context.model, operation).map((condition) => functionName(partName(condition).name));
     const held = before.from === "input" ? "input" : `input[${quote(before.name)}]`;
-    return `rt.nextStateOrFail(${value}, ${held}, ${text({ ...rule, refuse, transitions })})`;
+    return `rt.nextStateOrFail(${value}, ${held}, ${text({ ...rule, transitions })})`;
   }, given);
 
 const operationDoc = (context: Context, operation: OperationModel, indent = ""): string[] => doc(operation, indent, stateTags(context.byUrn, context.model, operation));

@@ -25,7 +25,7 @@ export const checkIdentity = (file: Record<string, unknown>, find: FindPart, fin
       const { kind } = typeOf(valueOf(valueOf(definition, "properties"), String(identifier)), scope);
       if (!requiredOf(definition).includes(String(identifier)) || !["string", "decimal"].includes(kind)) {
         const names = requiredOf(definition).filter((property) => ["string", "decimal"].includes(typeOf(valueOf(valueOf(definition, "properties"), property), scope).kind));
-        problems.push({ ...problem("identifier", "identifier-property"), ...(names.length === 0 ? { fix: "Name a string or a decimal property here, and in the rule required-properties" } : { allowed: names.join(", "), fix: `Write ${names[0]!} in place of ${String(identifier)}` }) });
+        problems.push({ ...problem("identifier", "identifier-property"), ...(names.length === 0 ? {  } : { allowed: names.join(", ") }) });
       }
     }
     const identifies = valueOf(definition, "identifies");
@@ -37,9 +37,9 @@ export const checkIdentity = (file: Record<string, unknown>, find: FindPart, fin
     if (!["string", "unknown"].includes(typeOf(mapKeys, scope).kind)) problems.push(problem("keys", "string-keys"));
     for (const [variantName, variant] of entries(valueOf(definition, "variants"))) {
       const type = typeOf(variant, scope);
-      if (type.kind === "parameter") problems.push({ ...problem(`variants/${variantName}`, "tagged-variants"), message: `Must not be the type parameter ${type.name}, because its type can have a property kind, and the union writes the name of the variant there`, fix: `Name an object definition in place of ${type.name}` });
-      else if (members(type, "properties").has(TAG)) problems.push({ ...problem(`variants/${variantName}`, "tagged-variants"), message: "Must be an object with no property kind, because the union writes the name of the variant there", fix: `Rename the property kind of ${type.name}` });
-      else if (!["unknown", "object"].includes(type.kind)) problems.push({ ...problem(`variants/${variantName}`, "tagged-variants"), message: `Must be an object definition, and the type of this is ${type.kind}`, fix: `Declare an object definition with a property that holds the ${type.kind}, and write its URN here` });
+      if (type.kind === "parameter") problems.push({ ...problem(`variants/${variantName}`, "tagged-variants"), message: `Must not be the type parameter ${type.name}, because its type can have a property kind, and the union writes the name of the variant there` });
+      else if (members(type, "properties").has(TAG)) problems.push({ ...problem(`variants/${variantName}`, "tagged-variants"), message: "Must be an object with no property kind, because the union writes the name of the variant there" });
+      else if (!["unknown", "object"].includes(type.kind)) problems.push({ ...problem(`variants/${variantName}`, "tagged-variants"), message: `Must be an object definition, and the type of this is ${type.kind}` });
     }
     return problems;
   });

@@ -67,14 +67,13 @@ ${extra}rules: none
 operations: none
 `;
 
-test("the example of the docs breaks no-cycle-through-generic, with the fix that the docs show", () => {
+test("the example of the docs breaks no-cycle-through-generic", () => {
   const [problem, ...others] = checkContractFile("tree.contract.yaml", tree(BRANCH));
   assert.deepEqual(others, []);
   assert.deepEqual(problem, {
     path: "/definitions/node/variants/branch",
     rule: RULE,
     message: "Must not lead back to node through named-box, because named-box has a type parameter and narrows box",
-    fix: "Write a definition with no type parameter that narrows urn:acme:tree:definition:box with t: urn:acme:tree:definition:node, and use it here in place of named-box",
     found: "urn:acme:tree:definition:named-box with t: urn:acme:tree:definition:node",
     severity: "error",
     line: problem?.line,

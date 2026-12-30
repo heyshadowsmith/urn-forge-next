@@ -50,7 +50,6 @@ rules:
       - output
     check: urn:acme:payments:operation:has-id
     failure-message: Must keep the rule
-    fix: Change the value
     severity: error
 operations:
   has-id:

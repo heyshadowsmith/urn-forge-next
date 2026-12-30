@@ -172,8 +172,8 @@ definitions:
             - error
             - warning
   printed-problem:
-    description: A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines
-    intent: Holds what an author needs to fix the problem
+    description: A problem to print, with its place, its severity, the URN of the rule that it breaks and its message. It may also have what the author wrote, what the place allows, the name that is nearest to what the author wrote, and the fix when only one is possible
+    intent: Holds what an author needs to know about the problem
     type: object
     type-parameters: none
     properties:
@@ -183,8 +183,8 @@ definitions:
       message: string
       found: string
       allowed: string
+      nearest: string
       fix: string
-      example: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -192,7 +192,6 @@ definitions:
             - severity
             - rule
             - message
-            - fix
   printed-lines:
     description: The lines that a command prints for one problem, without color
     intent: Lets a program read each problem the same way
@@ -303,7 +302,7 @@ operations:
           when: always
     rules: none
   problem-lines:
-    description: 'The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place'
+    description: 'The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, nearest and fix, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place'
     intent: Prints each problem of each command in one form
     type-parameters: none
     input: urn:urn-smith:command-line:definition:printed-problem

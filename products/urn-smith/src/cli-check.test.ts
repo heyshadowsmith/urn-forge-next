@@ -101,7 +101,7 @@ test("check contract reads each contract file in each folder as one set, and pri
     assert.equal(result.status, 1);
     assert.equal(
       result.stdout,
-      `${join(root, "billing.contract.yaml")}:13#/definitions/line/type error: breaks ${RULE}:known-part\n  Must be a type that exists\n  found: urn:acme:catalog:definition:lines\n  fix: Write urn:acme:catalog:definition:line in place of urn:acme:catalog:definition:lines\n`,
+      `${join(root, "billing.contract.yaml")}:13#/definitions/line/type error: breaks ${RULE}:known-part\n  Must be a type that exists\n  found: urn:acme:catalog:definition:lines\n  nearest: urn:acme:catalog:definition:line\n`,
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -124,7 +124,7 @@ test("check contract reports a path that it cannot read, and fails", () => {
   const missing = at("fixtures/missing.contract.yaml");
   const result = run(missing);
   assert.equal(result.status, 1);
-  assert.match(result.stdout, new RegExp(`^${missing}# error: breaks ${RULE}:readable-path\\n {2}Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "u"), result.stdout);
+  assert.match(result.stdout, new RegExp(`^${missing}# error: breaks ${RULE}:readable-path\\n {2}Must be a file or folder that can be read\\n {2}cause: ENOENT: `, "u"), result.stdout);
 });
 
 test("check contract without a path prints how to use it, and fails", () => {
@@ -135,7 +135,7 @@ test("check contract without a path prints how to use it, and fails", () => {
   }
 });
 
-test("each problem of check contract says that its place breaks a rule URN, then gives the message, what it found, what is allowed, the fix and an example, each on its own line", () => {
+test("each problem of check contract says that its place breaks a rule URN, then gives the message, what it found, what is allowed and what is nearest, each on its own line", () => {
   const root = folder({ "billing.contract.yaml": contract("billing", "urn:acme:catalog", "urn:acme:catalog:definition:lines").replace("  description: A domain of the test\n", "  descriptionx: A domain of the test\n") });
   try {
     const lines = run(at("fixtures/missing.contract.yaml"), root).stdout.split("\n").filter((line) => line !== "");
@@ -145,8 +145,8 @@ test("each problem of check contract says that its place breaks a rule URN, then
       assert.match(lines[i] ?? "", /^\S+ (error|warning): breaks urn:urn-smith:\S+$/u, lines[i]);
       assert.match(lines[i + 1] ?? "", /^ {2}Must \S/u, lines[i]);
       const labels = lines.slice(i + 2, heads.find((head) => head > i)).flatMap((line) => /^ {2}(\w+):/u.exec(line)?.[1] ?? []);
-      assert.deepEqual(labels, ["found", "allowed", "fix", "example", "cause"].filter((label) => labels.includes(label)), lines[i]);
-      assert.ok(labels.includes("fix"), lines[i]);
+      assert.deepEqual(labels, ["found", "allowed", "nearest", "cause"].filter((label) => labels.includes(label)), lines[i]);
+      assert.ok(!labels.includes("fix"), lines[i]);
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -160,11 +160,11 @@ test("check contract refuses two contracts of a set that share a domain, and a d
   try {
     const first = run(shared);
     assert.equal(first.status, 1, first.stdout);
-    assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}Must be a domain that no other contract of the set has, because the domain names the generated files, and urn:acme:ledger has this one\\n {2}found: ledger\\n {2}fix: Rename the domain of this contract or of urn:acme:ledger\\n`, "u"), first.stdout);
+    assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}Must be a domain that no other contract of the set has, because the domain names the generated files, and urn:acme:ledger has this one\\n {2}found: ledger\\n`, "u"), first.stdout);
     const second = run(shipped);
     assert.equal(second.status, 1, second.stdout);
-    assert.match(second.stdout, new RegExp(`case-folding\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:free-domain-name\\n {2}Must not be the name of a file that URN Smith ships, such as case-folding\\n {2}found: case-folding\\n {2}fix: Write acme-case-folding in place of case-folding, and rename the file to acme-case-folding.contract.yaml\\n`, "u"), second.stdout);
-    assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}.*\\n {2}found: core\\n {2}fix: Rename the domain of this contract\\n`, "u"), second.stdout);
+    assert.match(second.stdout, new RegExp(`case-folding\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:free-domain-name\\n {2}Must not be the name of a file that URN Smith ships, such as case-folding\\n {2}found: case-folding\\n`, "u"), second.stdout);
+    assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}.*\\n {2}found: core\\n`, "u"), second.stdout);
   } finally {
     rmSync(shared, { recursive: true, force: true });
     rmSync(shipped, { recursive: true, force: true });
@@ -176,7 +176,7 @@ const LINE = contract("billing", "none", "decimal");
 test("every command refuses a folder that holds no contract", () => {
   const root = folder({ "notes/readme.yaml": "contract: none\n" });
   try {
-    const place = `${root}# error: breaks ${RULE}:contract-in-folder\n  Must be a folder that holds a contract file\n  fix: Give a folder that holds a file named <domain>.contract.yaml, or make one with urn-smith generate contract-stub --out <folder> urn:<namespace>:<domain>\n`;
+    const place = `${root}# error: breaks ${RULE}:contract-in-folder\n  Must be a folder that holds a contract file\n`;
     for (const name of ["check contract", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios", "verify", `generate code --out ${join(root, "out")}`]) {
       const result = spawnSync(process.execPath, [cli, ...name.split(" "), root], { encoding: "utf8" });
       assert.deepEqual([result.status, result.stdout], [1, `${place}${name === "verify" ? "stopped at urn-smith check contract\n" : ""}`], name);
@@ -189,7 +189,7 @@ test("every command refuses a folder that holds no contract", () => {
 test("a file of a folder that holds a contract under another name gives a warning with its new name, from check contract only", () => {
   const root = folder({ "money.contract.yaml": contract("money", "none", "decimal"), "deep/billing.yaml": LINE, "other.contract.yml": LINE, "list.yaml": "- contract\n", "ci.yml": "contract:\n  image: node\n" });
   try {
-    const warning = (name: string): string => `${join(root, name)}# warning: breaks ${RULE}:contract-file-name\n  Must be named after the domain of the contract, with the suffix .contract.yaml\n  fix: Rename the file to billing.contract.yaml, or the command does not check it\n`;
+    const warning = (name: string): string => `${join(root, name)}# warning: breaks ${RULE}:contract-file-name\n  Must be named billing.contract.yaml, because the commands leave out a contract with another file name\n`;
     const usual = run(root);
     const strict = run("--strict", root);
     assert.deepEqual([usual.status, usual.stdout], [0, `${warning("deep/billing.yaml")}  also: ${join(root, "other.contract.yml")}#\n`]);

@@ -1,6 +1,6 @@
 # 0102: Tell the one change that fixes each problem
 
-Status: accepted
+Status: amended by 0135
 
 Date: 2026-12-24
 
@@ -46,5 +46,5 @@ A change to the message code makes the full check some minutes longer.
 
 ## Code
 
-- [`products/urn-smith/src/contract/advice.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/advice.ts)
+- [`products/urn-smith/src/contract/facts.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/facts.ts)
 - [`products/urn-smith/src/contract/message-standard.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/message-standard.test.ts)

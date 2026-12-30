@@ -192,14 +192,12 @@ export interface Rule {
   urn: string;
   severity: "error" | "warning";
   message: MessagePart[];
-  fix: MessagePart[];
 }
 
 export interface RuleIssue {
   rule: string;
   path: (string | number)[];
   message: string;
-  fix: string;
   unwritten?: string;
 }
 
@@ -215,17 +213,17 @@ export const fill = (parts: MessagePart[], values: Record<string, unknown>): str
   parts.map((part) => (typeof part === "string" ? part : text(values[part.parameter]))).join("");
 
 const SHAPES = {
-  decimal: ["Must be a decimal", "Use a number or a decimal string"],
-  string: ["Must be a string", "Use a string"],
-  text: ["Must be valid text, with no half of a surrogate pair", "Remove the half that has no other half"],
-  boolean: ["Must be true or false", "Use true or false"],
-  object: ["Must be an object", "Use an object"],
-  list: ["Must be a list", "Use a list"],
-  map: ["Must be a map", "Use an object"],
-  union: ["Must be one of its variants", "Use a value of one of its variants"],
-  key: ["Must not use the key constructor, prototype or __proto__", "Use another key"],
-  deep: [`Must have at most ${String(MOST_LEVELS)} levels of lists and objects`, "Use a flat list in place of a long chain"],
-  cycle: ["Must not contain itself", "Use a value that ends, as a JSON value does"],
+  decimal: "Must be a decimal",
+  string: "Must be a string",
+  text: "Must be valid text, with no half of a surrogate pair",
+  boolean: "Must be true or false",
+  object: "Must be an object",
+  list: "Must be a list",
+  map: "Must be a map",
+  union: "Must be one of its variants",
+  key: "Must not use the key constructor, prototype or __proto__",
+  deep: `Must have at most ${String(MOST_LEVELS)} levels of lists and objects`,
+  cycle: "Must not contain itself",
 } as const;
 
 type Shape = keyof typeof SHAPES;
@@ -233,11 +231,11 @@ type Shape = keyof typeof SHAPES;
 const listed = (names: readonly string[], word: "and" | "or"): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} ${word} ${names.at(-1) ?? ""}`);
 
 const NAMED_SHAPES = {
-  objectWith: (keys: string[]) => ["Must be an object", keys.length === 0 ? "Use an object" : `Use an object with ${keys.length === 1 ? "the key" : "the keys"} ${listed(keys, "and")}`],
-  keysOf: (keys: string[]) => [`Must not be here, because the object has ${keys.length === 0 ? "no keys" : `only ${listed(keys, "and")}`}`, keys.length === 0 ? "Remove the key" : "Remove the key, or use the name of a key that the object has"],
-  variantOf: ([tag = "", ...names]: string[]) => [`Must be ${listed(names, "or")}, the name of a variant`, `Write ${listed(names, "or")} as ${tag}`],
-  objectOf: ([tag = "", ...names]: string[]) => ["Must be one of its variants", `Use an object whose ${tag} is ${listed(names, "or")}`],
-  jsonOf: (kinds: string[]) => [`Must be ${listed(kinds, "or")}`, "Use a value of one of these types"],
+  objectWith: (keys: string[]) => (keys.length === 0 ? "Must be an object" : `Must be an object with ${keys.length === 1 ? "the key" : "the keys"} ${listed(keys, "and")}`),
+  keysOf: (keys: string[]) => `Must not be here, because the object has ${keys.length === 0 ? "no keys" : `only ${listed(keys, "and")}`}`,
+  variantOf: ([, ...names]: string[]) => `Must be ${listed(names, "or")}, the name of a variant`,
+  objectOf: ([tag = "", ...names]: string[]) => `Must be an object whose ${tag} is ${listed(names, "or")}`,
+  jsonOf: (kinds: string[]) => `Must be ${listed(kinds, "or")}`,
 } as const;
 
 type NamedShape = keyof typeof NAMED_SHAPES;
@@ -250,7 +248,6 @@ interface Reported {
   urn: string;
   severity: "error" | "warning";
   message: string;
-  fix: string;
   unwritten?: string;
 }
 
@@ -259,7 +256,7 @@ const reported = new Map<string, Reported>();
 const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
 
 const tokenOf = (report: Reported): string => {
-  const token = `${RULE}${JSON.stringify([report.urn, report.severity, report.message, report.fix])}`;
+  const token = `${RULE}${JSON.stringify([report.urn, report.severity, report.message])}`;
   reported.set(token, report);
   return token;
 };
@@ -283,7 +280,7 @@ const refusalOf = (check: (input: never) => boolean, input: Record<string, unkno
     const rule = reported.get(token);
     if (unwritten === undefined || rule === undefined) return token;
     const own = `${token}:${unwritten}`;
-    reported.set(own, { urn: rule.urn, severity: rule.severity, message: `Cannot be checked, because ${unwritten} ${NOT_WRITTEN}`, fix: `Write ${unwritten} in the implementation`, unwritten });
+    reported.set(own, { urn: rule.urn, severity: rule.severity, message: `Cannot be checked, because ${unwritten} ${NOT_WRITTEN}`, unwritten });
     return own;
   }
 };
@@ -291,7 +288,7 @@ const refusalOf = (check: (input: never) => boolean, input: Record<string, unkno
 const PARTS = new WeakSet<object>();
 
 const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean, properties: string[]): v.RawCheckAction<T> => {
-  const tokens = properties.map((name) => [name, tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }), fix: fill(rule.fix, { properties: [name] }) })] as const);
+  const tokens = properties.map((name) => [name, tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }) })] as const);
   const action = v.rawCheck<T>(({ dataset, addIssue }) => {
     const value = dataset.value;
     if (jsonType(value) !== "object") return;
@@ -332,7 +329,7 @@ const distinctItemsCheck = <T>(token: string, check: (input: never) => boolean):
 
 export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>, place: "value" | "input" | "output" = "value"): v.RawCheckAction<T> => {
   if (rule.urn === REQUIRED && place === "value" && Array.isArray(values["properties"])) return requiredPropertiesCheck(rule, check, values["properties"].map(String));
-  const token = tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
+  const token = tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, values) });
   if (rule.urn === DISTINCT && place === "value") return distinctItemsCheck(token, check);
   return v.rawCheck(({ dataset, addIssue }) => {
     const refusal = refusalOf(check, { ...values, [place]: dataset.value }, token);
@@ -371,7 +368,7 @@ const shape = (name: Shape): string => `${SHAPE}${name}`;
 
 const namedShape = (name: NamedShape, names: string[]): string => `${NAMED}${JSON.stringify([name, names])}`;
 
-const textsOf = (token: string): readonly string[] => {
+const shapeTold = (token: string): string => {
   if (!token.startsWith(NAMED)) return SHAPES[token.slice(SHAPE.length) as Shape] ?? SHAPES.union;
   const [name, names] = JSON.parse(token.slice(NAMED.length)) as [NamedShape, string[]];
   return NAMED_SHAPES[name](names);
@@ -503,9 +500,8 @@ const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
 const partIssueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
-  if (rule !== undefined) return { rule: rule.urn, path, message: issue.message, fix: rule.fix, ...(rule.unwritten === undefined ? {} : { unwritten: rule.unwritten }) };
-  const [message = "", fix = ""] = textsOf(issue.message);
-  return { rule: issue.expected === "never" ? "urn:urn-smith:core:rule:known-key" : "urn:urn-smith:core:rule:value-fits-type", path, message, fix };
+  if (rule !== undefined) return { rule: rule.urn, path, message: issue.message, ...(rule.unwritten === undefined ? {} : { unwritten: rule.unwritten }) };
+  return { rule: issue.expected === "never" ? "urn:urn-smith:core:rule:known-key" : "urn:urn-smith:core:rule:value-fits-type", path, message: shapeTold(issue.message) };
 };
 
 const parsed = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {
@@ -541,8 +537,7 @@ const deepIn = (value: unknown, left = MOST_LEVELS): (string | number)[] | undef
 };
 
 const refusedAt = (path: (string | number)[], shape: Shape): { ok: false; issues: RuleIssue[]; warnings: RuleIssue[] } => {
-  const [message, fix] = SHAPES[shape];
-  return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix }], warnings: [] };
+  return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path, message: SHAPES[shape] }], warnings: [] };
 };
 
 const cycleOf = (value: unknown): (string | number)[] | undefined => {
@@ -597,34 +592,31 @@ export interface StateRule {
 
 const lastName = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
 
-const unlisted = ({ property }: StateRule, message: string, fix: string): RuleIssue => ({ rule: LISTED_TRANSITION, path: [property], message, fix });
+const unlisted = ({ property }: StateRule, message: string): RuleIssue => ({ rule: LISTED_TRANSITION, path: [property], message });
 
 const refuseUnlisted = <T>(value: T, { operation }: StateRule, issue: RuleIssue | undefined): T => {
   if (issue !== undefined) throw new Failure(operation, issue.message, [issue]);
   return value;
 };
 
-export const firstStateIssue = (value: unknown, rule: StateRule & { initial: readonly string[]; change: string }): RuleIssue | undefined => {
+export const firstStateIssue = (value: unknown, rule: StateRule & { initial: readonly string[] }): RuleIssue | undefined => {
   const state = String(valueOf(value, rule.property));
   if (rule.initial.includes(state)) return undefined;
   const states = listed(rule.initial, "or");
-  return unlisted(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}`, `Change ${rule.change} in the implementation so that it gives ${states}, or add ${state} to initial in the lifecycle when the contract must allow it`);
+  return unlisted(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}`);
 };
 
-export const nextStateIssue = (value: unknown, before: unknown, rule: StateRule & { transitions: readonly { from: readonly string[]; to: readonly string[] }[]; change: string; refuse: readonly string[] }): RuleIssue | undefined => {
-  const { transitions, change, refuse } = rule;
+export const nextStateIssue = (value: unknown, before: unknown, rule: StateRule & { transitions: readonly { from: readonly string[]; to: readonly string[] }[] }): RuleIssue | undefined => {
+  const { transitions } = rule;
   const from = String(valueOf(before, rule.property));
   const to = String(valueOf(value, rule.property));
   const next = transitions.find((transition) => transition.from.includes(from))?.to;
   if (transitions.length === 0 ? from === to : next?.includes(to) === true) return undefined;
   const [lifecycle, operation] = [lastName(rule.lifecycle), lastName(rule.operation)];
   const start = `Must not lead from ${from} to ${to}, because the lifecycle ${lifecycle} lists`;
-  if (transitions.length === 0) return unlisted(rule, `${start} no transition of ${operation}`, `Change ${change} in the implementation so that it keeps ${from}, or add ${operation} to transitions in the lifecycle when the contract must allow it`);
+  if (transitions.length === 0) return unlisted(rule, `${start} no transition of ${operation}`);
   const message = `${start} only ${transitions.map((each) => `${listed(each.from, "or")} to ${listed(each.to, "or")}`).join(", and ")}`;
-  if (next !== undefined) return unlisted(rule, message, `Change ${change} in the implementation so that it gives ${listed(next, "or")}, or add ${to} to the to list of ${operation} when the contract must allow it`);
-  const allowed = listed([...new Set(transitions.flatMap((each) => each.from))], "or");
-  const own = refuse.length === 0 ? "" : ` If the contract says that ${listed(refuse, "or")} does that, change it in the implementation.`;
-  return unlisted(rule, message, `Refuse each ${rule.property} other than ${allowed}. If no output of ${operation} does that, add a first one to the contract with value: none, and an operation for its when.${own} Add ${from} to a from list of ${operation} only when the contract must allow this change`);
+  return unlisted(rule, message);
 };
 
 const statesIn = (value: unknown, property: string): string[] => {
@@ -634,12 +626,12 @@ const statesIn = (value: unknown, property: string): string[] => {
   return [...(typeof own === "string" ? [own] : []), ...Object.values(value as object).flatMap((item) => statesIn(item, property))];
 };
 
-export const someStateIssue = (value: unknown, input: unknown, rule: StateRule & { initial: readonly string[]; transitions: readonly { from: readonly string[]; to: readonly string[] }[]; change: string }): RuleIssue | undefined => {
+export const someStateIssue = (value: unknown, input: unknown, rule: StateRule & { initial: readonly string[]; transitions: readonly { from: readonly string[]; to: readonly string[] }[] }): RuleIssue | undefined => {
   const state = String(valueOf(value, rule.property));
   const held = statesIn(input, rule.property);
   if (rule.initial.includes(state) || held.includes(state) || rule.transitions.some(({ from, to }) => to.includes(state) && from.some((each) => held.includes(each)))) return undefined;
   const states = listed(rule.initial, "or");
-  return unlisted(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}, and no value in the input leads to ${state}`, `Change ${rule.change} in the implementation so that it gives ${states}, or add ${state} to initial in the lifecycle when the contract must allow it`);
+  return unlisted(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}, and no value in the input leads to ${state}`);
 };
 
 export const someStateOrFail = <T>(value: T, input: unknown, rule: Parameters<typeof someStateIssue>[2]): T => refuseUnlisted(value, rule, someStateIssue(value, input, rule));

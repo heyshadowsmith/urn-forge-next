@@ -45,7 +45,7 @@ const definition = (name: string, fields: string): string => {
 };
 
 const rule = (name: string, check: string): string =>
-  [`${name}:`, "  description: A rule", "  intent: Keeps totals", "  applies-to:", "    - decimal", `  check: ${check}`, "  failure-message: Must total", "  fix: Add again", "  severity: error"].join("\n");
+  [`${name}:`, "  description: A rule", "  intent: Keeps totals", "  applies-to:", "    - decimal", `  check: ${check}`, "  failure-message: Must total", "  severity: error"].join("\n");
 
 const problems = (sections: Sections): string[] => checkContractFile("billing.contract.yaml", contract(sections)).map((problem) => `${problem.path} ${problem.rule}`);
 const found = (sections: Sections): string[] => checkContractFile("billing.contract.yaml", contract(sections)).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
@@ -71,7 +71,7 @@ test("a URN in the wrong section is refused at its path, with a message that nam
 });
 
 test("a URN of a contract that uses does not list is refused at its path, with the message of listed-contract", () => {
-  assert.deepEqual(found({ rules: rule("total-matches", "urn:acme:checks:operation:total") }), [`/rules/total-matches/check ${RULE}:listed-contract: Must list urn:acme:checks in uses with its version`]);
+  assert.deepEqual(found({ rules: rule("total-matches", "urn:acme:checks:operation:total") }), [`/rules/total-matches/check ${RULE}:listed-contract: Must list urn:acme:checks in uses with its version, 1.0.0`]);
 });
 
 test("type arguments that miss a type parameter are refused at their path, with the message of type-arguments-match", () => {

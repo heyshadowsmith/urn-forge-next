@@ -297,7 +297,6 @@ rules:
       - object
     check: urn:acme:edges:operation:ordered-check
     failure-message: The low number must not be more than the high number
-    fix: Swap the low and the high number
     severity: error
   one-digit:
     description: The number is 9 or less
@@ -306,7 +305,6 @@ rules:
       - decimal
     check: urn:acme:edges:operation:one-digit-check
     failure-message: Must be 9 or less
-    fix: Use a number of 9 or less
     severity: error
   divides-twelve:
     description: The number splits 12 into equal whole parts
@@ -315,7 +313,6 @@ rules:
       - decimal
     check: urn:acme:edges:operation:divides-twelve-check
     failure-message: Must split 12 into equal whole parts
-    fix: Use 1, 2, 3, 4, 6 or 12
     severity: error
 operations:
   divides-twelve-check:

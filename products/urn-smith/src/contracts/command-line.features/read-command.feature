@@ -368,7 +368,6 @@ Feature: read-command
       |
         urn-smith test shop
           Must say what to test: scenarios or inputs
-          fix: Write one of these after test. To run every check and test, write urn-smith verify shop
           help: urn-smith test --help
       """
 
@@ -405,7 +404,7 @@ Feature: read-command
       |
         urn-smith build --out shop shop
           Must start with generate, check, test, challenge or verify
-          fix: Run urn-smith --help to see what each command does
+          help: urn-smith --help
       """
 
   Scenario: generate contract-stub without a folder gives its usage
@@ -421,7 +420,6 @@ Feature: read-command
       |
         urn-smith generate contract-stub urn:acme:billing
           Must have --out with the folder to write to
-          fix: Write urn-smith generate contract-stub --out <contract folder> urn:acme:billing
           usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           help:  urn-smith generate contract-stub --help
       """
@@ -442,7 +440,7 @@ Feature: read-command
       |
         urn-smith generate contract-stub --strict --out shop urn:acme:billing
           Must have only the options of this command: --out
-          fix: Remove --strict
+          found: --strict
           usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           help:  urn-smith generate contract-stub --help
       """
@@ -462,7 +460,7 @@ Feature: read-command
       |
         urn-smith generate contract-stub --base main urn:acme:billing
           Must have only the options of this command: --out
-          fix: Remove --base
+          found: --base
           usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           help:  urn-smith generate contract-stub --help
       """
@@ -483,7 +481,6 @@ Feature: read-command
       |
         urn-smith generate contract-stub --out shop urn:acme:billing urn:acme:shop
           Must end with one name in the form urn:<namespace>:<domain>, such as urn:acme:billing
-          fix: Write urn-smith generate contract-stub --out shop urn:<namespace>:<domain>
           usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           help:  urn-smith generate contract-stub --help
       """
@@ -503,7 +500,6 @@ Feature: read-command
       |
         urn-smith generate contract-stub --out shop billing
           Must end with one name in the form urn:<namespace>:<domain>, such as urn:acme:billing
-          fix: Write urn-smith generate contract-stub --out shop urn:<namespace>:<domain>
           usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           help:  urn-smith generate contract-stub --help
       """
@@ -518,7 +514,7 @@ Feature: read-command
       |
         urn-smith
           Must start with generate, check, test, challenge or verify
-          fix: Run urn-smith --help, which has all that you need to start
+          help: urn-smith --help
       """
 
   Scenario: A command with a wrong letter gives the right one
@@ -534,7 +530,8 @@ Feature: read-command
       |
         urn-smith chek contract shop
           Must start with generate, check, test, challenge or verify
-          fix: Write check in place of chek
+          nearest: check
+          help: urn-smith --help
       """
 
   Scenario: A second word with a wrong letter gives the right one
@@ -550,7 +547,7 @@ Feature: read-command
       |
         urn-smith check contrct shop
           Must say what to check: contract, scenarios, coverage, types, purity or waivers
-          fix: Write contract in place of contrct
+          nearest: contract
           help: urn-smith check --help
       """
 
@@ -565,7 +562,6 @@ Feature: read-command
       |
         urn-smith check
           Must say what to check: contract, scenarios, coverage, types, purity or waivers
-          fix: Write one of these after check. To run every check and test, write urn-smith verify <folder>
           help: urn-smith check --help
       """
 
@@ -583,7 +579,7 @@ Feature: read-command
       |
         urn-smith check types --strict shop
           Must have no option, because this command takes none
-          fix: Remove --strict
+          found: --strict
           usage: urn-smith check types <file or folder>...
           help:  urn-smith check types --help
       """
@@ -601,7 +597,7 @@ Feature: read-command
       |
         urn-smith verify --all shop
           Must have only the options of this command: --strict and --base
-          fix: Remove --all
+          found: --all
           usage: urn-smith verify [--strict] [--base <ref>] <file or folder>...
           help:  urn-smith verify --help
       """
@@ -656,7 +652,6 @@ Feature: read-command
       |
         urn-smith generate code shop
           Must have --out with the folder to write to
-          fix: Write urn-smith generate code --out shop shop
           usage: urn-smith generate code --out <contract folder> <file or folder>...
           help:  urn-smith generate code --help
       """
@@ -693,7 +688,6 @@ Feature: read-command
       |
         urn-smith generate code
           Must have --out with the folder to write to
-          fix: Write urn-smith generate code --out <contract folder> <file or folder>
           usage: urn-smith generate code --out <contract folder> <file or folder>...
           help:  urn-smith generate code --help
       """
@@ -711,7 +705,6 @@ Feature: read-command
       |
         urn-smith generate code --out
           Must have a folder after --out
-          fix: Write urn-smith generate code --out <contract folder> <file or folder>...
           usage: urn-smith generate code --out <contract folder> <file or folder>...
           help:  urn-smith generate code --help
       """
@@ -731,7 +724,6 @@ Feature: read-command
       |
         urn-smith generate code --out --strict shop
           Must have a folder after --out
-          fix: Write urn-smith generate code --out <contract folder> <file or folder>...
           usage: urn-smith generate code --out <contract folder> <file or folder>...
           help:  urn-smith generate code --help
       """
@@ -749,7 +741,6 @@ Feature: read-command
       |
         urn-smith challenge scenarios --base
           Must have a Git ref after --base
-          fix: Write urn-smith challenge scenarios [--base <ref>] <file or folder>...
           usage: urn-smith challenge scenarios [--base <ref>] <file or folder>...
           help:  urn-smith challenge scenarios --help
       """
@@ -765,7 +756,6 @@ Feature: read-command
       |
         urn-smith verify
           Must end with a file or a folder
-          fix: Write urn-smith verify <file or folder>
           usage: urn-smith verify [--strict] [--base <ref>] <file or folder>...
           help:  urn-smith verify --help
       """
@@ -782,7 +772,6 @@ Feature: read-command
       |
         urn-smith check types
           Must end with a file or a folder
-          fix: Write urn-smith check types <file or folder>
           usage: urn-smith check types <file or folder>...
           help:  urn-smith check types --help
       """
@@ -800,7 +789,6 @@ Feature: read-command
       |
         urn-smith generate contract-stub billing
           Must end with one name in the form urn:<namespace>:<domain>, such as urn:acme:billing
-          fix: Write urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           help:  urn-smith generate contract-stub --help
       """
@@ -817,7 +805,6 @@ Feature: read-command
       |
         urn-smith generate contract-stub
           Must end with one name in the form urn:<namespace>:<domain>, such as urn:acme:billing
-          fix: Write urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           usage: urn-smith generate contract-stub --out <contract folder> urn:<namespace>:<domain>
           help:  urn-smith generate contract-stub --help
       """
@@ -854,6 +841,5 @@ Feature: read-command
       |
         urn-smith challenge shop
           Must say what to challenge: scenarios
-          fix: Write one of these after challenge. To run every check and test, write urn-smith verify shop
           help: urn-smith challenge --help
       """

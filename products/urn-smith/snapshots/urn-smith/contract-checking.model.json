@@ -560,8 +560,8 @@
     },
     "found-problem": {
       "deprecated": false,
-      "description": "A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example",
-      "intent": "Tells an author what is wrong and how to fix it",
+      "description": "A problem that check finds, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote",
+      "intent": "Tells an author what is wrong and where",
       "kind": "object",
       "properties": {
         "allowed": {
@@ -570,19 +570,7 @@
             "kind": "string"
           }
         },
-        "example": {
-          "required": false,
-          "type": {
-            "kind": "string"
-          }
-        },
         "file": {
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        },
-        "fix": {
           "required": true,
           "type": {
             "kind": "string"
@@ -602,6 +590,12 @@
         },
         "message": {
           "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "nearest": {
+          "required": false,
           "type": {
             "kind": "string"
           }
@@ -642,9 +636,6 @@
                 },
                 {
                   "string": "message"
-                },
-                {
-                  "string": "fix"
                 },
                 {
                   "string": "severity"
@@ -1587,7 +1578,7 @@
     },
     "rule-declaration": {
       "deprecated": false,
-      "description": "A rule: where it applies, the operation that checks it, its message, its fix and its severity",
+      "description": "A rule: where it applies, the operation that checks it, its message and its severity",
       "intent": "Declares one constraint of the domain, with one meaning in every target",
       "kind": "object",
       "properties": {
@@ -1620,13 +1611,6 @@
           }
         },
         "failure-message": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:text"
-          }
-        },
-        "fix": {
           "required": true,
           "type": {
             "arguments": {},
@@ -1667,9 +1651,6 @@
                 },
                 {
                   "string": "failure-message"
-                },
-                {
-                  "string": "fix"
                 },
                 {
                   "string": "severity"
@@ -1859,7 +1840,7 @@
     "text": {
       "deprecated": false,
       "description": "One line of text that is not blank",
-      "intent": "Holds a description, an intent, a message or a fix",
+      "intent": "Holds a description, an intent or a message",
       "kind": "string",
       "rules": [
         {
@@ -2972,7 +2953,7 @@
     },
     "problems-of-set": {
       "deprecated": false,
-      "description": "Each problem that check finds in a set of contract files, with its message and its fix",
+      "description": "Each problem that check finds in a set of contract files, with its message",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
@@ -3423,9 +3404,6 @@
       "failureMessage": [
         "Must not reach the part itself through other parts"
       ],
-      "fix": [
-        "Break the chain of parts that leads back to the part"
-      ],
       "intent": "Refuses a definition, a rule or an operation that depends on itself",
       "parameters": {},
       "severity": "error",
@@ -3440,9 +3418,6 @@
       "description": "No contract uses itself through the contracts it uses",
       "failureMessage": [
         "Must not use a contract that uses this contract in turn"
-      ],
-      "fix": [
-        "Remove one entry of uses from the chain"
       ],
       "intent": "Keeps the contracts of a set in an order that builds",
       "parameters": {},
@@ -3459,9 +3434,6 @@
       "failureMessage": [
         "Must be written in block style, one entry on each line, and none when empty"
       ],
-      "fix": [
-        "Write one entry on each line, and none for an empty map or list"
-      ],
       "intent": "Keeps a contract easy to read and to compare line by line",
       "parameters": {},
       "severity": "error",
@@ -3476,9 +3448,6 @@
       "description": "Each lower bound of a measure is at most its upper bound, and below it when either is exclusive",
       "failureMessage": [
         "Must have each lower bound at most its upper bound, and below it when either is exclusive"
-      ],
-      "fix": [
-        "Lower the lower bound or raise the upper bound"
       ],
       "intent": "Refuses a range that no value can be in",
       "parameters": {},
@@ -3495,9 +3464,6 @@
       "failureMessage": [
         "Must name an operation that takes the same input and gives one boolean"
       ],
-      "fix": [
-        "Name an operation that takes the same input as the operation of this output, and whose only output is a boolean"
-      ],
       "intent": "Keeps the logic that decides an output in an operation of its own, which scenarios can grade",
       "parameters": {},
       "severity": "error",
@@ -3512,9 +3478,6 @@
       "description": "Each contract file is named after its domain, with the suffix .contract.yaml",
       "failureMessage": [
         "Must be named after the domain of the contract, with the suffix .contract.yaml"
-      ],
-      "fix": [
-        "Rename the file to the domain of the contract followed by .contract.yaml"
       ],
       "intent": "Lets a reader find a contract by its name",
       "parameters": {},
@@ -3531,9 +3494,6 @@
       "failureMessage": [
         "Must be a folder that holds a contract file"
       ],
-      "fix": [
-        "Give a folder that holds a file named <domain>.contract.yaml, or make one with urn-smith generate contract-stub --out <folder> urn:<namespace>:<domain>"
-      ],
       "intent": "Keeps a folder with no contract from passing as if it had been checked",
       "parameters": {},
       "severity": "error",
@@ -3548,9 +3508,6 @@
       "description": "No contract names a part that its contract marks deprecated",
       "failureMessage": [
         "Must not name a part that its contract marks deprecated"
-      ],
-      "fix": [
-        "Name the part that replaces it"
       ],
       "intent": "Warns each contract that still names a part on its way out",
       "parameters": {},
@@ -3567,9 +3524,6 @@
       "failureMessage": [
         "Must be the name of the file"
       ],
-      "fix": [
-        "Rename the domain or the file so that they match"
-      ],
       "intent": "Keeps the name of a file and the URN of its contract the same",
       "parameters": {},
       "severity": "error",
@@ -3584,9 +3538,6 @@
       "description": "Each definition has a finite value",
       "failureMessage": [
         "Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it"
-      ],
-      "fix": [
-        "Make a list, a map, an optional property or another variant end the chain"
       ],
       "intent": "Refuses a definition that no value can have",
       "parameters": {},
@@ -3603,9 +3554,6 @@
       "failureMessage": [
         "Must not be the name of a file that URN Smith ships, such as case-folding"
       ],
-      "fix": [
-        "Rename the domain"
-      ],
       "intent": "Keeps generate code from writing the file of a domain over a file that it ships",
       "parameters": {},
       "severity": "error",
@@ -3620,9 +3568,6 @@
       "description": "Each name that a contract gives in the generated file is free, so no other part, no used domain and no word of the language has it",
       "failureMessage": [
         "Must not give a generated name that another part, a used domain, the language or the generated file already has"
-      ],
-      "fix": [
-        "Rename the part"
       ],
       "intent": "Keeps each generated file one that loads and type-checks",
       "parameters": {},
@@ -3639,9 +3584,6 @@
       "failureMessage": [
         "Must not hold constructor, prototype or __proto__"
       ],
-      "fix": [
-        "Choose another word"
-      ],
       "intent": "Keeps a contract from naming what an implementation cannot use",
       "parameters": {},
       "severity": "error",
@@ -3656,9 +3598,6 @@
       "description": "The guards of the outputs are in order: always for a single output, and otherwise the URN of an operation for each output but the last, which has otherwise",
       "failureMessage": [
         "A single output has the guard always; with more, each names an operation and only the last has otherwise"
-      ],
-      "fix": [
-        "Give each output but the last the URN of an operation as its guard, and the last one otherwise"
       ],
       "intent": "Makes exactly one output apply to each input",
       "parameters": {},
@@ -3675,9 +3614,6 @@
       "failureMessage": [
         "Must be an I-Regexp (RFC 9485) with at most 2000 steps"
       ],
-      "fix": [
-        "Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?"
-      ],
       "intent": "Keeps each pattern the same in every language, and its match fast",
       "parameters": {},
       "severity": "error",
@@ -3692,9 +3628,6 @@
       "description": "Each definition with identifies names a contract in uses that has a definition with an identifier",
       "failureMessage": [
         "Must name a contract in uses that has a definition with an identifier"
-      ],
-      "fix": [
-        "Name a contract in uses that has a definition with an identifier"
       ],
       "intent": "Ties an identifier to the contract that owns it",
       "parameters": {},
@@ -3711,9 +3644,6 @@
       "failureMessage": [
         "Must name a required property of the object that is a string or a decimal"
       ],
-      "fix": [
-        "Name a required property of the object that is a string or a decimal"
-      ],
       "intent": "Gives each value of an object one key that names it",
       "parameters": {},
       "severity": "error",
@@ -3728,9 +3658,6 @@
       "description": "Each name in a type is a kind, a type parameter of this part, or a part that exists",
       "failureMessage": [
         "Must name a kind, a type parameter of this part, or a part of this contract that exists"
-      ],
-      "fix": [
-        "Name a kind, a type parameter or a part that exists"
       ],
       "intent": "Refuses a name that names nothing",
       "parameters": {},
@@ -3747,9 +3674,6 @@
       "failureMessage": [
         "Must be a property of the object"
       ],
-      "fix": [
-        "Name a property of the object, or add the property to it"
-      ],
       "intent": "Refuses a definition that no value can meet, because it needs a property that it does not allow",
       "parameters": {},
       "severity": "error",
@@ -3764,9 +3688,6 @@
       "description": "Each state that a lifecycle names is one of the choices of its state property",
       "failureMessage": [
         "Must be one of the choices of the state property"
-      ],
-      "fix": [
-        "Write one of the choices of the state property"
       ],
       "intent": "Refuses a state that no value can have",
       "parameters": {},
@@ -3783,9 +3704,6 @@
       "failureMessage": [
         "Must list the contract in uses with its version"
       ],
-      "fix": [
-        "Add the contract to uses with its version"
-      ],
       "intent": "Pins each contract whose parts this contract names",
       "parameters": {},
       "severity": "error",
@@ -3800,9 +3718,6 @@
       "description": "Each rule is used only at a place that its applies-to lists and that its check can read",
       "failureMessage": [
         "Must use the rule only at a place that its applies-to lists and that its check can read"
-      ],
-      "fix": [
-        "Use the rule at another place, or add the place to its applies-to"
       ],
       "intent": "Keeps a rule from checking a value its check cannot read",
       "parameters": {},
@@ -3819,9 +3734,6 @@
       "failureMessage": [
         "Must give the file of each contract in uses with the contract"
       ],
-      "fix": [
-        "Give the file of the contract with the set"
-      ],
       "intent": "Lets the check read each contract that this contract names",
       "parameters": {},
       "severity": "error",
@@ -3833,12 +3745,9 @@
       ],
       "check": "urn:urn-smith:contract-checking:operation:message-parameters-check",
       "deprecated": false,
-      "description": "The failure message and the fix of a rule name in braces only parameters of the rule",
+      "description": "The failure message of a rule names in braces only parameters of the rule",
       "failureMessage": [
         "Must name in braces only parameters of the rule"
-      ],
-      "fix": [
-        "Remove each name in braces that is not a parameter of the rule"
       ],
       "intent": "Fills each name in braces from the rule use",
       "parameters": {},
@@ -3855,9 +3764,6 @@
       "failureMessage": [
         "Must be another contract whose parts this contract names"
       ],
-      "fix": [
-        "Remove the entry from uses"
-      ],
       "intent": "Keeps uses free of contracts that nothing names",
       "parameters": {},
       "severity": "error",
@@ -3872,9 +3778,6 @@
       "description": "No definition reaches itself through a definition that has a type parameter and narrows another one or is a union",
       "failureMessage": [
         "Must not lead back to itself through a definition that has a type parameter and narrows another one or is a union"
-      ],
-      "fix": [
-        "Write a definition with no type parameter, and use it here in place of the one with a type parameter"
       ],
       "intent": "Refuses a type that would not compile",
       "parameters": {},
@@ -3891,9 +3794,6 @@
       "failureMessage": [
         "Must not be a final state"
       ],
-      "fix": [
-        "Remove the state from this list, or from final"
-      ],
       "intent": "Keeps a value in a final state for good",
       "parameters": {},
       "severity": "error",
@@ -3908,9 +3808,6 @@
       "description": "The part name is not a kind or a reserved word",
       "failureMessage": [
         "Must not be a kind or one of none, always, otherwise and any"
-      ],
-      "fix": [
-        "Choose another name for the part"
       ],
       "intent": "Keeps the URN of a part from reading as a word of the language",
       "parameters": {},
@@ -3927,9 +3824,6 @@
       "failureMessage": [
         "Must have at most one lower and one upper bound for each measure"
       ],
-      "fix": [
-        "Keep one bound on each side and remove the others"
-      ],
       "intent": "Keeps two bounds on one side from disagreeing",
       "parameters": {},
       "severity": "error",
@@ -3944,9 +3838,6 @@
       "description": "The map has exactly one entry",
       "failureMessage": [
         "Must be one name with its value"
-      ],
-      "fix": [
-        "Keep one entry and remove the others"
       ],
       "intent": "Keeps a map that names one thing from naming two",
       "parameters": {},
@@ -3963,9 +3854,6 @@
       "failureMessage": [
         "Must not name a state that an earlier entry of the same operation has"
       ],
-      "fix": [
-        "Remove the state here, and write each next state in the earlier entry"
-      ],
       "intent": "Gives each operation one list of next states for each state",
       "parameters": {},
       "severity": "error",
@@ -3980,9 +3868,6 @@
       "description": "Each contract has only one file in the set",
       "failureMessage": [
         "Must be the only file of the contract in the set"
-      ],
-      "fix": [
-        "Remove the other file of the contract"
       ],
       "intent": "Gives each URN one contract",
       "parameters": {},
@@ -3999,9 +3884,6 @@
       "failureMessage": [
         "Must have each operation that takes the subject and gives it back"
       ],
-      "fix": [
-        "Add the operation to transitions, with the states that it leads from and to"
-      ],
       "intent": "Keeps an operation from changing a state while no lifecycle tells about it",
       "parameters": {},
       "severity": "error",
@@ -4016,9 +3898,6 @@
       "description": "Only the core and scenario-checking contracts of URN Smith hold a rule with no check and no places",
       "failureMessage": [
         "Must have a check and places, since only the core holds rules that the parse enforces"
-      ],
-      "fix": [
-        "Name the operation that checks the rule and the places where it applies"
       ],
       "intent": "Keeps the rules that the parse or a command enforces in the contracts of URN Smith, so each other rule has a check that a scenario can grade",
       "parameters": {},
@@ -4035,9 +3914,6 @@
       "failureMessage": [
         "Must have transitions that lead from each state to a final state"
       ],
-      "fix": [
-        "Add a transition from the state, or add the state to final"
-      ],
       "intent": "Refuses a state that a value can never leave, when the contract does not say so",
       "parameters": {},
       "severity": "error",
@@ -4052,9 +3928,6 @@
       "description": "Each contract in uses pins the version of that contract in the set",
       "failureMessage": [
         "Must pin the version of the contract that is given"
-      ],
-      "fix": [
-        "Pin the version of the contract in the set"
       ],
       "intent": "Builds each contract against the version that it names",
       "parameters": {},
@@ -4071,9 +3944,6 @@
       "failureMessage": [
         "Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits"
       ],
-      "fix": [
-        "Write the number with digits, an optional minus and fraction, and no extra zeros"
-      ],
       "intent": "Reads each number exactly, the same way in every target",
       "parameters": {},
       "severity": "error",
@@ -4089,9 +3959,6 @@
       "failureMessage": [
         "Must have transitions that lead from an initial state to each state"
       ],
-      "fix": [
-        "Add the state to the to list of a transition, or to initial"
-      ],
       "intent": "Refuses a state that no value can get to",
       "parameters": {},
       "severity": "error",
@@ -4106,9 +3973,6 @@
       "description": "Each path that the command gets is a file or a folder that it can read",
       "failureMessage": [
         "Must be a file or folder that can be read"
-      ],
-      "fix": [
-        "Give the path of a contract file or of a folder"
       ],
       "intent": "Tells the person which path the command could not read",
       "parameters": {
@@ -4138,9 +4002,6 @@
       "failureMessage": [
         "Must name a part of the section that this place needs"
       ],
-      "fix": [
-        "Name a definition, a rule or an operation, as the place needs"
-      ],
       "intent": "Refuses a rule where a definition belongs, and the like",
       "parameters": {},
       "severity": "error",
@@ -4155,9 +4016,6 @@
       "description": "Each rule use gives each parameter that the check of its rule needs, with a value of its type, and no other",
       "failureMessage": [
         "Must give each parameter that the check of the rule needs, with a value of its type, and no other"
-      ],
-      "fix": [
-        "Give each parameter that the check needs, and remove the others"
       ],
       "intent": "Gives each check the values it needs",
       "parameters": {},
@@ -4174,9 +4032,6 @@
       "failureMessage": [
         "Must name an operation whose only output is a boolean"
       ],
-      "fix": [
-        "Give the check one output that is a boolean, or name another operation"
-      ],
       "intent": "Keeps a rule from passing each value, because its check gives no answer",
       "parameters": {},
       "severity": "error",
@@ -4191,9 +4046,6 @@
       "description": "No definition has standard rules that together refuse each value",
       "failureMessage": [
         "Must have a value that keeps each of its standard rules"
-      ],
-      "fix": [
-        "Change or remove one of the rules that the message names, here or in the definition that this one narrows"
       ],
       "intent": "Refuses a definition that no value can meet, before a scenario needs one",
       "parameters": {},
@@ -4210,9 +4062,6 @@
       "failureMessage": [
         "Must be a required property of the subject whose type has the rule one-of-choices"
       ],
-      "fix": [
-        "Name a required property of the subject whose type has the rule one-of-choices"
-      ],
       "intent": "Gives each lifecycle a fixed list of states, which the contract writes only once",
       "parameters": {},
       "severity": "error",
@@ -4227,9 +4076,6 @@
       "description": "Each object has the rule required-properties, with each property that it always has, or with none",
       "failureMessage": [
         "Must say which properties are required, because a property is optional until required-properties names it"
-      ],
-      "fix": [
-        "Add required-properties with each property that the object always has, or with none when each one can be missing"
       ],
       "intent": "Shows that a property is optional until required-properties names it, before an app is built on it",
       "parameters": {},
@@ -4246,9 +4092,6 @@
       "failureMessage": [
         "Must be string, or a definition that narrows string"
       ],
-      "fix": [
-        "Use string or a definition of a string, and write each other key as text"
-      ],
       "intent": "Keeps each entry of a map, because the keys of a JSON object are texts",
       "parameters": {},
       "severity": "error",
@@ -4263,9 +4106,6 @@
       "description": "A definition of the kind map has what that kind needs, and no other definition has it",
       "failureMessage": [
         "A map needs keys and values, and only a map has keys or values"
-      ],
-      "fix": [
-        "Give a map keys and values, and remove them from any other kind"
       ],
       "intent": "Keeps the parts of a map on a map only",
       "parameters": {},
@@ -4282,9 +4122,6 @@
       "failureMessage": [
         "A union needs variants, and only a union has variants"
       ],
-      "fix": [
-        "Give a union variants, and remove variants from any other kind"
-      ],
       "intent": "Keeps the parts of a union on a union only",
       "parameters": {},
       "severity": "error",
@@ -4299,9 +4136,6 @@
       "description": "A definition of the kind array has what that kind needs, and no other definition has it",
       "failureMessage": [
         "An array needs items, and only an array has items"
-      ],
-      "fix": [
-        "Give an array items, and remove items from any other kind"
       ],
       "intent": "Keeps the parts of a array on a array only",
       "parameters": {},
@@ -4318,9 +4152,6 @@
       "failureMessage": [
         "An object needs properties, and only an object has properties or an identifier"
       ],
-      "fix": [
-        "Give an object properties, and remove properties and identifier from any other kind"
-      ],
       "intent": "Keeps the parts of a object on a object only",
       "parameters": {},
       "severity": "error",
@@ -4335,9 +4166,6 @@
       "description": "The operation of each transition takes the subject of the lifecycle and gives it back",
       "failureMessage": [
         "Must take the subject of the lifecycle and give it back"
-      ],
-      "fix": [
-        "Give the operation the subject as its input and as the value of an output"
       ],
       "intent": "Lets a check compare the state before the operation with the state after it",
       "parameters": {},
@@ -4354,9 +4182,6 @@
       "failureMessage": [
         "Must be an object with no property kind, because the union writes the name of the variant there"
       ],
-      "fix": [
-        "Name an object definition with no property kind, and put a value of another kind in one of its properties"
-      ],
       "intent": "Lets the tag kind name the variant of each value",
       "parameters": {},
       "severity": "error",
@@ -4371,9 +4196,6 @@
       "description": "Each type application gives each type parameter of its definition once, and no other",
       "failureMessage": [
         "Must give each type parameter of the definition once, and no other"
-      ],
-      "fix": [
-        "Give each type parameter once, and remove the others"
       ],
       "intent": "Fills in every type parameter of a definition",
       "parameters": {},
@@ -4390,9 +4212,6 @@
       "failureMessage": [
         "Must not be object, array, map or union alone, because only a definition says what is in it"
       ],
-      "fix": [
-        "Declare a definition of this kind, and write its URN here"
-      ],
       "intent": "Keeps an object, an array, a map or a union from having no structure",
       "parameters": {},
       "severity": "error",
@@ -4408,9 +4227,6 @@
       "failureMessage": [
         "Must be a domain that no other contract of the set has"
       ],
-      "fix": [
-        "Rename the domain of one of the two contracts"
-      ],
       "intent": "Keeps generate code from writing the files of two contracts to the same names",
       "parameters": {},
       "severity": "error",
@@ -4425,9 +4241,6 @@
       "description": "Each contract file is YAML with no error",
       "failureMessage": [
         "Must be YAML that can be read"
-      ],
-      "fix": [
-        "Correct the YAML at the line"
       ],
       "intent": "Finds a wrong indent, a missing quote or a second entry of one name before any other rule",
       "parameters": {},

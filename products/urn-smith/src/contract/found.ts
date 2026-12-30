@@ -13,9 +13,9 @@ export interface FoundContracts {
   warnings: string[];
 }
 
-const textOf = (parts: Rule["fix"]): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
+const textOf = (parts: Rule["message"]): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
 
-const linesOf = (path: string, { urn, message, fix }: Rule): string[] => problemLines(`${path}#`, { rule: urn, message: textOf(message), fix: textOf(fix) });
+const linesOf = (path: string, { urn, message }: Rule): string[] => problemLines(`${path}#`, { rule: urn, message: textOf(message) });
 
 export type PathRead = { path: string; file: ContractFile } | { path: string; folder: ContractFile[] } | { path: string; error: unknown };
 
@@ -24,7 +24,7 @@ const isContract = (name: string): boolean => name.endsWith(SUFFIX);
 const misnamed = ({ name, text }: ContractFile): string[] => {
   const domain = /^definitions:/mu.test(text) ? DOMAIN.exec(text)?.[1] : undefined;
   if (domain === undefined) return [];
-  return problemLines(`${name}#`, { severity: "warning", rule: contractFileNameRule.urn, message: textOf(contractFileNameRule.message), fix: `Rename the file to ${domain}${SUFFIX}, or the command does not check it` });
+  return problemLines(`${name}#`, { severity: "warning", rule: contractFileNameRule.urn, message: `Must be named ${domain}${SUFFIX}, because the commands leave out a contract with another file name` });
 };
 
 const foundAt = (read: PathRead): FoundContracts => {

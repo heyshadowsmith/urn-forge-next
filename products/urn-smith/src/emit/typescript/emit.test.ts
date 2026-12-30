@@ -25,7 +25,7 @@ test("a generic list, map or object is an interface, so that a type can reach it
   assert.match(emitContract(billing, SET), /export interface (\w+)<T> extends \1Fields<T>, v\.Brand<"urn:acme:billing:definition:/u);
 });
 
-test("a rule of a contract is exported with its URN, severity, message and fix", () => {
+test("a rule of a contract is exported with its URN, severity and message", () => {
   const text = emitContract(core, SET);
   assert.ok(
     text.includes(
@@ -34,7 +34,6 @@ test("a rule of a contract is exported with its URN, severity, message and fix",
         '  urn: "urn:urn-smith:core:rule:at-least-bound",',
         '  severity: "error",',
         '  message: ["Must be at least ", { parameter: "bound" }],',
-        '  fix: ["Use ", { parameter: "bound" }, " or more"],',
         "};",
       ].join("\n"),
     ),

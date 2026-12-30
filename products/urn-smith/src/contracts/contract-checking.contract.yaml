@@ -98,7 +98,7 @@ definitions:
           pattern: (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)
   text:
     description: One line of text that is not blank
-    intent: Holds a description, an intent, a message or a fix
+    intent: Holds a description, an intent or a message
     type: string
     type-parameters: none
     rules:
@@ -291,7 +291,7 @@ definitions:
     values: urn:urn-smith:contract-checking:definition:rule-declaration
     rules: none
   rule-declaration:
-    description: 'A rule: where it applies, the operation that checks it, its message, its fix and its severity'
+    description: 'A rule: where it applies, the operation that checks it, its message and its severity'
     intent: Declares one constraint of the domain, with one meaning in every target
     type: object
     type-parameters: none
@@ -301,7 +301,6 @@ definitions:
       applies-to: urn:urn-smith:contract-checking:definition:places
       check: urn:urn-smith:contract-checking:definition:check-or-none
       failure-message: urn:urn-smith:contract-checking:definition:text
-      fix: urn:urn-smith:contract-checking:definition:text
       severity: urn:urn-smith:contract-checking:definition:severity
       deprecated: urn:urn-smith:contract-checking:definition:deprecated
     rules:
@@ -312,7 +311,6 @@ definitions:
             - applies-to
             - check
             - failure-message
-            - fix
             - severity
   check-or-none:
     description: The URN of the operation that checks a rule, or none for a rule that the parse enforces
@@ -698,8 +696,8 @@ definitions:
           properties:
             - value
   found-problem:
-    description: A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example
-    intent: Tells an author what is wrong and how to fix it
+    description: A problem that check finds, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote
+    intent: Tells an author what is wrong and where
     type: object
     type-parameters: none
     properties:
@@ -707,12 +705,11 @@ definitions:
       path: string
       rule: string
       message: string
-      fix: string
       severity: urn:urn-smith:contract-checking:definition:severity
       line: decimal
       found: string
       allowed: string
-      example: string
+      nearest: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -720,7 +717,6 @@ definitions:
             - path
             - rule
             - message
-            - fix
             - severity
             - line
   found-problems:
@@ -751,7 +747,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:acyclic-parts-check
     failure-message: Must not reach the part itself through other parts
-    fix: Break the chain of parts that leads back to the part
     severity: error
   acyclic-uses:
     description: No contract uses itself through the contracts it uses
@@ -760,7 +755,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:acyclic-uses-check
     failure-message: Must not use a contract that uses this contract in turn
-    fix: Remove one entry of uses from the chain
     severity: error
   listed-place:
     description: Each rule is used only at a place that its applies-to lists and that its check can read
@@ -769,7 +763,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:listed-place-check
     failure-message: Must use the rule only at a place that its applies-to lists and that its check can read
-    fix: Use the rule at another place, or add the place to its applies-to
     severity: error
   block-style:
     description: Each map and list is written in block style
@@ -778,7 +771,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:block-style-check
     failure-message: Must be written in block style, one entry on each line, and none when empty
-    fix: Write one entry on each line, and none for an empty map or list
     severity: error
   bounds-in-order:
     description: Each lower bound of a measure is at most its upper bound, and below it when either is exclusive
@@ -787,7 +779,6 @@ rules:
       - array
     check: urn:urn-smith:contract-checking:operation:bounds-in-order-check
     failure-message: Must have each lower bound at most its upper bound, and below it when either is exclusive
-    fix: Lower the lower bound or raise the upper bound
     severity: error
   satisfiable-definition:
     description: No definition has standard rules that together refuse each value
@@ -796,7 +787,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:satisfiable-definition-check
     failure-message: Must have a value that keeps each of its standard rules
-    fix: Change or remove one of the rules that the message names, here or in the definition that this one narrows
     severity: error
   known-property:
     description: Each name in required-properties is a property of the object
@@ -805,7 +795,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:known-property-check
     failure-message: Must be a property of the object
-    fix: Name a property of the object, or add the property to it
     severity: error
   rule-check-gives-boolean:
     description: The check of each rule has one output, which is a boolean
@@ -814,7 +803,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check
     failure-message: Must name an operation whose only output is a boolean
-    fix: Give the check one output that is a boolean, or name another operation
     severity: error
   contract-in-folder:
     description: Each folder that the command gets holds a contract file
@@ -823,7 +811,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:contract-in-folder-check
     failure-message: Must be a folder that holds a contract file
-    fix: 'Give a folder that holds a file named <domain>.contract.yaml, or make one with urn-smith generate contract-stub --out <folder> urn:<namespace>:<domain>'
     severity: error
   condition-fits-operation:
     description: The operation that a guard names takes the same input as the operation of the output, and gives one boolean
@@ -832,7 +819,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:condition-fits-operation-check
     failure-message: Must name an operation that takes the same input and gives one boolean
-    fix: Name an operation that takes the same input as the operation of this output, and whose only output is a boolean
     severity: error
   contract-file-name:
     description: Each contract file is named after its domain, with the suffix .contract.yaml
@@ -841,7 +827,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:contract-file-name-check
     failure-message: Must be named after the domain of the contract, with the suffix .contract.yaml
-    fix: Rename the file to the domain of the contract followed by .contract.yaml
     severity: error
   deprecated-part:
     description: No contract names a part that its contract marks deprecated
@@ -850,7 +835,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:deprecated-part-check
     failure-message: Must not name a part that its contract marks deprecated
-    fix: Name the part that replaces it
     severity: warning
   stated-required-properties:
     description: Each object has the rule required-properties, with each property that it always has, or with none
@@ -859,7 +843,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:stated-required-properties-check
     failure-message: Must say which properties are required, because a property is optional until required-properties names it
-    fix: Add required-properties with each property that the object always has, or with none when each one can be missing
     severity: warning
   i-regexp-pattern:
     description: Each pattern of a rule use is an I-Regexp (RFC 9485) with at most 2000 steps, no ^ at its start and no $ at its end
@@ -868,7 +851,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:i-regexp-pattern-check
     failure-message: Must be an I-Regexp (RFC 9485) with at most 2000 steps
-    fix: Write the pattern with no ^ at its start, no $ at its end, and only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
     severity: error
   string-keys:
     description: The keys of each map are string, or a definition that narrows string
@@ -877,7 +859,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:string-keys-check
     failure-message: Must be string, or a definition that narrows string
-    fix: Use string or a definition of a string, and write each other key as text
     severity: error
   domain-matches-file:
     description: The domain of each contract is the name of its file
@@ -886,7 +867,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:domain-matches-file-check
     failure-message: Must be the name of the file
-    fix: Rename the domain or the file so that they match
     severity: error
   finite-definition:
     description: Each definition has a finite value
@@ -895,7 +875,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:finite-definition-check
     failure-message: 'Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it'
-    fix: Make a list, a map, an optional property or another variant end the chain
     severity: error
   no-cycle-through-generic:
     description: No definition reaches itself through a definition that has a type parameter and narrows another one or is a union
@@ -904,7 +883,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check
     failure-message: Must not lead back to itself through a definition that has a type parameter and narrows another one or is a union
-    fix: Write a definition with no type parameter, and use it here in place of the one with a type parameter
     severity: error
   free-domain-name:
     description: No domain has the name of a file that URN Smith ships, such as case-folding
@@ -913,7 +891,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:free-domain-name-check
     failure-message: Must not be the name of a file that URN Smith ships, such as case-folding
-    fix: Rename the domain
     severity: error
   free-generated-name:
     description: Each name that a contract gives in the generated file is free, so no other part, no used domain and no word of the language has it
@@ -922,7 +899,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:free-generated-name-check
     failure-message: Must not give a generated name that another part, a used domain, the language or the generated file already has
-    fix: Rename the part
     severity: error
   free-key:
     description: The text does not hold constructor, prototype or __proto__
@@ -931,7 +907,6 @@ rules:
       - string
     check: urn:urn-smith:contract-checking:operation:free-key-check
     failure-message: Must not hold constructor, prototype or __proto__
-    fix: Choose another word
     severity: error
   guards-in-order:
     description: 'The guards of the outputs are in order: always for a single output, and otherwise the URN of an operation for each output but the last, which has otherwise'
@@ -940,7 +915,6 @@ rules:
       - array
     check: urn:urn-smith:contract-checking:operation:guards-in-order-check
     failure-message: A single output has the guard always; with more, each names an operation and only the last has otherwise
-    fix: Give each output but the last the URN of an operation as its guard, and the last one otherwise
     severity: error
   identified-contract:
     description: Each definition with identifies names a contract in uses that has a definition with an identifier
@@ -949,7 +923,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:identified-contract-check
     failure-message: Must name a contract in uses that has a definition with an identifier
-    fix: Name a contract in uses that has a definition with an identifier
     severity: error
   identifier-property:
     description: The identifier of an object is a required property that is a string or a decimal
@@ -958,7 +931,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:identifier-property-check
     failure-message: Must name a required property of the object that is a string or a decimal
-    fix: Name a required property of the object that is a string or a decimal
     severity: error
   known-part:
     description: Each name in a type is a kind, a type parameter of this part, or a part that exists
@@ -967,7 +939,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:known-part-check
     failure-message: Must name a kind, a type parameter of this part, or a part of this contract that exists
-    fix: Name a kind, a type parameter or a part that exists
     severity: error
   listed-contract:
     description: Each part URN of another contract names a contract that uses lists
@@ -976,7 +947,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:listed-contract-check
     failure-message: Must list the contract in uses with its version
-    fix: Add the contract to uses with its version
     severity: error
   readable-path:
     description: Each path that the command gets is a file or a folder that it can read
@@ -985,7 +955,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:readable-path-check
     failure-message: Must be a file or folder that can be read
-    fix: Give the path of a contract file or of a folder
     severity: error
   loaded-contract:
     description: Each contract in uses is a file of the set
@@ -994,16 +963,14 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:loaded-contract-check
     failure-message: Must give the file of each contract in uses with the contract
-    fix: Give the file of the contract with the set
     severity: error
   message-parameters:
-    description: The failure message and the fix of a rule name in braces only parameters of the rule
+    description: The failure message of a rule names in braces only parameters of the rule
     intent: Fills each name in braces from the rule use
     applies-to:
       - map
     check: urn:urn-smith:contract-checking:operation:message-parameters-check
     failure-message: Must name in braces only parameters of the rule
-    fix: Remove each name in braces that is not a parameter of the rule
     severity: error
   named-contract:
     description: Each contract in uses is another contract whose parts this contract names
@@ -1012,7 +979,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:named-contract-check
     failure-message: Must be another contract whose parts this contract names
-    fix: Remove the entry from uses
     severity: error
   not-reserved:
     description: The part name is not a kind or a reserved word
@@ -1021,7 +987,6 @@ rules:
       - string
     check: urn:urn-smith:contract-checking:operation:not-reserved-check
     failure-message: Must not be a kind or one of none, always, otherwise and any
-    fix: Choose another name for the part
     severity: error
   one-bound-per-side:
     description: A place uses at most one lower and one upper bound of each measure
@@ -1030,7 +995,6 @@ rules:
       - array
     check: urn:urn-smith:contract-checking:operation:one-bound-per-side-check
     failure-message: Must have at most one lower and one upper bound for each measure
-    fix: Keep one bound on each side and remove the others
     severity: error
   one-entry:
     description: The map has exactly one entry
@@ -1039,7 +1003,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:one-entry-check
     failure-message: Must be one name with its value
-    fix: Keep one entry and remove the others
     severity: error
   one-file-per-contract:
     description: Each contract has only one file in the set
@@ -1048,7 +1011,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:one-file-per-contract-check
     failure-message: Must be the only file of the contract in the set
-    fix: Remove the other file of the contract
     severity: error
   parse-rule-in-core:
     description: Only the core and scenario-checking contracts of URN Smith hold a rule with no check and no places
@@ -1057,7 +1019,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:parse-rule-in-core-check
     failure-message: Must have a check and places, since only the core holds rules that the parse enforces
-    fix: Name the operation that checks the rule and the places where it applies
     severity: error
   pinned-version:
     description: Each contract in uses pins the version of that contract in the set
@@ -1066,7 +1027,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:pinned-version-check
     failure-message: Must pin the version of the contract that is given
-    fix: Pin the version of the contract in the set
     severity: error
   plain-decimal:
     description: Each number is written in its shortest plain form, and a version is no number
@@ -1075,7 +1035,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:plain-decimal-check
     failure-message: Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits
-    fix: Write the number with digits, an optional minus and fraction, and no extra zeros
     severity: error
   right-section:
     description: Each part URN names a part of the section that its place needs
@@ -1084,7 +1043,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:right-section-check
     failure-message: Must name a part of the section that this place needs
-    fix: Name a definition, a rule or an operation, as the place needs
     severity: error
   rule-arguments:
     description: Each rule use gives each parameter that the check of its rule needs, with a value of its type, and no other
@@ -1093,7 +1051,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:rule-arguments-check
     failure-message: Must give each parameter that the check of the rule needs, with a value of its type, and no other
-    fix: Give each parameter that the check needs, and remove the others
     severity: error
   structure-of-a-map:
     description: A definition of the kind map has what that kind needs, and no other definition has it
@@ -1102,7 +1059,6 @@ rules:
       - object
     check: urn:urn-smith:contract-checking:operation:structure-of-a-map-check
     failure-message: A map needs keys and values, and only a map has keys or values
-    fix: Give a map keys and values, and remove them from any other kind
     severity: error
   structure-of-a-union:
     description: A definition of the kind union has what that kind needs, and no other definition has it
@@ -1111,7 +1067,6 @@ rules:
       - object
     check: urn:urn-smith:contract-checking:operation:structure-of-a-union-check
     failure-message: A union needs variants, and only a union has variants
-    fix: Give a union variants, and remove variants from any other kind
     severity: error
   structure-of-an-array:
     description: A definition of the kind array has what that kind needs, and no other definition has it
@@ -1120,7 +1075,6 @@ rules:
       - object
     check: urn:urn-smith:contract-checking:operation:structure-of-an-array-check
     failure-message: An array needs items, and only an array has items
-    fix: Give an array items, and remove items from any other kind
     severity: error
   structure-of-an-object:
     description: A definition of the kind object has what that kind needs, and no other definition has it
@@ -1129,7 +1083,6 @@ rules:
       - object
     check: urn:urn-smith:contract-checking:operation:structure-of-an-object-check
     failure-message: An object needs properties, and only an object has properties or an identifier
-    fix: Give an object properties, and remove properties and identifier from any other kind
     severity: error
   tagged-variants:
     description: Each variant of a union is an object with no property kind
@@ -1138,7 +1091,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:tagged-variants-check
     failure-message: Must be an object with no property kind, because the union writes the name of the variant there
-    fix: Name an object definition with no property kind, and put a value of another kind in one of its properties
     severity: error
   type-arguments-match:
     description: Each type application gives each type parameter of its definition once, and no other
@@ -1147,7 +1099,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:type-arguments-match-check
     failure-message: Must give each type parameter of the definition once, and no other
-    fix: Give each type parameter once, and remove the others
     severity: error
   type-with-structure:
     description: Each type that is not the type of a definition is string, decimal, boolean, a type parameter or a definition
@@ -1156,7 +1107,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:type-with-structure-check
     failure-message: Must not be object, array, map or union alone, because only a definition says what is in it
-    fix: Declare a definition of this kind, and write its URN here
     severity: error
   valid-yaml:
     description: Each contract file is YAML with no error
@@ -1165,7 +1115,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:valid-yaml-check
     failure-message: Must be YAML that can be read
-    fix: Correct the YAML at the line
     severity: error
   unique-domain:
     description: No two contracts of the set have the same domain
@@ -1174,7 +1123,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:unique-domain-check
     failure-message: Must be a domain that no other contract of the set has
-    fix: Rename the domain of one of the two contracts
     severity: error
   state-property-with-choices:
     description: The state property of each lifecycle is a required property of its subject, and its type has the rule one-of-choices
@@ -1183,7 +1131,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:state-property-with-choices-check
     failure-message: Must be a required property of the subject whose type has the rule one-of-choices
-    fix: Name a required property of the subject whose type has the rule one-of-choices
     severity: error
   known-state:
     description: Each state that a lifecycle names is one of the choices of its state property
@@ -1192,7 +1139,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:known-state-check
     failure-message: Must be one of the choices of the state property
-    fix: Write one of the choices of the state property
     severity: error
   reachable-state:
     description: Transitions lead from an initial state to each choice of the state property
@@ -1201,7 +1147,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:reachable-state-check
     failure-message: Must have transitions that lead from an initial state to each state
-    fix: Add the state to the to list of a transition, or to initial
     severity: error
   no-transition-from-final:
     description: No transition leads from a final state
@@ -1210,7 +1155,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:no-transition-from-final-check
     failure-message: Must not be a final state
-    fix: Remove the state from this list, or from final
     severity: error
   path-to-final-state:
     description: Transitions lead from each state to a final state, and a transition leaves each state when final is none
@@ -1219,7 +1163,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:path-to-final-state-check
     failure-message: Must have transitions that lead from each state to a final state
-    fix: Add a transition from the state, or add the state to final
     severity: error
   subject-in-and-out:
     description: The operation of each transition takes the subject of the lifecycle and gives it back
@@ -1228,7 +1171,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:subject-in-and-out-check
     failure-message: Must take the subject of the lifecycle and give it back
-    fix: Give the operation the subject as its input and as the value of an output
     severity: error
   one-entry-per-from-state:
     description: No operation has two entries in one lifecycle that lead from the same state
@@ -1237,7 +1179,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check
     failure-message: Must not name a state that an earlier entry of the same operation has
-    fix: Remove the state here, and write each next state in the earlier entry
     severity: error
   operation-in-transitions:
     description: Each operation that takes the subject of a lifecycle and gives it back is in the transitions of a lifecycle of that subject
@@ -1246,7 +1187,6 @@ rules:
       - map
     check: urn:urn-smith:contract-checking:operation:operation-in-transitions-check
     failure-message: Must have each operation that takes the subject and gives it back
-    fix: Add the operation to transitions, with the states that it leads from and to
     severity: error
 operations:
   not-reserved-check:
@@ -1869,7 +1809,7 @@ operations:
           when: always
     rules: none
   problems-of-set:
-    description: Each problem that check finds in a set of contract files, with its message and its fix
+    description: Each problem that check finds in a set of contract files, with its message
     intent: Lets a scenario read what check tells an author
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input

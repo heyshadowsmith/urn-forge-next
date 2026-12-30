@@ -819,9 +819,6 @@
       "failureMessage": [
         "An invoice past draft must have at least one line item"
       ],
-      "fix": [
-        "Add a line item, or keep the invoice in draft"
-      ],
       "intent": "Keeps an empty document from becoming a receivable, while a draft may start empty",
       "parameters": {},
       "severity": "error",
@@ -837,9 +834,6 @@
       "failureMessage": [
         "The subtotal must equal the sum of the line items"
       ],
-      "fix": [
-        "Set the subtotal from calculate-subtotal"
-      ],
       "intent": "Stops rounding drift between the itemized lines and the subtotal",
       "parameters": {},
       "severity": "error",
@@ -854,9 +848,6 @@
       "description": "An invoice past draft, other than a voided one, has a tax rate",
       "failureMessage": [
         "An invoice past draft must have a tax rate"
-      ],
-      "fix": [
-        "Set the tax rate, or keep the invoice in draft"
       ],
       "intent": "Collects the tax that the law requires before the invoice goes out",
       "parameters": {},

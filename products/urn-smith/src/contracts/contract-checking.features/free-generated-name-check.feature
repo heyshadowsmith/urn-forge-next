@@ -617,7 +617,6 @@ Feature: free-generated-name-check
                 - operation
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:

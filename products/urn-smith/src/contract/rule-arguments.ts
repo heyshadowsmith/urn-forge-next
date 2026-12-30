@@ -46,7 +46,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     const shape = chainOf(find, valueOf(check, "input"));
     const missing = listed(requiredOf(find(input.name)).filter((name) => parameters.has(name) && !keys(given).includes(name)));
     const takes = parameters.size === 0 ? "no parameters" : `only ${listed([...parameters.keys()])}`;
-    const refused = (path: string, message: string, fix: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:rule-arguments`, message, fix });
+    const refused = (path: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:rule-arguments`, message });
     return [
       ...misplaced,
       ...Object.values(valueOf(valueOf({ [urn]: given }, ONE_OF_CHOICES), "choices") ?? []).flatMap((choice, position) =>
@@ -54,13 +54,13 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       ),
       ...entries(given).flatMap(([name, value]) => {
         const wanted = parameters.get(name);
-        if (wanted === undefined) return [refused(`${at}/${name}`, `Must not give ${name}, because the rule takes ${takes}`, `Remove ${name}`)];
+        if (wanted === undefined) return [refused(`${at}/${name}`, `Must not give ${name}, because the rule takes ${takes}`)];
         const wrong = mismatches(wanted, value, `${at}/${name}`, bound);
-        if (wrong.length > 0) return wrong.map(({ at: path, message }) => refused(path, `${message} for the parameter ${name}`, `Change the value of ${name}`));
+        if (wrong.length > 0) return wrong.map(({ at: path, message }) => refused(path, `${message} for the parameter ${name}`));
         return brokenRules(find, closed(valueOf(valueOf(shape.part, "properties"), name), shape.scope), value, `${at}/${name}`).map(({ path, message }) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:rule-arguments`, message }));
       }),
       ...entries(given).flatMap(([name, value]) => (valueOf(declaredTypes, name) === REGEX && !isAllowedPattern(String(value)) ? [problem(`${at}/${name}`, "i-regexp-pattern")] : [])),
-      ...(missing === "" ? [] : [refused(at, `Must give ${missing}, which the rule needs`, `Add ${missing} with a value`)]),
+      ...(missing === "" ? [] : [refused(at, `Must give ${missing}, which the rule needs`)]),
     ];
   };
 
@@ -105,11 +105,9 @@ export const checkMessageParameters = (file: Record<string, unknown>, find: Find
     if (input.kind !== "object") return [];
     const reserved = Object.values<unknown>(Object(valueOf(rule, "applies-to"))).flatMap((place) => RESERVED.get(String(place)) ?? ["value"]);
     const parameters = [...members(input, "properties").keys()].filter((parameter) => !reserved.includes(parameter));
-    return ["failure-message", "fix"].flatMap((field) => {
-      const named = [...String(valueOf(rule, field)).matchAll(PARAMETER)].map(([, parameter = ""]) => parameter);
-      return named.every((parameter) => parameters.includes(parameter))
-        ? []
-        : [{ path: `/rules/${name}/${field}`, rule: `${CONTRACT_CHECKING_URN}:rule:message-parameters`, message: "Must name in braces only parameters of the rule" }];
-    });
+    const named = [...String(valueOf(rule, "failure-message")).matchAll(PARAMETER)].map(([, parameter = ""]) => parameter);
+    return named.every((parameter) => parameters.includes(parameter))
+      ? []
+      : [{ path: `/rules/${name}/failure-message`, rule: `${CONTRACT_CHECKING_URN}:rule:message-parameters`, message: "Must name in braces only parameters of the rule" }];
   });
 };

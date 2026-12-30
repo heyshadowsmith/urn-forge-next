@@ -669,9 +669,6 @@
       "failureMessage": [
         "A shipment past manifested must have a weight"
       ],
-      "fix": [
-        "Weigh the shipment before it is dispatched"
-      ],
       "intent": "Keeps a shipment that nobody weighed from moving",
       "parameters": {},
       "severity": "error",

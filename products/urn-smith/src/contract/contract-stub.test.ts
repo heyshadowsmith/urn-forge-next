@@ -26,7 +26,7 @@ test("a stub with all but one of its texts written still has a problem", () => {
 });
 
 const argumentsOf = (rule: unknown): string => {
-  const names = new Set([...`${String(valueOf(rule, "failure-message"))} ${String(valueOf(rule, "fix"))}`.matchAll(/\{([a-z-]+)\}/gu)].map(([, name]) => name));
+  const names = new Set([...String(valueOf(rule, "failure-message")).matchAll(/\{([a-z-]+)\}/gu)].map(([, name]) => name));
   return names.size === 0 ? "" : ` (${[...names].join(", ")})`;
 };
 

@@ -36,7 +36,7 @@ const lineOf = (path: string, text: string): string => {
 };
 const contractAt = (path: string): string => `${join(out, "grading.contract.yaml")}#${path}`;
 const reports = (output: string, place: string, rule: string): void => {
-  assert.match(output, new RegExp(`^${escaped(place)} error: breaks ${escaped(`${RULE}:${rule}`)}\\n {2}.+\\n(?: {2}(?:found|allowed): .+\\n)*  ${rule === "step-value-fits-type" ? "cause" : "fix"}: .+$`, "mu"), output);
+  assert.match(output, new RegExp(`^${escaped(place)} error: breaks ${escaped(`${RULE}:${rule}`)}\\n {2}.+\\n(?: {2}(?:found|allowed): .+\\n)*(?: {2}(?:cause|gave|change|input|decided by): .+)?`, "mu"), output);
 };
 const reportsBoth = (place: string, rule: string): void => {
   reports(checked.stdout, place, rule);
@@ -116,7 +116,7 @@ test("an operation whose outputs each have a filled scenario is no gap", () => {
 
 test("an implementation that breaks a rule of its output for a generated input fails the property run", () => {
   reports(tested.stdout, contractAt("/operations/shrink"), "generated-inputs-pass");
-  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error: breaks .+\\n {2}.+\\n {2}fix: When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation\\n {2}cause: Must be at least 0\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
+  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error: breaks .+\\n {2}.+\\n {2}cause: Must be at least 0\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
 });
 
 test("the property run tries each operation, also one whose scenarios fail, and check scenarios never runs it", () => {
@@ -127,7 +127,7 @@ test("the property run tries each operation, also one whose scenarios fail, and 
 
 test("a change to the implementation that no scenario catches is a surviving mutant at its line", () => {
   reports(tested.stdout, lineOf(join(out, "grading.implementation.ts"), "next:"), "killed-mutant");
-  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.implementation.ts"), "next:"))} error: breaks .+\\n {2}.+\\n {2}fix: Add a scenario of next with this input, or one like it, and the answer that the contract gives\\n {2}change: \`>=\` to \`>\`\\n {2}input: \\{ n: 100 \\}$`, "mu"), tested.stdout);
+  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.implementation.ts"), "next:"))} error: breaks .+\\n {2}.+\\n {2}change: \`>=\` to \`>\`\\n {2}input: \\{ n: 100 \\}$`, "mu"), tested.stdout);
   assert.doesNotMatch(checked.stdout, /killed-mutant/u);
 });
 
@@ -268,7 +268,6 @@ test("a number in a doc string that is not a plain decimal is refused at its ste
     const result = everyCommand(copy);
     assert.equal(result.status, 1);
     reports(result.stdout, lineOf(double, 'Then the output is "result":'), "plain-number");
-    assert.match(result.stdout, /^ {2}fix: Write the number as digits with an optional minus and fraction$/mu);
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
@@ -306,7 +305,7 @@ test("an implementation that hides a value from one call for the next breaks sam
   }
 });
 
-test("an implementation that is not pure is refused by test at each line that breaks the subset, with the fix", () => {
+test("an implementation that is not pure is refused by test at each line that breaks the subset", () => {
   const impure = mkdtempSync(join(GENERATED, "impure-"));
   try {
     cpSync(at("fixtures/scenarios"), impure, { recursive: true });
@@ -317,10 +316,10 @@ test("an implementation that is not pure is refused by test at each line that br
     const result = everyCommand(impure);
     assert.equal(result.status, 1);
     const lines = readFileSync(core, "utf8").split("\n").length - 1;
-    const clock = ["Must not read the clock, because the same input must always give the same output", "Add the time to the input of the operation in the contract, and read it from the input"];
-    const key = ["Must not read a computed text key", "Read a key with valueOf(record, key) from the runtime, and an item with list[index]"];
-    for (const [line, found, [message, fix]] of [[lines - 1, "Date.now", clock], [lines, "value[key]", key]] as const) {
-      const told = `${core}:${String(line)} error: breaks ${RULE}:pure-implementation\n  ${message!}\n  fix: ${fix!}\n  cause: ${found}\n`;
+    const clock = ["Must not read the clock, because the same input must always give the same output"];
+    const key = ["Must not read a computed text key"];
+    for (const [line, found, [message]] of [[lines - 1, "Date.now", clock], [lines, "value[key]", key]] as const) {
+      const told = `${core}:${String(line)} error: breaks ${RULE}:pure-implementation\n  ${message!}\n  cause: ${found}\n`;
       assert.ok(result.stdout.includes(told), `${told}\n${result.stdout}`);
     }
     assert.equal(result.stdout.split("\n").filter((line) => line.endsWith(`${RULE}:pure-implementation`)).length, 2);

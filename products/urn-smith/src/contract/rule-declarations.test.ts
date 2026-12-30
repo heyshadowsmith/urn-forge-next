@@ -32,7 +32,6 @@ const FIELDS = [
   "applies-to:\n  - object",
   "check: urn:acme:checks:operation:total-check",
   "failure-message: Must total {lines}",
-  "fix: Add up the lines again",
   "severity: error",
 ];
 

@@ -2350,13 +2350,6 @@
           "parameter": "bound"
         }
       ],
-      "fix": [
-        "Use ",
-        {
-          "parameter": "bound"
-        },
-        " or more"
-      ],
       "intent": "States the lowest value allowed",
       "parameters": {
         "bound": {
@@ -2379,13 +2372,6 @@
       "description": "The text has the count of code points or more",
       "failureMessage": [
         "Must have ",
-        {
-          "parameter": "count"
-        },
-        " or more characters"
-      ],
-      "fix": [
-        "Write ",
         {
           "parameter": "count"
         },
@@ -2418,13 +2404,6 @@
         },
         " or more entries"
       ],
-      "fix": [
-        "Add entries until there are ",
-        {
-          "parameter": "count"
-        },
-        " or more"
-      ],
       "intent": "States the fewest entries allowed",
       "parameters": {
         "count": {
@@ -2452,13 +2431,6 @@
         },
         " or more items"
       ],
-      "fix": [
-        "Add items until there are ",
-        {
-          "parameter": "count"
-        },
-        " or more"
-      ],
       "intent": "States the fewest items allowed",
       "parameters": {
         "count": {
@@ -2485,13 +2457,6 @@
           "parameter": "bound"
         }
       ],
-      "fix": [
-        "Use ",
-        {
-          "parameter": "bound"
-        },
-        " or less"
-      ],
       "intent": "States the highest value allowed",
       "parameters": {
         "bound": {
@@ -2514,13 +2479,6 @@
       "description": "The text has the count of code points or fewer",
       "failureMessage": [
         "Must have ",
-        {
-          "parameter": "count"
-        },
-        " or fewer characters"
-      ],
-      "fix": [
-        "Shorten the text to ",
         {
           "parameter": "count"
         },
@@ -2553,13 +2511,6 @@
         },
         " or fewer entries"
       ],
-      "fix": [
-        "Remove entries until there are ",
-        {
-          "parameter": "count"
-        },
-        " or fewer"
-      ],
       "intent": "States the most entries allowed",
       "parameters": {
         "count": {
@@ -2582,13 +2533,6 @@
       "description": "The value has at most the digits after the point",
       "failureMessage": [
         "Must have at most ",
-        {
-          "parameter": "digits"
-        },
-        " digits after the point"
-      ],
-      "fix": [
-        "Round the number to ",
         {
           "parameter": "digits"
         },
@@ -2621,13 +2565,6 @@
         },
         " or fewer items"
       ],
-      "fix": [
-        "Remove items until there are ",
-        {
-          "parameter": "count"
-        },
-        " or fewer"
-      ],
       "intent": "States the most items allowed",
       "parameters": {
         "count": {
@@ -2651,9 +2588,6 @@
       "failureMessage": [
         "Must not have an item two times"
       ],
-      "fix": [
-        "Remove each item that repeats another"
-      ],
       "intent": "States a list that is a set",
       "parameters": {},
       "severity": "error",
@@ -2666,9 +2600,6 @@
       "description": "The object has no key that its definition does not list",
       "failureMessage": [
         "Must not be here"
-      ],
-      "fix": [
-        "Remove the key"
       ],
       "intent": "Names the problem of a key that the definition of an object does not list",
       "parameters": {},
@@ -2684,12 +2615,6 @@
       "description": "The value is less than the bound",
       "failureMessage": [
         "Must be less than ",
-        {
-          "parameter": "bound"
-        }
-      ],
-      "fix": [
-        "Use a number less than ",
         {
           "parameter": "bound"
         }
@@ -2720,12 +2645,6 @@
           "parameter": "pattern"
         }
       ],
-      "fix": [
-        "Change the text so that all of it matches ",
-        {
-          "parameter": "pattern"
-        }
-      ],
       "intent": "States the form of a text, the same way in every language",
       "parameters": {
         "pattern": {
@@ -2748,12 +2667,6 @@
       "description": "The value is more than the bound",
       "failureMessage": [
         "Must be more than ",
-        {
-          "parameter": "bound"
-        }
-      ],
-      "fix": [
-        "Use a number more than ",
         {
           "parameter": "bound"
         }
@@ -2784,12 +2697,6 @@
           "parameter": "factor"
         }
       ],
-      "fix": [
-        "Use a multiple of ",
-        {
-          "parameter": "factor"
-        }
-      ],
       "intent": "States steps, such as quantities sold in fives",
       "parameters": {
         "factor": {
@@ -2814,12 +2721,6 @@
       "description": "The value is one of the choices",
       "failureMessage": [
         "Must be one of ",
-        {
-          "parameter": "choices"
-        }
-      ],
-      "fix": [
-        "Use one of ",
         {
           "parameter": "choices"
         }
@@ -2854,12 +2755,6 @@
           "parameter": "properties"
         }
       ],
-      "fix": [
-        "Add each property of ",
-        {
-          "parameter": "properties"
-        }
-      ],
       "intent": "States which properties every value has; every other property may be absent",
       "parameters": {
         "properties": {
@@ -2886,12 +2781,6 @@
           "parameter": "format"
         }
       ],
-      "fix": [
-        "Write a valid ",
-        {
-          "parameter": "format"
-        }
-      ],
       "intent": "States a date, a time, a UUID, an email address or a URI by its standard, not by a hand-written pattern",
       "parameters": {
         "format": {
@@ -2912,9 +2801,6 @@
       "description": "The value has the kind that its type names",
       "failureMessage": [
         "Must be a value of its type"
-      ],
-      "fix": [
-        "Use a value of the type"
       ],
       "intent": "Names the problem of a value of the wrong kind, which the parse of each type refuses",
       "parameters": {},

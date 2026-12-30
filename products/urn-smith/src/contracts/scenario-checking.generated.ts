@@ -13,7 +13,6 @@ export const outputKeepsRulesRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:output-keeps-rules",
   severity: "error",
   message: ["Must give an output that passes the rules of the output"],
-  fix: ["Change the implementation so that the output passes its rules"],
 };
 
 /**
@@ -26,7 +25,6 @@ export const generatedFilesPresentRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:generated-files-present",
   severity: "error",
   message: ["Must have the files that generate code writes beside the contract"],
-  fix: ["Run urn-smith generate code with --out set to the folder of the contract"],
 };
 
 /**
@@ -39,7 +37,6 @@ export const generatedFilesCurrentRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:generated-files-current",
   severity: "error",
   message: ["Must be the file that generate code writes from the contract now"],
-  fix: ["Run urn-smith generate code with --out set to the folder of the contract"],
 };
 
 /**
@@ -52,7 +49,6 @@ export const generatedFilesLoadRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:generated-files-load",
   severity: "error",
   message: ["Must load, so that the scenarios can run"],
-  fix: ["Correct the cause below, then run urn-smith generate code again"],
 };
 
 /**
@@ -65,7 +61,6 @@ export const scenariosPresentRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:scenarios-present",
   severity: "error",
   message: ["Must have a features folder with scenarios beside the contract"],
-  fix: ["Run urn-smith generate scenario-stubs with --out set to the folder of the contract"],
 };
 
 /**
@@ -78,7 +73,6 @@ export const earlierCommandPassesRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:earlier-command-passes",
   severity: "error",
   message: ["Must pass the earlier commands"],
-  fix: ["Run the earlier command, and fix what it finds"],
 };
 
 /**
@@ -91,7 +85,6 @@ export const implementationPresentRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:implementation-present",
   severity: "error",
   message: ["Must have an implementation that writes each operation"],
-  fix: ["Write each operation that is not written yet, or run urn-smith generate implementation-stub to write the stub of the implementation"],
 };
 
 /**
@@ -104,7 +97,6 @@ export const implementationReturnsRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:implementation-returns",
   severity: "error",
   message: ["Must give an output, not throw"],
-  fix: ["Write the operation in the implementation, or fix the error that it throws"],
 };
 
 /**
@@ -117,7 +109,6 @@ export const sameOutputRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:same-output",
   severity: "error",
   message: ["Must give the same output each time for the same input"],
-  fix: ["Keep no value between calls, and put a value that the next call needs in the output"],
 };
 
 /**
@@ -130,7 +121,6 @@ export const listedTransitionRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:listed-transition",
   severity: "error",
   message: ["Must make only a transition that the lifecycle lists"],
-  fix: ["Change the implementation so that it refuses the state or gives one that the lifecycle lists"],
 };
 
 /**
@@ -143,7 +133,6 @@ export const plainNumberRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:plain-number",
   severity: "error",
   message: ["Must write each number as digits, such as 1000"],
-  fix: ["Write the number as digits with an optional minus and fraction"],
 };
 
 /**
@@ -156,7 +145,6 @@ export const generatedInputsPassRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:generated-inputs-pass",
   severity: "error",
   message: ["Must give an output that passes its rules, and not throw, for each generated input"],
-  fix: ["When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation"],
 };
 
 /**
@@ -169,7 +157,6 @@ export const enoughGeneratedInputsRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:enough-generated-inputs",
   severity: "warning",
   message: ["Must run on at least 20 different inputs"],
-  fix: ["Add scenarios with different inputs, because the generator changes them into more inputs"],
 };
 
 /**
@@ -182,7 +169,6 @@ export const inputsInTimeRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:inputs-in-time",
   severity: "error",
   message: ["Must have an input type whose values can be made within the time budget"],
-  fix: ["Make the counts or the pattern of the input type smaller"],
 };
 
 /**
@@ -195,7 +181,6 @@ export const pureImplementationRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:pure-implementation",
   severity: "error",
   message: ["Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state"],
-  fix: ["Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls"],
 };
 
 /**
@@ -208,7 +193,6 @@ export const implementationFitsTypesRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:implementation-fits-types",
   severity: "error",
   message: ["Must fit the types that generate code writes from the contract"],
-  fix: ["Change this line so that the value has the type that it needs"],
 };
 
 /**
@@ -221,7 +205,6 @@ export const unforcedTypesRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:unforced-types",
   severity: "error",
   message: ["Must not force a type, because then nothing finds a value that does not fit"],
-  fix: ["Write the plain value without the cast, and run check types again. When the value has another type, it gives the call that checks the value"],
 };
 
 /**
@@ -234,7 +217,6 @@ export const stepValueFitsTypeRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:step-value-fits-type",
   severity: "error",
   message: ["Must be a value of the type that the step needs"],
-  fix: ["Change the doc string to a value of that type, or name the output that the operation gives for the input"],
 };
 
 /**
@@ -247,7 +229,6 @@ export const passingScenarioRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:passing-scenario",
   severity: "error",
   message: ["Must give the output and the value that the scenario expects"],
-  fix: ["Change the implementation so that it gives what the scenario expects"],
 };
 
 /**
@@ -260,7 +241,6 @@ export const scenarioShapeRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:scenario-shape",
   severity: "error",
   message: ["Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value"],
-  fix: ["Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step"],
 };
 
 /**
@@ -273,7 +253,6 @@ export const killedMutantRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:killed-mutant",
   severity: "error",
   message: ["Must make a scenario fail when this line of the implementation changes"],
-  fix: ["Add a scenario that the changed line gives a wrong answer to"],
 };
 
 /**
@@ -286,7 +265,6 @@ export const wellFormedWaiverRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:well-formed-waiver",
   severity: "error",
   message: ["Must be a list in which each waiver has a function, from, to, occurrence and reason, with file as the only other key"],
-  fix: ["Write each of these keys once with a value that is not empty, and write a whole number from 1 as the occurrence"],
 };
 
 /**
@@ -299,7 +277,6 @@ export const neededWaiverRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:needed-waiver",
   severity: "error",
   message: ["Must name one change to the implementation that no scenario catches and no other waiver names"],
-  fix: ["Remove the waiver when a scenario catches the change, or correct its function, file, from, to or occurrence"],
 };
 
 /**
@@ -312,7 +289,6 @@ export const coveredConditionRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:covered-condition",
   severity: "error",
   message: ["Must have a filled scenario that expects true and one that expects false"],
-  fix: ["Add a scenario for the missing answer to the feature file of the operation"],
 };
 
 /**
@@ -325,7 +301,6 @@ export const coveredOutputRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:covered-output",
   severity: "error",
   message: ["Must have a filled scenario that expects the output"],
-  fix: ["Add a scenario that expects the output to the feature file of the operation"],
 };
 
 /**
@@ -338,7 +313,6 @@ export const coveredTransitionRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:covered-transition",
   severity: "error",
   message: ["Must have a filled scenario for each state that the operation leads from"],
-  fix: ["Add a scenario that starts in the missing state to the feature file of the operation"],
 };
 
 /**
@@ -351,7 +325,6 @@ export const coveredStateRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:covered-state",
   severity: "error",
   message: ["Must have a filled scenario that gives each listed state"],
-  fix: ["Add a scenario that gives the state, or remove the state from this list when no operation gives it"],
 };
 
 /**
@@ -364,7 +337,6 @@ export const coveredBoundRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:covered-bound",
   severity: "error",
   message: ["Must have a filled scenario whose input has the number at each limit of the contract"],
-  fix: ["Add a scenario of an operation that takes this number, with the number at this limit"],
 };
 
 /**
@@ -377,7 +349,6 @@ export const coveredRuleRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:covered-rule",
   severity: "error",
   message: ["Must have a filled scenario that the rule refuses"],
-  fix: ["Add a scenario with a value or an input that the rule refuses, or one in which its check gives false"],
 };
 
 /**
@@ -390,7 +361,6 @@ export const filledInputRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:filled-input",
   severity: "error",
   message: ["Must have an input or a value, not an empty doc string"],
-  fix: ["Write the input or the value as YAML in the doc string"],
 };
 
 /**
@@ -403,7 +373,6 @@ export const filledScenarioRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:filled-scenario",
   severity: "error",
   message: ["Must have an expected value, not an empty doc string"],
-  fix: ["Write the value that the contract says the operation gives, as YAML in the doc string"],
 };
 
 /**
@@ -416,7 +385,6 @@ export const knownStepRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:known-step",
   severity: "error",
   message: ["Must be one of the eight steps and name a known part by its URN"],
-  fix: ["Write the step as one of the eight steps, with the full URN of a known part"],
 };
 
 /**
@@ -1362,47 +1330,45 @@ export type UncheckedDomainFeatures = {
 export const DomainFeaturesSchema: v.GenericSchema<unknown, DomainFeatures> = rt.define<DomainFeatures>("urn:urn-smith:scenario-checking:definition:domain-features", rt.object({ facts: DomainFactsSchema, texts: FeatureTextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["facts", "texts"] }));
 
 /**
- * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
+ * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote
  *
- * @intent Tells an author what is wrong and how to fix it
+ * @intent Tells an author what is wrong and where
  * @see urn:urn-smith:scenario-checking:definition:found-problem
  */
 export type FoundProblemFields = {
   place: string;
   rule: string;
   message: string;
-  fix: string;
   found?: string;
   allowed?: string;
-  example?: Texts;
+  nearest?: string;
 };
 
 /**
- * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
+ * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote
  *
- * @intent Tells an author what is wrong and how to fix it
+ * @intent Tells an author what is wrong and where
  * @see urn:urn-smith:scenario-checking:definition:found-problem
  */
 export type FoundProblem = FoundProblemFields & v.Brand<"urn:urn-smith:scenario-checking:definition:found-problem">;
 
-/** A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example, before URN Smith checks it */
+/** A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote, before URN Smith checks it */
 export type UncheckedFoundProblem = {
   place: string;
   rule: string;
   message: string;
-  fix: string;
   found?: string;
   allowed?: string;
-  example?: UncheckedTexts;
+  nearest?: string;
 };
 
 /**
- * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
+ * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote
  *
- * @intent Tells an author what is wrong and how to fix it
+ * @intent Tells an author what is wrong and where
  * @see urn:urn-smith:scenario-checking:definition:found-problem
  */
-export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.define<FoundProblem>("urn:urn-smith:scenario-checking:definition:found-problem", rt.object({ place: rt.string(), rule: rt.string(), message: rt.string(), fix: rt.string(), found: rt.string(), allowed: rt.string(), example: TextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["place", "rule", "message", "fix"] }));
+export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.define<FoundProblem>("urn:urn-smith:scenario-checking:definition:found-problem", rt.object({ place: rt.string(), rule: rt.string(), message: rt.string(), found: rt.string(), allowed: rt.string(), nearest: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["place", "rule", "message"] }));
 
 /**
  * Each problem of the features of a domain, in order

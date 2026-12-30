@@ -34,7 +34,6 @@ Feature: rule-check-gives-boolean-check
                 - decimal
               check: urn:acme:lab:operation:even-check
               failure-message: Must be even
-              fix: Change the number
               severity: error
           operations:
             even-check:
@@ -87,7 +86,6 @@ Feature: rule-check-gives-boolean-check
                 - decimal
               check: urn:acme:lab:operation:even-check
               failure-message: Must be even
-              fix: Change the number
               severity: error
           operations:
             even-check:
@@ -140,7 +138,6 @@ Feature: rule-check-gives-boolean-check
                 - decimal
               check: urn:acme:lab:operation:even-check
               failure-message: Must be even
-              fix: Change the number
               severity: error
           operations:
             even-check:
@@ -208,7 +205,6 @@ Feature: rule-check-gives-boolean-check
                 - decimal
               check: urn:acme:lab:definition:even-input
               failure-message: Must be even
-              fix: Change the number
               severity: error
           operations:
             even-check:
@@ -261,7 +257,6 @@ Feature: rule-check-gives-boolean-check
                 - decimal
               check: urn:acme:lab:operation:odd-check
               failure-message: Must be even
-              fix: Change the number
               severity: error
           operations:
             even-check:

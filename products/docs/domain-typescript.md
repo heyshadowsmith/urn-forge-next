@@ -164,20 +164,19 @@ It gives one of two results:
 - `{ ok: true, value, warnings }` holds the parsed value, with its brand.
 - `{ ok: false, issues, warnings }` lists each problem.
 
-Each issue and each warning is an object of four fields:
+Each issue and each warning is an object of three fields:
 
 - `rule` is the URN of the broken rule.
 - `path` lists the keys and the indexes from the root of the value to the broken part.
 - `message` is the failure message of the rule, with each parameter replaced by its argument.
-- `fix` is the fix of the rule, with each parameter replaced by its argument.
 
 ```ts
-{ rule: "urn:urn-smith:core:rule:at-least-bound", path: ["amount"], message: "Must be at least 1.5", fix: "Use 1.5 or more" }
+{ rule: "urn:urn-smith:core:rule:at-least-bound", path: ["amount"], message: "Must be at least 1.5" }
 ```
 
 When the check of a rule is not written yet, the value breaks the rule, because nothing can show that it keeps the rule.
-The `message` of the issue is then `Cannot be checked, because <operation> is not written yet`, and its `fix` tells you to write that operation.
-The issue has a fifth field, `unwritten`, with the URN of that operation.
+The `message` of the issue is then `Cannot be checked, because <operation> is not written yet`.
+The issue has a fourth field, `unwritten`, with the URN of that operation.
 
 A rule with the severity `warning` never fails a parse.
 Its issue goes in `warnings`, and the value stays in the result.
@@ -314,7 +313,7 @@ The function cannot tell which of the values came before, so it accepts three ki
 Thus, a new value that starts in the state of another value in the input still passes.
 
 A state that the lifecycle does not list makes the function throw a `Failure`, in your app as well as in the commands.
-Its issue has the rule `urn:urn-smith:scenario-checking:rule:listed-transition`, and its `fix` names the function of the implementation to change.
+Its issue has the rule `urn:urn-smith:scenario-checking:rule:listed-transition`, and its `message` gives the states that the lifecycle lists.
 
 ## The implementation
 

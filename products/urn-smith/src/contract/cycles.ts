@@ -57,7 +57,7 @@ export const checkCycles = (own: string, file: Record<string, unknown>, find: Fi
   const endless = (name: string, urn: string): Partial<ProblemWithoutSeverity> => {
     const part = find(urn);
     const property = requiredOf(part).find((each) => !finite(valueOf(valueOf(part, "properties"), each), new Map(), [urn]));
-    return property === undefined ? {} : { found: `${name} must have ${property}, which leads back to ${name}`, fix: `Remove ${property} from the properties of the rule required-properties, or give ${property} the type of a list` };
+    return property === undefined ? {} : { found: `${name} must have ${property}, which leads back to ${name}` };
   };
 
   const urnsOf = (sort: string): { name: string; urn: string }[] => keys(valueOf(file, `${sort}s`)).map((name) => ({ name, urn: `${own}:${sort}:${name}` }));
@@ -66,7 +66,7 @@ export const checkCycles = (own: string, file: Record<string, unknown>, find: Fi
     ...SORTS.flatMap((sort) =>
       urnsOf(sort)
         .filter(({ urn }) => isCyclic(urn))
-        .map(({ name }) => ({ path: `/${sort}s/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:acyclic-parts`, message: `Must not reach the ${sort} itself through other parts`, found: chainOf(`${own}:${sort}:${name}`).join(" -> "), fix: "Change one part of the chain so that it does not name the next part" })),
+        .map(({ name }) => ({ path: `/${sort}s/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:acyclic-parts`, message: `Must not reach the ${sort} itself through other parts`, found: chainOf(`${own}:${sort}:${name}`).join(" -> ") })),
     ),
     ...urnsOf("definition")
       .filter(({ urn }) => !isCyclic(urn) && !definitionFinite(urn, new Map(), []))

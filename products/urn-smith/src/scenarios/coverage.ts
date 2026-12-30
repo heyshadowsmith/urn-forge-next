@@ -2,10 +2,10 @@ import { Decimal } from "../contracts/runtime.ts";
 import { readYaml, YamlNumber } from "../contracts/yaml.ts";
 import { coveredBoundRule, coveredConditionRule, coveredOutputRule, coveredRuleRule, coveredStateRule, coveredTransitionRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
 import type { FeatureFile } from "./domains.ts";
-import { type BoundFact, type DomainFacts, featureName, featuresFolder, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
+import { type BoundFact, type DomainFacts, featureName, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
 import { type FeatureProblem, ruleTold } from "./read.ts";
 import { stateBefore, stateIn } from "./states.ts";
-import { EXPECTED, refusedScenario, runScenario, type Told, transitionScenario } from "./told.ts";
+import type { Told } from "./told.ts";
 
 export type Gap = Omit<FeatureProblem, "line"> & { place: string };
 
@@ -54,8 +54,6 @@ const conditionGaps = (contract: string, operation: OperationFact, answers: unkn
   return [
     gapOf(`${contract}#/operations/${name}`, coveredConditionRule, {
       message: `Must have a filled scenario that expects ${missing.join(" and one that expects ")}`,
-      fix: `Add the scenario to ${featuresFolder(contract)}/${name}.feature, with an input in place of each <...>`,
-      example: missing.map((answer) => runScenario(`${name} gives ${answer}`, operation, operation.outputs[0]!.name, answer)).join("\n\n"),
     }),
   ];
 };
@@ -68,8 +66,6 @@ const outputGaps = (contract: string, operation: OperationFact, outputs: readonl
       : [
           gapOf(`${contract}#/operations/${name}/outputs/${index}`, coveredOutputRule, {
             message: `Must have a filled scenario that expects the output ${output.name}`,
-            fix: `Add the scenario to ${featuresFolder(contract)}/${name}.feature, with a value in place of each <...>`,
-            example: runScenario(`${name} gives ${output.name}`, operation, output.name, output.valued ? EXPECTED : undefined),
           }),
         ],
   );
@@ -105,8 +101,6 @@ const transitionGaps = (contract: string, operation: OperationFact, shown: Shown
     return [
       gapOf(`${contract}#/operations/${name}`, coveredTransitionRule, {
         message: `Must have a filled scenario that leads from the ${fact.property} ${missing.join(", and one from ")}`,
-        fix: `Add the scenario to ${featuresFolder(contract)}/${name}.feature, with a value in place of each <...>`,
-        example: missing.map((state) => transitionScenario(operation, fact, state)).join("\n\n"),
       }),
     ];
   });
@@ -126,10 +120,7 @@ const boundGaps = (contract: string, { definition, rule, bound, places }: BoundF
   return [{ operation: places[0]!.operation, gap: gapOf(`${contract}#/definitions/${name}`, coveredBoundRule, { message: `Must have a filled scenario whose input has the ${name} ${bound}, the ${nameOf(rule) === "at-most-bound" ? "most" : "least"} that the contract allows` }) }];
 };
 
-const ruleGap = (contract: string, { urn, definition }: RuleFact): Gap => {
-  const name = nameOf(urn);
-  return gapOf(`${contract}#/rules/${name}`, coveredRuleRule, definition === undefined ? {} : { fix: `Add the scenario to a feature file in ${featuresFolder(contract)}, with a value that the rule refuses`, example: refusedScenario(`${name} refuses a value`, definition, urn) });
-};
+const ruleGap = (contract: string, { urn }: RuleFact): Gap => gapOf(`${contract}#/rules/${nameOf(urn)}`, coveredRuleRule, {});
 
 export const operationGaps = (facts: DomainFacts, features: readonly FeatureFile[]): OperationGap[] => {
   const { contract, operations, rules, conditions, checks, bounds = [] } = facts;

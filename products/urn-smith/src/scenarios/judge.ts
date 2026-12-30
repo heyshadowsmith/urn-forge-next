@@ -152,7 +152,7 @@ const isUnwritten = (run: Run, error: unknown): boolean => {
 
 interface Refused {
   ok: false;
-  issues: (Pick<Runtime.RuleIssue, "rule" | "path" | "message" | "fix"> & { unwritten?: string | undefined })[];
+  issues: (Pick<Runtime.RuleIssue, "rule" | "path" | "message"> & { unwritten?: string | undefined })[];
   unwritten?: boolean;
 }
 
@@ -161,7 +161,7 @@ type Checked = { ok: true; value: unknown } | Refused;
 const checked = async (run: Run, type: TypeModel, value: unknown): Promise<Checked> => {
   const schema = await schemaOf(run, type);
   const cycle = schema === undefined ? cycleIn(value) : undefined;
-  if (cycle !== undefined) return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: cycle, message: "Must not contain itself", fix: "Use a value that ends, as a JSON value does" }] };
+  if (cycle !== undefined) return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: cycle, message: "Must not contain itself" }] };
   if (schema === undefined) return { ok: true, value: run.engine.enter(decimals(run, value)) };
   const parsed = run.rt.parse(schema, run.engine.enter(value));
   noteUnwritten(run, parsed.warnings);
@@ -170,11 +170,9 @@ const checked = async (run: Run, type: TypeModel, value: unknown): Promise<Check
 
 const causeOf = (issues: Refused["issues"]): string => issues.slice(0, 1).map(({ path, message }) => `${path.length === 0 ? "" : `${pathText(path)}: `}${message}`).join("");
 
-const passingFix = (operation: string): string => `Change ${camel(partName(operation).name)} in the implementation so that it gives what the scenario expects, or correct the scenario when the contract says otherwise`;
-
-const outputFix = (operation: OperationModel): string => {
+const decidedBy = (operation: OperationModel): string[] => {
   const guards = conditionsOf(operation).map((guard) => camel(partName(guard).name));
-  return guards.length === 0 ? passingFix(operation.urn) : `Change ${guards.join(" or ")}, which picks the output, so that it gives what the scenario expects, or correct the scenario when the contract says otherwise`;
+  return guards.length === 0 ? [] : [`  decided by: ${guards.join(" or ")} in the implementation`];
 };
 
 const notRefusedBy = (rule: string, issues: Refused["issues"]): string => {
@@ -195,7 +193,7 @@ const refusedIn = (run: Run, error: Runtime.Failure): boolean => {
 const failedAs = (run: Run, error: unknown, operation: string): boolean =>
   error instanceof run.rt.Failure && error.issues.length === 0 && error.reason !== NOT_WRITTEN && (error.operation === operation || refusedIn(run, error));
 
-const transitionIn = (run: Run, error: unknown): Pick<Runtime.RuleIssue, "message" | "fix"> | undefined => refusalsOf(run, error).find(({ rule }) => rule === listedTransitionRule.urn);
+const transitionIn = (run: Run, error: unknown): Pick<Runtime.RuleIssue, "message"> | undefined => refusalsOf(run, error).find(({ rule }) => rule === listedTransitionRule.urn);
 
 const brokenBy = (run: Run, error: unknown): Rule => {
   if (error instanceof OutputChanged) return sameOutputRule;
@@ -248,13 +246,8 @@ const thrownTold = (run: Run, domain: ContractWithFeatures, error: unknown): Tol
   const thrower = [domain.model, ...domain.byUrn.values()]
     .flatMap(({ rules }) => Object.values(rules).filter(({ check }) => isOwnCheck(check)).map(({ check }) => partName(check)))
     .find((check) => run.engine.refusedBy(error, check.domain, camel(check.name)));
-  return thrower === undefined ? {} : { fix: `Fix the error that ${camel(thrower.name)} throws in the implementation` };
+  return thrower === undefined ? {} : { found: `${camel(thrower.name)} throws an error` };
 };
-
-const TOO_FAR =
-  'Limit the years of the date in the contract with matches-pattern, such as pattern: "20[0-9]{2}-[0-9]{2}-[0-9]{2}". When the operation gives the new date back, give that date a definition with more years, and let the first one narrow it. When the new date can come in again, as when a loan is extended two times, also add a rule on the input that keeps it close to another date';
-
-const isTooFar = (run: Run, error: unknown): boolean => error instanceof run.rt.Failure && partName(error.operation).domain === "core" && error.reason.includes("outside the years");
 
 const PROPERTY_INPUTS = 100;
 const ENOUGH_INPUTS = 20;
@@ -335,11 +328,6 @@ const countedChecker =
 
 const mostRefusing = (refusals: Map<string, number>): string | undefined => [...refusals].toSorted(([, one], [, other]) => other - one)[0]?.[0];
 
-const moreFix = (missing: number): string => `Add ${String(missing)} more scenarios with different inputs, because the rules of the contract refuse most inputs that the generator makes`;
-
-const keptFix = (rule: string, missing: number): string =>
-  `Add ${String(missing)} more scenarios with different inputs that keep ${rule}, because it refused each input that the generator made. When ${rule} is about what an operation works out, put it on that output, in place of the definition`;
-
 export const propertyLines = async (run: Run, domain: ContractWithFeatures, startLimit: () => TimeLimit): Promise<{ lines: string[]; warnings: string[] }> => {
   const { model } = domain;
   for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
@@ -369,7 +357,7 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
         lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, inputsInTimeRule), ...slowTold(slowest) }));
       },
     );
-    const broken = thrown.find(({ error }) => thrownTold(run, domain, error).fix !== undefined);
+    const broken = thrown.find(({ error }) => thrownTold(run, domain, error).found !== undefined);
     if (broken !== undefined) {
       during.input = () => `  input: ${shown(broken.value)}`;
       throw broken.error;
@@ -410,16 +398,16 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
         passed = failedAs(run, error, operation.urn);
         const [refusal] = refusalsOf(run, error);
         cause = refusal === undefined ? error : causeOf([refusal]);
-        if (refusal === undefined) told = { message: "Must give an output for each generated input, and not throw", ...(isTooFar(run, error) ? { fix: TOO_FAR } : {}) };
+        if (refusal === undefined) told = { message: "Must give an output for each generated input, and not throw" };
         if (error instanceof OutputChanged) [broken, told, cause] = [sameOutputRule, {}, undefined];
         const transition = transitionIn(run, error);
-        if (transition !== undefined) [broken, told, cause] = [listedTransitionRule, { message: transition.message, fix: transition.fix }, undefined];
+        if (transition !== undefined) [broken, told, cause] = [listedTransitionRule, { message: transition.message }, undefined];
       }
       if (passed && late()) {
         if (generated === undefined) break;
         failed.push(operation.urn);
         const message = "Must answer its generated inputs within the time budget";
-        lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, inputsInTimeRule), message, fix: "Give the answer without a loop that grows with the input, such as one step for each day between two dates" }), `  inputs: ${String(called)} of ${String(inputs.length)}`, shownInput());
+        lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, inputsInTimeRule), message }), `  inputs: ${String(called)} of ${String(inputs.length)}`, shownInput());
         break;
       }
       if (passed) continue;
@@ -431,8 +419,7 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
     const isWhole = (every && ran > 0) || alwaysHolds(domain, operation);
     if (!failed.includes(operation.urn) && !isWhole && ran < ENOUGH_INPUTS && refused + inputs.length - called >= ENOUGH_INPUTS) {
       const refuser = mostRefusing(refusals);
-      const told = { fix: refuser === undefined || inputs.length > 0 ? moreFix(ENOUGH_INPUTS - ran) : keptFix(partName(refuser).name, ENOUGH_INPUTS - ran) };
-      warnings.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, enoughGeneratedInputsRule), ...told, severity: "warning" }), `  inputs: ${String(ran)}`, ...(refuser === undefined ? [] : [`  refused by: ${refuser}`]));
+      warnings.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, enoughGeneratedInputsRule), severity: "warning" }), `  inputs: ${String(ran)}`, ...(refuser === undefined ? [] : [`  refused by: ${refuser}`]));
     }
   };
   for (const [name, operation] of Object.entries(model.operations)) {
@@ -518,9 +505,8 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
   const trouble = (): void => {
     for (const operation of current?.reached ?? []) troubled.add(operation);
   };
-  const report = (place: string, rule: Rule, details: string[], told: string | Told = {}, checks: string[] = []): void => {
-    const { fix, ...known } = { ...problem(0, rule), ...(typeof told === "string" ? { fix: told } : told) };
-    const own = [...problemLines(place, { ...known, fix: rule === stepValueFitsTypeRule ? undefined : fix }), ...details];
+  const report = (place: string, rule: Rule, details: string[], told: Told = {}, checks: string[] = []): void => {
+    const own = [...problemLines(place, { ...problem(0, rule), ...told }), ...details];
     const runs = (current?.reached ?? []).map((operation) => camel(partName(operation).name));
     lines.push(...own);
     reports.push({ fails: rule === stepValueFitsTypeRule ? [] : runs, runs: [...runs, ...checks], lines: own });
@@ -531,7 +517,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
     const rule = brokenBy(run, error);
     const transition = transitionIn(run, error);
     if (transition !== undefined) {
-      report(place, rule, [], { message: transition.message, fix: transition.fix });
+      report(place, rule, [], { message: transition.message });
       return;
     }
     const [refusal] = refusalsOf(run, error);
@@ -598,11 +584,11 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
       try {
         const result = call(given.value);
         const gave = answerOf(() => shown(result));
-        report(at(line), passingScenarioRule, "value" in gave ? [`  gave: ${String(gave.value)}`] : [], passingFix(when.operation));
+        report(at(line), passingScenarioRule, "value" in gave ? [`  gave: ${String(gave.value)}`] : []);
       } catch (error) {
         if (isUnwritten(run, error)) trouble();
         else if (!failedAs(run, error, when.operation)) reportThrown(at(line), error);
-        else if (then.reason !== undefined && then.reason !== (error as Runtime.Failure).reason) report(at(line), passingScenarioRule, [`  gave: the reason ${shown((error as Runtime.Failure).reason)}`], passingFix(when.operation));
+        else if (then.reason !== undefined && then.reason !== (error as Runtime.Failure).reason) report(at(line), passingScenarioRule, [`  gave: the reason ${shown((error as Runtime.Failure).reason)}`]);
       }
       return;
     }
@@ -638,7 +624,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
       }
       if (!callImplementation) return;
       if (picked !== then.output) {
-        report(at(line), passingScenarioRule, [`  gave: the output ${String(picked)}`], outputFix(operation));
+        report(at(line), passingScenarioRule, [`  gave: the output ${String(picked)}`, ...decidedBy(operation)]);
         return;
       }
     }
@@ -655,7 +641,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
     const [only] = operation.outputs;
     const actual = (operation.outputs.length === 1 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
     if (actual.output !== then.output) {
-      report(at(line), passingScenarioRule, [`  gave: the output ${String(actual.output)}`], outputFix(operation));
+      report(at(line), passingScenarioRule, [`  gave: the output ${String(actual.output)}`, ...decidedBy(operation)]);
       return;
     }
     if (declared.value === undefined) return;
@@ -666,7 +652,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
       return;
     }
     const difference = differenceAt(gave.value, expected.value);
-    if (difference !== undefined) report(at(line), passingScenarioRule, gaveLines(gave.value, expected.value, difference), passingFix(when.operation));
+    if (difference !== undefined) report(at(line), passingScenarioRule, gaveLines(gave.value, expected.value, difference));
   };
   for (const { path, read } of domain.features) {
     if (read.problems.length > 0) troubled.add(`${domain.model.contract.urn}:operation:${basename(path, ".feature")}`);

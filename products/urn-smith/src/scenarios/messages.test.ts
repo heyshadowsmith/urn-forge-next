@@ -25,7 +25,7 @@ const CONTRACT = {
     number: object({ n: "decimal" }),
     pair: { ...about, type: "object", "type-parameters": { first: "any", second: "any" }, properties: { first: "first", second: "second" }, rules: "none" },
   },
-  rules: { rested: { ...about, "applies-to": ["object"], check: `${URN}:operation:rested-check`, "failure-message": "Must be off after 100 hours", fix: "Turn the lamp off", severity: "error" } },
+  rules: { rested: { ...about, "applies-to": ["object"], check: `${URN}:operation:rested-check`, "failure-message": "Must be off after 100 hours", severity: "error" } },
   operations: {
     "rested-check": operation("lamp-input", result("boolean")),
     "is-negative": operation("number", result("boolean")),
@@ -69,8 +69,8 @@ const SCENARIOS: [string, Told, string, string, string[]][] = [
   ["a wrong value", { when: "lamp", input: "n: 41", then: 'the output is "result"', expected: "on: true\nhours: 42" }, "Scenario", "passing-scenario", ["  gave: { on: true, hours: 41 }", "  at /hours: gave 41, expected 42"]],
   ["a missing item", { when: "list", input: "n: 2", then: 'the output is "result"', expected: "- 2\n- 4\n- 6" }, "Scenario", "passing-scenario", ["  gave: [2, 4]", "  at /2: gave nothing, expected 6"]],
   ["a wrong decision", { when: "rested-check", input: "value:\n  on: false\n  hours: 1", then: 'the output is "result"', expected: "false" }, "Scenario", "passing-scenario", ["  gave: true", "  expected: false"]],
-  ["a different output", { when: "sign", input: "n: 3", then: 'the output is "negative"', expected: "3" }, "Scenario", "passing-scenario", ["  gave: the output positive"]],
-  ["a different output of three", { when: "size", input: "n: 3", then: 'the output is "below"', expected: "3" }, "Scenario", "passing-scenario", ["  gave: the output above"]],
+  ["a different output", { when: "sign", input: "n: 3", then: 'the output is "negative"', expected: "3" }, "Scenario", "passing-scenario", ["  gave: the output positive", "  decided by: isNegative in the implementation"]],
+  ["a different output of three", { when: "size", input: "n: 3", then: 'the output is "below"', expected: "3" }, "Scenario", "passing-scenario", ["  gave: the output above", "  decided by: isNegative or isZero in the implementation"]],
   ["an output where the run must fail", { when: "list", input: "n: 2", then: "the run fails" }, "Scenario", "passing-scenario", ["  gave: [2, 4]"]],
   ["a value that breaks a rule of its output", { when: "lamp", input: "n: 500", then: 'the output is "result"', expected: "on: false\nhours: 500" }, "Scenario", "output-keeps-rules", ["  cause: Must be off after 100 hours"]],
   ["an empty property", { when: "rested-check", input: "value:\n  on: true\n  hours: 1\n  note:", then: 'the output is "result"', expected: "true" }, "When", "step-value-fits-type", ["  cause: /value/note: Must be a string"]],
@@ -145,18 +145,7 @@ for (const [name, { when }, step, rule, details] of SCENARIOS) {
   test(`${name} gives its cause`, () => {
     const lines = problemOf(`${when}.feature`, name, step);
     assert.match(lines[0] ?? output.join("\n"), new RegExp(` error: breaks ${RULE}${rule}$`, "u"));
-    assert.deepEqual(lines.slice(rule === "step-value-fits-type" ? 2 : 3), details);
-  });
-}
-
-const FIXES: [string, string, string, string][] = [
-  ["a different output", "sign", "Scenario", "Change isNegative, which picks the output, so that it gives what the scenario expects, or correct the scenario when the contract says otherwise"],
-  ["a different output of three", "size", "Scenario", "Change isNegative or isZero, which picks the output, so that it gives what the scenario expects, or correct the scenario when the contract says otherwise"],
-];
-
-for (const [name, when, step, fix] of FIXES) {
-  test(`${name} gives a fix that names what to change`, () => {
-    assert.equal(problemOf(`${when}.feature`, name, step)[2], `  fix: ${fix}`);
+    assert.deepEqual(lines.slice(2), details);
   });
 }
 

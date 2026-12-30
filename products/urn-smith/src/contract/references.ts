@@ -36,8 +36,7 @@ const argumentsMatch = (path: string, name: string, given: string[], wanted: str
   const add = missing === "" ? [] : [`give a type for ${missing}`];
   const drop = extra === "" ? [] : [`not give ${extra}`];
   const takes = wanted.length === 0 ? "no type parameters" : `only ${listed(wanted)}`;
-  const fixes = [...(missing === "" ? [] : [`give a type for ${missing}`]), ...(extra === "" ? [] : [`remove ${extra}`])].join(", and ");
-  return { ...problem(path, "type-arguments-match", `Must ${[...add, ...drop].join(" and ")}, because ${name} takes ${extra === "" ? listed(wanted) : takes}`), fix: `${fixes.charAt(0).toUpperCase()}${fixes.slice(1)}` };
+  return { ...problem(path, "type-arguments-match", `Must ${[...add, ...drop].join(" and ")}, because ${name} takes ${extra === "" ? listed(wanted) : takes}`) };
 };
 
 interface Contract {
@@ -68,7 +67,7 @@ const resolvePart = (contract: Contract, urn: string, section: string, path: str
   if (found.section !== section) return { problems: [problem(path, "right-section", `Must be the URN of a part under ${section}s`)] };
   let parts = contract.parts;
   if (found.contract !== contract.own) {
-    if (!contract.uses.includes(found.contract)) return { problems: [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`, { found: urn, fix: `Add ${found.contract} with its version to uses` })] };
+    if (!contract.uses.includes(found.contract)) return { problems: [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`, { found: urn })] };
     const other = contract.findContract(found.contract);
     if (other === undefined) return { problems: [] };
     parts = partsOf(other);
@@ -125,7 +124,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
   return [
     ...contract.uses
       .filter((urn) => urn === own || !named.has(urn))
-      .map((urn) => problem(`/uses/${urn}`, "named-contract", "Must be another contract whose parts this contract names", { found: urn, fix: `Remove ${urn} from uses` })),
+      .map((urn) => problem(`/uses/${urn}`, "named-contract", "Must be another contract whose parts this contract names", { found: urn })),
     ...entries(contract.parts.get("definitions")).flatMap(([name, definition]) => {
       const path = `/definitions/${name}`;
       const parameters = scopeOf(definition, "parameter");

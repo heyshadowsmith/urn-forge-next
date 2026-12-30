@@ -13,7 +13,6 @@ export const withinLimitRule: rt.Rule = {
   urn: "urn:urn-smith-tools:github-retry:rule:within-limit",
   severity: "error",
   message: ["The attempt must not be past the limit"],
-  fix: ["Stop the request at the last attempt"],
 };
 
 /**

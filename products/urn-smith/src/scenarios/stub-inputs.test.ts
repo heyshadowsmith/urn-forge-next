@@ -14,7 +14,7 @@ const object = (properties: Record<string, unknown>, parameters: unknown = "none
 const result = (value: unknown, name = "result", when = "always") => ({ [name]: { value, rules: "none", when } });
 const operation = (input: unknown, outputs: unknown[], parameters: unknown = "none", rules: unknown = "none") => ({ ...about, "type-parameters": parameters, input, outputs, rules });
 const listOf = (type: string) => ({ [`${CORE}:definition:list-of`]: { t: type } });
-const rule = (check: string, kind: string) => ({ ...about, "applies-to": [kind], check: `${URN}:operation:${check}`, "failure-message": "Must hold", fix: "Change the value", severity: "error" });
+const rule = (check: string, kind: string) => ({ ...about, "applies-to": [kind], check: `${URN}:operation:${check}`, "failure-message": "Must hold", severity: "error" });
 
 const CONTRACT = {
   contract: { namespace: "acme", domain: "samples", version: "1.0.0", ...about },
@@ -161,5 +161,5 @@ test("the problem of a generated input shows each decimal with its exact digits"
   writeFileSync(path, readFileSync(path, "utf8").replace('"result":\n      """\n', '"result":\n      """\n      0.1000000000000000000001\n'));
   const lines = everyCommand(written).stdout.split("\n");
   const at = lines.findIndex((line) => line.includes("#/operations/total error: breaks urn:urn-smith:scenario-checking:rule:generated-inputs-pass"));
-  assert.match(lines[at + 4] ?? "", /^ {2}input: \{ fine: 0\.1\d{20,}, large: \d{30,}, small: 0\.0000\d+ \}$/u);
+  assert.match(lines[at + 3] ?? "", /^ {2}input: \{ fine: 0\.1\d{20,}, large: \d{30,}, small: 0\.0000\d+ \}$/u);
 });

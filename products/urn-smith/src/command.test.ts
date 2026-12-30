@@ -46,15 +46,16 @@ test("the help tells about all commands, the commands of a group, or one command
   assert.ok(helpText(["verify"]).includes("Usage:   urn-smith verify [--strict] [--base <ref>] <file or folder>..."));
 });
 
-test("the fix for a wrong command line is a command, or names the help", () => {
-  const wrong = [["check", "contract", "shop", "--strict"], ["verify", "shop", "--base", "main", "--strict"], ["generate", "code", "shop"], ["generate", "code", "shop", "--out", "x"], ["check", "types", "shop", "--help"], ["generate", "contract-stub", "urn:acme:shop", "--out", "x"]];
+test("the fix for options in the wrong order is a command, and each other wrong command line gets facts", () => {
+  const wrong = [["check", "contract", "shop", "--strict"], ["verify", "shop", "--base", "main", "--strict"], ["generate", "code", "shop", "--out", "x"], ["check", "types", "shop", "--help"], ["generate", "contract-stub", "urn:acme:shop", "--out", "x"]];
   for (const words of wrong) {
     const fix = /fix: Write urn-smith (.*)/u.exec(wrongUsageOf(words))![1]!.split(" ");
     assert.ok(commandOf(fix) !== undefined || helpAsked(fix), words.join(" "));
   }
-  assert.match(wrongUsageOf([]), /fix: Run urn-smith --help/u);
-  assert.match(wrongUsageOf(["chek", "contract", "shop"]), /fix: Write check in place of chek/u);
-  assert.match(wrongUsageOf(["check", "types", "--strict", "shop"]), /fix: Remove --strict/u);
+  assert.doesNotMatch(wrongUsageOf(["generate", "code", "shop"]), /fix:/u);
+  assert.match(wrongUsageOf([]), /help: urn-smith --help/u);
+  assert.match(wrongUsageOf(["chek", "contract", "shop"]), /nearest: check/u);
+  assert.match(wrongUsageOf(["check", "types", "--strict", "shop"]), /found: --strict/u);
 });
 
 test("generate contract-stub takes one folder and one contract URN", () => {

@@ -33,7 +33,7 @@ export const implementation: ScenarioCheckingImplementation = {
   coveredBoundCheck: holds("covered-bound"),
   coveredRuleCheck: holds("covered-rule"),
   knownStepCheck: holds("known-step"),
-  problemsOfFeatures: ({ value }) => parseOrFail(FoundProblemsSchema, problemsIn(value).map(({ example, ...found }) => ({ ...found, ...(example === undefined ? {} : { example: example.split("\n") }) })), `${OPERATION}problems-of-features`),
+  problemsOfFeatures: ({ value }) => parseOrFail(FoundProblemsSchema, problemsIn(value), `${OPERATION}problems-of-features`),
   featureInText: ({ facts, lines }) => parseOrFail(FeatureReadSchema, { feature: readFeature(lines.join("\n"), facts).feature }, `${OPERATION}feature-in-text`),
   waiversInFile: ({ value }) => {
     const { waivers, malformed } = waiversIn(value);
