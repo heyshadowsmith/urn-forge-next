@@ -55,6 +55,7 @@ export interface GateRead {
   impure: ImpurePlace[];
   generated: string;
   program: () => ts.Program;
+  fits: (changed: Sources) => boolean;
 }
 
 export const readByGate = (implementation: string, sources: Sources = sourcesFrom(implementation)): GateRead => {
@@ -63,7 +64,13 @@ export const readByGate = (implementation: string, sources: Sources = sourcesFro
   let made: ts.Program | undefined;
   const program = (): ts.Program => (made ??= ts.createProgram([start, generated], OPTIONS, CACHING));
   const { files, impure } = placesIn(start, sources, program);
-  return { files, written: files.filter((path) => !trusted(dirname(start), path)), impure, generated, program };
+  const wrongIn = (made: ts.Program): number => files.reduce((count, path) => count + made.getSemanticDiagnostics(made.getSourceFile(path)).length + made.getSyntacticDiagnostics(made.getSourceFile(path)).length, 0);
+  const fits = (changed: Sources): boolean => {
+    const before = program();
+    const host: ts.CompilerHost = { ...CACHING, getSourceFile: (path, version, onError) => (changed.has(path) ? ts.createSourceFile(path, changed.get(path) ?? "", version) : CACHING.getSourceFile(path, version, onError)) };
+    return wrongIn(ts.createProgram([start, generated], OPTIONS, host, before)) <= wrongIn(before);
+  };
+  return { files, written: files.filter((path) => !trusted(dirname(start), path)), impure, generated, program, fits };
 };
 
 export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure.map(({ place }) => place);

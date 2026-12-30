@@ -42,18 +42,35 @@ test("a change to an implementation that no scenario catches is a surviving muta
   });
 });
 
-test("a surviving mutant that no generated input tells from the code says how many inputs gave the same answer", () => {
+test("a change that no generated input tells from the code is a note with the number of inputs, and the gate passes", () => {
   const code = 'import { Decimal } from "./runtime.ts";\nconst NONE = Decimal.of("0");\n';
   withTally(code, "(input) => input.n.add(input.n).add(NONE)", scenario("double", "2", "result", "4"), (folder) => {
-    const lines = challenge(folder).stdout.split("\n");
+    const result = challenge(folder);
+    const lines = result.stdout.split("\n");
     const at = lines.indexOf("  change: `input.n.add(input.n).add(NONE)` to `input.n.add(input.n)`");
-    assert.match(lines[at + 1] ?? "", /^ {2}tried: \d{2,} generated inputs, and each gave the same answer$/u);
-    assert.deepEqual(lines.slice(at - 3, at + 1), [
-      `${lineOf(folder, "double:")} error: breaks ${RULE}killed-mutant`,
-      "  Must make a scenario fail when this line of the implementation changes",
-      "  fix: Add a scenario that the changed line gives a wrong answer to. When no input can do that, the line does more than the contract asks, so write it in a simpler way or remove it",
-      "  change: `input.n.add(input.n).add(NONE)` to `input.n.add(input.n)`",
-    ]);
+    assert.equal(lines[at - 1], `${lineOf(folder, "double:")} gave the same answers after a change`);
+    assert.match(lines[at + 1] ?? "", /^ {2}tried: \d{2,} generated inputs$/u);
+    assert.doesNotMatch(result.stdout, /killed-mutant/u);
+    assert.equal(result.status, 0);
+  });
+});
+
+test("a number in the code is tried as an input, so the edge that no scenario reaches is still a problem", () => {
+  const code = 'import { Decimal } from "./runtime.ts";\nconst MOST = Decimal.of("57");\n';
+  withTally(code, "(input) => (input.n.compare(MOST) > 0 ? MOST : input.n.add(input.n))", scenario("double", "2", "result", "4") + scenario("double", "90", "result", "57"), (folder) => {
+    const result = challenge(folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /change: `>` to `>=`\n {2}input: \{ n: 57 \}/u);
+  });
+});
+
+test("a change that check types refuses is left out, unless an input gives a different answer", () => {
+  const code = "const times = (n: Decimal, by?: Decimal): Decimal => (by !== undefined && n.compare(n) === 0 ? n.multiply(by) : n);\n";
+  withTally(`import { Decimal } from "./runtime.ts";\n${code}`, '(input) => times(input.n, Decimal.of("2"))', scenario("double", "0", "result", "0"), (folder) => {
+    const { stdout } = challenge(folder);
+    assert.doesNotMatch(stdout, /change: `by !== undefined && n\.compare\(n\) === 0` to `n\.compare\(n\) === 0`/u);
+    assert.match(stdout, /change: `by !== undefined && n\.compare\(n\) === 0` to `by !== undefined`/u);
+    assert.match(stdout, /change: `n\.multiply\(by\)` to `n`\n {2}input: /u);
   });
 });
 

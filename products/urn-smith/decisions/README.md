@@ -134,3 +134,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0128-refuse-a-type-that-would-not-compile.md`](0128-refuse-a-type-that-would-not-compile.md) decides that a definition cannot reach itself through a narrowing or a union with a type parameter.
 - [`0129-try-long-lists-at-a-fixed-size.md`](0129-try-long-lists-at-a-fixed-size.md) decides that no command tries a list of more than 1,000 items, unless a rule asks for it.
 - [`0130-keep-the-implementation-of-each-contract-apart.md`](0130-keep-the-implementation-of-each-contract-apart.md) decides that no implementation imports the implementation of another contract.
+- [`0131-refuse-only-a-change-that-an-input-can-show.md`](0131-refuse-only-a-change-that-an-input-can-show.md) decides that a change with the same answer for each input is a note, and not a problem.

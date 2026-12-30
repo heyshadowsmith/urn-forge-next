@@ -12,6 +12,7 @@ import { pinnedModels, stateChangesOf } from "../model/state-changes.ts";
 import { type TimeLimit, within } from "../value-generator/budget.ts";
 import { type Checker, filledType, inputsOf, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
 import type { Report } from "./blame.ts";
+import { inputsWithNumbers } from "../value-generator/code-inputs.ts";
 import { differenceAt, gaveLines, pathText, shown } from "./difference.ts";
 import type { ContractWithFeatures } from "./domains.ts";
 import { notPlainIn } from "./numbers.ts";
@@ -472,6 +473,12 @@ export interface Probe {
 }
 
 const PROBES = 200;
+const MOST_NUMBERED = 400;
+
+export interface Probes {
+  probes: Probe[];
+  every: boolean;
+}
 
 const answerTo = async (run: Run, domain: ContractWithFeatures, name: string, input: ValueModel): Promise<Answer | undefined> => {
   const { input: type, typeParameters } = domain.model.operations[name]!;
@@ -480,20 +487,22 @@ const answerTo = async (run: Run, domain: ContractWithFeatures, name: string, in
   return given.ok ? answerOf(() => (module[camel(name)] as (input: unknown) => unknown)(given.value)) : undefined;
 };
 
-export const probesOf = async (run: Run, domain: ContractWithFeatures, name: string, startLimit: () => TimeLimit): Promise<Probe[]> => {
+export const probesOf = async (run: Run, domain: ContractWithFeatures, name: string, startLimit: () => TimeLimit, numbers: readonly string[] = []): Promise<Probes> => {
   const operation = domain.model.operations[name]!;
   const type = filledType(operation.input, operation.typeParameters);
   await schemaOf(run, type);
   const checker = syncChecker(run, []);
   const given = scenariosOf(run, domain).get(operation.urn);
   const inputs: ValueModel[] = [];
-  within(startLimit(), () => propertyInputsOf(domain.byUrn, type, checker, seeded(`${operation.urn}#probe`), PROBES, given, statesTried(domain, operation, type, checker, given?.inputs ?? []), inputs));
+  const own = given?.inputs ?? [];
+  const first = [...inputsWithNumbers(own, numbers, MOST_NUMBERED), ...statesTried(domain, operation, type, checker, own)];
+  const made = within(startLimit(), () => propertyInputsOf(domain.byUrn, type, checker, seeded(`${operation.urn}#probe`), PROBES, given, first, inputs));
   const probes: Probe[] = [];
   for (const input of inputs) {
     const answer = await answerTo(run, domain, name, input);
     if (answer !== undefined) probes.push({ name, input, shown: shown(plainOf(input, (decimal) => run.rt.Decimal.of(decimal))), answer });
   }
-  return probes.toSorted((one, other) => one.shown.length - other.shown.length);
+  return { probes: probes.toSorted((one, other) => one.shown.length - other.shown.length), every: made?.made.every === true };
 };
 
 export const toldApart = async (changed: Run, domain: ContractWithFeatures, probes: readonly Probe[]): Promise<Probe | undefined> => {

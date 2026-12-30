@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { changeOf, mutantsOf } from "./mutate.ts";
+import { changeOf, mutantsOf, numbersIn } from "./mutate.ts";
 
 const GRADING = fileURLToPath(new URL("../../fixtures/scenarios/grading.implementation.ts", import.meta.url));
 
@@ -185,4 +185,13 @@ test("an order for a sort with one part different keeps each change", () => {
     assert.ok(order(code).length > 5 || code === "a < b ? -1 : 0", code);
     assert.ok(!order(code).some((change) => change.includes("to `-(")), code);
   }
+});
+
+test("the year of a date, as slice(0, 4), has one change, to its year and month", () => {
+  assert.deepEqual(changes("const f = (day: string): string => day.slice(0, 4);\n"), ["`day.slice(0, 4)` to `day.slice(0, 7)`"]);
+  assert.equal(changes("const f = (day: string): string => day.slice(5, 7);\n").length, 4);
+});
+
+test("the numbers of the code are each number and one step of its last digit to each side, and no type or name", () => {
+  assert.deepEqual(numbersIn('type T = 9;\nconst f = (n: number) => [n > 14, "0.05", "a", { 7: n }];\n'), ["14", "15", "13", "0.05", "0.06", "0.04"]);
 });
