@@ -6,7 +6,7 @@ import type { FeatureProblem } from "./read.ts";
 
 export const eitherOf = (names: readonly string[]): string => names.join(" or ");
 
-const stateIn = ({ property, states }: StateFact, value: unknown): string | undefined => states.find((state) => state === valueOf(value, property));
+export const stateIn = ({ property, states }: StateFact, value: unknown): string | undefined => states.find((state) => state === valueOf(value, property));
 
 const subjectIn = ({ holder }: StateFact, input: unknown): unknown => (holder === undefined ? input : valueOf(input, holder));
 

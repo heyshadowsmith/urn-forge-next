@@ -393,9 +393,15 @@ The command reports these problems:
 - Each operation that a [lifecycle](domain-contracts.md#lifecycles) lists breaks `covered-transition` at `<contract>#/operations/<name>`, unless each of its `from` states has a filled scenario.
   Such a scenario starts from that state and expects an output that gives the subject.
   The command does not report `covered-output` for such an output.
+- Each listed state that no filled scenario gives breaks `covered-state`, because often no operation gives it.
+  A state in a `to` list needs a scenario of the operation of that list, and the place is `<contract>#/operations/<name>`.
+  A state in `initial` needs a scenario of any operation that makes a new value.
+  Its place is `<contract>#/lifecycles/<name>/initial`.
+  The command does not check `initial` when no operation makes a new value.
+  It also leaves `initial` out when an operation takes several values and can make a new one.
 - Each rule with a check breaks `covered-rule` at `<contract>#/rules/<name>`, unless a filled scenario expects that the rule refuses a value or an input, or that the check of the rule gives `false`.
 
-For each of these problems, the example gives a scenario to add, and the fix gives the file to add it to.
+For each of these problems except `covered-state`, the example gives a scenario to add, and the fix gives the file to add it to.
 The command does not report these problems for an operation while its own feature file has another problem.
 It names that file under [`earlier-command-passes`](#an-earlier-command).
 

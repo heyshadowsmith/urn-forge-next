@@ -289,3 +289,23 @@ test("a scenario stub has one scenario for each from state, with an input in tha
   assert.match(stub("turn-key"), /\n {2}Example input: \{ door: /u);
   assert.deepEqual(titles("make-door"), ["make-door gives result"]);
 });
+
+test("check coverage names an initial state that no scenario gives, unless an operation that takes several values can start in it", () => {
+  const folder = mkdtempSync(join(GENERATED, "started-doors-"));
+  after(() => rmSync(folder, { recursive: true, force: true }));
+  mkdirSync(join(folder, "doors.features"));
+  const value = ["name: front", "status: closed", "lock: locked"];
+  const doc = (lines: string[]): string => ["", '"""', ...lines, '"""'].join("\n      ");
+  writeFileSync(join(folder, "doors.features", "make-door.feature"), `Feature: make-door\n\n  Scenario: A new door\n    When I run "${URN}:operation:make-door" with:${doc(value)}\n    Then the output is "result":${doc([...value, "next-status: closed", "next-lock: locked"])}\n`);
+  const told = (operations: object): string[] => {
+    writeFileSync(join(folder, "doors.contract.yaml"), stringify({ ...CONTRACT, operations }));
+    return run("check", "coverage", folder).stdout.split("\n");
+  };
+  const { "newest-door": newest, ...others } = CONTRACT.operations;
+  const lines = told(others);
+  const at = lines.findIndex((line) => line.endsWith(":covered-state"));
+  assert.match(lines[at] ?? "", /#\/lifecycles\/lock\/initial error: /u);
+  assert.equal(lines[at + 1], "  Must have a filled scenario that gives the lock unlocked, which the lifecycle lock lists here");
+  assert.equal(lines.filter((line) => line.endsWith(":covered-state")).length, 1);
+  assert.equal(told({ ...others, "newest-door": newest }).filter((line) => line.endsWith(":covered-state")).length, 0);
+});

@@ -135,3 +135,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0129-try-long-lists-at-a-fixed-size.md`](0129-try-long-lists-at-a-fixed-size.md) decides that no command tries a list of more than 1,000 items, unless a rule asks for it.
 - [`0130-keep-the-implementation-of-each-contract-apart.md`](0130-keep-the-implementation-of-each-contract-apart.md) decides that no implementation imports the implementation of another contract.
 - [`0131-refuse-only-a-change-that-an-input-can-show.md`](0131-refuse-only-a-change-that-an-input-can-show.md) decides that a change with the same answer for each input is a note, and not a problem.
+- [`0132-ask-for-a-scenario-that-gives-each-state.md`](0132-ask-for-a-scenario-that-gives-each-state.md) decides that `check coverage` asks for a scenario that gives each state that a lifecycle lists.

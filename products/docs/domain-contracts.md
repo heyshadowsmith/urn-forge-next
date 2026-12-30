@@ -398,7 +398,7 @@ The rules of this contract are of four sorts:
   The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
 - A feature rule checks all the feature files of a domain, and needs no run.
-  The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output`, `covered-transition` and `covered-rule`.
+  The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output`, `covered-transition`, `covered-state` and `covered-rule`.
   The input of its check has the lines of each feature file, and what the scenarios need from the contract, such as its operations and rules.
 - The waiver rule `well-formed-waiver` checks the text of the [waivers](feature-files.md#waivers) file.
 - A folder rule, such as `generated-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, needs the files of a domain folder or a run of the implementation.
@@ -827,7 +827,7 @@ When a definition or an operation has a problem, the check reports that problem 
 
 The generated functions refuse each change that the lifecycle does not list, as [The states of an output](domain-typescript.md#the-states-of-an-output) tells.
 The [scenario stub](feature-files.md#scenario-stubs) of each operation in `transitions` has a scenario for each of its `from` states.
-`check coverage` asks for [these scenarios](feature-files.md#coverage), and `test inputs` tries the operation from [every state](feature-files.md#the-property-run).
+`check coverage` asks for [these scenarios, and for one that gives each listed state](feature-files.md#coverage), and `test inputs` tries the operation from [every state](feature-files.md#the-property-run).
 
 ## Cycles and finite values
 

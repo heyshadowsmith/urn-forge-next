@@ -15,6 +15,7 @@ export interface StateFact {
   states: readonly string[];
   holder?: string;
   initial?: readonly string[];
+  elsewhere?: boolean;
   transitions: readonly TransitionFact[];
 }
 

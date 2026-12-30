@@ -1041,10 +1041,16 @@
     },
     "state-fact": {
       "deprecated": false,
-      "description": "An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value",
+      "description": "An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value. For such an operation, it also tells when the value can start in another operation that takes many of them",
       "intent": "Tells the checks which state a scenario starts from, and which state it can expect",
       "kind": "object",
       "properties": {
+        "elsewhere": {
+          "required": false,
+          "type": {
+            "kind": "boolean"
+          }
+        },
         "holder": {
           "required": false,
           "type": {
@@ -1518,6 +1524,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:covered-rule-check"
     },
+    "covered-state-check": {
+      "deprecated": false,
+      "description": "True when the feature files and their scenarios do not break the rule covered-state",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:feature-check-input"
+      },
+      "intent": "Checks the rule covered-state",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:covered-state-check"
+    },
     "covered-transition-check": {
       "deprecated": false,
       "description": "True when the feature files and their scenarios do not break the rule covered-transition",
@@ -1796,6 +1824,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:covered-rule"
+    },
+    "covered-state": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:covered-state-check",
+      "deprecated": false,
+      "description": "Each state in a to list of a lifecycle, and each initial state that an operation can start a value in, has a filled scenario that gives it",
+      "failureMessage": [
+        "Must have a filled scenario that gives each listed state"
+      ],
+      "fix": [
+        "Add a scenario that gives the state, or remove the state from this list when no operation gives it"
+      ],
+      "intent": "Names a state that a contract lists and that no scenario gives, because often no operation gives it",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:covered-state"
     },
     "covered-transition": {
       "appliesTo": [
