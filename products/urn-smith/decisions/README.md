@@ -136,3 +136,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0130-keep-the-implementation-of-each-contract-apart.md`](0130-keep-the-implementation-of-each-contract-apart.md) decides that no implementation imports the implementation of another contract.
 - [`0131-refuse-only-a-change-that-an-input-can-show.md`](0131-refuse-only-a-change-that-an-input-can-show.md) decides that a change with the same answer for each input is a note, and not a problem.
 - [`0132-ask-for-a-scenario-that-gives-each-state.md`](0132-ask-for-a-scenario-that-gives-each-state.md) decides that `check coverage` asks for a scenario that gives each state that a lifecycle lists.
+- [`0133-give-only-the-facts-of-a-value-that-does-not-fit.md`](0133-give-only-the-facts-of-a-value-that-does-not-fit.md) decides that a problem of `step-value-fits-type` gives facts and no fix.

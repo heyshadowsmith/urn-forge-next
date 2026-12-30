@@ -79,7 +79,7 @@ const SCENARIOS: [string, Told, string, string, string[]][] = [
   ["text that is not YAML", { when: "list", input: "n: [", then: "the run fails" }, "When", "step-value-fits-type", ["  cause: Flow sequence in block collection must be sufficiently indented and end with a ] at line 1, column 5"]],
   ["a number that is not plain", { when: "list", input: "n: 1e3", then: "the run fails" }, "When", "plain-number", ["  cause: 1e3 is not a plain number"]],
   ["an alias in its own value", { when: "list", input: "n: &a\n  - *a", then: "the run fails" }, "When", "step-value-fits-type", ["  cause: The alias *a is inside the value that it names"]],
-  ["an output that is not there", { when: "list", input: "n: 2", then: 'the output is "total"', expected: "2" }, "Then", "step-value-fits-type", ["  allowed: result", "  fix: Write one of the allowed names", "  cause: The operation has no output total"]],
+  ["an output that is not there", { when: "list", input: "n: 2", then: 'the output is "total"', expected: "2" }, "Then", "step-value-fits-type", ["  allowed: result", "  cause: The operation has no output total"]],
   ["a word in a list of decimals", { when: "list", input: "n: 2", then: 'the output is "result"', expected: "- 2\n- hello" }, "Then", "step-value-fits-type", ["  cause: /1: Must be a decimal"]],
   ["expected text that is not YAML", { when: "list", input: "n: 2", then: 'the output is "result"', expected: "*b" }, "Then", "step-value-fits-type", ["  cause: Unresolved alias (the anchor must be set before the alias): b"]],
   ["an input that another rule refuses", { when: "rested-check", input: "value:\n  on: true", then: `the input is refused by "${URN}:rule:rested"` }, "Then", "step-value-fits-type", [`  cause: ${CORE}:rule:required-properties refuses it, and not ${URN}:rule:rested`]],
@@ -145,15 +145,13 @@ for (const [name, { when }, step, rule, details] of SCENARIOS) {
   test(`${name} gives its cause`, () => {
     const lines = problemOf(`${when}.feature`, name, step);
     assert.match(lines[0] ?? output.join("\n"), new RegExp(` error: breaks ${RULE}${rule}$`, "u"));
-    assert.deepEqual(lines.slice(3), details);
+    assert.deepEqual(lines.slice(rule === "step-value-fits-type" ? 2 : 3), details);
   });
 }
 
 const FIXES: [string, string, string, string][] = [
   ["a different output", "sign", "Scenario", "Change isNegative, which picks the output, so that it gives what the scenario expects, or correct the scenario when the contract says otherwise"],
   ["a different output of three", "size", "Scenario", "Change isNegative or isZero, which picks the output, so that it gives what the scenario expects, or correct the scenario when the contract says otherwise"],
-  ["an input that another rule refuses", "rested-check", "Then", `Write ${CORE}:rule:required-properties in place of ${URN}:rule:rested, or change the value of the When step`],
-  ["a misspelled key", "rested-check", "When", "Change the doc string at /value/not: Remove the key, or use the name of a key that the object has"],
 ];
 
 for (const [name, when, step, fix] of FIXES) {
@@ -167,16 +165,16 @@ test("a value in a generic output is read with the types of its arguments, by na
   assert.equal(output.some((line) => line.includes("mixed.feature")), false);
 });
 
-test("a check that gets a value that breaks its rule tells to write the scenario of the refusal", () => {
-  assert.deepEqual(problemOf("rested-check.feature", "a check of a broken value", "When").slice(2), [
-    `  fix: Change restedCheck in the implementation, which decides the rule, or correct the scenario: Write the steps When I check a "${URN}:definition:lamp" with: and Then the value is refused by "${URN}:rule:rested", because the check never gets a value that breaks its rule`,
+test("a check that gets a value that breaks its rule says that it never gets one, and names the function that decides the rule", () => {
+  assert.deepEqual(problemOf("rested-check.feature", "a check of a broken value", "When").slice(1), [
+    `  Must be a value that keeps ${URN}:rule:rested, because the check of a rule never gets a value that breaks the rule`,
     "  cause: /value: Must be off after 100 hours",
+    "  decided by: restedCheck in the implementation",
   ]);
-  assert.match(problemOf("rested-check.feature", "an empty property", "When")[2] ?? "", /fix: Change the doc string/u);
 });
 
-test("a value that its definition accepts says so", () => {
-  assert.deepEqual(problemOf("rested-check.feature", "a value that its definition accepts", "Then").slice(3), [`  cause: ${URN}:rule:rested does not refuse it`]);
+test("a value that its definition accepts says so, and names the function that decides the rule", () => {
+  assert.deepEqual(problemOf("rested-check.feature", "a value that its definition accepts", "Then").slice(2), [`  cause: ${URN}:rule:rested does not refuse it`, "  decided by: restedCheck in the implementation"]);
 });
 
 const d = (text: string): Decimal => Decimal.of(text);

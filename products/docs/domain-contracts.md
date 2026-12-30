@@ -128,7 +128,7 @@ On a terminal, the command shows its output in color.
 The file and the path of a problem are dim.
 The severity is bold, red for `error` and yellow for `warning`.
 Each colon of a URN is green.
-The `found:`, `allowed:`, `fix:`, `example:`, `cause:`, `change:` and `reason:` labels are bold.
+The `found:`, `allowed:`, `fix:`, `example:`, `cause:`, `decided by:`, `change:` and `reason:` labels are bold.
 The command uses the 16 colors of the terminal, so its output is clear on a light or a dark terminal.
 
 When the command prints to a pipe or a file, it prints plain text without color.

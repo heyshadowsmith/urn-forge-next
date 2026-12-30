@@ -219,13 +219,12 @@ A doc string can use a YAML alias, such as `*line`, more than one time.
 But the step breaks `step-value-fits-type` when an alias is inside the value that it names, because that value has no end.
 The step also breaks `step-value-fits-type` when its aliases make more values than the YAML package permits.
 
-Each problem of `step-value-fits-type` and `plain-number` has a last line that starts with `  cause:`.
+Each problem of `step-value-fits-type` and `plain-number` has a line that starts with `  cause:`.
 For a value that does not pass its type, this line gives the path and the message of the first problem of the parse:
 
 ```text
 lamps.features/f.feature:4 error: breaks urn:urn-smith:scenario-checking:rule:step-value-fits-type
   Must be a value of the type that the step needs
-  fix: Change the doc string to a value of that type, or name the output that the operation gives for the input
   cause: /note: Must be a string
 ```
 
@@ -276,7 +275,8 @@ The `check scenarios` command skips each scenario that needs such a rule, and `t
 A rule with the severity `warning` refuses no value, so `check scenarios` does not skip a scenario because of its check.
 
 When your function and the scenario do not agree, `test scenarios` reports that the step breaks `step-value-fits-type`.
-Its fix names the two ways to correct the problem, because your function or the scenario can be wrong.
+The problem has a last line that starts with `  decided by:` and names the function.
+It gives no fix, because your function or the scenario can be wrong.
 When the function throws, `test scenarios` and `test inputs` report the problem as `implementation-returns`, with the name of the function.
 
 When a guard of the operation names a condition, `test scenarios` runs the `<name>OutputName` function.

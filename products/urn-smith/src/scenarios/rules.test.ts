@@ -80,17 +80,16 @@ const lengthProblem = (then: string, step: string): string[] => {
 };
 
 test("an input that the rule of an operation refuses fails a scenario that names another rule", () => {
-  const [rule, , fix, cause] = lengthProblem('    Then the input is refused by "urn:urn-smith:core:rule:at-least-bound"', "Then");
-  assert.deepEqual([rule, fix, cause], [
+  const [rule, , cause] = lengthProblem('    Then the input is refused by "urn:urn-smith:core:rule:at-least-bound"', "Then");
+  assert.deepEqual([rule, cause], [
     "step-value-fits-type",
-    "  fix: Write urn:acme:spans:rule:ordered in place of urn:urn-smith:core:rule:at-least-bound, or change the value of the When step",
     "  cause: urn:acme:spans:rule:ordered refuses it, and not urn:urn-smith:core:rule:at-least-bound",
   ]);
 });
 
 test("an input that the rule of an operation refuses is a problem of the When step, not of the implementation", () => {
   const found = lengthProblem(`    Then the output is "result":\n${doc("2")}`, "When");
-  assert.deepEqual([found[0], found.at(-1)], ["step-value-fits-type", "  cause: Must not start after its end"]);
+  assert.deepEqual([found[0], ...found.slice(-2)], ["step-value-fits-type", "  cause: Must not start after its end", "  decided by: orderedCheck in the implementation"]);
 });
 
 test("the stub of a rule has a value of its definition that the rule refuses", () => {
