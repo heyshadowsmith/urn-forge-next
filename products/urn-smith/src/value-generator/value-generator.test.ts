@@ -311,7 +311,7 @@ test("an object whose rule ties a choice to its optional properties gives a valu
       },
       "parcel-value": { ...about, type: "object", "type-parameters": "none", properties: { value: `${PARCELS}:definition:parcel` }, rules: [{ "urn:urn-smith:core:rule:required-properties": { properties: ["value"] } }] },
     },
-    rules: { "told-people": { ...about, "applies-to": ["object"], check: `${PARCELS}:operation:told-people-check`, "failure-message": "Must hold", fix: "Change the parcel", severity: "error" } },
+    rules: { "told-people": { ...about, "applies-to": ["object"], check: `${PARCELS}:operation:told-people-check`, "failure-message": "Must hold", severity: "error" } },
     operations: { "told-people-check": { ...about, "type-parameters": "none", input: `${PARCELS}:definition:parcel-value`, outputs: [{ result: { value: "boolean", rules: "none", when: "always" } }], rules: "none" } },
   };
   const parcels = new Map([coreModel(), ...Object.values(buildModels([{ name: "parcels.contract.yaml", text: stringify(contract) }]).models ?? {})].map((model) => [model.contract.urn, model]));

@@ -190,7 +190,6 @@ Feature: known-part-check
                 - decimal
               check: urn:acme:billing:operation:total
               failure-message: Must total
-              fix: Add again
               severity: error
           operations:
             pay:
@@ -424,7 +423,6 @@ Feature: known-part-check
                 - decimal
               check: urn:acme:billing:operation:totl
               failure-message: Must total
-              fix: Add again
               severity: error
           operations: none
       """
@@ -631,7 +629,6 @@ Feature: known-part-check
                 - decimal
               check: urn:acme:billing:operation:total
               failure-message: Must total
-              fix: Add again
               severity: error
           operations:
             total:

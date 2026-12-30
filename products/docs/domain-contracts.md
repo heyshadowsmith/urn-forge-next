@@ -29,7 +29,7 @@ When the URN has a name that a contract cannot have, the command writes nothing,
 urn:My_Org:billing error: breaks urn:urn-smith:core:rule:matches-pattern
   Must be lowercase words joined by hyphens, such as my-org
   found: My_Org
-  fix: Use my-org
+  nearest: my-org
 ```
 
 ## The check contract command
@@ -43,12 +43,13 @@ node products/urn-smith/src/shell/cli.ts check contract products/urn-smith/fixtu
 The first line of each problem gives the file, the line, the path and the severity.
 Then it says that the item at the path breaks a rule, and gives the URN of that rule.
 The second line gives the message of the rule.
-Then a line for each of these labels tells more, when the label helps to fix the problem:
+The message says what must be true and what is not, and it never says what to do.
+Then a line for each of these labels gives one more fact, when there is one:
 
 - `found:` gives what the contract has at the path.
 - `allowed:` gives the values that the place takes.
-- `fix:` gives the change to make, and each problem has it.
-- `example:` gives correct YAML, when the form of the value is wrong.
+- `nearest:` gives the correct name or value that is nearest to what the contract has.
+- `fix:` gives a command to run or a word to write, only when no other change is possible.
 - `also:` gives one more place with the same problem.
 
 The command prints a problem that occurs at many places one time, with an `also:` line for each other place:
@@ -56,9 +57,6 @@ The command prints a problem that occurs at many places one time, with an `also:
 ```text
 billing.contract.yaml:7#/definitions/code/intent error: breaks urn:urn-smith:core:rule:required-properties
   Must have intent, because a definition needs it
-  fix: Add intent, as the example does
-  example:
-    intent: Names one order in each program
   also: billing.contract.yaml:11#/definitions/status/intent
   also: billing.contract.yaml:18#/definitions/money/intent
 ```
@@ -66,27 +64,23 @@ billing.contract.yaml:7#/definitions/code/intent error: breaks urn:urn-smith:cor
 Two problems are the same when all their lines but the place are equal.
 The count of the places does not change the exit code.
 
-When a name is almost the name of a part that exists, the fix gives that part:
+When a name is almost the name of a part that exists, the `nearest:` line gives that part:
 
 ```text
 billing.contract.yaml:13#/definitions/line/type error: breaks urn:urn-smith:contract-checking:rule:known-part
   Must be a type that exists
   found: urn:acme:catalog:definition:sku-cod
-  fix: Write urn:acme:catalog:definition:sku-code in place of urn:acme:catalog:definition:sku-cod
+  nearest: urn:acme:catalog:definition:sku-code
 ```
 
-When the form is wrong, the example shows the correct form:
+The nearest name is not always the correct one, so read the contract before you use it.
+
+When a part is not there, the message says why the place needs it:
 
 ```text
 billing.contract.yaml:16#/definitions/notes error: breaks urn:urn-smith:contract-checking:rule:structure-of-an-array
   Must have items, because its type is array
-  fix: Add items, as the example does
-  example:
-    items: string
 ```
-
-An example can use names such as `urn:acme:shop:definition:order`, which your contract does not have.
-Put a name of your contract in place of such a name.
 
 One mistake gives one problem where it can.
 For example, a field with a misspelled name does not also give a problem for the missing field.
@@ -97,18 +91,17 @@ For that problem, the last line starts with `  cause:` and gives the error of th
 ```text
 nope.contract.yaml# error: breaks urn:urn-smith:contract-checking:rule:readable-path
   Must be a file or folder that can be read
-  fix: Give the path of a contract file or of a folder
   cause: ENOENT: no such file or directory, stat 'nope.contract.yaml'
 ```
 
 A folder with no file named `<domain>.contract.yaml` breaks the rule `urn:urn-smith:contract-checking:rule:contract-in-folder`.
-Its fix names [the command that starts a contract](#start-a-contract).
+[The command that starts a contract](#start-a-contract) writes such a file.
 When a folder also holds a contract in a YAML file with another name, such as `<domain>.yaml`, the command warns about that file.
-The warning is under `urn:urn-smith:contract-checking:rule:contract-file-name`, and its fix gives the correct name.
+The warning is under `urn:urn-smith:contract-checking:rule:contract-file-name`, and its message gives the correct name.
 Each other command reads a folder in the same way.
 
 When a contract has an error, each other command stops.
-It names the contract under the rule `urn:urn-smith:scenario-checking:rule:earlier-command-passes`, and its fix is to run `check contract`.
+It names the contract under the rule `urn:urn-smith:scenario-checking:rule:earlier-command-passes`, with a `fix:` line that has the `check contract` command to run.
 
 The `check contract` command exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
 It exits with 2 when it gets no path, or when an option is unknown or not in its place.
@@ -128,7 +121,7 @@ On a terminal, the command shows its output in color.
 The file and the path of a problem are dim.
 The severity is bold, red for `error` and yellow for `warning`.
 Each colon of a URN is green.
-The `found:`, `allowed:`, `fix:`, `example:`, `cause:`, `decided by:`, `change:` and `reason:` labels are bold.
+The `found:`, `allowed:`, `nearest:`, `fix:`, `cause:`, `decided by:`, `uses:`, `change:` and `reason:` labels are bold.
 The command uses the 16 colors of the terminal, so its output is clear on a light or a dark terminal.
 
 When the command prints to a pipe or a file, it prints plain text without color.
@@ -194,7 +187,7 @@ contract:
 
 - `namespace` has 2 to 32 characters, and `domain` has at most 63.
 - Each is in lowercase words joined by hyphens, and each word starts with a letter.
-  For a name with another form, such as `my_pair`, the fix gives the nearest name, `my-pair`.
+  For a name with another form, such as `my_pair`, the `nearest:` line gives `my-pair`.
 - `namespace` and `domain` do not hold `constructor` or `prototype`, as [Words of JavaScript objects](#words-of-javascript-objects) tells.
 - `domain` is the `<domain>` part of the file name, and is not a name that [Generated names](#generated-names) refuses.
 - `version` is `major.minor.patch`, with no suffix and no leading zero.
@@ -408,7 +401,7 @@ The rules of this contract are of four sorts:
 Three more operations give what these checks read:
 
 - `feature-in-text` gives the feature that a file holds.
-- `problems-of-features` gives each problem that the feature files have without a run, with its message and its fix.
+- `problems-of-features` gives each problem that the feature files have without a run, with its message and its facts.
 - `waivers-in-file` gives the waivers of a file, and the line of each entry with the wrong form.
 
 The `check scenarios`, `check coverage` and `check waivers` commands read the files and find their problems with the same functions.
@@ -575,7 +568,6 @@ The check refuses such a definition under `urn:urn-smith:contract-checking:rule:
 ```text
 lab.contract.yaml#/definitions/id/rules error: breaks urn:urn-smith:contract-checking:rule:satisfiable-definition
   Must have a value, but standard-format uuid and at-most-characters 16 refuse each one
-  fix: Change or remove one of the rules that the message names, here or in the definition that this one narrows
 ```
 
 The check reads the rules of the definition and of each definition that it narrows, and refuses these cases:
@@ -660,7 +652,7 @@ For example, `[a-z]{2000}` has 2000 steps, and so does `[a-z]{0,1000}`, because 
 To limit the length of a long text, use `at-most-characters`.
 
 The check refuses other patterns under `urn:urn-smith:contract-checking:rule:i-regexp-pattern`.
-Its fix gives the pattern in a correct form, when there is one.
+The `nearest:` line gives the pattern in a correct form, when there is one.
 This is true for each parameter of a rule whose type is `urn:urn-smith:core:definition:regex`.
 
 ## Rules
@@ -677,7 +669,6 @@ rules:
       - object
     check: urn:acme:billing:operation:total-check
     failure-message: Must total the lines
-    fix: Add up the lines again
     severity: error
 ```
 
@@ -687,10 +678,11 @@ Each rule has every one of these fields, and may also have `deprecated`:
 - `applies-to` lists the places where a contract may use the rule: a kind, `operation` or `output`, each once.
 - `check` is the URN of the operation that checks the rule.
   Its only output is a boolean, or the check refuses the rule under `urn:urn-smith:contract-checking:rule:rule-check-gives-boolean`.
-- `failure-message` says what a broken rule means, and `fix` says what to change.
+- `failure-message` says what a broken rule means.
+  Write what must be true, and not what to do, because only the reader of the message can know which change is correct.
 - `severity` is `error`, which stops each command, or `warning`, which fails only a strict check.
 
-Each `{name}` in `failure-message` and in `fix` names a parameter of the rule, such as `{bound}` for `at-least-bound`.
+Each `{name}` in `failure-message` names a parameter of the rule, such as `{bound}` for `at-least-bound`.
 The reserved names of each place that `applies-to` lists are not parameters, so a message cannot name `{value}`.
 The check refuses another name under `urn:urn-smith:contract-checking:rule:message-parameters`.
 
@@ -746,7 +738,7 @@ Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs
 
 A contract holds no implementation, so an operation never says how to get its answer.
 [The implementation](domain-typescript.md#the-implementation) that the agent writes does that, and [the scenarios](feature-files.md) grade it.
-The check refuses a `body` on an operation under `urn:urn-smith:core:rule:known-key`, and its fix tells you to write the logic in the implementation.
+The check refuses a `body` on an operation under `urn:urn-smith:core:rule:known-key`.
 
 The guards say which output the operation gives:
 
@@ -918,7 +910,7 @@ This rule also refuses a key that a map has two times, an alias that names nothi
 A type of `object`, `array`, `map` or `union` is correct only as the `type` of a definition, because only a definition tells what is in it.
 At each other place, it names `urn:urn-smith:contract-checking:rule:type-with-structure`.
 
-The check reads a version of `1.2` without quotes as its text, so it names the same rule, with the fix `Write 1.2.0`.
+The check reads a version of `1.2` without quotes as its text, so it names the same rule, with the line `nearest: 1.2.0`.
 A file that is not a map also names `urn:urn-smith:core:rule:value-fits-type`.
 A file with any other name names `urn:urn-smith:contract-checking:rule:contract-file-name`.
 A `domain` that differs from the file name names `urn:urn-smith:contract-checking:rule:domain-matches-file`.

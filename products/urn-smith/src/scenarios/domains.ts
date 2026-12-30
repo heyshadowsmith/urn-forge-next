@@ -99,6 +99,4 @@ export const gapLines = (gaps: readonly Gap[]): string[] => gaps.flatMap(({ plac
 
 export const coverageLines = (domains: ContractWithFeatures[]): string[] => domains.flatMap((domain) => gapLines(coverageGaps(factsOf(domain), domain.features)));
 
-const WAIVER_EXAMPLE = ["- function: half", '  from: "0"', '  to: "1"', "  occurrence: 1", "  reason: The input is an even number, so its half is always whole."].join("\n");
-
-export const waiverProblemLines = (path: string, malformed: readonly number[]): string[] => malformed.flatMap((line) => problemLines(`${path}:${String(line)}`, { ...problem(0, wellFormedWaiverRule), example: WAIVER_EXAMPLE }));
+export const waiverProblemLines = (path: string, malformed: readonly number[]): string[] => malformed.flatMap((line) => problemLines(`${path}:${String(line)}`, problem(0, wellFormedWaiverRule)));

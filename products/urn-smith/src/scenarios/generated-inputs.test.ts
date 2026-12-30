@@ -17,7 +17,7 @@ const object = (properties: Record<string, unknown>, parameters: unknown = "none
 const result = (value: unknown, name = "result", when = "always") => ({ [name]: { value, rules: "none", when } });
 const operation = (input: unknown, outputs: unknown[], parameters: unknown = "none") => ({ ...about, "type-parameters": parameters, input, outputs, rules: "none" });
 const listOf = (type: string) => ({ [`${CORE}:definition:list-of`]: { t: type } });
-const rule = (check: string) => ({ ...about, "applies-to": ["string"], check: O(check), "failure-message": "Must hold", fix: "Change the text", severity: "error" });
+const rule = (check: string) => ({ ...about, "applies-to": ["string"], check: O(check), "failure-message": "Must hold", severity: "error" });
 const patterned = (pattern: string) => core("matches-pattern", { pattern });
 const format = (name: string) => core("standard-format", { format: name });
 
@@ -176,20 +176,20 @@ for (const name of [...Object.keys(MISSED), "count-any"]) {
 
 test("the property run changes the inputs of the scenarios, so it reaches an output that a guard picks for one text", () => {
   assert.equal(problemsAt("pay")[0], "generated-inputs-pass", output);
-  assert.match(problemsAt("pay")[4] ?? "", /^ {2}input: \{ code: "VIP", price: (?:[0-9]|[12][0-9])(?:\.\d+)? \}$/u);
+  assert.match(problemsAt("pay")[3] ?? "", /^ {2}input: \{ code: "VIP", price: (?:[0-9]|[12][0-9])(?:\.\d+)? \}$/u);
 });
 
 test("an operation whose rules refuse nearly each input gets a warning with the number of its inputs", () => {
-  assert.deepEqual(problemsAt("open"), ["enough-generated-inputs", "  Must run on at least 20 different inputs", "  fix: Add 18 more scenarios with different inputs, because the rules of the contract refuse most inputs that the generator makes", "  inputs: 2", `  refused by: ${URN}:rule:known`]);
+  assert.deepEqual(problemsAt("open"), ["enough-generated-inputs", "  Must run on at least 20 different inputs", "  inputs: 2", `  refused by: ${URN}:rule:known`]);
   assert.match(output, /#\/operations\/open warning: /u);
 });
 
 test("the warning about too few inputs names the rule that refused most of them", () => {
-  assert.match(output, new RegExp(`#/operations/open warning: .+\\n.+\\n.+\\n {2}inputs: 2\\n {2}refused by: ${URN}:rule:known\\n`, "u"));
+  assert.match(output, new RegExp(`#/operations/open warning: .+\\n.+\\n {2}inputs: 2\\n {2}refused by: ${URN}:rule:known\\n`, "u"));
 });
 
 test("an operation that runs on 12 different inputs still gets the warning, because it needs 20", () => {
-  assert.deepEqual([problemsAt("spell")[0], ...problemsAt("spell").slice(2, 4)], ["enough-generated-inputs", "  fix: Add 8 more scenarios with different inputs that keep early, because it refused each input that the generator made. When early is about what an operation works out, put it on that output, in place of the definition", "  inputs: 12"]);
+  assert.deepEqual([problemsAt("spell")[0], ...problemsAt("spell").slice(2, 3)], ["enough-generated-inputs", "  inputs: 12"]);
 });
 
 test("an operation whose input type has only a few values gets no warning", () => {
@@ -241,13 +241,12 @@ test("test inputs leaves an operation alone that ran on each possible input, or 
     const problems = run("test", "inputs", few).stdout.split("\n");
     const at = (name: string): string[] => {
       const from = problems.findIndex((line) => line.includes(`#/operations/${name} `));
-      return from < 0 ? [] : problems.slice(from + 1, from + 5);
+      return from < 0 ? [] : problems.slice(from + 1, from + 4);
     };
     assert.deepEqual(["zone-price", "grade-price", "adds-up-check", "near-day-after"].map(at), [[], [], [], []], problems.join("\n"));
-    assert.match(at("settle")[1] ?? "", /^ {2}fix: Add \d+ more scenarios with different inputs, /u);
+    assert.match(at("settle")[1] ?? "", /^ {2}inputs: \d+$/u);
     assert.deepEqual(at("day-after"), [
       "  Must give an output for each generated input, and not throw",
-      '  fix: Limit the years of the date in the contract with matches-pattern, such as pattern: "20[0-9]{2}-[0-9]{2}-[0-9]{2}". When the operation gives the new date back, give that date a definition with more years, and let the first one narrow it. When the new date can come in again, as when a loan is extended two times, also add a rule on the input that keeps it close to another date',
       `  cause: ${CORE}:operation:add-days: 9999-12-31 and 1 days give a date outside the years 0001 to 9999`,
       '  input: { day: "9999-12-31" }',
     ]);
@@ -279,7 +278,7 @@ export const implementation: InputsImplementation = {
     assert.equal(usual.stdout, strict.stdout);
     writeFileSync(join(thin, "inputs.implementation.ts"), implementation.replace(' || value === "a"', ""));
     const none = run("test", "inputs", thin).stdout;
-    assert.ok(none.includes("\n  fix: Add 19 more scenarios with different inputs that keep known, because it refused each input that the generator made. When known is about what an operation works out, put it on that output, in place of the definition\n  inputs: 1\n  refused by: "), none);
+    assert.ok(none.includes("\n  inputs: 1\n  refused by: "), none);
   } finally {
     rmSync(thin, { recursive: true, force: true });
   }

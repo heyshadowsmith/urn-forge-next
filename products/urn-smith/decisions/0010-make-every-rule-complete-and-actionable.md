@@ -1,6 +1,6 @@
 # 0010: Make every rule complete and actionable
 
-Status: accepted
+Status: amended by 0135
 
 Date: 2026-12-08
 

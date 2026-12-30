@@ -71,7 +71,6 @@ rules:
       - decimal
     check: ${OWN}:operation:above-floor-check
     failure-message: Must be at least {floor}
-    fix: Use {floor} or more
     severity: warning
 operations:
   above-floor-check:
@@ -127,7 +126,6 @@ test("a rule keeps its check, its places and its severity, with its parameters a
     check: `${OWN}:operation:above-floor-check`,
     parameters: { floor: { type: DECIMAL, required: true } },
     failureMessage: ["Must be at least ", { parameter: "floor" }],
-    fix: ["Use ", { parameter: "floor" }, " or more"],
     severity: "warning",
     deprecated: false,
   });

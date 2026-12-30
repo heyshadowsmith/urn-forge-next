@@ -106,7 +106,6 @@ rules:
       - object
     check: urn:urn-smith-tools:github-retry:operation:within-limit-check
     failure-message: The attempt must not be past the limit
-    fix: Stop the request at the last attempt
     severity: error
 operations:
   within-limit-check:

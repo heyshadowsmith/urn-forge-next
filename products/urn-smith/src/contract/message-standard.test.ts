@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { checkContractFiles, type ContractFile, type Problem } from "./check-set.ts";
-import { withoutFollowOns } from "./advice.ts";
+import { withoutFollowOns } from "./facts.ts";
 import { problemLines } from "./problem-lines.ts";
 import * as checking from "../contracts/contract-checking.generated.ts";
 
@@ -69,8 +69,7 @@ const broken: [string, Problem[]][] = [
   ...Object.entries(SETS).map(([rule, files]): [string, Problem[]] => [rule, problemsIn(files)]),
 ];
 
-const VERBS = /^(?:Add|Change|Declare|Give|Lower|Keep|Make|Move|Name|Remove|Rename|Replace|Shorten|Use|Write)\b/u;
-const VAGUE = /Change the value of|Choose another|when needed|if necessary|as appropriate|correct value/u;
+const ADVICE = /\b(?:Write|Add|Remove|Rename|Declare|Replace|Change|Use) /u;
 const MOST_LETTERS = 260;
 
 test("the contracts that the mistakes change have no problem", () => {
@@ -96,65 +95,58 @@ test("a contract with a problem never loses its last one, so no broken contract 
   }
 });
 
-test("each message says what must be true, and each fix starts with what to do", () => {
+test("each message says what must be true, and does not tell what to do", () => {
   for (const [name, problems] of broken) {
     assert.ok(problems.length > 0, name);
-    for (const { message, fix } of problems) {
+    for (const { message } of problems) {
       assert.match(message, /^(?:Key "[^"]*": )?Must /u, name);
-      assert.match(fix, VERBS, name);
-      assert.doesNotMatch(fix, VAGUE, name);
-      assert.doesNotMatch(fix, /^Write (\S+) in place of \1$/u, name);
-      assert.ok(message.length <= MOST_LETTERS && fix.length <= MOST_LETTERS, `${name}: ${message} ${fix}`);
+      assert.doesNotMatch(message, ADVICE, name);
+      assert.ok(message.length <= MOST_LETTERS, `${name}: ${message}`);
       assert.doesNotMatch(message, /\[a-z\]\[a-z0-9\]/u, name);
     }
   }
 });
 
-test("each problem shows what the author wrote, what the place takes or an example", () => {
+const NAMES_WHAT_IS_NOT_THERE = /^Must (?:have|say|be written) /u;
+
+test("each problem shows what the author wrote, what the place takes, what is not there or the part that it is about", () => {
   assert.deepEqual(
-    broken.flatMap(([name, problems]) => problems.filter(({ path, message, fix, found, allowed, example }) => found === undefined && allowed === undefined && example === undefined && ![message, fix].some((text) => text.includes(path.split("/").at(-1)!))).map(({ message, fix }) => `${name}: ${message} | ${fix}`)),
+    broken.flatMap(([name, problems]) => problems.filter(({ path, message, found, allowed, nearest }) => found === undefined && allowed === undefined && nearest === undefined && !NAMES_WHAT_IS_NOT_THERE.test(message) && !message.includes(path.split("/").at(-1)!)).map(({ message }) => `${name}: ${message}`)),
     [],
   );
 });
 
-test("each example is YAML that can be read", () => {
-  for (const [name, problems] of broken) for (const { example } of problems) if (example !== undefined) assert.doesNotThrow(() => parse(example), name);
-});
-
-test("a fix that gives the exact text repairs the contract when it is made as told", () => {
+test("the nearest name repairs the contract when it replaces what the author wrote", () => {
   const made = mistakes.flatMap(({ name, edits }) => {
     const text = shopWith(...edits);
     const [problem] = problemsIn([shop(text), people()]);
-    const { line, fix, path } = problem!;
-    const [, wanted, written] = /^Write (\S+) in place of ([^,]+)$/u.exec(fix) ?? [];
-    const [, from, to] = /^Rename (\S+) to (\S+)$/u.exec(fix) ?? [];
-    const [given, next] = wanted === undefined ? [from, to] : [written, wanted];
-    if (given === undefined || next === undefined) return [];
+    const { line, nearest, found, path } = problem!;
+    const given = found ?? path.split("/").at(-1)!;
+    if (nearest === undefined || nearest.includes(" ")) return [];
     const lines = text.split("\n");
     const place = lines.findIndex((each, index) => index >= line - 1 && each.includes(given));
-    lines[place] = lines[place]!.replace(given, next);
+    if (place < 0) return [];
+    lines[place] = lines[place]!.replace(given, nearest);
     const left = problemsIn([shop(lines.join("\n")), people()]).filter((each) => each.path === path);
-    return [`${name}${left.length === 0 ? "" : `: ${fix}`}`];
+    return [`${name}${left.length === 0 ? "" : `: ${nearest}`}`];
   });
   assert.deepEqual(made.filter((name) => name.includes(":")), []);
   assert.ok(made.length >= 30, String(made.length));
 });
 
 test("each rule that check applies has a mistake that breaks it", () => {
-  const rules = Object.values(checking).flatMap((value) => (typeof value === "object" && "urn" in value && "fix" in value && value.urn.startsWith(RULE) ? [value.urn.slice(RULE.length)] : []));
+  const rules = Object.values(checking).flatMap((value) => (typeof value === "object" && "urn" in value && "severity" in value && value.urn.startsWith(RULE) ? [value.urn.slice(RULE.length)] : []));
   const seen = new Set(broken.flatMap(([, problems]) => problems.map(({ rule }) => rule.slice(RULE.length))));
   assert.deepEqual(rules.filter((rule) => !seen.has(rule) && !COMMAND_RULES.includes(rule)), []);
 });
 
-test("a problem prints what is found, what is allowed, the fix and the example, in this order", () => {
-  assert.deepEqual(problemLines("shop.contract.yaml:14#/a", { rule: "urn:a:b:rule:c", message: "Must be b", found: "x", allowed: "b, c", fix: "Write b in place of x", example: "a:\n  b: c" }), [
+test("a problem prints what is found, what is allowed, what is nearest and the fix, in this order", () => {
+  assert.deepEqual(problemLines("shop.contract.yaml:14#/a", { rule: "urn:a:b:rule:c", message: "Must be b", found: "x", allowed: "b, c", nearest: "b", fix: "Run b" }), [
     "shop.contract.yaml:14#/a error: breaks urn:a:b:rule:c",
     "  Must be b",
     "  found: x",
     "  allowed: b, c",
-    "  fix: Write b in place of x",
-    "  example:",
-    "    a:",
-    "      b: c",
+    "  nearest: b",
+    "  fix: Run b",
   ]);
 });

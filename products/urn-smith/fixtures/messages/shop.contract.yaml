@@ -151,7 +151,6 @@ rules:
       - object
     check: urn:acme:shop:operation:paid-with-payment-check
     failure-message: An order that is paid must have a payment
-    fix: Add the payment to the order
     severity: error
 operations:
   paid-with-payment-check:

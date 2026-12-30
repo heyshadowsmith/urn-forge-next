@@ -12,7 +12,6 @@ export const oneOfChoicesRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:one-of-choices",
   severity: "error",
   message: ["Must be one of ", { parameter: "choices" }],
-  fix: ["Use one of ", { parameter: "choices" }],
 };
 
 /**
@@ -25,7 +24,6 @@ export const atLeastBoundRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-least-bound",
   severity: "error",
   message: ["Must be at least ", { parameter: "bound" }],
-  fix: ["Use ", { parameter: "bound" }, " or more"],
 };
 
 /**
@@ -38,7 +36,6 @@ export const moreThanBoundRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:more-than-bound",
   severity: "error",
   message: ["Must be more than ", { parameter: "bound" }],
-  fix: ["Use a number more than ", { parameter: "bound" }],
 };
 
 /**
@@ -51,7 +48,6 @@ export const atMostBoundRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-most-bound",
   severity: "error",
   message: ["Must be at most ", { parameter: "bound" }],
-  fix: ["Use ", { parameter: "bound" }, " or less"],
 };
 
 /**
@@ -64,7 +60,6 @@ export const lessThanBoundRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:less-than-bound",
   severity: "error",
   message: ["Must be less than ", { parameter: "bound" }],
-  fix: ["Use a number less than ", { parameter: "bound" }],
 };
 
 /**
@@ -77,7 +72,6 @@ export const atMostFractionDigitsRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-most-fraction-digits",
   severity: "error",
   message: ["Must have at most ", { parameter: "digits" }, " digits after the point"],
-  fix: ["Round the number to ", { parameter: "digits" }, " digits after the point"],
 };
 
 /**
@@ -90,7 +84,6 @@ export const multipleOfFactorRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:multiple-of-factor",
   severity: "error",
   message: ["Must be a multiple of ", { parameter: "factor" }],
-  fix: ["Use a multiple of ", { parameter: "factor" }],
 };
 
 /**
@@ -103,7 +96,6 @@ export const atLeastCharactersRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-least-characters",
   severity: "error",
   message: ["Must have ", { parameter: "count" }, " or more characters"],
-  fix: ["Write ", { parameter: "count" }, " or more characters"],
 };
 
 /**
@@ -116,7 +108,6 @@ export const atMostCharactersRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-most-characters",
   severity: "error",
   message: ["Must have ", { parameter: "count" }, " or fewer characters"],
-  fix: ["Shorten the text to ", { parameter: "count" }, " or fewer characters"],
 };
 
 /**
@@ -129,7 +120,6 @@ export const matchesPatternRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:matches-pattern",
   severity: "error",
   message: ["Must match ", { parameter: "pattern" }],
-  fix: ["Change the text so that all of it matches ", { parameter: "pattern" }],
 };
 
 /**
@@ -142,7 +132,6 @@ export const standardFormatRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:standard-format",
   severity: "error",
   message: ["Must be a ", { parameter: "format" }],
-  fix: ["Write a valid ", { parameter: "format" }],
 };
 
 /**
@@ -155,7 +144,6 @@ export const atLeastItemsRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-least-items",
   severity: "error",
   message: ["Must have ", { parameter: "count" }, " or more items"],
-  fix: ["Add items until there are ", { parameter: "count" }, " or more"],
 };
 
 /**
@@ -168,7 +156,6 @@ export const atMostItemsRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-most-items",
   severity: "error",
   message: ["Must have ", { parameter: "count" }, " or fewer items"],
-  fix: ["Remove items until there are ", { parameter: "count" }, " or fewer"],
 };
 
 /**
@@ -181,7 +168,6 @@ export const distinctItemsRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:distinct-items",
   severity: "error",
   message: ["Must not have an item two times"],
-  fix: ["Remove each item that repeats another"],
 };
 
 /**
@@ -194,7 +180,6 @@ export const atLeastEntriesRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-least-entries",
   severity: "error",
   message: ["Must have ", { parameter: "count" }, " or more entries"],
-  fix: ["Add entries until there are ", { parameter: "count" }, " or more"],
 };
 
 /**
@@ -207,7 +192,6 @@ export const atMostEntriesRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-most-entries",
   severity: "error",
   message: ["Must have ", { parameter: "count" }, " or fewer entries"],
-  fix: ["Remove entries until there are ", { parameter: "count" }, " or fewer"],
 };
 
 /**
@@ -220,7 +204,6 @@ export const requiredPropertiesRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:required-properties",
   severity: "error",
   message: ["Must have ", { parameter: "properties" }],
-  fix: ["Add each property of ", { parameter: "properties" }],
 };
 
 /**
@@ -233,7 +216,6 @@ export const valueFitsTypeRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:value-fits-type",
   severity: "error",
   message: ["Must be a value of its type"],
-  fix: ["Use a value of the type"],
 };
 
 /**
@@ -246,7 +228,6 @@ export const knownKeyRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:known-key",
   severity: "error",
   message: ["Must not be here"],
-  fix: ["Remove the key"],
 };
 
 /**

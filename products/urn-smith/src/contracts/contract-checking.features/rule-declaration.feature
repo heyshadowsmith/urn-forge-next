@@ -9,7 +9,6 @@ Feature: rule-declaration
         - object
       check: urn:acme:checks:operation:total-check
       failure-message: Must total {lines}
-      fix: Add up the lines again
       severity: error
       """
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
@@ -22,7 +21,6 @@ Feature: rule-declaration
         - object
       check: urn:acme:checks:operation:total-check
       failure-message: Must total {lines}
-      fix: Add up the lines again
       severity: error
       """
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
@@ -34,7 +32,6 @@ Feature: rule-declaration
       intent: Keeps each invoice honest
       check: urn:acme:checks:operation:total-check
       failure-message: Must total {lines}
-      fix: Add up the lines again
       severity: error
       """
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
@@ -47,7 +44,6 @@ Feature: rule-declaration
       applies-to:
         - object
       failure-message: Must total {lines}
-      fix: Add up the lines again
       severity: error
       """
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
@@ -60,12 +56,11 @@ Feature: rule-declaration
       applies-to:
         - object
       check: urn:acme:checks:operation:total-check
-      fix: Add up the lines again
       severity: error
       """
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
-  Scenario: A rule with no fix is refused
+  Scenario: A rule with a fix is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
       """
       description: The total is the sum of the lines
@@ -74,9 +69,10 @@ Feature: rule-declaration
         - object
       check: urn:acme:checks:operation:total-check
       failure-message: Must total {lines}
+      fix: Add up the lines again
       severity: error
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
+    Then the value is refused by "urn:urn-smith:core:rule:known-key"
 
   Scenario: A rule with no severity is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -87,7 +83,6 @@ Feature: rule-declaration
         - object
       check: urn:acme:checks:operation:total-check
       failure-message: Must total {lines}
-      fix: Add up the lines again
       """
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
@@ -101,7 +96,6 @@ Feature: rule-declaration
           - object
         check: urn:acme:checks:operation:total-check
         failure-message: Must total {lines}
-        fix: Add up the lines again
         severity: error
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:not-reserved"
@@ -116,7 +110,6 @@ Feature: rule-declaration
           - object
         check: urn:acme:checks:operation:total-check
         failure-message: Must total {lines}
-        fix: Add up the lines again
         severity: error
       """
     Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
@@ -144,7 +137,6 @@ Feature: rule-declaration
       applies-to:
         - object
       failure-message: Must total {lines}
-      fix: Add up the lines again
       severity: error
       check: total-check
       """
@@ -158,25 +150,8 @@ Feature: rule-declaration
       applies-to:
         - object
       check: urn:acme:checks:operation:total-check
-      fix: Add up the lines again
       severity: error
       failure-message: '  '
-      """
-    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
-
-  Scenario: A fix of two lines is refused
-    When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
-      """
-      description: The total is the sum of the lines
-      intent: Keeps each invoice honest
-      applies-to:
-        - object
-      check: urn:acme:checks:operation:total-check
-      failure-message: Must total {lines}
-      severity: error
-      fix: |-
-        one
-        two
       """
     Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 

@@ -77,9 +77,8 @@ test("the operations of the contract are the checks of its rules, and problems-o
 
 test("readable-path tells to give a path that can be read", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
-  assert.deepEqual([rules["readable-path"]?.["failure-message"], rules["readable-path"]?.["fix"], rules["readable-path"]?.["severity"]], [
+  assert.deepEqual([rules["readable-path"]?.["failure-message"], rules["readable-path"]?.["severity"]], [
     "Must be a file or folder that can be read",
-    "Give the path of a contract file or of a folder",
     "error",
   ]);
 });

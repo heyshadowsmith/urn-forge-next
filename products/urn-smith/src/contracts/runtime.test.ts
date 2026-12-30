@@ -7,7 +7,6 @@ const minimum: Rule = {
   urn: "urn:urn-smith:core:rule:at-least-bound",
   severity: "error",
   message: ["Must be at least ", { parameter: "bound" }],
-  fix: ["Use ", { parameter: "bound" }, " or more"],
 };
 
 const atLeast = (input: { value: Decimal; bound: Decimal }): boolean => input.value.compare(input.bound) >= 0;
@@ -26,11 +25,11 @@ test("JSON numbers become exact decimals from their source text", () => {
   assert.equal(value.count?.toString(), "100");
 });
 
-test("a broken rule gives its URN, path, message and fix", () => {
+test("a broken rule gives its URN, path and message", () => {
   const schema = object({ amount: decimal(ruleCheck(minimum, atLeast, { bound: Decimal.of("1.5") })) });
   assert.deepEqual(parse(schema, { amount: 1 }), {
     ok: false,
-    issues: [{ rule: minimum.urn, path: ["amount"], message: "Must be at least 1.5", fix: "Use 1.5 or more" }],
+    issues: [{ rule: minimum.urn, path: ["amount"], message: "Must be at least 1.5" }],
     warnings: [],
   });
 });
@@ -62,7 +61,7 @@ test("a map refuses the keys constructor, prototype and __proto__ at the key, in
   for (const key of ["constructor", "prototype", "__proto__"]) {
     assert.deepEqual(parse(map(string(), string()), readJson(`{"${key}": "a", "b": "c"}`)), {
       ok: false,
-      issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: [key], message: "Must not use the key constructor, prototype or __proto__", fix: "Use another key" }],
+      issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: [key], message: "Must not use the key constructor, prototype or __proto__" }],
       warnings: [],
     });
   }
@@ -94,7 +93,7 @@ test("a rule whose check is not written yet refuses a value with a message of it
   const missing = (): never => {
     throw new Failure(operation, "is not written yet");
   };
-  const issue = { rule: minimum.urn, path: [], message: `Cannot be checked, because ${operation} is not written yet`, fix: `Write ${operation} in the implementation`, unwritten: operation };
+  const issue = { rule: minimum.urn, path: [], message: `Cannot be checked, because ${operation} is not written yet`, unwritten: operation };
   assert.deepEqual(parse(decimal(ruleCheck(minimum, missing, { bound: Decimal.of("1") })), 2), { ok: false, issues: [issue], warnings: [] });
   const warned = parse(decimal(ruleCheck({ ...minimum, severity: "warning" }, missing, { bound: Decimal.of("1") })), 2);
   assert.deepEqual([warned.ok, warned.warnings], [true, [issue]]);
@@ -175,7 +174,7 @@ test("a value that holds itself gives an issue at the place where it meets itsel
   node.kids.push({ name: "b", kids: [node] });
   assert.deepEqual(parse(tree, node), {
     ok: false,
-    issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: ["kids", 0, "kids", 0], message: "Must not contain itself", fix: "Use a value that ends, as a JSON value does" }],
+    issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: ["kids", 0, "kids", 0], message: "Must not contain itself" }],
     warnings: [],
   });
 });
@@ -196,7 +195,7 @@ test("an object that JSON cannot hold, such as a Map, a Set, a Date or a class i
   }
   for (const value of [new Map([["a", "1"]]), new Set(["a"]), new Date(0), new Lamp()]) {
     assert.deepEqual(issuesOf(map(string(), string()), value), ["/ Must be a map"]);
-    assert.deepEqual(issuesOf(object({ hours: string() }), value), ["/ Must be an object"]);
+    assert.deepEqual(issuesOf(object({ hours: string() }), value), ["/ Must be an object with the key hours"]);
     assert.deepEqual(issuesOf(unionByJsonType({ object: map(string(), string()) }), value), ["/ Must be an object"]);
   }
   assert.deepEqual(issuesOf(map(string(), string()), Object.assign(Object.create(null) as object, { a: "1" })), []);
@@ -259,7 +258,7 @@ test("a value with 500 levels parses, and one more level gives an issue at that 
   assert.equal(parse(link, chain(500)).ok, true);
   const refused = {
     ok: false,
-    issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: Array.from({ length: 500 }, () => "next"), message: "Must have at most 500 levels of lists and objects", fix: "Use a flat list in place of a long chain" }],
+    issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: Array.from({ length: 500 }, () => "next"), message: "Must have at most 500 levels of lists and objects" }],
     warnings: [],
   };
   for (const levels of [501, 3000, 100_000]) assert.deepEqual(parse(link, chain(levels)), refused, String(levels));
@@ -345,7 +344,7 @@ test("a decimal drops 100000 zeros at its end at once", () => {
   assert.equal(Decimal.of("0.000").scaleOf(), 0);
 });
 
-const distinct: Rule = { urn: "urn:urn-smith:core:rule:distinct-items", severity: "error", message: ["Must not have an item two times"], fix: ["Remove the item"] };
+const distinct: Rule = { urn: "urn:urn-smith:core:rule:distinct-items", severity: "error", message: ["Must not have an item two times"] };
 const allDifferent = ({ value }: { value: string[] }): boolean => new Set(value).size === value.length;
 
 test("a list with a repeated item gives one issue at the second copy, which names the index of the copy before it", () => {

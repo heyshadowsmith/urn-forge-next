@@ -19,9 +19,9 @@ export const implementation: RepairsImplementation = {
 };
 `;
 
-const report = (fails: string[], runs = fails): Report => ({ fails, runs, lines: [`${runs[0] ?? ""}.feature:3 error: breaks a rule`, "  Must pass", `  fix: Change ${runs[0] ?? ""}`, "  gave: 1"] });
+const report = (fails: string[], runs = fails): Report => ({ fails, runs, lines: [`${runs[0] ?? ""}.feature:3 error: breaks a rule`, "  Must pass", `  gave: ${runs[0] ?? ""}`] });
 const firstLines = (lines: string[]): string[] => lines.filter((line) => !line.startsWith("  "));
-const fixes = (lines: string[]): string[] => lines.filter((line) => line.startsWith("  fix: "));
+const uses = (lines: string[]): string[] => lines.filter((line) => line.startsWith("  uses: "));
 
 test("the calls of an operation hold each generated function that it reaches, also through helpers and other operations", () => {
   const calls = callsIn(SOURCE);
@@ -30,25 +30,21 @@ test("the calls of an operation hold each generated function that it reaches, al
   assert.deepEqual([...(calls.get("pricePart") ?? [])], []);
 });
 
-test("the problems of a helper come first, and each caller is told to fix the helper", () => {
+test("the problems of a helper come first, and each caller names the helper that it uses", () => {
   const lines = helpersFirst([report(["finishRepair"]), report(["totalCost"]), report(["pricePart"])], callsIn(SOURCE));
   assert.deepEqual(firstLines(lines).map((line) => line.split(".")[0]), ["pricePart", "finishRepair", "totalCost"]);
-  assert.deepEqual(fixes(lines), [
-    "  fix: Change pricePart",
-    "  fix: Fix pricePart first, because finishRepair uses it and a scenario of pricePart fails too. Then run the command again",
-    "  fix: Fix pricePart first, because totalCost uses it and a scenario of pricePart fails too. Then run the command again",
-  ]);
-  assert.equal(lines.length, 12);
+  assert.deepEqual(uses(lines), ["  uses: pricePart, and a scenario of pricePart fails too", "  uses: pricePart, and a scenario of pricePart fails too"]);
+  assert.equal(lines.length, 11);
 });
 
-test("a caller keeps its own fix when no scenario of the helper fails, or only one that does not fit its type", () => {
+test("a caller names no helper when no scenario of the helper fails, or only one that does not fit its type", () => {
   const caller = report(["finishRepair"]);
   assert.deepEqual(helpersFirst([caller], callsIn(SOURCE)), caller.lines);
   const misfit = report([], ["pricePart"]);
   assert.deepEqual(helpersFirst([caller, misfit], callsIn(SOURCE)), [...caller.lines, ...misfit.lines]);
 });
 
-test("two operations that call each other keep their own fixes, because neither can come first", () => {
+test("two operations that call each other keep their order, because neither can come first", () => {
   const calls = new Map([["ping", new Set(["pong"])], ["pong", new Set(["ping"])]]);
   const both = [report(["ping"]), report(["pong"])];
   assert.deepEqual(helpersFirst(both, calls), both.flatMap(({ lines }) => lines));
@@ -87,14 +83,13 @@ test("test scenarios prints the problems of a wrong helper before those of its c
     assert.deepEqual(stdout.trimEnd().split("\n"), [
       at("part-name"),
       MESSAGE,
-      "  fix: Change partName in the implementation so that it gives what the scenario expects, or correct the scenario when the contract says otherwise",
       '  gave: "A"',
       '  expected: "a"',
       at("finish-repair"),
       MESSAGE,
-      "  fix: Fix partName first, because finishRepair uses it and a scenario of partName fails too. Then run the command again",
       '  gave: "A!"',
       '  expected: "a!"',
+      "  uses: partName, and a scenario of partName fails too",
     ]);
   } finally {
     rmSync(folder, { recursive: true, force: true });

@@ -152,7 +152,6 @@ rules:
       - string
     check: ${own("operation", "listed-check")}
     failure-message: Must be listed
-    fix: List the word
     severity: error
 operations:
   listed-check:

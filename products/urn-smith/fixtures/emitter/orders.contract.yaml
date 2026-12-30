@@ -272,7 +272,6 @@ rules:
       - operation
     check: urn:acme:orders:operation:covers-check
     failure-message: Must cover what is owed
-    fix: Pay what is owed
     severity: error
   grown:
     description: The total is not negative
@@ -281,7 +280,6 @@ rules:
       - output
     check: urn:acme:orders:operation:grown-check
     failure-message: Must not be negative
-    fix: Lower the discount
     severity: error
   in-order:
     description: The low value is at most the high value
@@ -290,7 +288,6 @@ rules:
       - object
     check: urn:acme:orders:operation:in-order-check
     failure-message: Must have its low value at most its high value
-    fix: Swap the low and the high value
     severity: error
   above-floor:
     description: The value is the floor or more
@@ -299,7 +296,6 @@ rules:
       - decimal
     check: urn:acme:orders:operation:above-floor-check
     failure-message: Must be at least {floor}
-    fix: Use {floor} or more
     severity: warning
 operations:
   above-floor-check:

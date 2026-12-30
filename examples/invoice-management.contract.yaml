@@ -179,7 +179,6 @@ rules:
       - object
     check: urn:acme:invoice-management:operation:billed-past-draft-check
     failure-message: An invoice past draft must have at least one line item
-    fix: Add a line item, or keep the invoice in draft
     severity: error
   subtotal-of-lines:
     description: The subtotal of an invoice is the exact sum of quantity times unit price over its line items
@@ -188,7 +187,6 @@ rules:
       - object
     check: urn:acme:invoice-management:operation:subtotal-of-lines-check
     failure-message: The subtotal must equal the sum of the line items
-    fix: Set the subtotal from calculate-subtotal
     severity: error
   taxed-past-draft:
     description: An invoice past draft, other than a voided one, has a tax rate
@@ -197,7 +195,6 @@ rules:
       - object
     check: urn:acme:invoice-management:operation:taxed-past-draft-check
     failure-message: An invoice past draft must have a tax rate
-    fix: Set the tax rate, or keep the invoice in draft
     severity: error
 operations:
   billed-past-draft-check:

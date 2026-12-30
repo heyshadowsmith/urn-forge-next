@@ -45,8 +45,7 @@ export const helpersFirst = (reports: readonly Report[], calls: Calls): string[]
     const called = report.runs.flatMap((name) => [...(calls.get(name) ?? [])]).filter((name) => failing.has(name) && !report.runs.some((run) => run === name || calls.get(name)?.has(run) === true));
     const first = called.find((name) => ![...(calls.get(name) ?? [])].some((inner) => failing.has(inner))) ?? called[0];
     if (first === undefined) return { ...report, later: false };
-    const caller = report.runs.find((name) => calls.get(name)?.has(first) === true)!;
-    return { later: true, lines: report.lines.map((line) => (line.startsWith("  fix: ") ? `  fix: Fix ${first} first, because ${caller} uses it and a scenario of ${first} fails too. Then run the command again` : line)) };
+    return { later: true, lines: [...report.lines, `  uses: ${first}, and a scenario of ${first} fails too`] };
   });
   return [...blamed.filter(({ later }) => !later), ...blamed.filter(({ later }) => later)].flatMap(({ lines }) => lines);
 };

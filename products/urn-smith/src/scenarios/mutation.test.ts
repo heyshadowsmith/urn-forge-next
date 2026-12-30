@@ -4,7 +4,6 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, 
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { readWaivers } from "../shell/implementation-files.ts";
 import { checkScenarios, cli, generateAll, GENERATED, run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
 
 const challenge = (folder: string) => run("challenge", "scenarios", folder);
@@ -35,7 +34,6 @@ test("a change to an implementation that no scenario catches is a surviving muta
     assert.deepEqual(result.stdout.split("\n"), [
       `${lineOf(folder, "double:")} error: breaks ${RULE}killed-mutant`,
       "  Must make a scenario fail when this line of the implementation changes",
-      "  fix: Add a scenario of double with this input, or one like it, and the answer that the contract gives",
       "  change: `input.n.add(input.n)` to `input.n`",
       "  input: { n: 1 }",
       "",
@@ -79,7 +77,7 @@ test("a change that check types refuses is left out, unless an input gives a dif
 test("a change to a helper shows an input of the operation that uses the helper", () => {
   const helper = 'import type { Decimal } from "./runtime.ts";\nconst twice = (n: Decimal): Decimal => n.add(n);\n';
   withTally(helper, "(input) => twice(input.n)", ZERO, (folder) => {
-    assert.match(challenge(folder).stdout, /fix: Add a scenario of double with this input.*\n {2}change: `n\.add\(n\)` to `n`\n {2}input: \{ n: /u);
+    assert.match(challenge(folder).stdout, / {2}change: `n\.add\(n\)` to `n`\n {2}input: \{ n: /u);
   });
 });
 
@@ -374,13 +372,10 @@ test("a waivers file that is not a list of complete waivers stops the challenge,
     const path = waiversIn(folder, waiver({ reason: "" }));
     const stopped = challenge(folder);
     assert.equal(stopped.status, 1);
-    assert.equal(stopped.stdout, `${join(folder, "tally.contract.yaml")} error: breaks ${RULE}earlier-command-passes\n  Must pass check waivers before challenge scenarios can change the code\n  found: tally.waivers.yaml\n  fix: Run urn-smith check waivers ${folder}, and fix what it finds\n`);
+    assert.equal(stopped.stdout, `${join(folder, "tally.contract.yaml")} error: breaks ${RULE}earlier-command-passes\n  Must pass check waivers before challenge scenarios can change the code\n  found: tally.waivers.yaml\n  fix: Run urn-smith check waivers ${folder}\n`);
     const { status, stdout } = run("check", "waivers", folder);
     assert.equal(status, 1);
     assert.match(stdout, breaks(`${path}:1`, "well-formed-waiver"));
-    const example = /^ {2}example:\n((?: {4}.+\n)+)/mu.exec(stdout)?.[1] ?? "";
-    const read = readWaivers(waiversIn(folder, example.replace(/^ {4}/gmu, "")));
-    assert.deepEqual([read.waivers.length, read.malformed], [1, []], stdout);
     rmSync(path);
     assert.deepEqual([run("check", "waivers", folder).status, challenge(folder).status], [0, 1]);
   });

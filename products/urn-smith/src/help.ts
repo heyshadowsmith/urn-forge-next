@@ -288,7 +288,7 @@ Options come before the files and folders. These are all of them:
   --out <folder>  the folder to write to. For the generate commands.
 
 A command prints nothing when all is well. Only verify prints a line, and the generate commands name each file that they write or keep.
-Each problem has a fix: line. Do that first. A later problem can show only after an earlier one is fixed.
+Each problem says what was seen and where. It has a fix: line only when just one fix is possible. A later problem can show only after an earlier one is gone.
 Exit codes: 0 when it passes, 1 when it finds a problem, 2 when the command is written wrong.
 `;
 

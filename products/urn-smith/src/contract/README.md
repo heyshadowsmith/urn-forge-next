@@ -4,7 +4,6 @@ This directory contains the code that reads a domain contract file.
 
 ## Contents
 
-- [`advice.ts`](advice.ts) gives each problem its found text, its allowed values, one exact fix and an example, and drops each problem that only follows from another.
 - [`argument-rules.ts`](argument-rules.ts) finds each part of a rule argument that breaks a standard rule of its type.
 - [`chain.ts`](chain.ts) collects the standard rules of a definition and of each definition that it narrows, and checks a value against one of them.
 - [`check-set.ts`](check-set.ts) checks each file of a set of contracts, and gives each contract it read and the severity of each problem.
@@ -12,8 +11,9 @@ This directory contains the code that reads a domain contract file.
 - [`conditions.ts`](conditions.ts) checks that each operation that a guard names takes the input of its own operation and gives one boolean, and that the check of each rule gives one boolean.
 - [`contract-stub.ts`](contract-stub.ts) gives the text of the contract that `generate contract-stub` writes, a small example with empty descriptions and intents.
 - [`cycles.ts`](cycles.ts) refuses each part that reaches itself, and each definition with no finite value.
-- [`explain.ts`](explain.ts) tells in words what is wrong with a name, a structure, a guard or a body, and gives the name to use.
-- [`forms.ts`](forms.ts) holds the form that each place of a contract takes, and writes a YAML example of it.
+- [`explain.ts`](explain.ts) tells in words what is wrong with a name, a structure, a guard or a body, and gives the nearest correct name.
+- [`facts.ts`](facts.ts) gives each problem its found text, its allowed values and the nearest correct name, and drops each problem that only follows from another.
+- [`forms.ts`](forms.ts) tells in words the form that each place of a contract takes.
 - [`generated-names.ts`](generated-names.ts) refuses each generated name that another part, the domain or the domain of a used contract gives, or that generated code cannot use.
 - [`identity.ts`](identity.ts) checks the identifier of each object, the contract that each definition identifies, and the variants of each union.
 - [`lifecycles.ts`](lifecycles.ts) checks the subject, the states and the transitions of each lifecycle, and gives the states and the transitions to the model.

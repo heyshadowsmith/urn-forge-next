@@ -49,7 +49,6 @@ rules:
       - operation
     check: urn:acme:spans:operation:ordered-check
     failure-message: Must not start after its end
-    fix: Swap the start and the end
     severity: error
 operations:
   ordered-check:

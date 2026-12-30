@@ -92,8 +92,7 @@ const counted = (tried: number): string => (tried === 1 ? "1 generated input" : 
 const survivorTold = (place: string, mutant: Mutant, probed: Probed | undefined): string[] => {
   const change = `  change: ${changeOf(mutant)}`;
   if (probed?.found !== undefined) {
-    const { name, input } = probed.found;
-    return [...problemLines(place, { ...problem(0, killedMutantRule), fix: `Add a scenario of ${name} with this input, or one like it, and the answer that the contract gives` }), change, `  input: ${input}`];
+    return [...problemLines(place, problem(0, killedMutantRule)), change, `  input: ${probed.found.input}`];
   }
   if (probed === undefined || probed.tried === 0) return [...problemLines(place, problem(0, killedMutantRule)), change];
   return [

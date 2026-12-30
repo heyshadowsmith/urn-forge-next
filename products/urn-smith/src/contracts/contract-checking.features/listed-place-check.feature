@@ -148,7 +148,6 @@ Feature: listed-place-check
                 - decimal
               check: urn:acme:billing:operation:value-check
               failure-message: Must be more than {floor}
-              fix: Use a value more than {floor}
               severity: error
           operations:
             value-check:
@@ -224,7 +223,6 @@ Feature: listed-place-check
                 - output
               check: urn:acme:billing:operation:output-check
               failure-message: Must be more than {floor}
-              fix: Use a value more than {floor}
               severity: error
           operations:
             output-check:
@@ -317,7 +315,6 @@ Feature: listed-place-check
                 - object
               check: urn:acme:billing:operation:value-check
               failure-message: Must be more than {floor}
-              fix: Use a value more than {floor}
               severity: error
           operations:
             value-check:
@@ -393,7 +390,6 @@ Feature: listed-place-check
                 - output
               check: urn:acme:billing:operation:value-check
               failure-message: Must be more than {floor}
-              fix: Use a value more than {floor}
               severity: error
           operations:
             value-check:
@@ -485,7 +481,6 @@ Feature: listed-place-check
                 - string
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -558,7 +553,6 @@ Feature: listed-place-check
                 - output
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -651,7 +645,6 @@ Feature: listed-place-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -738,7 +731,6 @@ Feature: listed-place-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -823,7 +815,6 @@ Feature: listed-place-check
                 - object
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -907,7 +898,6 @@ Feature: listed-place-check
                 - object
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -991,7 +981,6 @@ Feature: listed-place-check
                 - object
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1073,7 +1062,6 @@ Feature: listed-place-check
                 - object
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1155,7 +1143,6 @@ Feature: listed-place-check
                 - object
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1235,7 +1222,6 @@ Feature: listed-place-check
                 - string
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1311,7 +1297,6 @@ Feature: listed-place-check
                 - output
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1402,7 +1387,6 @@ Feature: listed-place-check
                 - output
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1502,7 +1486,6 @@ Feature: listed-place-check
                 - string
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1589,7 +1572,6 @@ Feature: listed-place-check
                 - union
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1679,7 +1661,6 @@ Feature: listed-place-check
                 - string
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:

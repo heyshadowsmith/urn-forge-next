@@ -30,7 +30,7 @@ export const atEachPlace = (stdout: string): string => {
 };
 
 const runGroup = (group: string, base: string, words: string[]) => {
-  const result = spawnSync(process.execPath, [EVERY, group, base, ...words], { encoding: "utf8", timeout: 600_000 });
+  const result = spawnSync(process.execPath, [EVERY, group, base, ...words], { encoding: "utf8", timeout: 1_800_000 });
   return { ...result, stdout: atEachPlace(result.stdout) };
 };
 

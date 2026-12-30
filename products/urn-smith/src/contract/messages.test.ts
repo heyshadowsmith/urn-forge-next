@@ -11,7 +11,7 @@ const block = (value: unknown, indent: number): string[] =>
     .split("\n")
     .map((line) => `${" ".repeat(indent)}${line}`);
 
-const contract = (appliesTo: string[], message: string, fix: string): string =>
+const contract = (appliesTo: string[], message: string): string =>
   [
     "contract:",
     "  namespace: acme",
@@ -32,7 +32,7 @@ const contract = (appliesTo: string[], message: string, fix: string): string =>
     "  positive:",
     "    description: A rule of the test",
     "    intent: Gives the test a message to check",
-    ...block({ "applies-to": appliesTo, check: `${OWN}:operation:floor-check`, "failure-message": message, fix, severity: "error" }, 4),
+    ...block({ "applies-to": appliesTo, check: `${OWN}:operation:floor-check`, "failure-message": message, severity: "error" }, 4),
     "operations:",
     "  floor-check:",
     "    description: A check of the test",
@@ -41,11 +41,11 @@ const contract = (appliesTo: string[], message: string, fix: string): string =>
     "",
   ].join("\n");
 
-const found = (appliesTo: string[], message: string, fix: string): string[] =>
-  checkContractFile("billing.contract.yaml", contract(appliesTo, message, fix))
+const found = (appliesTo: string[], message: string): string[] =>
+  checkContractFile("billing.contract.yaml", contract(appliesTo, message))
     .filter((problem) => problem.rule === `${RULE}:message-parameters`)
     .map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
 test("a failure message that names no parameter of the rule is refused at its path, with the message of message-parameters", () => {
-  assert.deepEqual(found(["decimal"], "Must be more than {flor}", "Use {floor} or more"), [`/rules/positive/failure-message ${RULE}:message-parameters: Must not name {flor}, because the rule takes only floor`]);
+  assert.deepEqual(found(["decimal"], "Must be more than {flor}"), [`/rules/positive/failure-message ${RULE}:message-parameters: Must not name {flor}, because the rule takes only floor`]);
 });

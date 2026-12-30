@@ -194,9 +194,9 @@ Then the parse of the `feature` definition runs the scenario rules of the [scena
 
 Last, the Then step of a `When I run` scenario breaks `listed-transition` when it expects a change of state that no [lifecycle](domain-contracts.md#lifecycles) lists.
 A new value must start in an `initial` state.
-The fix gives the states to write, or the entry to add to the lifecycle.
+The message gives the states that the lifecycle lists.
 
-Each problem is an error, with the message and the fix of its rule in the scenario-checking contract.
+Each problem is an error, with the message of its rule in the scenario-checking contract.
 The command needs no generated file and no implementation to find these problems.
 
 ## The values of a scenario
@@ -245,7 +245,7 @@ It also skips the last check when a guard of the operation names a condition, be
 A value that breaks a rule with the severity `error` cannot be the input of the check of that rule.
 Thus, no scenario can show that this check gives `false`.
 Write a scenario with a `When I check` step and a `Then the value is refused by` step for that value.
-When a scenario gives such a value to the check, the fix line of the problem names these two steps, with the definition and the rule.
+When a scenario gives such a value to the check, the problem names the definition and the rule that refuse it.
 
 For a scenario with a `When I check` step and a `Then the value is refused by` step, it checks the value against the definition.
 The scenario passes when the definition refuses the value and the named rule is one of the rules that refuse it.
@@ -276,7 +276,7 @@ A rule with the severity `warning` refuses no value, so `check scenarios` does n
 
 When your function and the scenario do not agree, `test scenarios` reports that the step breaks `step-value-fits-type`.
 The problem has a last line that starts with `  decided by:` and names the function.
-It gives no fix, because your function or the scenario can be wrong.
+Your function or the scenario can be wrong.
 When the function throws, `test scenarios` and `test inputs` report the problem as `implementation-returns`, with the name of the function.
 
 When a guard of the operation names a condition, `test scenarios` runs the `<name>OutputName` function.
@@ -284,14 +284,14 @@ It also reports these problems:
 
 - The `Scenario:` line breaks `passing-scenario` when the conditions pick a different output.
 - The `Scenario:` line breaks `implementation-returns` when a condition throws.
-  The problem has a fourth line with the cause.
+  The problem has a `cause:` line.
 - The implementation file breaks `implementation-present` when a condition is not written yet.
 
 ## What a command needs
 
 Each command stops when a file that it needs is not there, is old or does not load.
 Then it names the command that writes the file, and exits with 1.
-Each fix repeats the files and folders that you gave to the command.
+That `fix:` line repeats the files and folders that you gave to the command.
 
 | Command | What it needs |
 | --- | --- |
@@ -317,7 +317,7 @@ It names the command to run first, under the rule `earlier-command-passes`:
 shop/bill.contract.yaml error: breaks urn:urn-smith:scenario-checking:rule:earlier-command-passes
   Must pass check scenarios before test scenarios can run each scenario
   found: share.feature
-  fix: Run urn-smith check scenarios shop, and fix what it finds
+  fix: Run urn-smith check scenarios shop
 ```
 
 The command still does the part that it can do.
@@ -373,7 +373,6 @@ Each of these problems is an error, with a last line that gives the cause:
 ```text
 billing.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:generated-files-load
   Must load, so that the scenarios can run
-  fix: Correct the cause below, then run urn-smith generate code again
   cause: Cannot find package 'valibot' imported from billing.generated.ts
 ```
 
@@ -406,8 +405,6 @@ The command reports these problems:
   The command leaves out a limit that no input can have, such as 0.5 when the rules of the number allow no fraction.
 - Each rule with a check breaks `covered-rule` at `<contract>#/rules/<name>`, unless a filled scenario expects that the rule refuses a value or an input, or that the check of the rule gives `false`.
 
-The example of a problem gives a scenario to add, and the fix gives the file to add it to.
-A problem of `covered-state` or `covered-bound` has no example.
 The command does not report these problems for an operation while its own feature file has another problem.
 It names that file under [`earlier-command-passes`](#an-earlier-command).
 
@@ -441,7 +438,7 @@ The `test scenarios` command reports these problems:
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output that is different from the output of the Then step.
 - The `Scenario:` line breaks `output-keeps-rules` when the value of the output does not pass the value type of the output.
   A value that contains itself does not pass, as [Parse a value](domain-typescript.md#parse-a-value) tells.
-  The problem has a fourth line with the path and the message of the first broken rule.
+  The problem has a line with the path and the message of the first broken rule.
 - The `Scenario:` line breaks `passing-scenario` when the value of the output is not the expected value.
 
 When the generated file has an `<name>OutputName` function, `check scenarios` compares the output before the run, as [The values of a scenario](#the-values-of-a-scenario) tells.
@@ -449,7 +446,7 @@ Thus, the run gives an output that is different from the output of the Then step
 
 A scenario that expects an output with no value passes when the run gives that output.
 
-After the fix, a problem of `passing-scenario` has a line that starts with `  gave:`.
+A problem of `passing-scenario` has a line that starts with `  gave:`.
 It gives the value of the run as flow YAML, up to 500 characters, or the name of the output when that is the difference.
 When the whole value differs, such as one amount, the next line starts with `  expected:` and gives the value of the scenario.
 When the difference is inside the value, one more line gives the path of the first difference and the two values there:
@@ -457,13 +454,12 @@ When the difference is inside the value, one more line gives the path of the fir
 ```text
 lamps.features/lamp.feature:3 error: breaks urn:urn-smith:scenario-checking:rule:passing-scenario
   Must give the output and the value that the scenario expects
-  fix: Change lamp in the implementation so that it gives what the scenario expects, or correct the scenario when the contract says otherwise
   gave: { on: true, hours: 41 }
   at /hours: gave 41, expected 42
 ```
 
 When an operation uses the generated function of another operation, and scenarios of both fail, the problems of the used operation come first.
-The fix of each other problem then names it, such as `Fix pricePart first, because finishRepair uses it and a scenario of pricePart fails too. Then run the command again`.
+Each other problem then has a line that names it, such as `uses: pricePart, and a scenario of pricePart fails too`.
 
 ### A pure implementation
 
@@ -509,7 +505,6 @@ For example, when line 34 of `grading.implementation.ts` holds `Date.now()`, `ch
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks urn:urn-smith:scenario-checking:rule:pure-implementation
   Must not read the clock, because the same input must always give the same output
-  fix: Add the time to the input of the operation in the contract, and read it from the input
   cause: Date.now
 ```
 
@@ -517,17 +512,13 @@ products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks
 
 ```text
   Must not use Date, which is not in the pure subset
-  fix: Count days with daysBetween, add days with addDays and read a time with timestampOf, all from core.generated.ts
   cause: Date.UTC
 ```
 
-[Dates](domain-typescript.md#dates) shows how to use these operations.
-
-A function that you pass on as a value, such as `list.map(Number)`, gets the call to write:
+A function that you pass on as a value, such as `list.map(Number)`, gets this problem:
 
 ```text
   Must call Number, not pass it on as a value
-  fix: Write (value) => Number(value)
   cause: Number
 ```
 
@@ -535,7 +526,6 @@ A function that you pass on as a value, such as `list.map(Number)`, gets the cal
 
 ```text
   Must not order or write a value by the language of the computer, because the same input must always give the same output
-  fix: Compare two texts with < and >, and write a date or an amount in one fixed form
   cause: key(a).localeCompare
 ```
 
@@ -543,11 +533,16 @@ An import of the implementation of another contract gets this problem:
 
 ```text
   Must not import the implementation of another contract, because the scenarios of this contract would then judge its code
-  fix: Make the function an operation of that contract, and import it from rental.generated.ts
   cause: "./rental.implementation.ts"
 ```
 
 The last line names the code that `check purity` found.
+Often, one of these changes gives a pure line:
+
+- Add the time to the input of the operation in the contract.
+- Count days with `daysBetween`, and read a time with `timestampOf`, as [Dates](domain-typescript.md#dates) shows.
+- Compare two texts with `<` and `>`.
+- Make a shared function an operation of its contract, and import it from the generated file of that contract.
 When an operation must have the time or a random value, add it to the input of the operation.
 To use a value in a subsequent call, put it in the output of the operation.
 Then add it to the input of that call.
@@ -600,16 +595,13 @@ For each line that does not fit, `check types` reports that the line breaks `imp
 bill.implementation.ts:9 error: breaks urn:urn-smith:scenario-checking:rule:implementation-fits-types
   Must be cents, not people
   found: Type 'People' is not assignable to type 'UncheckedCents'.
-  fix: Give a value of cents, or check this one with parseOrFail(CentsSchema, people, "urn:demo:bill:operation:share")
 ```
 
 The `found:` line has the first line of the message of TypeScript, up to 200 characters.
-The `fix:` line has a call that you can paste over the value.
-The call names the value and the operation of the line.
-A value of more than 40 characters stays `value`, and a line outside an operation keeps `operation`.
+To use a value of another type, check it first with [`parseOrFail`](domain-typescript.md#parse-a-value).
 
-When a line compares values of two definitions that TypeScript cannot compare, the fix is in the contract.
-It says to let one of the two definitions narrow the other, and gives the `generate code` command to run after that.
+When a line compares values of two definitions that TypeScript cannot compare, the message names the two definitions.
+TypeScript can compare the two when one definition narrows the other in the contract.
 
 When no message of URN Smith fits, a `cause:` line has the last line of the message of TypeScript.
 A type that does not fit does not stop `test scenarios`, but it stops `verify` before the scenarios.
@@ -653,7 +645,7 @@ The commands that grade your code find such state in two ways:
   This finds state that a freeze does not stop, such as a `Map`, a variable in a closure or the `lastIndex` of a regular expression.
 
 The property run also makes each call two times.
-There, `<contract>#/operations/<name>` breaks `same-output`, and the problem has a fourth line with the input.
+There, `<contract>#/operations/<name>` breaks `same-output`, and the problem has a line with the input.
 
 The two calls cannot find state that shows only after more calls or with different inputs.
 
@@ -706,7 +698,7 @@ The `test scenarios` command reports these problems:
 
 - The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet`.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output.
-- The `Scenario:` line breaks `passing-scenario` when the run fails for a different reason, and the fourth line gives that reason.
+- The `Scenario:` line breaks `passing-scenario` when the run fails for a different reason, and a line of the problem gives that reason.
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error, such as a `Failure` that names an operation that did not refuse.
 - The `Scenario:` line breaks `same-output` when a second call gives an output or a different error.
@@ -764,10 +756,12 @@ The `cause:` line gives the error or the first broken rule of the output, and th
 ```text
 products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink error: breaks urn:urn-smith:scenario-checking:rule:generated-inputs-pass
   Must give an output that passes its rules, and not throw, for each generated input
-  fix: When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation
   cause: Must be at least 0
   input: { n: 0 }
 ```
+
+When the input makes no sense, the contract needs a rule that refuses it.
+Otherwise the implementation is wrong.
 
 When the implementation throws, the message is `Must give an output for each generated input, and not throw`.
 
@@ -776,7 +770,8 @@ When the check of a rule throws, the operation breaks `implementation-returns`, 
 ### Dates near the end of the calendar
 
 The operations `add-days` and `add-months` of the core fail for a date outside the years 0001 to 9999.
-When the implementation passes such an input to them, the fix names what to change in the contract:
+When the implementation passes such an input to them, the `cause:` line names the operation and the date.
+The contract then needs these changes:
 
 - Give the date a `matches-pattern` rule with the years that make sense.
 - When the operation gives the new date back, give that date a definition with more years, and let the first one narrow it.
@@ -788,19 +783,17 @@ Then also add a rule on the input that keeps the date close to another date.
 
 The rules of an input type can refuse nearly each input that the generator makes.
 When fewer than 20 different inputs are left, `test inputs` warns that `<contract>#/operations/<name>` breaks `enough-generated-inputs`.
-The count includes the inputs of the scenarios, and the fourth line gives it:
+The count includes the inputs of the scenarios, and the `inputs:` line gives it:
 
 ```text
 shop.contract.yaml#/operations/open warning: breaks urn:urn-smith:scenario-checking:rule:enough-generated-inputs
   Must run on at least 20 different inputs
-  fix: Add 18 more scenarios with different inputs, because the rules of the contract refuse most inputs that the generator makes
   inputs: 2
   refused by: urn:acme:shop:rule:known
 ```
 
 The `refused by:` line names the rule of your contracts that refused the most values.
-When the generator could make no input at all, the fix names that rule too.
-Then add scenarios with inputs that keep the rule.
+When the generator could make no input at all, add scenarios with inputs that keep the rule.
 Some rules are about what an operation works out, such as a total that must add up.
 Put such a rule on that output, in place of the definition.
 
@@ -831,7 +824,6 @@ When it spends that budget, the operation breaks `inputs-in-time` too, and the p
 ```text
 lodge.contract.yaml#/operations/count-nights error: breaks urn:urn-smith:scenario-checking:rule:inputs-in-time
   Must answer its generated inputs within the time budget
-  fix: Give the answer without a loop that grows with the input, such as one step for each day between two dates
   inputs: 46 of 100
   input: { from: "1966-11-30", to: "2027-03-15" }
 ```
@@ -966,13 +958,12 @@ The problem shows the shortest of these inputs:
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
   Must make a scenario fail when this line of the implementation changes
-  fix: Add a scenario of is-ahead with this input, or one like it, and the answer that the contract gives
   change: `>=` to `>`
   input: { left: 0, right: 0 }
 ```
 
 The problem does not show the answer of the code, because the code can be wrong.
-Write the answer that the contract gives.
+To catch the change, write a scenario with this input and the answer that the contract gives.
 
 When each input gives the same answer, the command prints a note, and still passes.
 It prints no note for a change that `check types` would refuse:
@@ -1083,7 +1074,6 @@ It prints what each command prints, and then the command that failed:
 ```text
 shop/bill.implementation.ts:2 error: breaks urn:urn-smith:scenario-checking:rule:implementation-fits-types
   Must be cents, not people
-  fix: Give a value of cents, or check this one with parseOrFail(CentsSchema, people, "urn:demo:bill:operation:share")
 stopped at urn-smith check types
 ```
 
@@ -1111,14 +1101,13 @@ Each command prints a problem in the format of [the `check contract` command](do
 This is a problem of a feature file.
 The first line starts with the file and the line number.
 Then it says that this line of the feature file breaks a rule, and gives the URN of that rule.
-The next lines give the message, what the line has, what is allowed and the fix:
+The next lines give the message, what the line has and what is allowed:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: breaks urn:urn-smith:scenario-checking:rule:known-step
   Must be one of the two When steps
   found: When I triple 2
   allowed: When I run "<operation URN>" with: | When I check a "<definition URN>" with:
-  fix: Write the line as one of the allowed steps
 ```
 
 A command prints a problem that occurs at many places one time, with an `also:` line for each other place.

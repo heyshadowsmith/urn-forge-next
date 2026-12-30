@@ -140,7 +140,6 @@ Feature: listed-contract-check
                 - decimal
               check: urn:acme:checks:operation:total
               failure-message: Must total
-              fix: Add again
               severity: error
           operations: none
         checks.contract.yaml: |
@@ -166,7 +165,6 @@ Feature: listed-contract-check
                 - decimal
               check: urn:acme:checks:operation:total
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             total:

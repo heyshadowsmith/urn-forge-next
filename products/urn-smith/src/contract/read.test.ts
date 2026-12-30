@@ -44,7 +44,7 @@ test("a map or a list in flow style is refused at its path", () => {
 });
 
 test("a map or a list as a key is refused at its path, and a number as a key is its text", () => {
-  assert.deepEqual(read("a:\n  ? - 1\n  : b\n"), { value: undefined, problems: [{ path: "/a/[1]", rule: "urn:urn-smith:core:rule:value-fits-type", message: "Must be a string", fix: "Use a string" }] });
+  assert.deepEqual(read("a:\n  ? - 1\n  : b\n"), { value: undefined, problems: [{ path: "/a/[1]", rule: "urn:urn-smith:core:rule:value-fits-type", message: "Must be a string" }] });
   assert.deepEqual(read("1: a\n2: b\n"), { value: { "1": "a", "2": "b" }, problems: [] });
 });
 

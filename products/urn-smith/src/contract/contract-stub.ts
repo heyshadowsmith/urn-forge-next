@@ -110,7 +110,6 @@ rules:
       - object
     check: urn:${namespace}:${domain}:operation:paid-has-receipt-check
     failure-message: A paid order must have a receipt
-    fix: Add the receipt to the order
     severity: error
   same-total:
     description:
@@ -119,7 +118,6 @@ rules:
       - output
     check: urn:${namespace}:${domain}:operation:same-total-check
     failure-message: A paid order must keep the total of the open order
-    fix: Give the total of the order that was paid
     severity: error
 operations:
   # An operation gives the first output whose when is true. The last output has otherwise, and an only output has always.

@@ -55,7 +55,6 @@ export interface RuleModel {
   check: string;
   parameters: Record<string, PropertyModel>;
   failureMessage: MessageModel;
-  fix: MessageModel;
   severity: "error" | "warning";
   deprecated: boolean;
 }

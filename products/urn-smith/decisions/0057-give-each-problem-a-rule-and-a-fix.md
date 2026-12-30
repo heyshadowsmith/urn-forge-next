@@ -1,6 +1,6 @@
 # 0057: Give each problem a rule and a fix
 
-Status: amended by 0071
+Status: amended by 0135
 
 Date: 2026-12-16
 

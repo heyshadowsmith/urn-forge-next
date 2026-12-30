@@ -147,7 +147,6 @@ const ruleModel = (urn: string, part: Part, find: FindPart, ruleUses: RuleUses):
     check,
     parameters: Object.fromEntries(parameters),
     failureMessage: message(part["failure-message"]),
-    fix: message(part["fix"]),
     severity: part["severity"] === "warning" ? "warning" : "error",
     deprecated: part["deprecated"] === true,
   };

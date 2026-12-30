@@ -1,5 +1,5 @@
 Feature: problems-of-set
-  The problems that check finds in a set of contract files, each with its message and its fix.
+  The problems that check finds in a set of contract files, each with its message.
 
   Scenario: A correct contract has no problems
     When I run "urn:urn-smith:contract-checking:operation:problems-of-set" with:
@@ -56,7 +56,6 @@ Feature: problems-of-set
         path: /definitions/my_pair
         rule: urn:urn-smith:core:rule:matches-pattern
         message: 'Key "my_pair": Must be lowercase words joined by hyphens, such as my-pair'
-        fix: Use my-pair
         severity: error
         line: 9
       """
@@ -89,7 +88,6 @@ Feature: problems-of-set
         path: /definitions/readXMLFile
         rule: urn:urn-smith:core:rule:matches-pattern
         message: 'Key "readXMLFile": Must be lowercase words joined by hyphens, such as read-xml-file'
-        fix: Use read-xml-file
         severity: error
         line: 9
       """
@@ -122,7 +120,6 @@ Feature: problems-of-set
         path: /definitions/_
         rule: urn:urn-smith:core:rule:matches-pattern
         message: 'Key "_": Must be lowercase words joined by hyphens, such as order-line'
-        fix: Write lowercase words joined by hyphens, such as order-line
         severity: error
         line: 9
       """
@@ -155,7 +152,6 @@ Feature: problems-of-set
         path: /definitions/Object
         rule: urn:urn-smith:core:rule:matches-pattern
         message: 'Key "Object": Must be lowercase words joined by hyphens, such as order-line'
-        fix: Write lowercase words joined by hyphens, such as order-line
         severity: error
         line: 9
       """
@@ -188,7 +184,6 @@ Feature: problems-of-set
         path: /contract/namespace
         rule: urn:urn-smith:core:rule:matches-pattern
         message: Must be lowercase words joined by hyphens, such as acme
-        fix: Use acme
         severity: error
         line: 2
         found: Acme
@@ -224,7 +219,6 @@ Feature: problems-of-set
         path: /definitions/a/properties/firstName
         rule: urn:urn-smith:core:rule:matches-pattern
         message: 'Key "firstName": Must be lowercase words joined by hyphens, such as first-name'
-        fix: Use first-name; when firstName is a key in JSON, change it to first-name where your code reads the JSON
         severity: error
         line: 16
       """
@@ -260,7 +254,6 @@ Feature: problems-of-set
         path: /definitions/a/identifier
         rule: urn:urn-smith:core:rule:matches-pattern
         message: Must be lowercase words joined by hyphens, such as first-name
-        fix: Use first-name
         severity: error
         line: 17
         found: firstName
@@ -305,7 +298,6 @@ Feature: problems-of-set
         path: /definitions/n
         rule: urn:urn-smith:contract-checking:rule:structure-of-an-object
         message: Must not have properties and identifier, because it narrows urn:acme:shop:definition:base and keeps the structure of that definition
-        fix: Remove properties and identifier, or make a new definition with the type object
         severity: error
         line: 17
       """
@@ -342,7 +334,6 @@ Feature: problems-of-set
         path: /definitions/n
         rule: urn:urn-smith:contract-checking:rule:structure-of-an-array
         message: Must not have items, because it narrows urn:urn-smith:core:definition:list-of and keeps the structure of that definition
-        fix: Remove items, or make a new definition with the type array
         severity: error
         line: 10
       """
@@ -388,14 +379,12 @@ Feature: problems-of-set
         path: /definitions/n
         rule: urn:urn-smith:contract-checking:rule:structure-of-a-map
         message: Must not have keys and values, because it narrows urn:acme:shop:definition:base and keeps the structure of that definition
-        fix: Remove keys and values, or make a new definition with the type map
         severity: error
         line: 17
       - file: shop.contract.yaml
         path: /definitions/n
         rule: urn:urn-smith:contract-checking:rule:structure-of-a-union
         message: Must not have variants, because it narrows urn:acme:shop:definition:base and keeps the structure of that definition
-        fix: Remove variants, or make a new definition with the type union
         severity: error
         line: 17
       """
@@ -430,7 +419,6 @@ Feature: problems-of-set
         path: /definitions/n
         rule: urn:urn-smith:contract-checking:rule:structure-of-an-object
         message: Must have the type object, because it has properties
-        fix: 'Write type: object in place of type: decimal'
         severity: error
         line: 9
         found: 'type: decimal'
@@ -465,14 +453,9 @@ Feature: problems-of-set
         path: /definitions/a/properties
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map from the name of each property to its type
-        fix: Write each property as the example does, or use urn:urn-smith:core:definition:map-of for a value whose keys are not known
         severity: error
         line: 15
         found: none
-        example: |-
-          properties:
-            code: string
-            total: decimal
       """
 
   Scenario: A union with variants none needs variants
@@ -504,14 +487,9 @@ Feature: problems-of-set
         path: /definitions/a/variants
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map from the name of each variant to an object definition
-        fix: Write it in the form of the example
         severity: error
         line: 15
         found: none
-        example: |-
-          variants:
-            card: urn:acme:shop:definition:card-payment
-            cash: urn:acme:shop:definition:cash-payment
       """
 
   Scenario: An object whose properties are a text gets the message of a map
@@ -543,14 +521,9 @@ Feature: problems-of-set
         path: /definitions/a/properties
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map from the name of each property to its type
-        fix: Write each property as the example does, or use urn:urn-smith:core:definition:map-of for a value whose keys are not known
         severity: error
         line: 15
         found: all
-        example: |-
-          properties:
-            code: string
-            total: decimal
       """
 
   Scenario: An array with items none keeps the message of its rule
@@ -582,11 +555,9 @@ Feature: problems-of-set
         path: /definitions/a/items
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type, and none is not one
-        fix: Write the type of items, as the example does
         severity: error
         line: 15
         found: none
-        example: 'items: string'
       """
 
   Scenario: A uses that is neither none nor a map is told both
@@ -617,13 +588,9 @@ Feature: problems-of-set
         path: /uses
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be none, or a map from the URN of each contract to its version
-        fix: Write it in the form of the example
         severity: error
         line: 7
         found: all
-        example: |-
-          uses:
-            urn:urn-smith:core: 0.1.0
       """
 
   Scenario: An operation with a body learns where the logic goes
@@ -660,7 +627,6 @@ Feature: problems-of-set
         path: /operations/size/body
         rule: urn:urn-smith:core:rule:known-key
         message: Must not have a body, because a contract holds no implementation
-        fix: Remove body, and write the logic of the operation in the implementation
         severity: error
         line: 22
       """
@@ -698,11 +664,10 @@ Feature: problems-of-set
         path: /operations/size/outputs/0/result/when
         rule: urn:urn-smith:core:rule:matches-pattern
         message: Must be always, otherwise or the URN of an operation that exists
-        fix: Declare an operation with the input of size and one output, a boolean, then write its URN here
+        found: size > 1
+        allowed: always, otherwise
         severity: error
         line: 21
-        found: size > 1
-        example: 'when: urn:acme:shop:operation:is-refused'
       """
 
   Scenario: An operation with a wrong rule list is told what the place takes
@@ -738,14 +703,9 @@ Feature: problems-of-set
         path: /operations/size/rules
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be none, or a list of rule uses, each with a dash
-        fix: Write it in the form of the example
         severity: error
         line: 16
         found: all
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 200
       """
 
   Scenario: An output with a wrong rule list is told what the place takes
@@ -781,14 +741,9 @@ Feature: problems-of-set
         path: /operations/size/outputs/0/result/rules
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be none, or a list of rule uses, each with a dash
-        fix: Write it in the form of the example
         severity: error
         line: 20
         found: all
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 200
       """
 
   Scenario: A parameter that the rule does not take is named
@@ -823,10 +778,9 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:urn-smith:core:rule:at-least-bound/limit
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must not give limit, because the rule takes only bound
-        fix: Remove limit
         severity: error
         line: 17
-        found: '2'
+        found: limit
       """
 
   Scenario: A parameter of a rule that takes none is named
@@ -861,13 +815,9 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:urn-smith:core:rule:distinct-items/count
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must not give count, because the rule takes no parameters
-        fix: Write none in place of the arguments, as the example does
         severity: error
         line: 16
-        found: '1'
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:distinct-items: none
+        found: count
       """
 
   Scenario: A parameter that is missing is named
@@ -900,13 +850,8 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:urn-smith:core:rule:at-least-characters
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must give count, which the rule needs
-        fix: Add count with a value
         severity: error
         line: 15
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-least-characters:
-                count: 10
       """
 
   Scenario: An argument that must be a decimal is named
@@ -940,14 +885,9 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:urn-smith:core:rule:at-least-bound/bound
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must be a decimal for the parameter bound
-        fix: Write a number for bound
+        found: '"high"'
         severity: error
         line: 16
-        found: high
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-least-bound:
-                bound: 10
       """
 
   Scenario: An item that must be a string is named
@@ -983,7 +923,6 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:urn-smith:core:rule:one-of-choices/choices/1
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must be a string for the parameter choices
-        fix: Write "2", with quotes
         severity: error
         line: 18
         found: '2'
@@ -1047,7 +986,6 @@ Feature: problems-of-set
                 - decimal
               check: urn:acme:shop:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -1068,7 +1006,6 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:acme:shop:rule:fits/limit/top
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must be a property that limit has
-        fix: Rename top to a property that limit has, or remove it
         severity: error
         line: 44
         found: top
@@ -1077,7 +1014,6 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:acme:shop:rule:fits/limit
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must have high for the parameter limit
-        fix: Add high with a value to limit
         severity: error
         line: 42
       """
@@ -1137,7 +1073,6 @@ Feature: problems-of-set
                 - decimal
               check: urn:acme:shop:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -1158,13 +1093,9 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:acme:shop:rule:fits/limit
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must be a map with the properties of an object for the parameter limit
-        fix: Write limit as a map, with one entry on each line
         severity: error
         line: 41
         found: low
-        example: |-
-          limit:
-            <name>: low
       """
 
   Scenario: An object argument with a text for a boolean is told so
@@ -1225,7 +1156,6 @@ Feature: problems-of-set
                 - decimal
               check: urn:acme:shop:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -1246,7 +1176,6 @@ Feature: problems-of-set
         path: /definitions/n/rules/0/urn:acme:shop:rule:fits/limit/high
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: Must be true or false for the parameter limit
-        fix: Write true or false in place of yes
         severity: error
         line: 44
         found: yes
@@ -1285,14 +1214,9 @@ Feature: problems-of-set
         path: /definitions/u/properties/x
         rule: urn:urn-smith:contract-checking:rule:type-arguments-match
         message: Must give a type for t, because urn:urn-smith:core:definition:list-of takes t
-        fix: Give a type for t
         severity: error
         line: 19
         found: urn:urn-smith:core:definition:list-of
-        example: |-
-          x:
-            urn:urn-smith:core:definition:list-of:
-              t: string
       """
 
   Scenario: A generic definition with another type argument is told what to add and remove
@@ -1330,13 +1254,8 @@ Feature: problems-of-set
         path: /definitions/u/properties/x/urn:urn-smith:core:definition:list-of
         rule: urn:urn-smith:contract-checking:rule:type-arguments-match
         message: Must give a type for t and not give u, because urn:urn-smith:core:definition:list-of takes only t
-        fix: Rename u to t
         severity: error
         line: 20
-        example: |-
-          x:
-            urn:urn-smith:core:definition:list-of:
-              t: string
       """
 
   Scenario: A generic definition with one type argument too many is told what to remove
@@ -1375,13 +1294,8 @@ Feature: problems-of-set
         path: /definitions/u/properties/x/urn:urn-smith:core:definition:list-of
         rule: urn:urn-smith:contract-checking:rule:type-arguments-match
         message: Must not give u, because urn:urn-smith:core:definition:list-of takes only t
-        fix: Remove u
         severity: error
         line: 20
-        example: |-
-          x:
-            urn:urn-smith:core:definition:list-of:
-              t: string
       """
 
   Scenario: A kind with a type argument is told that it takes none
@@ -1419,7 +1333,6 @@ Feature: problems-of-set
         path: /definitions/u/properties/x/decimal
         rule: urn:urn-smith:contract-checking:rule:type-arguments-match
         message: Must not give t, because decimal takes no type parameters
-        fix: Write only decimal, with no type arguments
         severity: error
         line: 20
       """
@@ -1468,7 +1381,6 @@ Feature: problems-of-set
         path: /definitions/u/variants/b
         rule: urn:urn-smith:contract-checking:rule:tagged-variants
         message: Must not be the type parameter t, because its type can have a property kind, and the union writes the name of the variant there
-        fix: Name an object definition in place of t
         severity: error
         line: 30
         found: t
@@ -1516,7 +1428,6 @@ Feature: problems-of-set
         path: /definitions/u/variants/b
         rule: urn:urn-smith:contract-checking:rule:tagged-variants
         message: Must be an object definition, and the type of this is decimal
-        fix: Declare an object definition with a property that holds the decimal, and write its URN here
         severity: error
         line: 28
         found: decimal
@@ -1567,7 +1478,6 @@ Feature: problems-of-set
         path: /contract/domain
         rule: urn:urn-smith:contract-checking:rule:unique-domain
         message: Must be a domain that no other contract of the set has, because the domain names the generated files, and urn:acme:shop has this one
-        fix: Rename the domain of this contract or of urn:acme:shop
         severity: error
         line: 3
         found: shop
@@ -1601,7 +1511,6 @@ Feature: problems-of-set
         path: /contract/domain
         rule: urn:urn-smith:contract-checking:rule:unique-domain
         message: Must be a domain that no other contract of the set has, because the domain names the generated files, and urn:urn-smith:core has this one
-        fix: Rename the domain of this contract
         severity: error
         line: 3
         found: core
@@ -1609,7 +1518,6 @@ Feature: problems-of-set
         path: /contract/domain
         rule: urn:urn-smith:contract-checking:rule:free-domain-name
         message: Must not be the name of a file that URN Smith ships, such as core
-        fix: Write acme-core in place of core, and rename the file to acme-core.contract.yaml
         severity: error
         line: 3
         found: core
@@ -1643,7 +1551,6 @@ Feature: problems-of-set
         path: /contract/domain
         rule: urn:urn-smith:contract-checking:rule:free-domain-name
         message: Must not be the name of a file that URN Smith ships, such as case-folding
-        fix: Write acme-case-folding in place of case-folding, and rename the file to acme-case-folding.contract.yaml
         severity: error
         line: 3
         found: case-folding
@@ -1677,7 +1584,6 @@ Feature: problems-of-set
         path: /contract/domain
         rule: urn:urn-smith:contract-checking:rule:domain-matches-file
         message: Must be store, the name of the file
-        fix: Write store in place of shop, or rename the file to shop.contract.yaml
         severity: error
         line: 3
         found: shop
@@ -1728,7 +1634,6 @@ Feature: problems-of-set
         path: /contract
         rule: urn:urn-smith:contract-checking:rule:one-file-per-contract
         message: Must be the only file of urn:acme:shop in the set
-        fix: Remove one of the two files, or change the domain of one of them
         severity: error
         line: 1
         found: b/shop.contract.yaml and a/shop.contract.yaml
@@ -1868,14 +1773,12 @@ Feature: problems-of-set
         path: /uses/urn:acme:stock
         rule: urn:urn-smith:contract-checking:rule:acyclic-uses
         message: Must not use urn:acme:stock, which uses this contract in turn
-        fix: Remove urn:acme:stock from uses, and move the parts that both contracts need to a third contract
         severity: error
         line: 8
       - file: stock.contract.yaml
         path: /uses/urn:acme:shop
         rule: urn:urn-smith:contract-checking:rule:acyclic-uses
         message: Must not use urn:acme:shop, which uses this contract in turn
-        fix: Remove urn:acme:shop from uses, and move the parts that both contracts need to a third contract
         severity: error
         line: 8
       """
@@ -1963,14 +1866,12 @@ Feature: problems-of-set
         path: /uses/urn:acme:paint
         rule: urn:urn-smith:contract-checking:rule:acyclic-uses
         message: Must not use urn:acme:paint, which uses this contract in turn
-        fix: Remove urn:acme:paint from uses, and move the parts that both contracts need to a third contract
         severity: error
         line: 8
       - file: paint.contract.yaml
         path: /uses/urn:acme:stock
         rule: urn:urn-smith:contract-checking:rule:acyclic-uses
         message: Must not use urn:acme:stock, which uses this contract in turn
-        fix: Remove urn:acme:stock from uses, and move the parts that both contracts need to a third contract
         severity: error
         line: 8
       """
@@ -2010,7 +1911,6 @@ Feature: problems-of-set
         path: /uses/urn:acme:stock
         rule: urn:urn-smith:contract-checking:rule:loaded-contract
         message: Must give the file of urn:acme:stock with the contract
-        fix: Add the file stock.contract.yaml, which holds urn:acme:stock, to the paths of the command
         severity: error
         line: 8
       """
@@ -2060,11 +1960,10 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /uses/urn:acme:stock
         rule: urn:urn-smith:contract-checking:rule:pinned-version
-        message: Must be the version of urn:acme:stock that is given
-        fix: Write 1.0.0 in place of 1.1.0
+        message: Must pin the version of urn:acme:stock that is given, 1.0.0
+        found: 1.1.0
         severity: error
         line: 8
-        found: 1.1.0
       """
 
   Scenario: A contract that uses itself is told to remove the entry
@@ -2102,7 +2001,6 @@ Feature: problems-of-set
         path: /uses/urn:acme:shop
         rule: urn:urn-smith:contract-checking:rule:named-contract
         message: Must be another contract whose parts this contract names
-        fix: Remove urn:acme:shop from uses
         severity: error
         line: 8
         found: urn:acme:shop
@@ -2155,7 +2053,6 @@ Feature: problems-of-set
         path: /definitions/item/size
         rule: urn:urn-smith:core:rule:known-key
         message: Must not be here, because a definition has no key size
-        fix: Remove size
         severity: error
         line: 15
         allowed: description, intent, type, type-parameters, properties, items, keys, values, variants, identifier, identifies, deprecated, rules
@@ -2188,10 +2085,8 @@ Feature: problems-of-set
         path: /contract/domain
         rule: urn:urn-smith:core:rule:required-properties
         message: Must have domain, because the header of a contract needs it
-        fix: Add domain, as the example does
         severity: error
         line: 1
-        example: 'domain: shop'
       """
 
   Scenario: A contract with no namespace gets only the problem of the header
@@ -2221,10 +2116,8 @@ Feature: problems-of-set
         path: /contract/namespace
         rule: urn:urn-smith:core:rule:required-properties
         message: Must have namespace, because the header of a contract needs it
-        fix: Add namespace, as the example does
         severity: error
         line: 1
-        example: 'namespace: acme'
       """
 
   Scenario: A file that holds a text is not a contract
@@ -2240,21 +2133,9 @@ Feature: problems-of-set
         path: ''
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map of the sections contract, uses, definitions, rules and operations, and lifecycles when the contract has one
-        fix: Write it in the form of the example
         severity: error
         line: 1
         found: shop
-        example: |-
-          contract:
-            namespace: acme
-            domain: shop
-            version: 1.0.0
-            description: The orders of a shop
-            intent: Prices each order in the same way
-          uses: none
-          definitions: none
-          rules: none
-          operations: none
       """
 
   Scenario: A copy of the core contract is told that the core has its URN
@@ -2291,7 +2172,6 @@ Feature: problems-of-set
         path: /contract
         rule: urn:urn-smith:contract-checking:rule:one-file-per-contract
         message: Must be the only file of urn:urn-smith:core in the set
-        fix: Remove one of the two files, or change the domain of one of them
         severity: error
         line: 1
         found: core.contract.yaml and core.contract.yaml
@@ -2340,18 +2220,14 @@ Feature: problems-of-set
         path: /contract/domain
         rule: urn:urn-smith:core:rule:required-properties
         message: Must have domain, because the header of a contract needs it
-        fix: Add domain, as the example does
         severity: error
         line: 1
-        example: 'domain: shop'
       - file: b/shop.contract.yaml
         path: /contract/domain
         rule: urn:urn-smith:core:rule:required-properties
         message: Must have domain, because the header of a contract needs it
-        fix: Add domain, as the example does
         severity: error
         line: 1
-        example: 'domain: shop'
       """
 
   Scenario: A variant with an underscore gets no advice about JSON
@@ -2393,7 +2269,6 @@ Feature: problems-of-set
         path: /definitions/u/variants/my_a
         rule: urn:urn-smith:core:rule:matches-pattern
         message: 'Key "my_a": Must be lowercase words joined by hyphens, such as my-a'
-        fix: Use my-a
         severity: error
         line: 24
       """
@@ -2428,11 +2303,9 @@ Feature: problems-of-set
         path: /definitions/n/type
         rule: urn:urn-smith:contract-checking:rule:block-style
         message: Must not be empty, because type needs a value
-        fix: Write a value for type, as the example does
         severity: error
         line: 14
         found: '{}'
-        example: 'type: string'
       """
 
   Scenario: A rule with a body is told only to remove the key
@@ -2456,7 +2329,6 @@ Feature: problems-of-set
                 - decimal
               check: urn:acme:shop:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
               body: none
           operations: none
@@ -2467,9 +2339,8 @@ Feature: problems-of-set
         path: /rules/fits/body
         rule: urn:urn-smith:core:rule:known-key
         message: Must not have a body, because a contract holds no implementation
-        fix: Remove body, and write the logic of the operation in the implementation
         severity: error
-        line: 19
+        line: 18
       """
 
   Scenario: A property whose type is none is told what a type is
@@ -2505,11 +2376,9 @@ Feature: problems-of-set
         path: /definitions/a/properties/b
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type, and none is not one
-        fix: Write the type of b, as the example does
         severity: error
         line: 19
         found: none
-        example: 'b: string'
       """
 
   Scenario: A property with the name properties and no type is told what a type is
@@ -2545,11 +2414,9 @@ Feature: problems-of-set
         path: /definitions/a/properties/properties
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type, and none is not one
-        fix: Write the type of properties, as the example does
         severity: error
         line: 19
         found: none
-        example: 'properties: string'
       """
 
   Scenario: An operation with another unknown key is told only to remove it
@@ -2586,7 +2453,6 @@ Feature: problems-of-set
         path: /operations/size/when
         rule: urn:urn-smith:core:rule:known-key
         message: Must not be here, because an operation has no key when
-        fix: Remove when
         severity: error
         line: 22
         allowed: description, intent, type-parameters, input, outputs, rules, deprecated
@@ -2639,11 +2505,9 @@ Feature: problems-of-set
         path: /definitions/a/type
         rule: urn:urn-smith:contract-checking:rule:deprecated-part
         message: Must not name urn:acme:stock:definition:item, which its contract marks deprecated
-        fix: Write the part that replaces urn:acme:stock:definition:item, which the description of the parts tells
+        found: urn:acme:stock:definition:item
         severity: warning
         line: 15
-        found: urn:acme:stock:definition:item
-        allowed: ''
       """
 
   Scenario: A type that is not a type is told what a type is
@@ -2685,20 +2549,16 @@ Feature: problems-of-set
         path: /definitions/a/type
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the name of a type, or a definition with its type arguments
-        fix: Write a kind such as string, or the URN of a definition
         severity: error
         line: 15
         found: '5'
-        example: 'type: string'
       - file: shop.contract.yaml
         path: /definitions/b/properties/x/urn:urn-smith:core:definition:list-of/t
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the name of a type, or a definition with its type arguments
-        fix: Write a kind such as string, or the URN of a definition
         severity: error
         line: 25
         found: 'true'
-        example: 't: string'
       """
 
   Scenario: Type arguments that are not a map are told what they give
@@ -2747,19 +2607,13 @@ Feature: problems-of-set
         path: /definitions/a/type/urn:urn-smith:core:definition:list-of
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map that gives each type parameter its type
-        fix: 'Write each type parameter with its type, such as t: string'
         severity: error
         line: 16
         found: string
-        example: |-
-          type:
-            urn:urn-smith:core:definition:list-of:
-              t: string
       - file: shop.contract.yaml
         path: /definitions/b/type/decimal
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be one type, and not a map with other names
-        fix: 'Write type: decimal, on one line, in place of the map'
         severity: error
         line: 23
         found: a map with decimal
@@ -2767,14 +2621,9 @@ Feature: problems-of-set
         path: /definitions/c/type/urn:urn-smith:core:definition:list-of/t/urn:urn-smith:core:definition:list-of
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map that gives each type parameter its type
-        fix: 'Write each type parameter with its type, such as t: string'
         severity: error
         line: 32
         found: string
-        example: |-
-          t:
-            urn:urn-smith:core:definition:list-of:
-              t: string
       """
 
   Scenario: A type argument with an unknown name is told at the name
@@ -2810,10 +2659,10 @@ Feature: problems-of-set
         path: /definitions/a/type/urn:urn-smith:core:definition:list-of/t/urn:urn-smith:core:definition:list-of/t
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: Write decimal in place of money
+        found: money
+        nearest: decimal
         severity: error
         line: 19
-        found: money
       """
 
   Scenario: A type parameter that takes neither any nor a list of kinds is told both
@@ -2849,24 +2698,16 @@ Feature: problems-of-set
         path: /definitions/a/type-parameters/t
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be any, or a list of kinds
-        fix: Write it in the form of the example
         severity: error
         line: 13
         found: all
-        example: |-
-          type-parameters:
-            t: any
       - file: shop.contract.yaml
         path: /definitions/a/type-parameters/u
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be any, or a list of kinds
-        fix: Write it in the form of the example
         severity: error
         line: 14
         found: a map with x
-        example: |-
-          type-parameters:
-            t: any
       """
 
   Scenario: A type parameter that takes a kind twice is told at the kind
@@ -2902,7 +2743,6 @@ Feature: problems-of-set
         path: /definitions/a/type-parameters/t/1
         rule: urn:urn-smith:core:rule:distinct-items
         message: 'Must not have an item two times: this item is also at index 0'
-        fix: Remove one string from the list
         severity: error
         line: 15
         found: string
@@ -2953,7 +2793,6 @@ Feature: problems-of-set
               applies-to: all
               check: urn:acme:shop:operation:size
               failure-message: Wrong
-              fix: Change it
               severity: error
           operations: none
       """
@@ -2963,51 +2802,30 @@ Feature: problems-of-set
         path: /definitions/a/rules
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be none, or a list of rule uses, each with a dash
-        fix: Write it in the form of the example
         severity: error
         line: 14
         found: a map with x
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 200
       - file: shop.contract.yaml
         path: /definitions/b/rules/0/urn:urn-smith:core:rule:at-least-bound
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be none, or a map from the name of each parameter of the rule to its value
-        fix: Give a value for bound
         severity: error
         line: 22
         found: '5'
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-least-bound:
-                bound: 5
       - file: shop.contract.yaml
         path: /definitions/c/rules/0/urn:urn-smith:core:rule:one-of-choices/choices/1
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a text, a number, a boolean, a list or a map
-        fix: Write a text, a number, true, false, a list or a map
         severity: error
         line: 32
         found: nothing
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:one-of-choices:
-                choices:
-                  - open
-                  - paid
       - file: shop.contract.yaml
         path: /rules/r/applies-to
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a list of the kinds that the rule applies to
-        fix: Write it in the form of the example
         severity: error
         line: 38
         found: all
-        example: |-
-          applies-to:
-            - object
       """
 
   Scenario: A rule that is not in a map is told, and its wrong key keeps its own message
@@ -3046,7 +2864,6 @@ Feature: problems-of-set
         path: /definitions/a/rules/0/bound
         rule: urn:urn-smith:core:rule:matches-pattern
         message: Must be the URN of a rule that exists
-        fix: Write one of the allowed URNs, or declare a rule under rules
         severity: error
         line: 14
         found: bound
@@ -3055,27 +2872,16 @@ Feature: problems-of-set
         path: /definitions/a/rules/0/bound
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be none, or a map from the name of each parameter of the rule to its value
-        fix: Write it in the form of the example
         severity: error
         line: 14
         found: all
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 200
       - file: shop.contract.yaml
         path: /definitions/b/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
-        fix: Write it in the form of the example
         severity: error
         line: 21
         found: all
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 200
-            - urn:urn-smith:core:rule:distinct-items: none
       """
 
   Scenario: A definition, its properties and the outputs of an operation that are texts are told their form
@@ -3115,43 +2921,23 @@ Feature: problems-of-set
         path: /definitions/a
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map of the fields of a definition
-        fix: Write it in the form of the example
         severity: error
         line: 9
         found: string
-        example: |-
-          a:
-            description: The code of an order
-            intent: Names one order
-            type: string
-            type-parameters: none
-            rules: none
       - file: shop.contract.yaml
         path: /definitions/b/properties
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map from the name of each property to its type
-        fix: Write each property as the example does, or use urn:urn-smith:core:definition:map-of for a value whose keys are not known
         severity: error
         line: 16
         found: all
-        example: |-
-          properties:
-            code: string
-            total: decimal
       - file: shop.contract.yaml
         path: /operations/size/outputs
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a list of outputs, each with a dash and its name
-        fix: Write it in the form of the example
         severity: error
         line: 24
         found: all
-        example: |-
-          outputs:
-            - result:
-                value: decimal
-                rules: none
-                when: always
       """
 
   Scenario: An argument in a map in a list is told at its place
@@ -3186,16 +2972,9 @@ Feature: problems-of-set
         path: /definitions/a/rules/0/urn:urn-smith:core:rule:one-of-choices/choices/0/x
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a text, a number, a boolean, a list or a map
-        fix: Write a text, a number, true, false, a list or a map
         severity: error
         line: 17
         found: nothing
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:one-of-choices:
-                choices:
-                  - open
-                  - paid
       """
 
   Scenario: A contract with no domain is told only that the domain is missing
@@ -3225,10 +3004,8 @@ Feature: problems-of-set
         path: /contract/domain
         rule: urn:urn-smith:core:rule:required-properties
         message: Must have domain, because the header of a contract needs it
-        fix: Add domain, as the example does
         severity: error
         line: 1
-        example: 'domain: shop'
       """
 
   Scenario: A type parameter cannot be a variant
@@ -3274,7 +3051,6 @@ Feature: problems-of-set
         path: /definitions/b/variants/two
         rule: urn:urn-smith:contract-checking:rule:tagged-variants
         message: Must not be the type parameter t, because its type can have a property kind, and the union writes the name of the variant there
-        fix: Name an object definition in place of t
         severity: error
         line: 29
         found: t
@@ -3311,14 +3087,12 @@ Feature: problems-of-set
         path: /definitions/a/type-parameters/constructor
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must not use the key constructor, prototype or __proto__
-        fix: Write another key in place of constructor, such as builder
         severity: error
         line: 13
       - file: shop.contract.yaml
         path: /definitions/a/type-parameters/prototype
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must not use the key constructor, prototype or __proto__
-        fix: Write another key in place of prototype, such as builder
         severity: error
         line: 15
       """
@@ -3356,16 +3130,8 @@ Feature: problems-of-set
         path: /definitions/dog
         rule: urn:urn-smith:contract-checking:rule:stated-required-properties
         message: Must say which properties are required, because a property is optional until required-properties names it
-        fix: Add required-properties with each property that dog always has, or with none when each one can be missing
         severity: warning
         line: 9
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:required-properties:
-                properties:
-                  - name
-                  - owner
-                  - size
       """
 
   Scenario: A version of two numbers gets a version of three
@@ -3390,12 +3156,10 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /contract/version
         rule: urn:urn-smith:core:rule:matches-pattern
-        message: Must be a version of three numbers joined by points
-        fix: Write 1.0.0
+        message: Must be a version of three numbers joined by points, such as 1.0.0
+        found: "1.0"
         severity: error
         line: 4
-        found: '1.0'
-        example: 'version: 1.0.0'
       """
 
   Scenario: A version of one number after a v gets a version of three
@@ -3420,12 +3184,10 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /contract/version
         rule: urn:urn-smith:core:rule:matches-pattern
-        message: Must be a version of three numbers joined by points
-        fix: Write 2.0.0
+        message: Must be a version of three numbers joined by points, such as 1.0.0
+        found: v2
         severity: error
         line: 4
-        found: v2
-        example: 'version: 2.0.0'
       """
 
   Scenario: A version with a word gets a version to copy
@@ -3450,12 +3212,10 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /contract/version
         rule: urn:urn-smith:core:rule:matches-pattern
-        message: Must be a version of three numbers joined by points
-        fix: Write a version such as 1.0.0
+        message: Must be a version of three numbers joined by points, such as 1.0.0
+        found: 1.beta
         severity: error
         line: 4
-        found: 1.beta
-        example: 'version: 1.0.0'
       """
 
   Scenario: A version of four numbers gets a version to copy
@@ -3480,12 +3240,10 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /contract/version
         rule: urn:urn-smith:core:rule:matches-pattern
-        message: Must be a version of three numbers joined by points
-        fix: Write a version such as 1.0.0
+        message: Must be a version of three numbers joined by points, such as 1.0.0
+        found: 1.2.3.4
         severity: error
         line: 4
-        found: 1.2.3.4
-        example: 'version: 1.0.0'
       """
 
   Scenario: A used version of two numbers gets its version
@@ -3510,11 +3268,10 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /uses/urn:urn-smith:core
         rule: urn:urn-smith:core:rule:matches-pattern
-        message: Must be the version of urn:urn-smith:core that is given
-        fix: Write 0.1.0 in place of 0.1
+        message: Must be the version of urn:urn-smith:core that is given, 0.1.0
+        found: "0.1"
         severity: error
         line: 8
-        found: '0.1'
       """
 
   Scenario: A type integer gets the rule for whole numbers
@@ -3546,14 +3303,10 @@ Feature: problems-of-set
         path: /definitions/size/type
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: Write decimal in place of integer, and add the rule at-most-fraction-digits
+        found: integer
+        nearest: decimal
         severity: error
         line: 14
-        found: integer
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-fraction-digits:
-                digits: 0
       """
 
   Scenario: A type date gets the rule for a format
@@ -3585,14 +3338,10 @@ Feature: problems-of-set
         path: /definitions/size/type
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: Write string in place of date, and add the rule standard-format
+        found: date
+        nearest: string
         severity: error
         line: 14
-        found: date
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:standard-format:
-                format: date
       """
 
   Scenario: A property of the type integer gets a definition to declare
@@ -3628,15 +3377,10 @@ Feature: problems-of-set
         path: /definitions/sale/properties/count
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: 'Declare a definition with type: decimal and the rule at-most-fraction-digits, and write its URN in place of integer'
+        found: integer
+        nearest: decimal
         severity: error
         line: 16
-        found: integer
-        example: |-
-          type: decimal
-          rules:
-            - urn:urn-smith:core:rule:at-most-fraction-digits:
-                digits: 0
       """
 
   Scenario: A property of the type date gets a definition to declare
@@ -3672,15 +3416,10 @@ Feature: problems-of-set
         path: /definitions/sale/properties/on
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: 'Declare a definition with type: string and the rule standard-format, and write its URN in place of date'
+        found: date
+        nearest: string
         severity: error
         line: 16
-        found: date
-        example: |-
-          type: string
-          rules:
-            - urn:urn-smith:core:rule:standard-format:
-                format: date
       """
 
   Scenario: A type any is not a typo of another short name
@@ -3712,7 +3451,6 @@ Feature: problems-of-set
         path: /definitions/day/type
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: Write one of the allowed types, or declare a definition and write its URN
         severity: error
         line: 14
         found: any
@@ -3748,26 +3486,17 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /contract/version
         rule: urn:urn-smith:core:rule:matches-pattern
-        message: Must be a version of three numbers joined by points
-        fix: Write 1.0.0
+        message: Must be a version of three numbers joined by points, such as 1.0.0
+        found: "1.0"
         severity: error
         line: 4
-        found: '1.0'
-        example: 'version: 1.0.0'
       - file: shop.contract.yaml
         path: /definitions/size/values
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the type of the values of a map, and not a list of choices
-        fix: 'Write type: string in place of type: enum. Remove values, and list the choices in the rule one-of-choices'
         severity: error
         line: 15
         found: a list
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:one-of-choices:
-                choices:
-                  - small
-                  - large
       """
 
   Scenario: Choices under values of a string get the rule for choices
@@ -3802,16 +3531,9 @@ Feature: problems-of-set
         path: /definitions/size/values
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the type of the values of a map, and not a list of choices
-        fix: Remove values, and list the choices in the rule one-of-choices
         severity: error
         line: 15
         found: a list
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:one-of-choices:
-                choices:
-                  - small
-                  - large
       """
 
   Scenario: Values that hold a map are not choices
@@ -3847,11 +3569,9 @@ Feature: problems-of-set
         path: /definitions/size/values
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the name of a type, or a definition with its type arguments
-        fix: Write a kind such as string, or the URN of a definition
         severity: error
         line: 16
         found: a list
-        example: 'values: string'
       """
 
   Scenario: A rule that does not exist gets an example with rules that do
@@ -3884,15 +3604,9 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
-        fix: Write it in the form of the example
         severity: error
         line: 16
         found: whole-number
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 200
-            - urn:urn-smith:core:rule:distinct-items: none
       """
 
   Scenario: A rule named after a whole number gets the rule for fraction digits
@@ -3925,14 +3639,10 @@ Feature: problems-of-set
         path: /definitions/size/rules/0/urn:urn-smith:core:rule:integer
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of a rule that exists
-        fix: Write urn:urn-smith:core:rule:at-most-fraction-digits in place of urn:urn-smith:core:rule:integer, as the example does
+        found: urn:urn-smith:core:rule:integer
+        nearest: urn:urn-smith:core:rule:at-most-fraction-digits
         severity: error
         line: 16
-        found: urn:urn-smith:core:rule:integer
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-fraction-digits:
-                digits: 0
       """
 
   Scenario: A rule named after a format gets the rule for formats
@@ -3965,14 +3675,10 @@ Feature: problems-of-set
         path: /definitions/size/rules/0/urn:urn-smith:core:rule:is-email
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of a rule that exists
-        fix: Write urn:urn-smith:core:rule:standard-format in place of urn:urn-smith:core:rule:is-email, as the example does
+        found: urn:urn-smith:core:rule:is-email
+        nearest: urn:urn-smith:core:rule:standard-format
         severity: error
         line: 16
-        found: urn:urn-smith:core:rule:is-email
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:standard-format:
-                format: email
       """
 
   Scenario: A rule text with no colon that is nearly a rule gets that rule
@@ -4005,14 +3711,10 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the URN of a rule that exists
-        fix: Write urn:urn-smith:core:rule:at-most-characters in place of urn:urn-smith:core:rule:at-most-character, as the example does
+        found: urn:urn-smith:core:rule:at-most-character
+        nearest: urn:urn-smith:core:rule:at-most-characters
         severity: error
         line: 16
-        found: urn:urn-smith:core:rule:at-most-character
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 10
       """
 
   Scenario: A rule text named after a limit gets the rule for it
@@ -4045,14 +3747,10 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the URN of a rule that exists
-        fix: Write urn:urn-smith:core:rule:at-most-bound in place of urn:urn-smith:core:rule:max-value, as the example does
+        found: urn:urn-smith:core:rule:max-value
+        nearest: urn:urn-smith:core:rule:at-most-bound
         severity: error
         line: 16
-        found: urn:urn-smith:core:rule:max-value
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-bound:
-                bound: 10
       """
 
   Scenario: A rule text named after a whole number gets the rule for fraction digits
@@ -4085,14 +3783,10 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the URN of a rule that exists
-        fix: Write urn:urn-smith:core:rule:at-most-fraction-digits in place of urn:urn-smith:core:rule:integer, as the example does
+        found: urn:urn-smith:core:rule:integer
+        nearest: urn:urn-smith:core:rule:at-most-fraction-digits
         severity: error
         line: 16
-        found: urn:urn-smith:core:rule:integer
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-fraction-digits:
-                digits: 0
       """
 
   Scenario: A rule text that names no rule gets the allowed rules
@@ -4125,7 +3819,6 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the URN of a rule that exists
-        fix: Write one of the allowed URNs, or declare a rule under rules
         severity: error
         line: 16
         found: urn:acme:shop:rule:zebra
@@ -4160,7 +3853,6 @@ Feature: problems-of-set
                 - list
               check: none
               failure-message: Must be long
-              fix: Add an item
               severity: error
           operations: none
       """
@@ -4170,11 +3862,11 @@ Feature: problems-of-set
         path: /rules/is-long/applies-to/0
         rule: urn:urn-smith:core:rule:one-of-choices
         message: Must be one of the allowed values
-        fix: Write array in place of list
-        severity: error
-        line: 21
         found: list
         allowed: boolean, decimal, string, object, array, map, union, operation, output
+        nearest: array
+        severity: error
+        line: 21
       """
 
   Scenario: A version of three numbers after a v gets the numbers
@@ -4199,12 +3891,10 @@ Feature: problems-of-set
       - file: shop.contract.yaml
         path: /contract/version
         rule: urn:urn-smith:core:rule:matches-pattern
-        message: Must be a version of three numbers joined by points
-        fix: Write 1.2.3
+        message: Must be a version of three numbers joined by points, such as 1.0.0
+        found: v1.2.3
         severity: error
         line: 4
-        found: v1.2.3
-        example: 'version: 1.2.3'
       """
 
   Scenario: An empty text stays a problem next to a list in flow style
@@ -4236,7 +3926,6 @@ Feature: problems-of-set
         path: /definitions/size/rules
         rule: urn:urn-smith:contract-checking:rule:block-style
         message: Must be none when it is empty
-        fix: 'Write rules: none'
         severity: error
         line: 15
         found: '[]'
@@ -4244,11 +3933,9 @@ Feature: problems-of-set
         path: /definitions/size/description
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must not be empty, because description needs a value
-        fix: Write what this part is or does, in one line
         severity: error
         line: 11
         found: nothing
-        example: 'description: The code of an order'
       """
 
   Scenario: A rule text that names a rule of a contract that is not in the set gets a colon
@@ -4281,13 +3968,9 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
-        fix: Write a colon after the URN, then none
         severity: error
         line: 16
         found: urn:acme:other:rule:zebra
-        example: |-
-          rules:
-            - urn:acme:other:rule:zebra: none
       """
 
   Scenario: A rule text with no section gets the form of a rule use
@@ -4320,15 +4003,9 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
-        fix: Write it in the form of the example
         severity: error
         line: 16
         found: urn:acme:shop:small
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 200
-            - urn:urn-smith:core:rule:distinct-items: none
       """
 
   Scenario: A rule text that is nearly a rule of the contract gets that rule, and not the rule for whole numbers
@@ -4360,7 +4037,6 @@ Feature: problems-of-set
                 - decimal
               check: urn:acme:shop:operation:whole-numbers-check
               failure-message: Must be whole
-              fix: Write a whole number
               severity: error
           operations: none
       """
@@ -4370,13 +4046,10 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the URN of a rule that exists
-        fix: Write urn:acme:shop:rule:whole-numbers in place of urn:acme:shop:rule:whole-number, as the example does
+        found: urn:acme:shop:rule:whole-number
+        nearest: urn:urn-smith:core:rule:at-most-fraction-digits
         severity: error
         line: 16
-        found: urn:acme:shop:rule:whole-number
-        example: |-
-          rules:
-            - urn:acme:shop:rule:whole-numbers: none
       """
 
   Scenario: Choices under values of a decimal get the rule for choices
@@ -4411,16 +4084,9 @@ Feature: problems-of-set
         path: /definitions/size/values
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the type of the values of a map, and not a list of choices
-        fix: Remove values, and list the choices in the rule one-of-choices
         severity: error
         line: 15
         found: a list
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:one-of-choices:
-                choices:
-                  - 1
-                  - 2
       """
 
   Scenario: Values with nothing after the colon get the name of a type
@@ -4454,11 +4120,9 @@ Feature: problems-of-set
         path: /definitions/size/values
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be the name of a type, or a definition with its type arguments
-        fix: Write a kind such as string, or the URN of a definition
         severity: error
         line: 16
         found: nothing
-        example: 'values: string'
       """
 
   Scenario: A short type is a typo of a longer name with another first letter
@@ -4500,10 +4164,10 @@ Feature: problems-of-set
         path: /definitions/sale/properties/count
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: Write urn:acme:shop:definition:many in place of any
+        found: any
+        nearest: urn:acme:shop:definition:many
         severity: error
         line: 16
-        found: any
       """
 
   Scenario: A longer type is a typo of a short name with another first letter
@@ -4535,10 +4199,10 @@ Feature: problems-of-set
         path: /definitions/day/type
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be a type that exists
-        fix: Write urn:urn-smith:core:definition:day in place of xday
+        found: xday
+        nearest: urn:urn-smith:core:definition:day
         severity: error
         line: 14
-        found: xday
       """
 
   Scenario: A rule in a list of flow style gets the problem of the rule
@@ -4571,13 +4235,7 @@ Feature: problems-of-set
         path: /definitions/size/rules/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: 'Must be one rule use: the URN of a rule with a colon, then its arguments or none'
-        fix: Write it in the form of the example
         severity: error
         line: 16
         found: a list
-        example: |-
-          rules:
-            - urn:urn-smith:core:rule:at-most-characters:
-                count: 200
-            - urn:urn-smith:core:rule:distinct-items: none
       """

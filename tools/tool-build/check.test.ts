@@ -103,7 +103,6 @@ test("the check prints each problem of a tool contract the way check contract do
       `${join(tool, "billing.contract.yaml")}:8#/uses/urn:acme:catalog error: breaks urn:urn-smith:contract-checking:rule:named-contract`,
       "  Must be another contract whose parts this contract names",
       "  found: urn:acme:catalog",
-      "  fix: Remove urn:acme:catalog from uses",
     ]);
   } finally {
     rmSync(tool, { recursive: true, force: true });

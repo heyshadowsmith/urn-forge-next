@@ -1,6 +1,6 @@
 # 0071: Say that each problem breaks its rule
 
-Status: accepted
+Status: amended by 0135
 
 Date: 2026-12-20
 

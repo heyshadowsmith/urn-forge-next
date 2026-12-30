@@ -53,7 +53,7 @@ const linesOf = (outer: string, others: Record<string, string> = {}, extra = "")
     }
     const built = generateAll(folder, folder);
     assert.equal(built.status, 0, built.stdout);
-    return everyCommand(folder).stdout.split("\n").flatMap((line, index, all) => (/outer\.feature:3 |operations\/outer error|\.implementation\.ts(?::\d+)? error/u.test(line) ? [`${line.split(RULE)[1] ?? line} ${all[index + 3]?.trim() ?? ""}`] : []));
+    return everyCommand(folder).stdout.split("\n").flatMap((line, index, all) => (/outer\.feature:3 |operations\/outer error|\.implementation\.ts(?::\d+)? error/u.test(line) ? [`${line.split(RULE)[1] ?? line} ${all[index + 2]?.trim() ?? ""}`] : []));
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -85,7 +85,7 @@ test("a call that breaks a rule of the operation that it calls is a bug of the c
 });
 
 test("a call that TypeScript can see is wrong is refused by its type too", () => {
-  assert.deepEqual(linesOf("() => locks.inner({})"), ["implementation-fits-types fix: Add n", ...onAnInput("output-keeps-rules cause: /n: Must have n")]);
+  assert.deepEqual(linesOf("() => locks.inner({})"), ["implementation-fits-types found: Argument of type '{}' is not assignable to parameter of type 'NumberFields'.", ...onAnInput("output-keeps-rules cause: /n: Must have n")]);
 });
 
 test("an implementation object that its author froze still runs", () => {

@@ -95,13 +95,12 @@ test("outputs whose guards are out of order are refused at the outputs, with the
   assert.deepEqual(found(operation("pay", ONE.replace("always", "otherwise"))), [`/operations/pay/outputs ${CONTRACT_CHECKING_URN}:rule:guards-in-order: Must have the guard always, because it is the only output`]);
 });
 
-test("an operation with a body is refused at its body, with a fix that points to the implementation", () => {
+test("an operation with a body is refused at its body", () => {
   const NO_BODY = "Must not have a body, because a contract holds no implementation";
-  const FIX = "Remove body, and write the logic of the operation in the implementation";
   for (const body of ["body: none", "body:\n  path: input.amount"]) {
     const [problem, ...others] = checkContractFile("billing.contract.yaml", contract(operation("pay", ONE, body)));
     assert.deepEqual(others, []);
-    assert.deepEqual([problem?.path, problem?.rule, problem?.message, problem?.fix], ["/operations/pay/body", "urn:urn-smith:core:rule:known-key", NO_BODY, FIX]);
+    assert.deepEqual([problem?.path, problem?.rule, problem?.message], ["/operations/pay/body", "urn:urn-smith:core:rule:known-key", NO_BODY]);
   }
 });
 

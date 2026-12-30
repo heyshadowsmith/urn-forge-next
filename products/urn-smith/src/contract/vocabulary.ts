@@ -3,7 +3,7 @@ export const PLAIN_KINDS = ["string", "decimal", "boolean"];
 
 const HEADER = ["namespace", "domain", "version", "description", "intent"];
 const DEFINITION = ["description", "intent", "type", "type-parameters", "properties", "items", "keys", "values", "variants", "identifier", "identifies", "deprecated", "rules"];
-const RULE = ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity", "deprecated"];
+const RULE = ["description", "intent", "applies-to", "check", "failure-message", "severity", "deprecated"];
 const OPERATION = ["description", "intent", "type-parameters", "input", "outputs", "rules", "deprecated"];
 const OUTPUT = ["value", "rules", "when"];
 const FILE = ["contract", "uses", "definitions", "rules", "operations", "lifecycles"];
@@ -51,7 +51,6 @@ export const KEY_WORDS = words({
   "applies-to": "on target appliesto",
   check: "condition predicate when",
   "failure-message": "message error",
-  fix: "solution remedy hint",
   severity: "level",
   input: "inputs parameters params arguments args",
   outputs: "output result results returns",

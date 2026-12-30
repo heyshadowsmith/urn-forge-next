@@ -72,7 +72,7 @@ test("a scenario that names the reason of a refusal passes only for exactly that
       const result = everyCommand(folder);
       assert.equal(result.status, 1);
       const at = result.stdout.indexOf(oddScenario(folder));
-      assert.equal(result.stdout.slice(at).split("\n").slice(0, 4).join("\n"), [`${oddScenario(folder)} error: breaks ${RULE}passing-scenario`, "  Must give the output and the value that the scenario expects", "  fix: Change halve in the implementation so that it gives what the scenario expects, or correct the scenario when the contract says otherwise", '  gave: the reason "the amount is odd"'].join("\n"));
+      assert.equal(result.stdout.slice(at).split("\n").slice(0, 3).join("\n"), [`${oddScenario(folder)} error: breaks ${RULE}passing-scenario`, "  Must give the output and the value that the scenario expects", '  gave: the reason "the amount is odd"'].join("\n"));
       assert.doesNotMatch(checkScenarios(folder).stdout, /halve\.feature/u);
     });
   }
@@ -91,7 +91,7 @@ test("a reason can hold quotes", () => {
   );
 });
 
-test("a different wording of a failed run breaks known-step, and its fix gives the two correct steps", () => {
+test("a different wording of a failed run breaks known-step, and it gives the two correct steps", () => {
   for (const step of ['Then the run fails with "the amount is odd"', 'Then the run fails because "the amount is odd"', 'Then the run fails with the reason ""', "Then the run fails with the reason odd"]) {
     withSplit(
       (folder) => {
@@ -102,7 +102,7 @@ test("a different wording of a failed run breaks known-step, and its fix gives t
         const lines = checkScenarios(folder).stdout.split("\n");
         const at = lines.findIndex((line) => line.includes("halve.feature"));
         assert.match(lines[at] ?? "", /breaks urn:urn-smith:scenario-checking:rule:known-step$/u);
-        assert.equal(lines.slice(at).find((line) => line.startsWith("  fix: ")), '  fix: Write Then the run fails, or Then the run fails with the reason "<reason>"');
+        assert.match(lines.slice(at).find((line) => line.startsWith("  allowed: ")) ?? "", /Then the run fails \| Then the run fails with the reason "<reason>"/u);
       },
     );
   }

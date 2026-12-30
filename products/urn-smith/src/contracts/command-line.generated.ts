@@ -367,9 +367,9 @@ export type UncheckedPrintedSeverity = string & Partial<v.Brand<"urn:urn-smith:c
 export const PrintedSeveritySchema: v.GenericSchema<unknown, PrintedSeverity> = rt.define<PrintedSeverity>("urn:urn-smith:command-line:definition:printed-severity", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["error", "warning"] }));
 
 /**
- * A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines
+ * A problem to print, with its place, its severity, the URN of the rule that it breaks and its message. It may also have what the author wrote, what the place allows, the name that is nearest to what the author wrote, and the fix when only one is possible
  *
- * @intent Holds what an author needs to fix the problem
+ * @intent Holds what an author needs to know about the problem
  * @see urn:urn-smith:command-line:definition:printed-problem
  */
 export type PrintedProblemFields = {
@@ -379,19 +379,19 @@ export type PrintedProblemFields = {
   message: string;
   found?: string;
   allowed?: string;
-  fix: string;
-  example?: string;
+  nearest?: string;
+  fix?: string;
 };
 
 /**
- * A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines
+ * A problem to print, with its place, its severity, the URN of the rule that it breaks and its message. It may also have what the author wrote, what the place allows, the name that is nearest to what the author wrote, and the fix when only one is possible
  *
- * @intent Holds what an author needs to fix the problem
+ * @intent Holds what an author needs to know about the problem
  * @see urn:urn-smith:command-line:definition:printed-problem
  */
 export type PrintedProblem = PrintedProblemFields & v.Brand<"urn:urn-smith:command-line:definition:printed-problem">;
 
-/** A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines, before URN Smith checks it */
+/** A problem to print, with its place, its severity, the URN of the rule that it breaks and its message. It may also have what the author wrote, what the place allows, the name that is nearest to what the author wrote, and the fix when only one is possible, before URN Smith checks it */
 export type UncheckedPrintedProblem = {
   place: string;
   severity: UncheckedPrintedSeverity;
@@ -399,17 +399,17 @@ export type UncheckedPrintedProblem = {
   message: string;
   found?: string;
   allowed?: string;
-  fix: string;
-  example?: string;
+  nearest?: string;
+  fix?: string;
 };
 
 /**
- * A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines
+ * A problem to print, with its place, its severity, the URN of the rule that it breaks and its message. It may also have what the author wrote, what the place allows, the name that is nearest to what the author wrote, and the fix when only one is possible
  *
- * @intent Holds what an author needs to fix the problem
+ * @intent Holds what an author needs to know about the problem
  * @see urn:urn-smith:command-line:definition:printed-problem
  */
-export const PrintedProblemSchema: v.GenericSchema<unknown, PrintedProblem> = rt.define<PrintedProblem>("urn:urn-smith:command-line:definition:printed-problem", rt.object({ place: rt.string(), severity: PrintedSeveritySchema, rule: rt.string(), message: rt.string(), found: rt.string(), allowed: rt.string(), fix: rt.string(), example: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["place", "severity", "rule", "message", "fix"] }));
+export const PrintedProblemSchema: v.GenericSchema<unknown, PrintedProblem> = rt.define<PrintedProblem>("urn:urn-smith:command-line:definition:printed-problem", rt.object({ place: rt.string(), severity: PrintedSeveritySchema, rule: rt.string(), message: rt.string(), found: rt.string(), allowed: rt.string(), nearest: rt.string(), fix: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["place", "severity", "rule", "message"] }));
 
 /**
  * The lines that a command prints for one problem, without color
@@ -537,7 +537,7 @@ export interface CommandLineImplementation {
    */
   exitCode(input: RunResultFields): rt.Decimal;
   /**
-   * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place
+   * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, nearest and fix, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place
    *
    * @intent Prints each problem of each command in one form
    * @see urn:urn-smith:command-line:operation:problem-lines
@@ -645,7 +645,7 @@ export function exitCode(input: RunResultFields): rt.Decimal {
 }
 
 /**
- * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place
+ * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, nearest and fix, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place
  *
  * @intent Prints each problem of each command in one form
  * @see urn:urn-smith:command-line:operation:problem-lines

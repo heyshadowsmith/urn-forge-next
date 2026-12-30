@@ -66,7 +66,6 @@ test("a pattern that a rule of the contract itself takes is held to I-Regexp", (
     "      - string",
     "    check: urn:acme:billing:operation:matches-form-check",
     "    failure-message: Must match {form}",
-    "    fix: Write a text of the form {form}",
     "    severity: error",
   ];
   const operations = [
@@ -105,7 +104,7 @@ test("a rule at a place that its applies-to does not list is refused at its path
 const lab = (definitions: Record<string, unknown>, check: Record<string, unknown> = {}): string[] => {
   const about = { description: "A part of the lab", intent: "Gives the test a part" };
   const parts = Object.fromEntries(Object.entries(definitions).map(([name, given]) => [name, { ...about, "type-parameters": "none", rules: "none", ...(given as object) }]));
-  const rules = { fits: { ...about, "applies-to": ["decimal"], check: "urn:acme:lab:operation:fits-check", "failure-message": "Must fit", fix: "Change the value", severity: "error" } };
+  const rules = { fits: { ...about, "applies-to": ["decimal"], check: "urn:acme:lab:operation:fits-check", "failure-message": "Must fit", severity: "error" } };
   const operations = { "fits-check": { ...about, "type-parameters": "none", input: "urn:acme:lab:definition:fits-input", outputs: [{ result: { value: "boolean", rules: "none", when: "always" } }], rules: "none", ...check } };
   const text = stringify({ contract: { namespace: "acme", domain: "lab", version: "1.0.0", ...about }, uses: { "urn:urn-smith:core": "0.1.0" }, definitions: parts, rules: "fits-input" in definitions ? rules : "none", operations: "fits-input" in definitions ? operations : "none" });
   return checkContractFile("lab.contract.yaml", text).map(({ path, rule, message }) => `${path} ${rule.replace(`${RULE}:`, "")}: ${message}`);
@@ -171,7 +170,7 @@ test("a rule whose check gets one value and no object is refused at its use, and
   const text = (input: string, check = "is-good-check"): string =>
     contract(
       [...definition("code", "string", [{ "urn:acme:billing:rule:is-good": "none" }]), ...definition("codes", "array", [], { items: "string" }), ...definition("notes", "map", [], { keys: "string", values: "string" })],
-      ["  is-good:", "    description: The value is good", "    intent: States what is good", "    applies-to:", "      - string", `    check: urn:acme:billing:operation:${check}`, "    failure-message: Must be good", "    fix: Use a good value", "    severity: error"],
+      ["  is-good:", "    description: The value is good", "    intent: States what is good", "    applies-to:", "      - string", `    check: urn:acme:billing:operation:${check}`, "    failure-message: Must be good", "    severity: error"],
       ["  is-good-check:", "    description: True when the value is good", "    intent: Checks the rule is-good", "    type-parameters: none", `    input: ${input}`, "    outputs:", "      - result:", "          value: boolean", "          rules: none", "          when: always", "    rules: none"],
     );
   const at = `/definitions/code/rules/0/urn:acme:billing:rule:is-good ${RULE}:listed-place: Must be a rule whose check gets value, with the types of this place`;

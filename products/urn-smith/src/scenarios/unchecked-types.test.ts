@@ -101,7 +101,7 @@ const problemsIn = (out: string): string[] => {
     const sources = sourcesFrom(start);
     if (!sources.has(start)) return [];
     const { written, program, generated } = readByGate(start, sources);
-    return [...misfitsIn({ model, byUrn, start, generated, folder: out }, written, program()), ...forcedTypesIn(written, sources)].map((found) => JSON.stringify(found));
+    return [...misfitsIn({ model, byUrn, start, generated }, written, program()), ...forcedTypesIn(written, sources)].map((found) => JSON.stringify(found));
   });
 };
 

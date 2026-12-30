@@ -21,7 +21,6 @@ Feature: parse-rule-in-core-check
               applies-to: none
               check: none
               failure-message: Must be settled
-              fix: Settle the bill
               severity: error
           operations: none
       """
@@ -51,7 +50,6 @@ Feature: parse-rule-in-core-check
                 - map
               check: urn:acme:billing:operation:settled-check
               failure-message: Must be settled
-              fix: Settle the bill
               severity: error
           operations: none
       """
@@ -88,7 +86,6 @@ Feature: parse-rule-in-core-check
               applies-to: none
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -129,7 +126,6 @@ Feature: parse-rule-in-core-check
                 - decimal
               check: none
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations: none
       """
@@ -158,7 +154,6 @@ Feature: parse-rule-in-core-check
               applies-to: none
               check: none
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations: none
       """
@@ -187,7 +182,6 @@ Feature: parse-rule-in-core-check
               applies-to: none
               check: none
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations: none
       """

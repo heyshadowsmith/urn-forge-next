@@ -533,25 +533,12 @@
     },
     "found-problem": {
       "deprecated": false,
-      "description": "A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example",
-      "intent": "Tells an author what is wrong and how to fix it",
+      "description": "A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote",
+      "intent": "Tells an author what is wrong and where",
       "kind": "object",
       "properties": {
         "allowed": {
           "required": false,
-          "type": {
-            "kind": "string"
-          }
-        },
-        "example": {
-          "required": false,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:scenario-checking:definition:texts"
-          }
-        },
-        "fix": {
-          "required": true,
           "type": {
             "kind": "string"
           }
@@ -564,6 +551,12 @@
         },
         "message": {
           "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "nearest": {
+          "required": false,
           "type": {
             "kind": "string"
           }
@@ -594,9 +587,6 @@
                 },
                 {
                   "string": "message"
-                },
-                {
-                  "string": "fix"
                 }
               ]
             }
@@ -1934,9 +1924,6 @@
       "failureMessage": [
         "Must have a filled scenario whose input has the number at each limit of the contract"
       ],
-      "fix": [
-        "Add a scenario of an operation that takes this number, with the number at this limit"
-      ],
       "intent": "Makes a change to a limit of the contract fail until the implementation has the new limit",
       "parameters": {},
       "severity": "error",
@@ -1951,9 +1938,6 @@
       "description": "Each operation that a guard names has a filled scenario that gives true and one that gives false",
       "failureMessage": [
         "Must have a filled scenario that expects true and one that expects false"
-      ],
-      "fix": [
-        "Add a scenario for the missing answer to the feature file of the operation"
       ],
       "intent": "Makes each condition show an input on both sides of its answer",
       "parameters": {},
@@ -1970,9 +1954,6 @@
       "failureMessage": [
         "Must have a filled scenario that expects the output"
       ],
-      "fix": [
-        "Add a scenario that expects the output to the feature file of the operation"
-      ],
       "intent": "Makes each output show an input that gives it, and its value if it has one, in a scenario",
       "parameters": {},
       "severity": "error",
@@ -1987,9 +1968,6 @@
       "description": "Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false",
       "failureMessage": [
         "Must have a filled scenario that the rule refuses"
-      ],
-      "fix": [
-        "Add a scenario with a value or an input that the rule refuses, or one in which its check gives false"
       ],
       "intent": "Makes each rule show a value or an input that breaks it",
       "parameters": {},
@@ -2006,9 +1984,6 @@
       "failureMessage": [
         "Must have a filled scenario that gives each listed state"
       ],
-      "fix": [
-        "Add a scenario that gives the state, or remove the state from this list when no operation gives it"
-      ],
       "intent": "Names a state that a contract lists and that no scenario gives, because often no operation gives it",
       "parameters": {},
       "severity": "error",
@@ -2024,9 +1999,6 @@
       "failureMessage": [
         "Must have a filled scenario for each state that the operation leads from"
       ],
-      "fix": [
-        "Add a scenario that starts in the missing state to the feature file of the operation"
-      ],
       "intent": "Makes each change of state that a lifecycle lists show an input that makes it, so that an implementation that refuses it fails",
       "parameters": {},
       "severity": "error",
@@ -2040,9 +2012,6 @@
       "failureMessage": [
         "Must pass the earlier commands"
       ],
-      "fix": [
-        "Run the earlier command, and fix what it finds"
-      ],
       "intent": "Names the command to run first, in place of a repeated problem or a part that the command skips in silence",
       "parameters": {},
       "severity": "error",
@@ -2055,9 +2024,6 @@
       "description": "The implementation runs on enough different inputs, unless the input type has only a few",
       "failureMessage": [
         "Must run on at least 20 different inputs"
-      ],
-      "fix": [
-        "Add scenarios with different inputs, because the generator changes them into more inputs"
       ],
       "intent": "Shows an operation that the generated inputs hardly test, because its rules refuse most of them",
       "parameters": {},
@@ -2074,9 +2040,6 @@
       "failureMessage": [
         "Must have an input or a value, not an empty doc string"
       ],
-      "fix": [
-        "Write the input or the value as YAML in the doc string"
-      ],
       "intent": "Makes the agent fill each input hole that the generator left",
       "parameters": {},
       "severity": "error",
@@ -2092,9 +2055,6 @@
       "failureMessage": [
         "Must have an expected value, not an empty doc string"
       ],
-      "fix": [
-        "Write the value that the contract says the operation gives, as YAML in the doc string"
-      ],
       "intent": "Makes the agent fill each expected value hole that generate scenario-stubs left",
       "parameters": {},
       "severity": "error",
@@ -2107,9 +2067,6 @@
       "description": "Each file that generate code wrote for a contract is the file that it writes from the contract now, with the time zones when the code uses them",
       "failureMessage": [
         "Must be the file that generate code writes from the contract now"
-      ],
-      "fix": [
-        "Run urn-smith generate code with --out set to the folder of the contract"
       ],
       "intent": "Finds a contract that changed after its files, before an old file makes a correct scenario look wrong",
       "parameters": {},
@@ -2124,9 +2081,6 @@
       "failureMessage": [
         "Must load, so that the scenarios can run"
       ],
-      "fix": [
-        "Correct the cause below, then run urn-smith generate code again"
-      ],
       "intent": "Refuses to skip the scenarios in silence when their files are broken",
       "parameters": {},
       "severity": "error",
@@ -2139,9 +2093,6 @@
       "description": "The folder of a contract holds the files that generate code writes for it",
       "failureMessage": [
         "Must have the files that generate code writes beside the contract"
-      ],
-      "fix": [
-        "Run urn-smith generate code with --out set to the folder of the contract"
       ],
       "intent": "Refuses to judge scenarios and code against files that are not there",
       "parameters": {},
@@ -2156,9 +2107,6 @@
       "failureMessage": [
         "Must give an output that passes its rules, and not throw, for each generated input"
       ],
-      "fix": [
-        "When the input below makes no sense, add a rule to the contract that refuses it. Otherwise add a scenario for it and fix the implementation"
-      ],
       "intent": "Finds a wrong implementation that the scenarios miss",
       "parameters": {},
       "severity": "error",
@@ -2171,9 +2119,6 @@
       "description": "The implementation and each relative module that it imports fit the types that generate code writes from the contract",
       "failureMessage": [
         "Must fit the types that generate code writes from the contract"
-      ],
-      "fix": [
-        "Change this line so that the value has the type that it needs"
       ],
       "intent": "Finds a wrong type at its line, before any scenario runs",
       "parameters": {},
@@ -2188,9 +2133,6 @@
       "failureMessage": [
         "Must have an implementation that writes each operation"
       ],
-      "fix": [
-        "Write each operation that is not written yet, or run urn-smith generate implementation-stub to write the stub of the implementation"
-      ],
       "intent": "Refuses to grade an implementation that is not there or not written yet",
       "parameters": {},
       "severity": "error",
@@ -2203,9 +2145,6 @@
       "description": "The implementation gives an output for each scenario and does not throw",
       "failureMessage": [
         "Must give an output, not throw"
-      ],
-      "fix": [
-        "Write the operation in the implementation, or fix the error that it throws"
       ],
       "intent": "Shows the scenario at which the implementation stops",
       "parameters": {},
@@ -2220,9 +2159,6 @@
       "failureMessage": [
         "Must have an input type whose values can be made within the time budget"
       ],
-      "fix": [
-        "Make the counts or the pattern of the input type smaller"
-      ],
       "intent": "Shows an operation whose inputs or answers take too long, in place of a command that stalls",
       "parameters": {},
       "severity": "error",
@@ -2235,9 +2171,6 @@
       "description": "Each small change to a changed part of the implementation makes a scenario fail, or has a waiver. A change that gives the same answer for every value is left out, and so is one that shows only with two equal items in one order of a sort. A part is an operation or a helper, and it is changed when it is different from its copy at the base commit",
       "failureMessage": [
         "Must make a scenario fail when this line of the implementation changes"
-      ],
-      "fix": [
-        "Add a scenario that the changed line gives a wrong answer to"
       ],
       "intent": "Refuses scenarios that pass on a wrong implementation",
       "parameters": {},
@@ -2254,9 +2187,6 @@
       "failureMessage": [
         "Must be one of the eight steps and name a known part by its URN"
       ],
-      "fix": [
-        "Write the step as one of the eight steps, with the full URN of a known part"
-      ],
       "intent": "Refuses a step that no command can run",
       "parameters": {},
       "severity": "error",
@@ -2269,9 +2199,6 @@
       "description": "The implementation changes a state only as a lifecycle of the contract lists, and a scenario expects only such a change",
       "failureMessage": [
         "Must make only a transition that the lifecycle lists"
-      ],
-      "fix": [
-        "Change the implementation so that it refuses the state or gives one that the lifecycle lists"
       ],
       "intent": "Refuses an implementation or a scenario that changes a state in a way that the contract does not allow",
       "parameters": {},
@@ -2286,9 +2213,6 @@
       "failureMessage": [
         "Must name one change to the implementation that no scenario catches and no other waiver names"
       ],
-      "fix": [
-        "Remove the waiver when a scenario catches the change, or correct its function, file, from, to or occurrence"
-      ],
       "intent": "Refuses a waiver that outlives its reason",
       "parameters": {},
       "severity": "error",
@@ -2302,9 +2226,6 @@
       "failureMessage": [
         "Must give an output that passes the rules of the output"
       ],
-      "fix": [
-        "Change the implementation so that the output passes its rules"
-      ],
       "intent": "Refuses an implementation that breaks the promise of its contract",
       "parameters": {},
       "severity": "error",
@@ -2317,9 +2238,6 @@
       "description": "The implementation gives the output and the value that each scenario expects",
       "failureMessage": [
         "Must give the output and the value that the scenario expects"
-      ],
-      "fix": [
-        "Change the implementation so that it gives what the scenario expects"
       ],
       "intent": "Grades the implementation on each case of its operation",
       "parameters": {},
@@ -2336,9 +2254,6 @@
       "failureMessage": [
         "Must write each number as digits, such as 1000"
       ],
-      "fix": [
-        "Write the number as digits with an optional minus and fraction"
-      ],
       "intent": "Refuses a number that a command would read as a binary float, which can lose digits",
       "parameters": {},
       "severity": "error",
@@ -2352,9 +2267,6 @@
       "failureMessage": [
         "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state"
       ],
-      "fix": [
-        "Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls"
-      ],
       "intent": "Refuses an implementation that can read the clock, randomness, files or the network, reach Function, or keep state between calls",
       "parameters": {},
       "severity": "error",
@@ -2367,9 +2279,6 @@
       "description": "The implementation gives the same output for the same input, also when it is called again",
       "failureMessage": [
         "Must give the same output each time for the same input"
-      ],
-      "fix": [
-        "Keep no value between calls, and put a value that the next call needs in the output"
       ],
       "intent": "Refuses an implementation that keeps a value from one call to the next",
       "parameters": {},
@@ -2386,9 +2295,6 @@
       "failureMessage": [
         "Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value"
       ],
-      "fix": [
-        "Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step"
-      ],
       "intent": "Refuses a scenario that cannot run or that expects what its When step cannot give",
       "parameters": {},
       "severity": "error",
@@ -2401,9 +2307,6 @@
       "description": "The folder of a contract that needs scenarios holds a features folder with at least one feature file",
       "failureMessage": [
         "Must have a features folder with scenarios beside the contract"
-      ],
-      "fix": [
-        "Run urn-smith generate scenario-stubs with --out set to the folder of the contract"
       ],
       "intent": "Refuses to pass a contract that no scenario grades",
       "parameters": {},
@@ -2418,9 +2321,6 @@
       "failureMessage": [
         "Must be a value of the type that the step needs"
       ],
-      "fix": [
-        "Change the doc string to a value of that type, or name the output that the operation gives for the input"
-      ],
       "intent": "Refuses a scenario whose input or expected value the contract does not allow",
       "parameters": {},
       "severity": "error",
@@ -2433,9 +2333,6 @@
       "description": "The implementation and each relative module that it imports force no type, with no cast, no any, no comment that hides a type problem and no function that promises a type",
       "failureMessage": [
         "Must not force a type, because then nothing finds a value that does not fit"
-      ],
-      "fix": [
-        "Write the plain value without the cast, and run check types again. When the value has another type, it gives the call that checks the value"
       ],
       "intent": "Keeps each type mistake in sight, because a forced type hides it",
       "parameters": {},
@@ -2451,9 +2348,6 @@
       "description": "Each entry of a waivers file names one change and gives a reason",
       "failureMessage": [
         "Must be a list in which each waiver has a function, from, to, occurrence and reason, with file as the only other key"
-      ],
-      "fix": [
-        "Write each of these keys once with a value that is not empty, and write a whole number from 1 as the occurrence"
       ],
       "intent": "Refuses a waiver that a reviewer cannot judge",
       "parameters": {},

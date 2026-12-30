@@ -36,7 +36,6 @@ Feature: message-parameters-check
                 - decimal
               check: urn:acme:billing:operation:floor-check
               failure-message: Must be at least {ceiling}
-              fix: Raise the total
               severity: error
           operations:
             floor-check:
@@ -91,7 +90,6 @@ Feature: message-parameters-check
                 - decimal
               check: urn:acme:billing:operation:floor-check
               failure-message: Must be at least {floor}
-              fix: Raise the total
               severity: error
           operations:
             floor-check:
@@ -109,62 +107,6 @@ Feature: message-parameters-check
     Then the output is "result":
       """
       true
-      """
-
-  Scenario: A fix that names no parameter of the rule breaks message-parameters
-    When I run "urn:urn-smith:contract-checking:operation:message-parameters-check" with:
-      """
-      value:
-        billing.contract.yaml: |
-          contract:
-            namespace: acme
-            domain: billing
-            version: 1.0.0
-            description: The invoices of a customer
-            intent: Bills each customer once for each order
-          uses:
-            urn:urn-smith:core: 0.1.0
-          definitions:
-            floor-input:
-              description: The input of the check
-              intent: Gives the check its value and its floor
-              type: object
-              type-parameters: none
-              properties:
-                value: decimal
-                input: decimal
-                output: decimal
-                floor: decimal
-              rules:
-                - urn:urn-smith:core:rule:required-properties:
-                    properties:
-                      - floor
-          rules:
-            positive:
-              description: A rule of the test
-              intent: Gives the test a message to check
-              applies-to:
-                - decimal
-              check: urn:acme:billing:operation:floor-check
-              failure-message: Must be more than {floor}
-              fix: Use more than {value}
-              severity: error
-          operations:
-            floor-check:
-              description: A check of the test
-              intent: Checks the rule of the test
-              type-parameters: none
-              input: urn:acme:billing:definition:floor-input
-              outputs:
-                - result:
-                    value: boolean
-                    rules: none
-                    when: always
-              rules: none
-      """
-    Then the output is "result":
-      """
-      false
       """
 
   Scenario: Messages of a rule for outputs that name its reserved names breaks message-parameters
@@ -203,7 +145,6 @@ Feature: message-parameters-check
                 - output
               check: urn:acme:billing:operation:floor-check
               failure-message: Must be more than {input}
-              fix: Use {output}
               severity: error
           operations:
             floor-check:
@@ -259,7 +200,6 @@ Feature: message-parameters-check
                 - operation
               check: urn:acme:billing:operation:floor-check
               failure-message: Must be more than {value}
-              fix: Use {floor} or more
               severity: error
           operations:
             floor-check:
@@ -300,7 +240,6 @@ Feature: message-parameters-check
                 - string
               check: urn:acme:lab:operation:kept-check
               failure-message: Must be {limit} or less
-              fix: Change the value
               severity: error
           operations:
             kept-check:

@@ -214,10 +214,10 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/state-property
         rule: urn:urn-smith:contract-checking:rule:state-property-with-choices
         message: Must be a required property of urn:acme:lab:definition:door whose type has the rule one-of-choices
-        fix: Write door-status in place of name
+        nearest: door-status
+        found: name
         severity: error
         line: 74
-        found: name
       """
 
   Scenario: A state property that does not exist, and two properties that fit
@@ -329,7 +329,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/state-property
         rule: urn:urn-smith:contract-checking:rule:state-property-with-choices
         message: Must be a required property of urn:acme:lab:definition:door whose type has the rule one-of-choices
-        fix: Write one of the allowed properties in place of state
         severity: error
         line: 76
         allowed: door-status, last-status
@@ -442,7 +441,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/state-property
         rule: urn:urn-smith:contract-checking:rule:state-property-with-choices
         message: Must be a required property of urn:acme:lab:definition:door whose type has the rule one-of-choices
-        fix: Give door a required property whose type has the rule one-of-choices, and write its name here
         severity: error
         line: 73
         found: door-status
@@ -555,7 +553,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/initial/0
         rule: urn:urn-smith:contract-checking:rule:known-state
         message: Must be one of the choices of door-status
-        fix: Write one of the allowed states in place of ready
         severity: error
         line: 76
         allowed: closed, open, removed
@@ -669,11 +666,11 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/final/0
         rule: urn:urn-smith:contract-checking:rule:known-state
         message: Must be one of the choices of door-status
-        fix: Write removed in place of remove
+        allowed: closed, open, removed
+        nearest: removed
+        found: remove
         severity: error
         line: 78
-        allowed: closed, open, removed
-        found: remove
       """
 
   Scenario: A from state and a to state that are near a choice
@@ -783,7 +780,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/1/urn:acme:lab:operation:close-door/from/0
         rule: urn:urn-smith:contract-checking:rule:known-state
         message: Must be one of the choices of door-status
-        fix: Write one of the allowed states in place of opened
         severity: error
         line: 87
         allowed: closed, open, removed
@@ -792,11 +788,11 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/1/urn:acme:lab:operation:close-door/to/0
         rule: urn:urn-smith:contract-checking:rule:known-state
         message: Must be one of the choices of door-status
-        fix: Write closed in place of close
+        allowed: closed, open, removed
+        nearest: closed
+        found: close
         severity: error
         line: 89
-        allowed: closed, open, removed
-        found: close
       """
 
   Scenario: Two choices that no transition leads to
@@ -908,7 +904,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:contract-checking:rule:reachable-state
         message: Must have transitions that lead from an initial state to locked and lost
-        fix: Add locked and lost to the to list of a transition, or to initial
         severity: error
         line: 81
         found: no way to locked and lost
@@ -1022,7 +1017,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/2/urn:acme:lab:operation:remove-door/from/2
         rule: urn:urn-smith:contract-checking:rule:no-transition-from-final
         message: Must not be removed, because final lists it
-        fix: Remove removed from this list, or from final
         severity: error
         line: 94
         found: removed
@@ -1139,7 +1133,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/final
         rule: urn:urn-smith:contract-checking:rule:path-to-final-state
         message: Must have transitions that lead from locked and lost to a final state
-        fix: Add a transition from locked and lost, or add locked and lost to final
         severity: error
         line: 79
         found: no way out of locked and lost
@@ -1256,7 +1249,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/final
         rule: urn:urn-smith:contract-checking:rule:path-to-final-state
         message: Must have a transition that leaves removed, because final is none
-        fix: Add a transition from removed, or add removed to final
         severity: error
         line: 77
         found: no way out of removed
@@ -1475,7 +1467,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door
         rule: urn:urn-smith:contract-checking:rule:subject-in-and-out
         message: Must take urn:acme:lab:definition:door as its input, or in one required property of its input
-        fix: Write urn:acme:lab:definition:door as the input of open-door, or remove this transition
         severity: error
         line: 80
         found: urn:acme:lab:operation:open-door
@@ -1588,7 +1579,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door
         rule: urn:urn-smith:contract-checking:rule:subject-in-and-out
         message: Must take urn:acme:lab:definition:door as its input, or in one required property of its input, and give urn:acme:lab:definition:door back as the value of an output
-        fix: Write urn:acme:lab:definition:door as the input and as the value of an output of open-door, or remove this transition
         severity: error
         line: 80
         found: urn:acme:lab:operation:open-door
@@ -1831,7 +1821,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door
         rule: urn:urn-smith:contract-checking:rule:subject-in-and-out
         message: Must take urn:acme:lab:definition:door as its input, or in one required property of its input
-        fix: Write urn:acme:lab:definition:door as the input of open-door, or remove this transition
         severity: error
         line: 92
         found: urn:acme:lab:operation:open-door
@@ -1957,7 +1946,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door
         rule: urn:urn-smith:contract-checking:rule:subject-in-and-out
         message: Must take urn:acme:lab:definition:door as its input, or in one required property of its input
-        fix: Write urn:acme:lab:definition:door as the input of open-door, or remove this transition
         severity: error
         line: 93
         found: urn:acme:lab:operation:open-door
@@ -2308,7 +2296,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/3/urn:acme:lab:operation:remove-door/from/1
         rule: urn:urn-smith:contract-checking:rule:one-entry-per-from-state
         message: Must not be open, because an earlier entry of remove-door has it
-        fix: Remove open here, and write each state that it can lead to in the earlier entry
         severity: error
         line: 98
         found: open
@@ -2526,15 +2513,8 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:contract-checking:rule:operation-in-transitions
         message: Must have urn:acme:lab:operation:close-door, because it takes the subject and gives it back
-        fix: Add close-door to transitions, with the states that it leads from and to
         severity: error
         line: 79
-        example: |-
-          - urn:acme:lab:operation:close-door:
-              from:
-                - <state>
-              to:
-                - <state>
       """
 
   Scenario: Two lifecycles of one definition that share its operations
@@ -2787,15 +2767,8 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:contract-checking:rule:operation-in-transitions
         message: Must have urn:acme:lab:operation:close-door, because it takes the subject and gives it back
-        fix: Add close-door to transitions, with the states that it leads from and to
         severity: error
         line: 79
-        example: |-
-          - urn:acme:lab:operation:close-door:
-              from:
-                - <state>
-              to:
-                - <state>
       """
 
   Scenario: A transition whose operation is a word near no operation
@@ -2905,7 +2878,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:zigzag
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of an operation of this contract
-        fix: Write the URN of one of the allowed operations in place of urn:acme:lab:operation:zigzag
         severity: error
         line: 80
         found: urn:acme:lab:operation:zigzag
@@ -3019,10 +2991,10 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-dor
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of an operation of this contract
-        fix: Write urn:acme:lab:operation:open-door in place of urn:acme:lab:operation:open-dor
+        found: urn:acme:lab:operation:open-dor
+        nearest: urn:acme:lab:operation:open-door
         severity: error
         line: 80
-        found: urn:acme:lab:operation:open-dor
       """
 
   Scenario: A transition whose operation is a definition
@@ -3132,10 +3104,10 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:definition:open-door
         rule: urn:urn-smith:contract-checking:rule:right-section
         message: Must be the URN of an operation of this contract
-        fix: Write urn:acme:lab:operation:open-door in place of urn:acme:lab:definition:open-door
+        found: urn:acme:lab:definition:open-door
+        nearest: urn:acme:lab:operation:open-door
         severity: error
         line: 80
-        found: urn:acme:lab:definition:open-door
       """
 
   Scenario: A transition whose operation is of the core contract
@@ -3245,7 +3217,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:urn-smith:core:operation:timestamp-of
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of an operation of this contract
-        fix: Write the URN of one of the allowed operations in place of urn:urn-smith:core:operation:timestamp-of
         severity: error
         line: 80
         found: urn:urn-smith:core:operation:timestamp-of
@@ -3326,7 +3297,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of an operation of this contract
-        fix: Declare the operation under operations, and write its URN here
         severity: error
         line: 47
         found: urn:acme:lab:operation:open-door
@@ -3334,7 +3304,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/1/urn:acme:lab:operation:close-door
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of an operation of this contract
-        fix: Declare the operation under operations, and write its URN here
         severity: error
         line: 52
         found: urn:acme:lab:operation:close-door
@@ -3342,7 +3311,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/2/urn:acme:lab:operation:remove-door
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of an operation of this contract
-        fix: Declare the operation under operations, and write its URN here
         severity: error
         line: 57
         found: urn:acme:lab:operation:remove-door
@@ -3455,10 +3423,10 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of a definition that exists
-        fix: Write urn:acme:lab:definition:door in place of urn:acme:lab:definition:dor
+        found: urn:acme:lab:definition:dor
+        nearest: urn:acme:lab:definition:door
         severity: error
         line: 73
-        found: urn:acme:lab:definition:dor
       """
 
   Scenario: A subject near no definition
@@ -3568,7 +3536,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:contract-checking:rule:known-part
         message: Must be the URN of a definition that exists
-        fix: Write the URN of one of the allowed definitions in place of urn:acme:lab:definition:zigzag
         severity: error
         line: 73
         found: urn:acme:lab:definition:zigzag
@@ -3682,7 +3649,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:core:rule:matches-pattern
         message: Must be the URN of a definition that exists
-        fix: Write the URN of one of the allowed definitions in place of object
         severity: error
         line: 73
         found: object
@@ -3796,7 +3762,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:contract-checking:rule:state-property-with-choices
         message: Must be an object definition with no type parameters, because the state is one of its properties
-        fix: Write the URN of the object definition that has the property door-status
         severity: error
         line: 73
         found: urn:acme:lab:definition:door-status
@@ -3909,7 +3874,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:contract-checking:rule:listed-contract
         message: Must list urn:acme:house in uses with its version
-        fix: Add urn:acme:house with its version to uses
         severity: error
         line: 73
         found: urn:acme:house:definition:door
@@ -4023,7 +3987,6 @@ Feature: problems-of-lifecycles
         path: /definitions/door-status/rules/0/urn:urn-smith:core:rule:one-of-choices/choices
         rule: urn:urn-smith:contract-checking:rule:rule-arguments
         message: "Must keep the rules of its type: Must not have an item two times"
-        fix: Remove one removed from choices
         severity: error
         line: 17
         found: removed, two times
@@ -4132,7 +4095,6 @@ Feature: problems-of-lifecycles
         path: /operations/open-door/colour
         rule: urn:urn-smith:core:rule:known-key
         message: Must not be here, because an operation has no key colour
-        fix: Remove colour
         severity: error
         line: 41
         allowed: description, intent, type-parameters, input, outputs, rules, deprecated
@@ -4241,15 +4203,8 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:contract-checking:rule:operation-in-transitions
         message: Must have urn:acme:lab:operation:close-door, because it takes the subject and gives it back
-        fix: Add close-door to transitions, with the states that it leads from and to
         severity: error
         line: 80
-        example: |-
-          - urn:acme:lab:operation:close-door:
-              from:
-                - <state>
-              to:
-                - <state>
       """
 
   Scenario: A lifecycle with the key moves
@@ -4359,7 +4314,7 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/moves
         rule: urn:urn-smith:core:rule:known-key
         message: Must not be here, because a lifecycle has no key moves
-        fix: Rename moves to transitions
+        nearest: transitions
         severity: error
         line: 79
       """
@@ -4472,7 +4427,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/zigzag
         rule: urn:urn-smith:core:rule:known-key
         message: Must not be here, because a lifecycle has no key zigzag
-        fix: Remove zigzag
         severity: error
         line: 73
         allowed: description, intent, subject, state-property, initial, final, transitions
@@ -4584,10 +4538,8 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:core:rule:required-properties
         message: Must have subject, because a lifecycle needs it
-        fix: Add subject, as the example does
         severity: error
         line: 70
-        example: "subject: urn:acme:shop:definition:order"
       """
 
   Scenario: A transition with the key before
@@ -4697,7 +4649,7 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door/before
         rule: urn:urn-smith:core:rule:known-key
         message: Must not be here, because a transition has no key before
-        fix: Rename before to from
+        nearest: from
         severity: error
         line: 81
       """
@@ -4807,12 +4759,8 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door/to
         rule: urn:urn-smith:core:rule:required-properties
         message: Must have to, because a transition needs it
-        fix: Add to, as the example does
         severity: error
         line: 80
-        example: |-
-          to:
-            - paid
       """
 
   Scenario: A lifecycle with no transition
@@ -4906,17 +4854,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a list of transitions, each with a dash and the URN of its operation
-        fix: Write it in the form of the example
         severity: error
         line: 79
         found: none
-        example: |-
-          transitions:
-            - urn:acme:shop:operation:pay:
-                from:
-                  - open
-                to:
-                  - paid
       """
 
   Scenario: Lifecycles as a word
@@ -5000,27 +4940,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be none, or a map from the name of each lifecycle to its fields
-        fix: Write it in the form of the example
         severity: error
         line: 69
         found: open
-        example: |-
-          lifecycles:
-            order:
-              description: The states of an order
-              intent: Shows each way that an order can change
-              subject: urn:acme:shop:definition:order
-              state-property: status
-              initial:
-                - open
-              final:
-                - paid
-              transitions:
-                - urn:acme:shop:operation:pay:
-                    from:
-                      - open
-                    to:
-                      - paid
       """
 
   Scenario: A state type that has another rule before its choices
@@ -5250,7 +5172,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:contract-checking:rule:reachable-state
         message: Must have transitions that lead from an initial state to locked and lost
-        fix: Add locked and lost to the to list of a transition, or to initial
         severity: error
         line: 81
         found: no way to locked and lost
@@ -5361,10 +5282,10 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/state-property
         rule: urn:urn-smith:contract-checking:rule:state-property-with-choices
         message: Must be a required property of urn:acme:lab:definition:door whose type has the rule one-of-choices
-        fix: Write door-status in place of name
+        nearest: door-status
+        found: name
         severity: error
         line: 72
-        found: name
       """
 
   Scenario: An operation that only the lifecycle of another definition lists
@@ -5506,7 +5427,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/window/transitions/0/urn:acme:lab:operation:open-door
         rule: urn:urn-smith:contract-checking:rule:subject-in-and-out
         message: Must take urn:acme:lab:definition:window as its input, or in one required property of its input, and give urn:acme:lab:definition:window back as the value of an output
-        fix: Write urn:acme:lab:definition:window as the input and as the value of an output of open-door, or remove this transition
         severity: error
         line: 91
         found: urn:acme:lab:operation:open-door
@@ -5514,7 +5434,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/window/transitions/1/urn:acme:lab:operation:close-door
         rule: urn:urn-smith:contract-checking:rule:subject-in-and-out
         message: Must take urn:acme:lab:definition:window as its input, or in one required property of its input, and give urn:acme:lab:definition:window back as the value of an output
-        fix: Write urn:acme:lab:definition:window as the input and as the value of an output of close-door, or remove this transition
         severity: error
         line: 96
         found: urn:acme:lab:operation:close-door
@@ -5522,7 +5441,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/window/transitions/2/urn:acme:lab:operation:remove-door
         rule: urn:urn-smith:contract-checking:rule:subject-in-and-out
         message: Must take urn:acme:lab:definition:window as its input, or in one required property of its input, and give urn:acme:lab:definition:window back as the value of an output
-        fix: Write urn:acme:lab:definition:window as the input and as the value of an output of remove-door, or remove this transition
         severity: error
         line: 101
         found: urn:acme:lab:operation:remove-door
@@ -5530,15 +5448,8 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:contract-checking:rule:operation-in-transitions
         message: Must have urn:acme:lab:operation:close-door, because it takes the subject and gives it back
-        fix: Add close-door to transitions, with the states that it leads from and to
         severity: error
         line: 116
-        example: |-
-          - urn:acme:lab:operation:close-door:
-              from:
-                - <state>
-              to:
-                - <state>
       """
 
   Scenario: A subject that is a definition with type parameters
@@ -5648,7 +5559,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:contract-checking:rule:state-property-with-choices
         message: Must be an object definition with no type parameters, because the state is one of its properties
-        fix: Write the URN of the object definition that has the property door-status
         severity: error
         line: 73
         found: urn:urn-smith:core:definition:list-of
@@ -5762,7 +5672,6 @@ Feature: problems-of-lifecycles
         path: /uses/urn:acme:house
         rule: urn:urn-smith:contract-checking:rule:loaded-contract
         message: Must give the file of urn:acme:house with the contract
-        fix: Add the file house.contract.yaml, which holds urn:acme:house, to the paths of the command
         severity: error
         line: 8
       """
@@ -5945,7 +5854,6 @@ Feature: problems-of-lifecycles
         path: /operations/open-door/input
         rule: urn:urn-smith:contract-checking:rule:deprecated-part
         message: Must not name urn:acme:house:definition:door, which its contract marks deprecated
-        fix: Write the part that replaces urn:acme:house:definition:door, which the description of the parts tells
         severity: warning
         line: 41
         found: urn:acme:house:definition:door
@@ -5954,7 +5862,6 @@ Feature: problems-of-lifecycles
         path: /operations/open-door/outputs/0/done/value
         rule: urn:urn-smith:contract-checking:rule:deprecated-part
         message: Must not name urn:acme:house:definition:door, which its contract marks deprecated
-        fix: Write the part that replaces urn:acme:house:definition:door, which the description of the parts tells
         severity: warning
         line: 44
         found: urn:acme:house:definition:door
@@ -5963,7 +5870,6 @@ Feature: problems-of-lifecycles
         path: /operations/close-door/input
         rule: urn:urn-smith:contract-checking:rule:deprecated-part
         message: Must not name urn:acme:house:definition:door, which its contract marks deprecated
-        fix: Write the part that replaces urn:acme:house:definition:door, which the description of the parts tells
         severity: warning
         line: 52
         found: urn:acme:house:definition:door
@@ -5972,7 +5878,6 @@ Feature: problems-of-lifecycles
         path: /operations/close-door/outputs/0/done/value
         rule: urn:urn-smith:contract-checking:rule:deprecated-part
         message: Must not name urn:acme:house:definition:door, which its contract marks deprecated
-        fix: Write the part that replaces urn:acme:house:definition:door, which the description of the parts tells
         severity: warning
         line: 55
         found: urn:acme:house:definition:door
@@ -5981,7 +5886,6 @@ Feature: problems-of-lifecycles
         path: /operations/remove-door/input
         rule: urn:urn-smith:contract-checking:rule:deprecated-part
         message: Must not name urn:acme:house:definition:door, which its contract marks deprecated
-        fix: Write the part that replaces urn:acme:house:definition:door, which the description of the parts tells
         severity: warning
         line: 63
         found: urn:acme:house:definition:door
@@ -5990,7 +5894,6 @@ Feature: problems-of-lifecycles
         path: /operations/remove-door/outputs/0/done/value
         rule: urn:urn-smith:contract-checking:rule:deprecated-part
         message: Must not name urn:acme:house:definition:door, which its contract marks deprecated
-        fix: Write the part that replaces urn:acme:house:definition:door, which the description of the parts tells
         severity: warning
         line: 66
         found: urn:acme:house:definition:door
@@ -5999,7 +5902,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:contract-checking:rule:deprecated-part
         message: Must not name urn:acme:house:definition:door, which its contract marks deprecated
-        fix: Write the part that replaces urn:acme:house:definition:door, which the description of the parts tells
         severity: warning
         line: 74
         found: urn:acme:house:definition:door
@@ -6102,7 +6004,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door
         rule: urn:urn-smith:contract-checking:rule:subject-in-and-out
         message: Must take urn:acme:lab:definition:door as its input, or in one required property of its input
-        fix: Write urn:acme:lab:definition:door as the input of open-door, or remove this transition
         severity: error
         line: 80
         found: urn:acme:lab:operation:open-door
@@ -6110,7 +6011,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:contract-checking:rule:reachable-state
         message: Must have transitions that lead from an initial state to removed
-        fix: Add removed to the to list of a transition, or to initial
         severity: error
         line: 79
         found: no way to removed
@@ -6118,7 +6018,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/final
         rule: urn:urn-smith:contract-checking:rule:path-to-final-state
         message: Must have transitions that lead from closed and open to a final state
-        fix: Add a transition from closed and open, or add closed and open to final
         severity: error
         line: 77
         found: no way out of closed and open
@@ -6244,7 +6143,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/subject
         rule: urn:urn-smith:contract-checking:rule:state-property-with-choices
         message: Must be an object definition with no type parameters, because the state is one of its properties
-        fix: Write the URN of the object definition that has the property door-status
         severity: error
         line: 86
         found: urn:acme:lab:definition:window
@@ -6362,7 +6260,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/1/urn:acme:lab:operation:open-door/from/0
         rule: urn:urn-smith:contract-checking:rule:one-entry-per-from-state
         message: Must not be closed, because an earlier entry of open-door has it
-        fix: Remove closed here, and write each state that it can lead to in the earlier entry
         severity: error
         line: 87
         found: closed
@@ -6530,26 +6427,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map of the fields of a lifecycle
-        fix: Write it in the form of the example
         severity: error
         line: 70
         found: open
-        example: |-
-          door:
-            description: The states of an order
-            intent: Shows each way that an order can change
-            subject: urn:acme:shop:definition:order
-            state-property: status
-            initial:
-              - open
-            final:
-              - paid
-            transitions:
-              - urn:acme:shop:operation:pay:
-                  from:
-                    - open
-                  to:
-                    - paid
       """
 
   Scenario: A transition as a map in place of a list
@@ -6644,17 +6524,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a list of transitions, each with a dash and the URN of its operation
-        fix: Write it in the form of the example
         severity: error
         line: 79
         found: a map with open
-        example: |-
-          transitions:
-            - urn:acme:shop:operation:pay:
-                from:
-                  - open
-                to:
-                  - paid
       """
 
   Scenario: A transition as a word
@@ -6749,17 +6621,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0
         rule: urn:urn-smith:core:rule:value-fits-type
         message: "Must be one transition: the URN of an operation, with a map of from and to"
-        fix: Write it in the form of the example
         severity: error
         line: 80
         found: open
-        example: |-
-          transitions:
-            - urn:acme:shop:operation:pay:
-                from:
-                  - open
-                to:
-                  - paid
       """
 
   Scenario: A transition whose fields are a word
@@ -6854,17 +6718,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a map of from and to
-        fix: Write it in the form of the example
         severity: error
         line: 80
         found: open
-        example: |-
-          transitions:
-            - urn:acme:shop:operation:pay:
-                from:
-                  - open
-                to:
-                  - paid
       """
 
   Scenario: Next states as a word
@@ -6973,13 +6829,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door/to
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a list of states, each with a dash
-        fix: Write it in the form of the example
         severity: error
         line: 83
         found: open
-        example: |-
-          to:
-            - paid
       """
 
   Scenario: From states as a word
@@ -7088,13 +6940,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/transitions/0/urn:acme:lab:operation:open-door/from
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a list of states, each with a dash
-        fix: Write it in the form of the example
         severity: error
         line: 81
         found: closed
-        example: |-
-          from:
-            - open
       """
 
   Scenario: Initial states as a word
@@ -7203,13 +7051,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/initial
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be a list of states, each with a dash
-        fix: Write it in the form of the example
         severity: error
         line: 75
         found: closed
-        example: |-
-          initial:
-            - open
       """
 
   Scenario: Final states as a word
@@ -7318,13 +7162,9 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/final
         rule: urn:urn-smith:core:rule:value-fits-type
         message: Must be none, or a list of states, each with a dash
-        fix: Write it in the form of the example
         severity: error
         line: 77
         found: removed
-        example: |-
-          final:
-            - paid
       """
 
   Scenario: A state two times in the initial states
@@ -7435,7 +7275,6 @@ Feature: problems-of-lifecycles
         path: /lifecycles/door/initial/1
         rule: urn:urn-smith:core:rule:distinct-items
         message: "Must not have an item two times: this item is also at index 0"
-        fix: Remove one closed from the list
         severity: error
         line: 77
         found: closed

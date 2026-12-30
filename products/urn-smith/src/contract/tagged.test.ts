@@ -63,7 +63,7 @@ test("each path in a tagged contract gives the path that the author wrote", () =
 
 const contractWith = (part: string, given: unknown): string => {
   const definition = { ...ABOUT, type: "decimal", "type-parameters": "none", rules: [{ [BOUND]: { bound: 1 } }] };
-  const rule = { ...ABOUT, "applies-to": ["decimal"], check: "urn:acme:shop:operation:o", "failure-message": "Wrong", fix: "Change it", severity: "error" };
+  const rule = { ...ABOUT, "applies-to": ["decimal"], check: "urn:acme:shop:operation:o", "failure-message": "Wrong", severity: "error" };
   const file = { contract: { namespace: "acme", domain: "shop", version: "1.0.0", ...ABOUT }, uses: { "urn:urn-smith:core": "0.1.0" }, definitions: { a: definition }, rules: { r: rule }, operations: "none" };
   const keys = part.split(" ");
   const last = keys.pop()!;
@@ -105,32 +105,32 @@ test("a key that no contract can use keeps its own message, with a right value a
 });
 
 test("a value that cannot be in its place is told what the place takes", () => {
-  const map = (of: string): string[] => [`Must be none, or a map from the name of each ${of}`, "Write it in the form of the example"];
-  const type = ["Must be the name of a type, or a definition with its type arguments", "Write a kind such as string, or the URN of a definition"];
-  const uses = ["Must be none, or a map from the URN of each contract to its version", "Write it in the form of the example"];
-  const inMap = (name: string): string[] => ["Must be one type, and not a map with other names", `Write ${name}: decimal, on one line, in place of the map`];
+  const map = (of: string): string[] => [`Must be none, or a map from the name of each ${of}`];
+  const type = ["Must be the name of a type, or a definition with its type arguments"];
+  const uses = ["Must be none, or a map from the URN of each contract to its version"];
+  const inMap = ["Must be one type, and not a map with other names"];
   const places: [string, unknown[], string[]][] = [
     ["uses", ["all", 5, true, null, ["x"]], uses],
     ["definitions", ["all", 5, ["x"]], map("definition to its fields")],
     ["rules", ["all", null], map("rule to its fields")],
     ["operations", ["all", ["x"]], map("operation to its fields")],
     ["definitions a type-parameters", ["all", ["x"]], map("type parameter to any or to a list of kinds")],
-    ["definitions a type-parameters", [{ t: "all" }, { t: null }, { t: { x: "y" } }], ["Must be any, or a list of kinds", "Write it in the form of the example"]],
-    ["definitions a rules", ["all", { x: "y" }, null], ["Must be none, or a list of rule uses, each with a dash", "Write it in the form of the example"]],
-    ["rules r applies-to", ["all", { x: "y" }], ["Must be a list of the kinds that the rule applies to", "Write it in the form of the example"]],
-    [`definitions a rules 0 ${BOUND}`, ["all", 5, ["x"]], ["Must be none, or a map from the name of each parameter of the rule to its value", "Give a value for bound"]],
+    ["definitions a type-parameters", [{ t: "all" }, { t: null }, { t: { x: "y" } }], ["Must be any, or a list of kinds"]],
+    ["definitions a rules", ["all", { x: "y" }, null], ["Must be none, or a list of rule uses, each with a dash"]],
+    ["rules r applies-to", ["all", { x: "y" }], ["Must be a list of the kinds that the rule applies to"]],
+    [`definitions a rules 0 ${BOUND}`, ["all", 5, ["x"]], ["Must be none, or a map from the name of each parameter of the rule to its value"]],
     ["definitions a type", [5, true, null, ["x"]], type],
     ["definitions a type", [{ [LIST]: { t: null } }], type],
-    ["definitions a type", [{ decimal: "string" }], inMap("type")],
-    ["definitions a type", [{ [LIST]: { t: { decimal: "string" } } }], inMap("t")],
-    ["definitions a type", [{ [LIST]: "string" }, { [LIST]: { t: { [LIST]: "none" } } }], ["Must be a map that gives each type parameter its type", "Write each type parameter with its type, such as t: string"]],
-    [`definitions a rules 0 ${BOUND} bound`, [null], ["Must be a text, a number, a boolean, a list or a map", "Write a text, a number, true, false, a list or a map"]],
+    ["definitions a type", [{ decimal: "string" }], inMap],
+    ["definitions a type", [{ [LIST]: { t: { decimal: "string" } } }], inMap],
+    ["definitions a type", [{ [LIST]: "string" }, { [LIST]: { t: { [LIST]: "none" } } }], ["Must be a map that gives each type parameter its type"]],
+    [`definitions a rules 0 ${BOUND} bound`, [null], ["Must be a text, a number, a boolean, a list or a map"]],
   ];
   for (const [part, values, expected] of places) {
     for (const value of values) {
       const [found, ...rest] = checkContractFile("shop.contract.yaml", contractWith(part, value)).filter(({ rule }) => rule === "urn:urn-smith:core:rule:value-fits-type");
-      assert.deepEqual([found?.message, found?.fix, rest.length], [...expected, 0], `${part}: ${JSON.stringify(value)}`);
-      assert.ok(found?.found !== undefined && (found.example !== undefined || found.fix.endsWith("in place of the map")), `${part}: ${JSON.stringify(value)}`);
+      assert.deepEqual([found?.message, rest.length], [...expected, 0], `${part}: ${JSON.stringify(value)}`);
+      assert.ok(found?.found !== undefined, `${part}: ${JSON.stringify(value)}`);
       assert.ok(found?.path.startsWith(`/${part.replaceAll(" ", "/")}`), found?.path);
     }
   }

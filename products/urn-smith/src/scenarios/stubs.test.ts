@@ -108,7 +108,6 @@ test("generated files that cannot load valibot stop the stubs of the scenarios, 
     assert.deepEqual(built.stdout.split("\n").filter((line) => line !== "" && !line.startsWith("wrote ")), [
       `${join(folder, "runtime.ts")} error: breaks ${RULE}generated-files-load`,
       "  Must load, so that the scenarios can run",
-      "  fix: Correct the cause below, then run urn-smith generate code again",
       `  cause: Cannot find package 'valibot' imported from ${join(folder, "runtime.ts")}`,
     ]);
     assert.equal(existsSync(join(folder, "tally.features")), false);

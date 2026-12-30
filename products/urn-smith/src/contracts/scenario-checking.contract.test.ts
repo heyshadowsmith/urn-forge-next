@@ -69,17 +69,15 @@ test("the operations of the contract are the checks of its other rules, and thre
 
 test("implementation-present asks for each operation that is not written yet, not only for the implementation file", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
-  assert.deepEqual([rules["implementation-present"]?.["failure-message"], rules["implementation-present"]?.["fix"]], [
+  assert.deepEqual([rules["implementation-present"]?.["failure-message"]], [
     "Must have an implementation that writes each operation",
-    "Write each operation that is not written yet, or run urn-smith generate implementation-stub to write the stub of the implementation",
   ]);
 });
 
-test("pure-implementation names the pure subset and tells what to use instead", () => {
+test("pure-implementation names the pure subset ", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, unknown>> }).rules;
-  assert.deepEqual([rules["pure-implementation"]?.["failure-message"], rules["pure-implementation"]?.["fix"], rules["pure-implementation"]?.["severity"], rules["pure-implementation"]?.["applies-to"]], [
+  assert.deepEqual([rules["pure-implementation"]?.["failure-message"], rules["pure-implementation"]?.["severity"], rules["pure-implementation"]?.["applies-to"]], [
     "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state",
-    "Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls",
     "error",
     "none",
   ]);
@@ -87,17 +85,15 @@ test("pure-implementation names the pure subset and tells what to use instead", 
 
 test("generated-files-present tells to generate the code into the folder of the contract", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
-  assert.deepEqual([rules["generated-files-present"]?.["failure-message"], rules["generated-files-present"]?.["fix"]], [
+  assert.deepEqual([rules["generated-files-present"]?.["failure-message"]], [
     "Must have the files that generate code writes beside the contract",
-    "Run urn-smith generate code with --out set to the folder of the contract",
   ]);
 });
 
 test("plain-number asks for each number of a doc string as digits", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
-  assert.deepEqual([rules["plain-number"]?.["failure-message"], rules["plain-number"]?.["fix"]], [
+  assert.deepEqual([rules["plain-number"]?.["failure-message"]], [
     "Must write each number as digits, such as 1000",
-    "Write the number as digits with an optional minus and fraction",
   ]);
 });
 

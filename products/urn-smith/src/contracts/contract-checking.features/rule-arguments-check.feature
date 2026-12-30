@@ -316,7 +316,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -399,7 +398,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -482,7 +480,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -567,7 +564,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -653,7 +649,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -738,7 +733,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -825,7 +819,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -911,7 +904,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -996,7 +988,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1082,7 +1073,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1168,7 +1158,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1267,7 +1256,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1365,7 +1353,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1465,7 +1452,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1564,7 +1550,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1661,7 +1646,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1744,7 +1728,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1854,7 +1837,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
             sized:
               description: The value keeps the rule of the lab
@@ -1863,7 +1845,6 @@ Feature: rule-arguments-check
                 - object
               check: urn:acme:lab:operation:sized-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -1966,7 +1947,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -2050,7 +2030,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:kept-check
               failure-message: Must keep the rule
-              fix: Change the value
               severity: error
           operations:
             kept-check:
@@ -2248,7 +2227,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2323,7 +2301,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2398,7 +2375,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2483,7 +2459,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2568,7 +2543,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2654,7 +2628,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2738,7 +2711,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2822,7 +2794,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2906,7 +2877,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -2990,7 +2960,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -3075,7 +3044,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -3160,7 +3128,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -3246,7 +3213,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:
@@ -3331,7 +3297,6 @@ Feature: rule-arguments-check
                 - decimal
               check: urn:acme:lab:operation:fits-check
               failure-message: Must fit
-              fix: Change the value
               severity: error
           operations:
             fits-check:

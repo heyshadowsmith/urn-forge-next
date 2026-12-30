@@ -671,9 +671,6 @@
       "failureMessage": [
         "An active account must have fewer than 5 failed login attempts"
       ],
-      "fix": [
-        "Call record-failed-login on each failed login, which suspends the account on the fifth"
-      ],
       "intent": "Stops a brute-force attack, since the fifth failed login must suspend the account",
       "parameters": {},
       "severity": "error",
@@ -688,9 +685,6 @@
       "description": "An active account has a verified email address",
       "failureMessage": [
         "An active account must have a verified email address"
-      ],
-      "fix": [
-        "Verify the email address before the account becomes active"
       ],
       "intent": "Keeps an account with an unproven address from holding a session",
       "parameters": {},
