@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-30
 
-PR: pending
+PR: [#372](https://github.com/heyshadowsmith/urn-forge-next/pull/372)
 
 ## Context
 
