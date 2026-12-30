@@ -19,4 +19,12 @@ const namedTold = (found: string): Told => {
   return /^[\w$.]+$/u.test(found) ? { message: `Must not use ${found}, which is not in the pure subset` } : {};
 };
 
-export const impureTold = (found: string): Told => IMPURE.find(([form]) => form.test(found))?.[1] ?? namedTold(found);
+const FOREIGN = /^["'].*?([^/]+)\.implementation\.ts["']$/u;
+
+const foreignTold = (found: string): Told | undefined => {
+  const domain = FOREIGN.exec(found)?.[1];
+  if (domain === undefined) return undefined;
+  return { message: "Must not import the implementation of another contract, because the scenarios of this contract would then judge its code", fix: `Make the function an operation of that contract, and import it from ${domain}.generated.ts` };
+};
+
+export const impureTold = (found: string): Told => foreignTold(found) ?? IMPURE.find(([form]) => form.test(found))?.[1] ?? namedTold(found);

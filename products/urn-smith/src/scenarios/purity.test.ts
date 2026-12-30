@@ -203,6 +203,24 @@ test("a relative module that the implementation imports is checked, and its prob
   assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [`${join(folder, "helper.ts")}:3`, `${join(folder, "deeper.ts")}:2`]);
 });
 
+test("an import of the implementation of another contract is refused, also in a helper, and that file is not read", () => {
+  const folder = folderWith({
+    "tally.implementation.ts": 'import type { Loan } from "./rental.implementation.ts";\nimport { helper } from "./helper.ts";\nimport { days } from "./rental.implementation.ts";\nexport const one = (loan: Loan) => days(helper(loan));\n',
+    "helper.ts": 'export { days } from "../lodge/lodge.implementation.ts";\nimport { one } from "./tally.implementation.ts";\nexport const helper = one;\n',
+    "rental.implementation.ts": "export type Loan = string;\nexport const days = Date.now;\n",
+  });
+  const { files, impure } = readByGate(join(folder, "tally.implementation.ts"));
+  assert.deepEqual(files, [join(folder, "tally.implementation.ts"), join(folder, "helper.ts")]);
+  assert.deepEqual(impure, [
+    { place: `${join(folder, "tally.implementation.ts")}:3`, found: '"./rental.implementation.ts"' },
+    { place: `${join(folder, "helper.ts")}:1`, found: '"../lodge/lodge.implementation.ts"' },
+  ]);
+  assert.deepEqual(impure.map(({ found }) => impureTold(found)), ["rental", "lodge"].map((domain) => ({
+    message: "Must not import the implementation of another contract, because the scenarios of this contract would then judge its code",
+    fix: `Make the function an operation of that contract, and import it from ${domain}.generated.ts`,
+  })));
+});
+
 test("a module that two files import is checked once", () => {
   const folder = folderWith({
     "tally.implementation.ts": 'import { helper } from "./helper.ts";\nimport { deeper } from "./deeper.ts";\nexport const one = helper + deeper;\n',

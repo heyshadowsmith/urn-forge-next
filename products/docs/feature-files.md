@@ -465,6 +465,7 @@ Each file that `check purity` reads must use only the pure subset of TypeScript.
 The pure subset refuses these things:
 
 - An import of a package or a `node:` module, a dynamic `import()`, and an `export ... from` a file that is not trusted.
+- An import of the implementation of another contract, unless it is an `import type`.
 - A name that the file does not declare, except a global from the two lists below.
   A file can use the objects `Math`, `JSON`, `Number`, `String`, `Boolean`, `Array`, `Object`, `Map`, `Set`, `RegExp`, `BigInt`, `Error`, `TypeError` and `RangeError`.
   A file can also use the values and functions `undefined`, `NaN`, `Infinity`, `isNaN`, `isFinite`, `parseInt` and `parseFloat`.
@@ -524,6 +525,14 @@ A function that you pass on as a value, such as `list.map(Number)`, gets the cal
   Must not order or write a value by the language of the computer, because the same input must always give the same output
   fix: Compare two texts with < and >, and write a date or an amount in one fixed form
   cause: key(a).localeCompare
+```
+
+An import of the implementation of another contract gets this problem:
+
+```text
+  Must not import the implementation of another contract, because the scenarios of this contract would then judge its code
+  fix: Make the function an operation of that contract, and import it from rental.generated.ts
+  cause: "./rental.implementation.ts"
 ```
 
 The last line names the code that `check purity` found.
