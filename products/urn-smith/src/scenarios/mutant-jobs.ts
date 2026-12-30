@@ -77,8 +77,17 @@ export const mutantTasks = ({ graded, mutants, waived }: FoundMutants, implement
 
 export interface Probed {
   tried: number;
+  every?: boolean;
   found?: { name: string; input: string };
 }
+
+const ENOUGH_TRIED = 20;
+
+const looksEqual = (probed: Probed | undefined): boolean => probed !== undefined && probed.found === undefined && probed.tried > 0 && (probed.every === true || probed.tried >= ENOUGH_TRIED);
+
+const equalNote = (place: string, mutant: Mutant, { tried }: Probed): string[] => [`${place} gave the same answers after a change`, `  change: ${changeOf(mutant)}`, `  tried: ${counted(tried)}`];
+
+const counted = (tried: number): string => (tried === 1 ? "1 generated input" : `${String(tried)} generated inputs`);
 
 const survivorTold = (place: string, mutant: Mutant, probed: Probed | undefined): string[] => {
   const change = `  change: ${changeOf(mutant)}`;
@@ -88,9 +97,9 @@ const survivorTold = (place: string, mutant: Mutant, probed: Probed | undefined)
   }
   if (probed === undefined || probed.tried === 0) return [...problemLines(place, problem(0, killedMutantRule)), change];
   return [
-    ...problemLines(place, { ...problem(0, killedMutantRule), fix: "Add a scenario that the changed line gives a wrong answer to. When no input can do that, the line does more than the contract asks, so write it in a simpler way or remove it" }),
+    ...problemLines(place, problem(0, killedMutantRule)),
     change,
-    `  tried: ${probed.tried === 1 ? "1 generated input, and it" : `${String(probed.tried)} generated inputs, and each`} gave the same answer`,
+    `  tried: ${counted(probed.tried)}, with the same ${probed.tried === 1 ? "answer" : "answers"}`,
   ];
 };
 
@@ -101,7 +110,10 @@ export const survivorLines = (tasks: MutantTask[], survived: boolean[], waived: 
     const waiver = waived.get(mutant);
     const place = `${file.shown}:${String(mutant.line)}`;
     if (waiver === undefined) {
-      if (survived[index] === true) lines.push(...survivorTold(place, mutant, probed.get(index)));
+      const tried = probed.get(index);
+      if (survived[index] !== true) continue;
+      if (tried !== undefined && looksEqual(tried)) notes.push(...equalNote(place, mutant, tried));
+      else lines.push(...survivorTold(place, mutant, tried));
     } else if (survived[index] === true) notes.push(`${waiversPath}:${String(waiver.line)} waives a change to ${place}`, `  change: ${changeOf(mutant)}`, `  reason: ${waiver.reason}`);
     else lines.push(...unneeded(waiversPath, waiver));
   }

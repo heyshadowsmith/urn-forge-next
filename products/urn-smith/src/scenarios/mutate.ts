@@ -29,14 +29,16 @@ const PAIRS = new Map([["some", "every"], ["every", "some"]]);
 const MODES = new Map([...["down", "up", "floor", "ceiling", "half-even"].map((mode): [string, string] => [mode, "half-up"]), ["half-up", "half-even"]]);
 const DECIMAL = /^-?\d+(\.\d+)?$/u;
 
-const shifted = (text: string, by: bigint): string => {
+const steppedBy = (text: string, by: bigint): string => {
   const [whole = "", fraction = ""] = text.split(".");
   const scale = fraction.length;
-  const units = BigInt(`${whole}${fraction}`) + by * 10n ** BigInt(scale);
+  const units = BigInt(`${whole}${fraction}`) + by;
   if (scale === 0) return units.toString();
   const digits = (units < 0n ? -units : units).toString().padStart(scale + 1, "0");
   return `${units < 0n ? "-" : ""}${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
 };
+
+const shifted = (text: string, by: bigint): string => steppedBy(text, by * 10n ** BigInt((text.split(".")[1] ?? "").length));
 
 const fixed = (node: ts.Node): boolean => {
   const { parent } = node;
@@ -129,6 +131,22 @@ const numbered = (mutants: Mutant[]): Mutant[] => {
 
 export const changeOf = ({ from, to }: Mutant): string => `\`${from}\` to \`${to}\``;
 
+export const numbersIn = (source: string): string[] => {
+  const found = new Set<string>();
+  const visit = (node: ts.Node): void => {
+    if ((ts.isNumericLiteral(node) || ts.isStringLiteral(node)) && !fixed(node) && DECIMAL.test(node.text)) for (const by of [0n, 1n, -1n]) found.add(steppedBy(node.text, by));
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true));
+  return [...found];
+};
+
+const yearOf = (node: ts.Node): string | undefined => {
+  if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.name.text !== "slice") return undefined;
+  const [start, end] = node.arguments;
+  return node.arguments.length === 2 && start?.getText() === "0" && end?.getText() === "4" ? `${node.expression.getText()}(0, 7)` : undefined;
+};
+
 export const mutantsOf = (source: string): Mutant[] => {
   const file = ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true);
   const mutants: Mutant[] = [];
@@ -157,6 +175,12 @@ export const mutantsOf = (source: string): Mutant[] => {
     });
   };
   const visit = (node: ts.Node): void => {
+    const year = yearOf(node);
+    if (year !== undefined) {
+      visit((node as ts.CallExpression).expression);
+      replace(node, year);
+      return;
+    }
     const sides = comparatorSides(node);
     if (sides !== undefined) {
       for (const side of sides) visit(side);

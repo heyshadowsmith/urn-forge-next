@@ -861,6 +861,7 @@ The gate makes one mutant for each of these changes:
 - A string that holds a rounding mode turns into a different mode: `half-up` turns into `half-even`, and each other mode turns into `half-up`.
 - `true` and `false` turn into each other.
 - A number, or a string that holds a decimal, moves up by one and down by one, so `"10"` turns into `"11"` and `"9"`.
+- `slice(0, 4)`, which gives the year of a date, turns into `slice(0, 7)`, and its two numbers do not change.
 - A conditional expression turns into its then side, and into its else side.
 - The condition of an `if` statement turns into `true`, and into `false`.
 
@@ -938,11 +939,17 @@ The gate replaces a worker when the heap of that worker is larger than 512 MB.
 Thus, a long run does not use all the memory.
 The gate loads each mutant from memory into a sandbox of its own, so it writes no file in your folder.
 
-For each mutant that survives, the `challenge scenarios` command reports that `<file>:<line>` breaks `killed-mutant`.
-`<file>` is the implementation or the imported file, and `<line>` is the line of the change.
-The gate then generates as many as 200 inputs from the contract, and runs the code and the mutant on each one.
+For each mutant that survives, the gate makes inputs from the contract, and runs the code and the mutant on each one:
+
+- It takes each number in the code, and the numbers one step to each side.
+  It puts each of them in the inputs of the scenarios.
+  There, the number is an amount, the number of items in a list, or the days between two dates.
+- It then makes as many as 200 inputs at random.
+
 The inputs are the same in each run.
-When an input gives two different answers, the problem shows the shortest one:
+When an input gives two different answers, the `challenge scenarios` command reports that `<file>:<line>` breaks `killed-mutant`.
+`<file>` is the implementation or the imported file, and `<line>` is the line of the change.
+The problem shows the shortest of these inputs:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
@@ -955,18 +962,23 @@ products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error: breaks
 The problem does not show the answer of the code, because the code can be wrong.
 Write the answer that the contract gives.
 
-When each input gives the same answer, the problem says so:
+When each input gives the same answer, the command prints a note, and still passes.
+It prints no note for a change that `check types` would refuse:
 
 ```text
-kennel.implementation.ts:9 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
-  Must make a scenario fail when this line of the implementation changes
-  fix: Add a scenario that the changed line gives a wrong answer to. When no input can do that, the line does more than the contract asks, so write it in a simpler way or remove it
+kennel.implementation.ts:9 gave the same answers after a change
   change: `amount.add(ZERO)` to `amount`
-  tried: 200 generated inputs, and each gave the same answer
+  tried: 200 generated inputs
 ```
 
-Such a line often does nothing, and then the simpler code is better.
-When the gate cannot run the inputs in 5 seconds, the problem has only the change.
+Most of these changes make no difference for any input.
+A few need an input that the gate did not make, so the note stays visible.
+
+A mutant that survives is still a problem in two cases:
+
+- The gate made fewer than 20 inputs, and they are not all the values of the input type.
+- The gate cannot run the inputs in 5 seconds.
+  The problem then has only the change.
 
 ### Waivers
 

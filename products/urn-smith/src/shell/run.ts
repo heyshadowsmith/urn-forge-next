@@ -8,7 +8,8 @@ import { generatedFilesLoadRule, implementationFitsTypesRule, implementationRetu
 import { implementationStubText } from "../emit/typescript/emit.ts";
 import type { DomainModel } from "../model/model.ts";
 import { type ContractWithFeatures, factsOf, readFeatures } from "../scenarios/domains.ts";
-import { type Engine, moduleOf, type Probe, probesOf, runOf, scenarioOutcome, toldApart } from "../scenarios/judge.ts";
+import { type Engine, moduleOf, type Probes, probesOf, runOf, scenarioOutcome, toldApart } from "../scenarios/judge.ts";
+import { numbersIn } from "../scenarios/mutate.ts";
 import { failedFirst } from "../scenarios/nearest.ts";
 import { foundMutants, type GradedFile, type MutantTask, mutantTasks, type Probed, survivorLines } from "../scenarios/mutant-jobs.ts";
 import type { Sources } from "../scenarios/purity.ts";
@@ -28,6 +29,7 @@ export interface MutantSetup {
   models: DomainModel[];
   paths: string[];
   skipped: string[];
+  numbers?: string[];
 }
 
 export type MutantJob = { turns: string[][]; changed?: { path: string; source: string }; probes?: string[] };
@@ -63,17 +65,18 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   const skipped = new Set(setup.skipped);
   let { features } = domain;
   await moduleOf(run, model.contract.domain);
-  const known = new Map<string, Probe[]>();
-  const probesFor = async (urns: string[]): Promise<Probe[]> => {
+  const known = new Map<string, Probes>();
+  const probesFor = async (urns: string[]): Promise<Probes> => {
     const names = Object.entries(model.operations).filter(([, { urn }]) => urns.includes(urn)).map(([name]) => name);
-    for (const name of names) if (!known.has(name)) known.set(name, await probesOf(run, domain, name, () => timeLimit(INPUT_BUDGET / 10)));
-    return names.flatMap((name) => known.get(name) ?? []);
+    for (const name of names) if (!known.has(name)) known.set(name, await probesOf(run, domain, name, () => timeLimit(INPUT_BUDGET / 10), setup.numbers));
+    const tried = names.flatMap((name) => known.get(name) ?? []);
+    return { probes: tried.flatMap(({ probes }) => probes), every: tried.every(({ every }) => every) };
   };
   return async ({ turns, changed, probes }) => {
     if (changed !== undefined && probes !== undefined) {
-      const given = await probesFor(probes);
+      const { probes: given, every } = await probesFor(probes);
       const found = await toldApart(runOf(engineFor(folder, new Map([[changed.path, changed.source]])), domain), domain, given);
-      return { killed: false, probed: { tried: given.length, ...(found === undefined ? {} : { found: { name: found.name, input: found.shown } }) } };
+      return { killed: false, probed: { tried: given.length, every, ...(found === undefined ? {} : { found: { name: found.name, input: found.shown } }) } };
     }
     if (changed === undefined) {
       const outcome = await scenarioOutcome(run, domain, { callImplementation: true, scope: new Set(turns.flat()), skipped });
@@ -188,8 +191,10 @@ export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipp
   const changed = scope.operations.size > 0 || [...touched.values()].some((lines) => lines.size > 0);
   const tasks = found.graded.size === 0 ? [] : mutantTasks(found, sources.get(start) ?? "", scope, touched);
   if (tasks.length === 0) return { errors: found.lines, notes: [], changed, tried: 0 };
-  const { survived, probed } = await survivalOf(tasks, { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map((feature) => feature.path), skipped }, new Set(tasks.flatMap(({ mutant }, index) => (found.waived.has(mutant) ? [index] : []))));
-  const { lines, notes } = survivorLines(tasks, survived, found.waived, waiversPath, probed);
+  const fitsTypes = ({ file, mutant }: MutantTask): boolean => gate().fits(new Map([[file.path, mutant.source]]));
+  const { survived, probed } = await survivalOf(tasks, { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map((feature) => feature.path), skipped, numbers: [...new Set(gradedFiles.flatMap(({ text }) => numbersIn(text)))] }, new Set(tasks.flatMap(({ mutant }, index) => (found.waived.has(mutant) ? [index] : []))));
+  const real = tasks.map((task, index) => survived[index] === true && (found.waived.has(task.mutant) || probed.get(index)?.found !== undefined || fitsTypes(task)));
+  const { lines, notes } = survivorLines(tasks, real, found.waived, waiversPath, probed);
   return { errors: [...found.lines, ...lines], notes, changed: true, tried: tasks.length };
 };
 
