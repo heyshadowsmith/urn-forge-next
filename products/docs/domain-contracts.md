@@ -398,7 +398,7 @@ The rules of this contract are of four sorts:
   The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
 - A feature rule checks all the feature files of a domain, and needs no run.
-  The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output`, `covered-transition`, `covered-state` and `covered-rule`.
+  The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output`, `covered-transition`, `covered-state`, `covered-bound` and `covered-rule`.
   The input of its check has the lines of each feature file, and what the scenarios need from the contract, such as its operations and rules.
 - The waiver rule `well-formed-waiver` checks the text of the [waivers](feature-files.md#waivers) file.
 - A folder rule, such as `generated-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, needs the files of a domain folder or a run of the implementation.

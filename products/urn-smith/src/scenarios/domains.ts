@@ -4,6 +4,7 @@ import { wellFormedWaiverRule } from "../contracts/scenario-checking.generated.t
 import { conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
 import { stateChangesOf, transitionsIn } from "../model/state-changes.ts";
+import { boundFacts } from "./bounds.ts";
 import { coverageGaps, type Gap } from "./coverage.ts";
 import { type DomainFacts, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
 import { problem, type ReadFeature, readFeature } from "./read.ts";
@@ -59,6 +60,7 @@ export const factsOf = ({ contract, model, byUrn }: Omit<ContractWithFeatures, "
   const used = Object.keys(model.uses).flatMap((urn) => byUrn.get(urn) ?? []);
   const all = [model, ...byUrn.values()];
   const urns = (section: "definitions" | "rules"): string[] => [model, ...used].flatMap((each) => Object.values(each[section]).map(({ urn }) => urn));
+  const bounds = boundFacts(byUrn, model);
   return {
     contract,
     operations: operationFacts(byUrn, model),
@@ -68,6 +70,7 @@ export const factsOf = ({ contract, model, byUrn }: Omit<ContractWithFeatures, "
     refusals: urns("rules"),
     conditions: all.flatMap(({ operations }) => Object.values(operations).flatMap(conditionsOf)),
     checks: all.flatMap(({ rules }) => Object.values(rules).map(({ check }) => check)),
+    ...(bounds.length === 0 ? {} : { bounds }),
   };
 };
 

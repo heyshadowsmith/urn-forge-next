@@ -6945,3 +6945,127 @@ Feature: problems-of-features
         message: Must have a filled scenario that gives the lock unlocked, which the lifecycle lock lists here
         fix: Add a scenario that gives the state, or remove the state from this list when no operation gives it
       """
+
+  Scenario: A limit that no scenario reaches breaks the rule
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: cards.contract.yaml
+          operations:
+            - urn: urn:acme:cards:operation:top-up
+              input:
+                - 'amount: <amount>'
+              outputs:
+                - name: result
+                  valued: true
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+          bounds:
+            - definition: urn:acme:cards:definition:amount
+              rule: urn:urn-smith:core:rule:at-most-bound
+              bound: '2500'
+              places:
+                - operation: urn:acme:cards:operation:top-up
+                  path:
+                    - 'amount'
+            - definition: urn:acme:cards:definition:amount
+              rule: urn:urn-smith:core:rule:at-least-bound
+              bound: '0.5'
+              places:
+                - operation: urn:acme:cards:operation:top-up
+                  path:
+                    - 'amount'
+        texts:
+          cards.features/top-up.feature:
+            - 'Feature: top-up'
+            - ''
+            - '  Scenario: Top-up 1'
+            - '    When I run "urn:acme:cards:operation:top-up" with:'
+            - '      """'
+            - '      amount: 1000'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+            - '  Scenario: Top-up 2'
+            - '    When I run "urn:acme:cards:operation:top-up" with:'
+            - '      """'
+            - '      amount: 0.5'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: cards.contract.yaml#/definitions/amount
+        rule: urn:urn-smith:scenario-checking:rule:covered-bound
+        message: Must have a filled scenario whose input has the amount 2500, the most that the contract allows
+        fix: Add a scenario of an operation that takes this number, with the number at this limit
+      """
+
+  Scenario: The least number needs a scenario too
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: cards.contract.yaml
+          operations:
+            - urn: urn:acme:cards:operation:top-up
+              input:
+                - 'amount: <amount>'
+              outputs:
+                - name: result
+                  valued: true
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+          bounds:
+            - definition: urn:acme:cards:definition:amount
+              rule: urn:urn-smith:core:rule:at-most-bound
+              bound: '2500'
+              places:
+                - operation: urn:acme:cards:operation:top-up
+                  path:
+                    - 'amount'
+            - definition: urn:acme:cards:definition:amount
+              rule: urn:urn-smith:core:rule:at-least-bound
+              bound: '0.5'
+              places:
+                - operation: urn:acme:cards:operation:top-up
+                  path:
+                    - 'amount'
+        texts:
+          cards.features/top-up.feature:
+            - 'Feature: top-up'
+            - ''
+            - '  Scenario: Top-up 1'
+            - '    When I run "urn:acme:cards:operation:top-up" with:'
+            - '      """'
+            - '      amount: 2500'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: cards.contract.yaml#/definitions/amount
+        rule: urn:urn-smith:scenario-checking:rule:covered-bound
+        message: Must have a filled scenario whose input has the amount 0.5, the least that the contract allows
+        fix: Add a scenario of an operation that takes this number, with the number at this limit
+      """

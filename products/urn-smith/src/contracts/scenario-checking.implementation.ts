@@ -30,6 +30,7 @@ export const implementation: ScenarioCheckingImplementation = {
   coveredOutputCheck: holds("covered-output"),
   coveredTransitionCheck: holds("covered-transition"),
   coveredStateCheck: holds("covered-state"),
+  coveredBoundCheck: holds("covered-bound"),
   coveredRuleCheck: holds("covered-rule"),
   knownStepCheck: holds("known-step"),
   problemsOfFeatures: ({ value }) => parseOrFail(FoundProblemsSchema, problemsIn(value).map(({ example, ...found }) => ({ ...found, ...(example === undefined ? {} : { example: example.split("\n") }) })), `${OPERATION}problems-of-features`),

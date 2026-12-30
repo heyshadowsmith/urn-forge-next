@@ -231,3 +231,16 @@ Feature: open-pull-request
       base-pull: 46
       """
     Then the output is "allowed"
+
+  Scenario: The first pull request of a repository as a base with no stack is allowed
+    When I run "urn:urn-smith-tools:pr-prep:operation:open-pull-request" with:
+      """
+      branch: "claude/x"
+      head-commit: "abc123"
+      prepared-commit: "abc123"
+      verdict: "review"
+      base: "claude/a"
+      stacks: []
+      base-pull: 1
+      """
+    Then the output is "allowed"

@@ -12,6 +12,17 @@ Feature: length
       2
       """
 
+  Scenario: A span from the least count
+    When I run "urn:acme:spans:operation:length" with:
+      """
+      start: 0
+      end: 3
+      """
+    Then the output is "result":
+      """
+      3
+      """
+
   Scenario: A start below zero is refused by its definition
     When I run "urn:acme:spans:operation:length" with:
       """

@@ -25,3 +25,15 @@ Feature: is-last-call
       """
       true
       """
+
+  Scenario: The last call of the highest limit
+    When I run "urn:urn-smith-tools:github-retry:operation:is-last-call" with:
+      """
+      stderr: "HTTP 502: Bad Gateway"
+      attempt: 10
+      attempts: 10
+      """
+    Then the output is "result":
+      """
+      true
+      """

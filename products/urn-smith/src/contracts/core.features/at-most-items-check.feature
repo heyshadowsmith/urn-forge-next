@@ -30,3 +30,13 @@ Feature: at-most-items-check
       """
       false
       """
+
+  Scenario: An empty list when no item is allowed
+    When I run "urn:urn-smith:core:operation:at-most-items-check" with:
+      """
+      {"value": [], "count": 0}
+      """
+    Then the output is "result":
+      """
+      true
+      """

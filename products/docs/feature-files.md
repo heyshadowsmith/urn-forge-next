@@ -399,9 +399,15 @@ The command reports these problems:
   Its place is `<contract>#/lifecycles/<name>/initial`.
   The command does not check `initial` when no operation makes a new value.
   It also leaves `initial` out when an operation takes several values and can make a new one.
+- Each number limit of a definition breaks `covered-bound`, unless a filled scenario runs an operation with exactly that number.
+  Its place is `<contract>#/definitions/<name>`.
+  The limits are the `bound` of `at-least-bound` and of `at-most-bound`.
+  When you change a limit in the contract, the new scenario fails until your code has the new limit too.
+  The command leaves out a limit that no input can have, such as 0.5 when the rules of the number allow no fraction.
 - Each rule with a check breaks `covered-rule` at `<contract>#/rules/<name>`, unless a filled scenario expects that the rule refuses a value or an input, or that the check of the rule gives `false`.
 
-For each of these problems except `covered-state`, the example gives a scenario to add, and the fix gives the file to add it to.
+The example of a problem gives a scenario to add, and the fix gives the file to add it to.
+A problem of `covered-state` or `covered-bound` has no example.
 The command does not report these problems for an operation while its own feature file has another problem.
 It names that file under [`earlier-command-passes`](#an-earlier-command).
 

@@ -36,3 +36,15 @@ Feature: calculate-estimated-transit-days
       """
       9
       """
+
+  Scenario: The lightest parcel
+    When I run "urn:acme:shipment-management:operation:calculate-estimated-transit-days" with:
+      """
+      origin-postal-code: "10001"
+      destination-postal-code: "10001"
+      weight-kg: 0.01
+      """
+    Then the output is "result":
+      """
+      1
+      """

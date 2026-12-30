@@ -44,3 +44,14 @@ Feature: calculate-total
       """
       11000
       """
+
+  Scenario: The highest tax rate doubles the subtotal
+    When I run "urn:acme:invoice-management:operation:calculate-total" with:
+      """
+      subtotal-cents: 1000
+      tax-rate-percent: 100
+      """
+    Then the output is "result":
+      """
+      2000
+      """

@@ -315,8 +315,52 @@ definitions:
     type-parameters: none
     items: urn:urn-smith:scenario-checking:definition:rule-fact
     rules: none
+  bound-place:
+    description: The URN of an operation, and the path in its input to a number, in which an asterisk stands for each item of a list or each value of a map
+    intent: Tells where a scenario can have the number
+    type: object
+    type-parameters: none
+    properties:
+      operation: string
+      path: urn:urn-smith:scenario-checking:definition:texts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - operation
+            - path
+  bound-places:
+    description: Each place of an input that can have one number
+    intent: Holds each place where a scenario can reach a limit
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:bound-place
+    rules: none
+  bound-fact:
+    description: The URN of a definition, the URN of its rule at-least-bound or at-most-bound, the bound as text, and the places of the inputs that can have the number
+    intent: Tells which limits of the contract need a scenario
+    type: object
+    type-parameters: none
+    properties:
+      definition: string
+      rule: string
+      bound: string
+      places: urn:urn-smith:scenario-checking:definition:bound-places
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - definition
+            - rule
+            - bound
+            - places
+  bound-facts:
+    description: The number limits of the definitions of a contract, in order
+    intent: Holds each limit that a scenario must reach
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:bound-fact
+    rules: none
   domain-facts:
-    description: What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
+    description: What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names. It has the number limits of its definitions when an input can have one
     intent: Lets the checks run without a read of the contract
     type: object
     type-parameters: none
@@ -329,6 +373,7 @@ definitions:
       refusals: urn:urn-smith:scenario-checking:definition:texts
       conditions: urn:urn-smith:scenario-checking:definition:texts
       checks: urn:urn-smith:scenario-checking:definition:texts
+      bounds: urn:urn-smith:scenario-checking:definition:bound-facts
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -706,6 +751,15 @@ rules:
     failure-message: Must have a filled scenario that gives each listed state
     fix: Add a scenario that gives the state, or remove the state from this list when no operation gives it
     severity: error
+  covered-bound:
+    description: Each least and each most number that a definition of the contract allows, and that the input of an operation can have, is in the input of a filled scenario
+    intent: Makes a change to a limit of the contract fail until the implementation has the new limit
+    applies-to:
+      - object
+    check: urn:urn-smith:scenario-checking:operation:covered-bound-check
+    failure-message: Must have a filled scenario whose input has the number at each limit of the contract
+    fix: Add a scenario of an operation that takes this number, with the number at this limit
+    severity: error
   covered-rule:
     description: Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false
     intent: Makes each rule show a value or an input that breaks it
@@ -812,6 +866,17 @@ operations:
   covered-state-check:
     description: True when the feature files and their scenarios do not break the rule covered-state
     intent: Checks the rule covered-state
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:feature-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  covered-bound-check:
+    description: True when the feature files and their scenarios do not break the rule covered-bound
+    intent: Checks the rule covered-bound
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:feature-check-input
     outputs:

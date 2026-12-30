@@ -187,3 +187,13 @@ Feature: format-time
       """
       "2006-11-01T07:00:00-05:00"
       """
+
+  Scenario: The last instant of year 9999
+    When I run "urn:urn-smith:core:operation:format-time" with:
+      """
+      {"at": {"seconds": 253402300799.999999999}, "zone": "+00:00"}
+      """
+    Then the output is "result":
+      """
+      "9999-12-31T23:59:59.999999999Z"
+      """
