@@ -280,11 +280,11 @@ test("two problems with the same place and another message stay two problems", (
   });
 });
 
-test("an example that a rule of the contract decides is judged by test scenarios, whose fix names the function and the example", () => {
+test("an example that a rule of the contract decides is judged by test scenarios, which names the function that decides the rule", () => {
   withPurse((folder) => {
     edit(join(folder, "coins.implementation.ts"), '!value.toString().includes(".")', 'value.toString() !== ""');
     assert.equal(command("check scenarios", folder).stdout, "");
-    assert.match(command("test scenarios", folder).stdout, /step-value-fits-type\n.*\n {2}fix: Change wholeCheck in the implementation, which decides the rule, or correct the scenario: /u);
+    assert.match(command("test scenarios", folder).stdout, /step-value-fits-type\n.*\n {2}cause: .*\n {2}decided by: wholeCheck in the implementation\n/u);
   });
 });
 

@@ -36,7 +36,7 @@ const lineOf = (path: string, text: string): string => {
 };
 const contractAt = (path: string): string => `${join(out, "grading.contract.yaml")}#${path}`;
 const reports = (output: string, place: string, rule: string): void => {
-  assert.match(output, new RegExp(`^${escaped(place)} error: breaks ${escaped(`${RULE}:${rule}`)}\\n {2}.+\\n(?: {2}(?:found|allowed): .+\\n)*  fix: .+$`, "mu"), output);
+  assert.match(output, new RegExp(`^${escaped(place)} error: breaks ${escaped(`${RULE}:${rule}`)}\\n {2}.+\\n(?: {2}(?:found|allowed): .+\\n)*  ${rule === "step-value-fits-type" ? "cause" : "fix"}: .+$`, "mu"), output);
 };
 const reportsBoth = (place: string, rule: string): void => {
   reports(checked.stdout, place, rule);

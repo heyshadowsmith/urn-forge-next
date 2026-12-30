@@ -17,6 +17,7 @@ test("a problem line shows its place dim, its severity bold in red or yellow, an
 test("the fix and cause labels are bold, and a written path is dim after a green word", () => {
   assert.equal(paint("  fix: Remove the key"), `  ${ESC}1mfix:${ESC}22m Remove the key`);
   assert.equal(paint("  cause: ENOENT"), `  ${ESC}1mcause:${ESC}22m ENOENT`);
+  assert.equal(paint("  decided by: wholeCheck in the implementation"), `  ${ESC}1mdecided by:${ESC}22m wholeCheck in the implementation`);
   assert.equal(paint("wrote out/core.generated.ts"), `${ESC}32mwrote${ESC}39m ${ESC}2mout/core.generated.ts${ESC}22m`);
 });
 

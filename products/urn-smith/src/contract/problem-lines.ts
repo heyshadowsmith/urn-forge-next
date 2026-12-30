@@ -1,6 +1,7 @@
 import type { Problem } from "./check-set.ts";
 
-interface Shown extends Pick<Problem, "rule" | "message" | "fix" | "found" | "allowed" | "example"> {
+interface Shown extends Pick<Problem, "rule" | "message" | "found" | "allowed" | "example"> {
+  fix?: string | undefined;
   severity?: string;
 }
 
@@ -11,7 +12,7 @@ export const problemLines = (place: string, { severity = "error", rule, message,
   `  ${message}`,
   ...labeled("found", found),
   ...labeled("allowed", allowed),
-  `  fix: ${fix}`,
+  ...labeled("fix", fix),
   ...(example === undefined ? [] : ["  example:", ...example.split("\n").map((line) => `    ${line}`)]),
 ];
 

@@ -1,7 +1,7 @@
 import { basename } from "node:path";
 import { type Document, parseDocument, visit } from "yaml";
 import { slowTold } from "./slow.ts";
-import { choiceTold, type Told } from "./told.ts";
+import type { Told } from "./told.ts";
 import { problemLines } from "../contract/problem-lines.ts";
 import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 import type * as Runtime from "../contracts/runtime.ts";
@@ -170,14 +170,6 @@ const checked = async (run: Run, type: TypeModel, value: unknown): Promise<Check
 
 const causeOf = (issues: Refused["issues"]): string => issues.slice(0, 1).map(({ path, message }) => `${path.length === 0 ? "" : `${pathText(path)}: `}${message}`).join("");
 
-const issueFix = (issues: Refused["issues"]): string | undefined => {
-  const [first] = issues;
-  if (first === undefined) return undefined;
-  return `Change the doc string${first.path.length === 0 ? "" : ` at ${pathText(first.path)}`}: ${first.fix}`;
-};
-
-const refusedFix = (rule: string, issues: Refused["issues"]): string => (issues[0] === undefined ? `Change the value of the When step to one that ${rule} refuses` : `Write ${issues[0].rule} in place of ${rule}, or change the value of the When step`);
-
 const passingFix = (operation: string): string => `Change ${camel(partName(operation).name)} in the implementation so that it gives what the scenario expects, or correct the scenario when the contract says otherwise`;
 
 const outputFix = (operation: OperationModel): string => {
@@ -190,11 +182,9 @@ const notRefusedBy = (rule: string, issues: Refused["issues"]): string => {
   return first === undefined ? `${rule} does not refuse it` : `${first.rule} refuses it, and not ${rule}`;
 };
 
-const checkFix = (domain: ContractWithFeatures, operation: OperationModel, issues: Refused["issues"]): string | undefined => {
+const checkTold = (domain: ContractWithFeatures, operation: OperationModel, issues: Refused["issues"]): Told => {
   const broken = [domain.model, ...domain.byUrn.values()].flatMap(({ rules }) => Object.values(rules)).find((rule) => rule.check === operation.urn && issues.some((issue) => issue.rule === rule.urn));
-  const value = "ref" in operation.input ? partName(operation.input.ref) : undefined;
-  const type = value === undefined ? undefined : modelOf(domain, value.contract)?.definitions[value.name]?.properties?.["value"]?.type;
-  return broken === undefined || type === undefined || !("ref" in type) ? undefined : `Write the steps When I check a "${type.ref}" with: and Then the value is refused by "${broken.urn}", because the check never gets a value that breaks its rule`;
+  return broken === undefined ? {} : { message: `Must be a value that keeps ${broken.urn}, because the check of a rule never gets a value that breaks the rule` };
 };
 
 const refusedIn = (run: Run, error: Runtime.Failure): boolean => {
@@ -249,17 +239,9 @@ const checksOf = (domain: ContractWithFeatures, definition: string): Set<string>
 
 type ScenarioRead = NonNullable<ContractWithFeatures["features"][number]["read"]["feature"]>["scenarios"][number];
 
-const textOfFix = ({ fix }: Rule): string => fix.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
-
 const isOwnCheck = (check: string): boolean => check !== "none" && partName(check).domain !== "core";
 
 const checksByRule = (domain: ContractWithFeatures): Map<string, string> => new Map([domain.model, ...domain.byUrn.values()].flatMap(({ rules }) => Object.values(rules).flatMap(({ urn, check }): [string, string][] => (isOwnCheck(check) ? [[urn, camel(partName(check).name)]] : []))));
-
-const eitherFix = (domain: ContractWithFeatures, rules: string[], fix: string): string => {
-  const checks = checksByRule(domain);
-  const [name] = rules.flatMap((rule) => checks.get(rule) ?? []);
-  return name === undefined ? fix : `Change ${name} in the implementation, which decides the rule, or correct the scenario: ${fix}`;
-};
 
 const thrownTold = (run: Run, domain: ContractWithFeatures, error: unknown): Told => {
   if (typeof error !== "object" || error === null) return {};
@@ -537,7 +519,8 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
     for (const operation of current?.reached ?? []) troubled.add(operation);
   };
   const report = (place: string, rule: Rule, details: string[], told: string | Told = {}, checks: string[] = []): void => {
-    const own = [...problemLines(place, { ...problem(0, rule), ...(typeof told === "string" ? { fix: told } : told) }), ...details];
+    const { fix, ...known } = { ...problem(0, rule), ...(typeof told === "string" ? { fix: told } : told) };
+    const own = [...problemLines(place, { ...known, fix: rule === stepValueFitsTypeRule ? undefined : fix }), ...details];
     const runs = (current?.reached ?? []).map((operation) => camel(partName(operation).name));
     lines.push(...own);
     reports.push({ fails: rule === stepValueFitsTypeRule ? [] : runs, runs: [...runs, ...checks], lines: own });
@@ -555,9 +538,10 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
     report(place, rule, rule === sameOutputRule ? [] : [causeLine(refusal === undefined ? error : causeOf([refusal]))], rule === implementationReturnsRule && refusal === undefined ? thrownTold(run, domain, error) : {});
   };
   const reportUnread = (place: string, { rule, cause }: { rule: Rule; cause: string }): void => report(place, rule, [causeLine(cause)]);
-  const reportMisfit = (place: string, cause: string, told: string | Told = {}, rules: string[] = []): void => {
-    const known = typeof told === "string" ? { fix: told } : told;
-    report(place, stepValueFitsTypeRule, [causeLine(cause)], callImplementation ? { ...known, fix: eitherFix(domain, rules, known.fix ?? textOfFix(stepValueFitsTypeRule)) } : known, rules.flatMap((rule) => checksByRule(domain).get(rule) ?? []));
+  const reportMisfit = (place: string, cause: string, rules: string[] = [], told: Told = {}): void => {
+    const checks = rules.flatMap((rule) => checksByRule(domain).get(rule) ?? []);
+    const [decider] = callImplementation ? checks : [];
+    report(place, stepValueFitsTypeRule, [causeLine(cause), ...(decider === undefined ? [] : [`  decided by: ${decider} in the implementation`])], told, checks);
   };
   const waits = (found: { ok: boolean; unwritten?: boolean }): boolean => {
     if (found.unwritten === true && callImplementation) trouble();
@@ -570,7 +554,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
       const result = await checked(run, { ref: when.definition, arguments: {} }, value.value);
       if (waits(result)) return;
       const issues = result.ok ? [] : result.issues;
-      if (then.kind === "value-refused" && !issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, issues), refusedFix(then.rule, issues), [then.rule]);
+      if (then.kind === "value-refused" && !issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, issues), [then.rule]);
       return;
     }
     const operation = operationOf(domain, when.operation);
@@ -582,8 +566,8 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
     const broken = given.ok ? [] : given.issues.filter(({ unwritten }) => unwritten === undefined);
     if (broken.length > 0) {
       if (waits(given) && then.kind === "input-refused") return;
-      if (then.kind !== "input-refused") reportMisfit(at(when.line), causeOf(broken), checkFix(domain, operation, broken) ?? issueFix(broken), broken.map(({ rule }) => rule));
-      else if (!broken.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, broken), refusedFix(then.rule, broken), [then.rule]);
+      if (then.kind !== "input-refused") reportMisfit(at(when.line), causeOf(broken), broken.map(({ rule }) => rule), checkTold(domain, operation, broken));
+      else if (!broken.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, broken), [then.rule]);
       return;
     }
     const { domain: owner, name } = partName(when.operation);
@@ -592,19 +576,19 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
       if (!given.ok) return;
       const call = callImplementation ? callOf(run, owner, name) : pick;
       if (typeof call !== "function") {
-        if (Object.keys(operation.typeParameters).length === 0) reportMisfit(at(then.line), notRefusedBy(then.rule, []), refusedFix(then.rule, []), [then.rule]);
+        if (Object.keys(operation.typeParameters).length === 0) reportMisfit(at(then.line), notRefusedBy(then.rule, []), [then.rule]);
         return;
       }
       try {
         (call as (input: unknown) => unknown)(given.value);
-        reportMisfit(at(then.line), notRefusedBy(then.rule, []), refusedFix(then.rule, []), [then.rule]);
+        reportMisfit(at(then.line), notRefusedBy(then.rule, []), [then.rule]);
       } catch (error) {
         const issues = refusalsOf(run, error);
         if (!callImplementation && (issues.some(({ unwritten }) => unwritten !== undefined) || (error instanceof run.rt.Failure && error.issues.length === 0 && error.reason !== NOT_WRITTEN))) return;
         if (callImplementation && isUnwritten(run, error)) trouble();
         else if (error instanceof OutputChanged) report(at(line), sameOutputRule, []);
         else if (transitionIn(run, error) !== undefined) reportThrown(at(line), error);
-        else if (!issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, issues), refusedFix(then.rule, issues), [then.rule]);
+        else if (!issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, issues), [then.rule]);
       }
       return;
     }
@@ -625,7 +609,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
     if (then.kind !== "output" && then.kind !== "no-value-output") return;
     const declared = operation.outputs.find((output) => output.name === then.output);
     if (declared === undefined) {
-      reportMisfit(at(then.line), `The operation has no output ${then.output}`, choiceTold(then.output, operation.outputs.map((output) => output.name)));
+      reportMisfit(at(then.line), `The operation has no output ${then.output}`, [], { allowed: operation.outputs.map((output) => output.name).join(", ") });
       return;
     }
     const expectedText = yamlOf(run, then.kind === "output" ? (then.expected ?? "") : "");
@@ -637,7 +621,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
     if (waits(expected) && callImplementation) return;
     if (!expected.ok) {
       const misfits = expected.issues.filter(({ unwritten }) => unwritten === undefined);
-      if (misfits.length > 0) reportMisfit(at(then.line), causeOf(misfits), issueFix(misfits), misfits.map(({ rule }) => rule));
+      if (misfits.length > 0) reportMisfit(at(then.line), causeOf(misfits), misfits.map(({ rule }) => rule));
       return;
     }
     if (!given.ok) return;
@@ -648,7 +632,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
         picked = (pick as (input: unknown) => unknown)(given.value);
       } catch (error) {
         if (isUnwritten(run, error)) waits({ ok: false, unwritten: true });
-        else if (fixed || (error instanceof run.rt.Failure && error.operation === operation.urn)) reportMisfit(at(when.line), refusalsOf(run, error).length > 0 ? causeOf(refusalsOf(run, error)) : messageOf(error), {}, refusalsOf(run, error).map(({ rule }) => rule));
+        else if (fixed || (error instanceof run.rt.Failure && error.operation === operation.urn)) reportMisfit(at(when.line), refusalsOf(run, error).length > 0 ? causeOf(refusalsOf(run, error)) : messageOf(error), refusalsOf(run, error).map(({ rule }) => rule));
         else if (callImplementation) reportThrown(at(line), error);
         return;
       }
