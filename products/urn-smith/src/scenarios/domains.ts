@@ -27,6 +27,9 @@ const inputLines = (model: DomainModel, type: TypeModel): string[] => {
   return properties === undefined ? [`<${typeText(type)}>`] : Object.entries(properties).map(([name, property]) => `${name}: <${typeText(property.type)}>`);
 };
 
+const startsElsewhere = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel, urn: string): boolean =>
+  Object.values(model.operations).some((operation) => operation.outputs.some(({ value }) => stateChangesOf(byUrn, model, operation, value).some(({ lifecycle, before }) => lifecycle.urn === urn && before.from === "among")));
+
 const stateFacts = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel, operation: OperationModel): StateFact[] =>
   operation.outputs.flatMap(({ name, value }) =>
     stateChangesOf(byUrn, model, operation, value).filter(({ before }) => before.from !== "among").map(({ lifecycle, before }) => ({
@@ -35,7 +38,7 @@ const stateFacts = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel,
       property: lifecycle.stateProperty,
       states: lifecycle.states,
       ...(before.from === "property" ? { holder: before.name } : {}),
-      ...(before.from === "nothing" ? { initial: lifecycle.initial } : {}),
+      ...(before.from === "nothing" ? { initial: lifecycle.initial, ...(startsElsewhere(byUrn, model, lifecycle.urn) ? { elsewhere: true } : {}) } : {}),
       transitions: transitionsIn(lifecycle, operation.urn),
     })),
   );

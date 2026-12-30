@@ -6671,3 +6671,277 @@ Feature: problems-of-features
         fix: Write urn:acme:shop:operation:day in place of urn:acme:shop:operation:dax, or delete this scenario when the contract no longer has the operation
         found: urn:acme:shop:operation:dax
       """
+
+  Scenario: A state in a to list that no scenario gives breaks the rule
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:remove-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - removed
+                    - from:
+                        - open
+                      to:
+                        - closed
+                        - removed
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/remove-door.feature:
+            - 'Feature: remove-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      """'
+            - ''
+            - '  Scenario: An open door'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: open'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.contract.yaml#/operations/remove-door
+        rule: urn:urn-smith:scenario-checking:rule:covered-state
+        message: Must have a filled scenario that gives the status closed, which the lifecycle status lists here
+        fix: Add a scenario that gives the state, or remove the state from this list when no operation gives it
+      """
+
+  Scenario: An initial state that no scenario gives breaks the rule
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:make-door
+              input:
+                - 'name: <string>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  initial:
+                    - closed
+                    - open
+                    - removed
+                  transitions: []
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/make-door.feature:
+            - 'Feature: make-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:make-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.contract.yaml#/lifecycles/status/initial
+        rule: urn:urn-smith:scenario-checking:rule:covered-state
+        message: Must have a filled scenario that gives the status open, and one that gives removed, which the lifecycle status lists here
+        fix: Add a scenario that gives the state, or remove the state from this list when no operation gives it
+      """
+
+  Scenario: Each lifecycle of an operation has its own states to give
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:remove-door
+              input:
+                - 'name: <string>'
+                - 'status: <status>'
+                - 'lock: <lock>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  transitions:
+                    - from:
+                        - closed
+                      to:
+                        - open
+                        - removed
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: result
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  transitions:
+                    - from:
+                        - locked
+                      to:
+                        - locked
+                        - unlocked
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/remove-door.feature:
+            - 'Feature: remove-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:remove-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: removed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.contract.yaml#/operations/remove-door
+        rule: urn:urn-smith:scenario-checking:rule:covered-state
+        message: Must have a filled scenario that gives the status open, which the lifecycle status lists here
+        fix: Add a scenario that gives the state, or remove the state from this list when no operation gives it
+      - place: doors.contract.yaml#/operations/remove-door
+        rule: urn:urn-smith:scenario-checking:rule:covered-state
+        message: Must have a filled scenario that gives the lock unlocked, which the lifecycle lock lists here
+        fix: Add a scenario that gives the state, or remove the state from this list when no operation gives it
+      """
+
+  Scenario: Each lifecycle has its own initial states
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: doors.contract.yaml
+          operations:
+            - urn: urn:acme:doors:operation:make-door
+              input:
+                - 'name: <string>'
+              outputs:
+                - name: result
+                  valued: true
+              states:
+                - lifecycle: urn:acme:doors:lifecycle:status
+                  output: result
+                  property: status
+                  states:
+                    - closed
+                    - open
+                    - removed
+                  initial:
+                    - closed
+                  transitions: []
+                - lifecycle: urn:acme:doors:lifecycle:lock
+                  output: result
+                  property: lock
+                  states:
+                    - locked
+                    - unlocked
+                  initial:
+                    - locked
+                    - unlocked
+                  transitions: []
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          doors.features/make-door.feature:
+            - 'Feature: make-door'
+            - ''
+            - '  Scenario: A closed door'
+            - '    When I run "urn:acme:doors:operation:make-door" with:'
+            - '      """'
+            - '      name: front'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      name: front'
+            - '      status: closed'
+            - '      lock: locked'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: doors.contract.yaml#/lifecycles/lock/initial
+        rule: urn:urn-smith:scenario-checking:rule:covered-state
+        message: Must have a filled scenario that gives the lock unlocked, which the lifecycle lock lists here
+        fix: Add a scenario that gives the state, or remove the state from this list when no operation gives it
+      """

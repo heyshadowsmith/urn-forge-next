@@ -1,9 +1,9 @@
 import { readYaml } from "../contracts/yaml.ts";
-import { coveredConditionRule, coveredOutputRule, coveredRuleRule, coveredTransitionRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
+import { coveredConditionRule, coveredOutputRule, coveredRuleRule, coveredStateRule, coveredTransitionRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
 import type { FeatureFile } from "./domains.ts";
-import { type DomainFacts, featureName, featuresFolder, nameOf, type OperationFact, type RuleFact } from "./facts.ts";
+import { type DomainFacts, featureName, featuresFolder, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
 import { type FeatureProblem, ruleTold } from "./read.ts";
-import { stateBefore } from "./states.ts";
+import { stateBefore, stateIn } from "./states.ts";
 import { EXPECTED, refusedScenario, runScenario, type Told, transitionScenario } from "./told.ts";
 
 export type Gap = Omit<FeatureProblem, "line"> & { place: string };
@@ -74,6 +74,24 @@ const outputGaps = (contract: string, operation: OperationFact, outputs: readonl
   );
 };
 
+const givenBy = (facts: readonly StateFact[], shown: readonly Shown[]): (string | undefined)[] => shown.flatMap(({ output, answer }) => facts.filter((fact) => fact.output === output).map((fact) => stateIn(fact, answer)));
+
+const stateGap = (place: string, { lifecycle, property }: StateFact, listed: readonly string[], given: readonly (string | undefined)[]): Gap[] => {
+  const missing = [...new Set(listed)].filter((state) => !given.includes(state));
+  if (missing.length === 0) return [];
+  return [gapOf(place, coveredStateRule, { message: `Must have a filled scenario that gives the ${property} ${missing.join(", and one that gives ")}, which the lifecycle ${nameOf(lifecycle)} lists here` })];
+};
+
+const initialGaps = ({ contract, operations }: DomainFacts, endsOf: (operation: string) => Shown[]): OperationGap[] => {
+  const starts = operations.flatMap(({ urn, states = [] }) => states.filter(({ initial, elsewhere }) => initial !== undefined && elsewhere !== true).map((fact) => ({ urn, fact, given: givenBy([fact], endsOf(urn)) })));
+  return [...new Set(starts.map(({ fact }) => fact.lifecycle))].flatMap((lifecycle) => {
+    const own = starts.filter(({ fact }) => fact.lifecycle === lifecycle);
+    if (own.some(({ given }) => given.length === 0)) return [];
+    const { urn, fact } = own[0]!;
+    return stateGap(`${contract}#/lifecycles/${nameOf(lifecycle)}/initial`, fact, fact.initial!, own.flatMap(({ given }) => given)).map((gap) => ({ operation: urn, gap }));
+  });
+};
+
 const transitionGaps = (contract: string, operation: OperationFact, shown: Shown[]): Gap[] => {
   const name = nameOf(operation.urn);
   const facts = operation.states ?? [];
@@ -82,7 +100,7 @@ const transitionGaps = (contract: string, operation: OperationFact, shown: Shown
     const fact = own[0]!;
     const covered = shown.flatMap(({ input, output }) => own.filter((each) => each.output === output).map((each) => stateBefore(each, input!)));
     const missing = fact.transitions.flatMap(({ from }) => from).filter((state) => !covered.includes(state));
-    if (missing.length === 0) return [];
+    if (missing.length === 0) return stateGap(`${contract}#/operations/${name}`, fact, fact.transitions.flatMap(({ to }) => to), givenBy(own, shown));
     return [
       gapOf(`${contract}#/operations/${name}`, coveredTransitionRule, {
         message: `Must have a filled scenario that leads from the ${fact.property} ${missing.join(", and one from ")}`,
@@ -98,7 +116,8 @@ const ruleGap = (contract: string, { urn, definition }: RuleFact): Gap => {
   return gapOf(`${contract}#/rules/${name}`, coveredRuleRule, definition === undefined ? {} : { fix: `Add the scenario to a feature file in ${featuresFolder(contract)}, with a value that the rule refuses`, example: refusedScenario(`${name} refuses a value`, definition, urn) });
 };
 
-export const operationGaps = ({ contract, operations, rules, conditions, checks }: DomainFacts, features: readonly FeatureFile[]): OperationGap[] => {
+export const operationGaps = (facts: DomainFacts, features: readonly FeatureFile[]): OperationGap[] => {
+  const { contract, operations, rules, conditions, checks } = facts;
   const shown = features.flatMap(({ read }) => read.feature?.scenarios ?? []).map(shownBy);
   const endsOf = (operation: string): Shown[] => shown.filter((each) => each.operation === operation);
   const answers = (operation: string): unknown[] => endsOf(operation).map(({ answer }) => answer);
@@ -111,7 +130,7 @@ export const operationGaps = ({ contract, operations, rules, conditions, checks 
   });
   const refusing = shown.map((each) => each.refusing);
   const uncovered = rules.filter(({ urn, check }) => check !== "none" && !refusing.includes(urn) && !answers(check).includes(false));
-  return [...found, ...uncovered.map((rule) => ({ operation: rule.check, gap: ruleGap(contract, rule) }))];
+  return [...found, ...initialGaps(facts, endsOf), ...uncovered.map((rule) => ({ operation: rule.check, gap: ruleGap(contract, rule) }))];
 };
 
 export const coverageGaps = (facts: DomainFacts, features: readonly FeatureFile[]): Gap[] => {
