@@ -1,6 +1,6 @@
 # 0086: Freeze what an implementation must not change
 
-Status: accepted
+Status: amended by 0137
 
 Date: 2026-12-23
 

@@ -1744,6 +1744,8 @@ export interface ScenarioCheckingImplementation {
   featureInText(input: FeatureTextInputFields): UncheckedFeatureRead;
 }
 
+const plainNumberCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
+
 /**
  * True when the feature files and their scenarios do not break the rule plain-number
  *
@@ -1751,7 +1753,7 @@ export interface ScenarioCheckingImplementation {
  * @see urn:urn-smith:scenario-checking:operation:plain-number-check
  */
 export function plainNumberCheck(input: FeatureCheckInputFields): boolean {
-  return plainNumberCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:plain-number-check")));
+  return plainNumberCheck$(rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:plain-number-check", ...plainNumberCheck$rules));
 }
 
 /**
@@ -1760,8 +1762,10 @@ export function plainNumberCheck(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:plain-number-check
  */
 export function plainNumberCheck$(input: FeatureCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.plainNumberCheck(input), "urn:urn-smith:scenario-checking:operation:plain-number-check");
+  return rt.returned(rt.boolean(), implementation.plainNumberCheck(input), "urn:urn-smith:scenario-checking:operation:plain-number-check");
 }
+
+const scenarioShapeCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when each step has the doc string that its kind needs, and the Then step fits the When step
@@ -1770,7 +1774,7 @@ export function plainNumberCheck$(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:scenario-shape-check
  */
 export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
-  return scenarioShapeCheck$(rt.frozen(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:scenario-shape-check")));
+  return scenarioShapeCheck$(rt.received(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:scenario-shape-check", ...scenarioShapeCheck$rules));
 }
 
 /**
@@ -1779,8 +1783,10 @@ export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:scenario-shape-check
  */
 export function scenarioShapeCheck$(input: ScenarioCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.scenarioShapeCheck(input), "urn:urn-smith:scenario-checking:operation:scenario-shape-check");
+  return rt.returned(rt.boolean(), implementation.scenarioShapeCheck(input), "urn:urn-smith:scenario-checking:operation:scenario-shape-check");
 }
+
+const wellFormedWaiverCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when each entry of the waivers file has the correct form
@@ -1789,7 +1795,7 @@ export function scenarioShapeCheck$(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
  */
 export function wellFormedWaiverCheck(input: WaiversCheckInputFields): boolean {
-  return wellFormedWaiverCheck$(rt.frozen(rt.parseOrFail(WaiversCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check")));
+  return wellFormedWaiverCheck$(rt.received(WaiversCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check", ...wellFormedWaiverCheck$rules));
 }
 
 /**
@@ -1798,8 +1804,10 @@ export function wellFormedWaiverCheck(input: WaiversCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
  */
 export function wellFormedWaiverCheck$(input: WaiversCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.wellFormedWaiverCheck(input), "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check");
+  return rt.returned(rt.boolean(), implementation.wellFormedWaiverCheck(input), "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check");
 }
+
+const coveredConditionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the feature files and their scenarios do not break the rule covered-condition
@@ -1808,7 +1816,7 @@ export function wellFormedWaiverCheck$(input: WaiversCheckInputFields): boolean 
  * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
  */
 export function coveredConditionCheck(input: FeatureCheckInputFields): boolean {
-  return coveredConditionCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-condition-check")));
+  return coveredConditionCheck$(rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-condition-check", ...coveredConditionCheck$rules));
 }
 
 /**
@@ -1817,8 +1825,10 @@ export function coveredConditionCheck(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
  */
 export function coveredConditionCheck$(input: FeatureCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.coveredConditionCheck(input), "urn:urn-smith:scenario-checking:operation:covered-condition-check");
+  return rt.returned(rt.boolean(), implementation.coveredConditionCheck(input), "urn:urn-smith:scenario-checking:operation:covered-condition-check");
 }
+
+const coveredOutputCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the feature files and their scenarios do not break the rule covered-output
@@ -1827,7 +1837,7 @@ export function coveredConditionCheck$(input: FeatureCheckInputFields): boolean 
  * @see urn:urn-smith:scenario-checking:operation:covered-output-check
  */
 export function coveredOutputCheck(input: FeatureCheckInputFields): boolean {
-  return coveredOutputCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-output-check")));
+  return coveredOutputCheck$(rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-output-check", ...coveredOutputCheck$rules));
 }
 
 /**
@@ -1836,8 +1846,10 @@ export function coveredOutputCheck(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-output-check
  */
 export function coveredOutputCheck$(input: FeatureCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.coveredOutputCheck(input), "urn:urn-smith:scenario-checking:operation:covered-output-check");
+  return rt.returned(rt.boolean(), implementation.coveredOutputCheck(input), "urn:urn-smith:scenario-checking:operation:covered-output-check");
 }
+
+const coveredTransitionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the feature files and their scenarios do not break the rule covered-transition
@@ -1846,7 +1858,7 @@ export function coveredOutputCheck$(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-transition-check
  */
 export function coveredTransitionCheck(input: FeatureCheckInputFields): boolean {
-  return coveredTransitionCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-transition-check")));
+  return coveredTransitionCheck$(rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-transition-check", ...coveredTransitionCheck$rules));
 }
 
 /**
@@ -1855,8 +1867,10 @@ export function coveredTransitionCheck(input: FeatureCheckInputFields): boolean 
  * @see urn:urn-smith:scenario-checking:operation:covered-transition-check
  */
 export function coveredTransitionCheck$(input: FeatureCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.coveredTransitionCheck(input), "urn:urn-smith:scenario-checking:operation:covered-transition-check");
+  return rt.returned(rt.boolean(), implementation.coveredTransitionCheck(input), "urn:urn-smith:scenario-checking:operation:covered-transition-check");
 }
+
+const coveredStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the feature files and their scenarios do not break the rule covered-state
@@ -1865,7 +1879,7 @@ export function coveredTransitionCheck$(input: FeatureCheckInputFields): boolean
  * @see urn:urn-smith:scenario-checking:operation:covered-state-check
  */
 export function coveredStateCheck(input: FeatureCheckInputFields): boolean {
-  return coveredStateCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-state-check")));
+  return coveredStateCheck$(rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-state-check", ...coveredStateCheck$rules));
 }
 
 /**
@@ -1874,8 +1888,10 @@ export function coveredStateCheck(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-state-check
  */
 export function coveredStateCheck$(input: FeatureCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.coveredStateCheck(input), "urn:urn-smith:scenario-checking:operation:covered-state-check");
+  return rt.returned(rt.boolean(), implementation.coveredStateCheck(input), "urn:urn-smith:scenario-checking:operation:covered-state-check");
 }
+
+const coveredBoundCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the feature files and their scenarios do not break the rule covered-bound
@@ -1884,7 +1900,7 @@ export function coveredStateCheck$(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-bound-check
  */
 export function coveredBoundCheck(input: FeatureCheckInputFields): boolean {
-  return coveredBoundCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-bound-check")));
+  return coveredBoundCheck$(rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-bound-check", ...coveredBoundCheck$rules));
 }
 
 /**
@@ -1893,8 +1909,10 @@ export function coveredBoundCheck(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-bound-check
  */
 export function coveredBoundCheck$(input: FeatureCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.coveredBoundCheck(input), "urn:urn-smith:scenario-checking:operation:covered-bound-check");
+  return rt.returned(rt.boolean(), implementation.coveredBoundCheck(input), "urn:urn-smith:scenario-checking:operation:covered-bound-check");
 }
+
+const coveredRuleCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the feature files and their scenarios do not break the rule covered-rule
@@ -1903,7 +1921,7 @@ export function coveredBoundCheck$(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
  */
 export function coveredRuleCheck(input: FeatureCheckInputFields): boolean {
-  return coveredRuleCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-rule-check")));
+  return coveredRuleCheck$(rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-rule-check", ...coveredRuleCheck$rules));
 }
 
 /**
@@ -1912,8 +1930,10 @@ export function coveredRuleCheck(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
  */
 export function coveredRuleCheck$(input: FeatureCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.coveredRuleCheck(input), "urn:urn-smith:scenario-checking:operation:covered-rule-check");
+  return rt.returned(rt.boolean(), implementation.coveredRuleCheck(input), "urn:urn-smith:scenario-checking:operation:covered-rule-check");
 }
+
+const filledInputCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the doc string of the When step is not empty
@@ -1922,7 +1942,7 @@ export function coveredRuleCheck$(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-input-check
  */
 export function filledInputCheck(input: ScenarioCheckInputFields): boolean {
-  return filledInputCheck$(rt.frozen(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-input-check")));
+  return filledInputCheck$(rt.received(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-input-check", ...filledInputCheck$rules));
 }
 
 /**
@@ -1931,8 +1951,10 @@ export function filledInputCheck(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-input-check
  */
 export function filledInputCheck$(input: ScenarioCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.filledInputCheck(input), "urn:urn-smith:scenario-checking:operation:filled-input-check");
+  return rt.returned(rt.boolean(), implementation.filledInputCheck(input), "urn:urn-smith:scenario-checking:operation:filled-input-check");
 }
+
+const filledScenarioCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the doc string of an output step is not empty
@@ -1941,7 +1963,7 @@ export function filledInputCheck$(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-scenario-check
  */
 export function filledScenarioCheck(input: ScenarioCheckInputFields): boolean {
-  return filledScenarioCheck$(rt.frozen(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-scenario-check")));
+  return filledScenarioCheck$(rt.received(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-scenario-check", ...filledScenarioCheck$rules));
 }
 
 /**
@@ -1950,8 +1972,10 @@ export function filledScenarioCheck(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-scenario-check
  */
 export function filledScenarioCheck$(input: ScenarioCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.filledScenarioCheck(input), "urn:urn-smith:scenario-checking:operation:filled-scenario-check");
+  return rt.returned(rt.boolean(), implementation.filledScenarioCheck(input), "urn:urn-smith:scenario-checking:operation:filled-scenario-check");
 }
+
+const knownStepCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * True when the feature files and their scenarios do not break the rule known-step
@@ -1960,7 +1984,7 @@ export function filledScenarioCheck$(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:known-step-check
  */
 export function knownStepCheck(input: FeatureCheckInputFields): boolean {
-  return knownStepCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:known-step-check")));
+  return knownStepCheck$(rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:known-step-check", ...knownStepCheck$rules));
 }
 
 /**
@@ -1969,8 +1993,10 @@ export function knownStepCheck(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:known-step-check
  */
 export function knownStepCheck$(input: FeatureCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.knownStepCheck(input), "urn:urn-smith:scenario-checking:operation:known-step-check");
+  return rt.returned(rt.boolean(), implementation.knownStepCheck(input), "urn:urn-smith:scenario-checking:operation:known-step-check");
 }
+
+const problemsOfFeatures$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output, transition and rule with no scenario
@@ -1979,9 +2005,11 @@ export function knownStepCheck$(input: FeatureCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:problems-of-features
  */
 export function problemsOfFeatures(input: FeatureCheckInputFields): FoundProblems {
-  input = rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:problems-of-features"));
-  return rt.parseOrFail(FoundProblemsSchema, implementation.problemsOfFeatures(input), "urn:urn-smith:scenario-checking:operation:problems-of-features");
+  input = rt.received(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:problems-of-features", ...problemsOfFeatures$rules);
+  return rt.returned(FoundProblemsSchema, implementation.problemsOfFeatures(input), "urn:urn-smith:scenario-checking:operation:problems-of-features");
 }
+
+const waiversInFile$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
 
 /**
  * The waivers of a file, and the line of each entry that does not have the correct form. A file with no entry has no waivers
@@ -1990,9 +2018,11 @@ export function problemsOfFeatures(input: FeatureCheckInputFields): FoundProblem
  * @see urn:urn-smith:scenario-checking:operation:waivers-in-file
  */
 export function waiversInFile(input: WaiversCheckInputFields): WaiversRead {
-  input = rt.frozen(rt.parseOrFail(WaiversCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:waivers-in-file"));
-  return rt.parseOrFail(WaiversReadSchema, implementation.waiversInFile(input), "urn:urn-smith:scenario-checking:operation:waivers-in-file");
+  input = rt.received(WaiversCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:waivers-in-file", ...waiversInFile$rules);
+  return rt.returned(WaiversReadSchema, implementation.waiversInFile(input), "urn:urn-smith:scenario-checking:operation:waivers-in-file");
 }
+
+const featureInText$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["facts", "lines"] }))];
 
 /**
  * The feature that a file holds. Each step has its line, its name and its doc string. Each line of a doc string loses the indent of the opening line of the doc string, or all its indent when it has less
@@ -2001,6 +2031,6 @@ export function waiversInFile(input: WaiversCheckInputFields): WaiversRead {
  * @see urn:urn-smith:scenario-checking:operation:feature-in-text
  */
 export function featureInText(input: FeatureTextInputFields): FeatureRead {
-  input = rt.frozen(rt.parseOrFail(FeatureTextInputSchema, input, "urn:urn-smith:scenario-checking:operation:feature-in-text"));
-  return rt.parseOrFail(FeatureReadSchema, implementation.featureInText(input), "urn:urn-smith:scenario-checking:operation:feature-in-text");
+  input = rt.received(FeatureTextInputSchema, input, "urn:urn-smith:scenario-checking:operation:feature-in-text", ...featureInText$rules);
+  return rt.returned(FeatureReadSchema, implementation.featureInText(input), "urn:urn-smith:scenario-checking:operation:feature-in-text");
 }

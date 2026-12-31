@@ -352,6 +352,8 @@ export interface DoctorImplementation {
   fails(input: ResultsTextFields): boolean;
 }
 
+const hasMajor$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["version"] }))];
+
 /**
  * True when the version, after any spaces at its start, starts with digits after an optional v
  *
@@ -359,9 +361,11 @@ export interface DoctorImplementation {
  * @see urn:urn-smith-tools:doctor:operation:has-major
  */
 export function hasMajor(input: VersionTextFields): boolean {
-  input = rt.frozen(rt.parseOrFail(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:has-major"));
-  return rt.parseOrFail(rt.boolean(), implementation.hasMajor(input), "urn:urn-smith-tools:doctor:operation:has-major");
+  input = rt.received(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:has-major", ...hasMajor$rules);
+  return rt.returned(rt.boolean(), implementation.hasMajor(input), "urn:urn-smith-tools:doctor:operation:has-major");
 }
+
+const majorOf$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["version"] }))];
 
 /**
  * The digits at the start of the version, after any spaces and an optional v, or 0 when it has none
@@ -370,9 +374,11 @@ export function hasMajor(input: VersionTextFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:major-of
  */
 export function majorOf(input: VersionTextFields): Major {
-  input = rt.frozen(rt.parseOrFail(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:major-of"));
-  return rt.parseOrFail(MajorSchema, implementation.majorOf(input), "urn:urn-smith-tools:doctor:operation:major-of");
+  input = rt.received(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:major-of", ...majorOf$rules);
+  return rt.returned(MajorSchema, implementation.majorOf(input), "urn:urn-smith-tools:doctor:operation:major-of");
 }
+
+const nodeOk$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["node-range", "node-version"] }))];
 
 /**
  * True when the version that runs has a major number, and it is the major number of the range
@@ -381,9 +387,11 @@ export function majorOf(input: VersionTextFields): Major {
  * @see urn:urn-smith-tools:doctor:operation:node-ok
  */
 export function nodeOk(input: NodeCheckFields): boolean {
-  input = rt.frozen(rt.parseOrFail(NodeCheckSchema, input, "urn:urn-smith-tools:doctor:operation:node-ok"));
-  return rt.parseOrFail(rt.boolean(), implementation.nodeOk(input), "urn:urn-smith-tools:doctor:operation:node-ok");
+  input = rt.received(NodeCheckSchema, input, "urn:urn-smith-tools:doctor:operation:node-ok", ...nodeOk$rules);
+  return rt.returned(rt.boolean(), implementation.nodeOk(input), "urn:urn-smith-tools:doctor:operation:node-ok");
 }
+
+const checkGithub$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["in-ci", "signed-in"] }))];
 
 /**
  * A result that passes in CI or when the GitHub CLI is signed in, and that is never required
@@ -392,9 +400,11 @@ export function nodeOk(input: NodeCheckFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:check-github
  */
 export function checkGithub(input: GithubFactsFields): CheckResult {
-  input = rt.frozen(rt.parseOrFail(GithubFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-github"));
-  return rt.parseOrFail(CheckResultSchema, implementation.checkGithub(input), "urn:urn-smith-tools:doctor:operation:check-github");
+  input = rt.received(GithubFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-github", ...checkGithub$rules);
+  return rt.returned(CheckResultSchema, implementation.checkGithub(input), "urn:urn-smith-tools:doctor:operation:check-github");
 }
+
+const checkVercel$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["site", "state", "settings"] }))];
 
 /**
  * A required result that passes when the vercel.json file of the site sets framework, installCommand, outputDirectory and ignoreCommand, and that names each one that it does not set
@@ -403,9 +413,11 @@ export function checkGithub(input: GithubFactsFields): CheckResult {
  * @see urn:urn-smith-tools:doctor:operation:check-vercel
  */
 export function checkVercel(input: VercelFactsFields): CheckResult {
-  input = rt.frozen(rt.parseOrFail(VercelFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-vercel"));
-  return rt.parseOrFail(CheckResultSchema, implementation.checkVercel(input), "urn:urn-smith-tools:doctor:operation:check-vercel");
+  input = rt.received(VercelFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-vercel", ...checkVercel$rules);
+  return rt.returned(CheckResultSchema, implementation.checkVercel(input), "urn:urn-smith-tools:doctor:operation:check-vercel");
 }
+
+const fails$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["results"] }))];
 
 /**
  * True when a required check did not pass
@@ -414,6 +426,6 @@ export function checkVercel(input: VercelFactsFields): CheckResult {
  * @see urn:urn-smith-tools:doctor:operation:fails
  */
 export function fails(input: ResultsTextFields): boolean {
-  input = rt.frozen(rt.parseOrFail(ResultsTextSchema, input, "urn:urn-smith-tools:doctor:operation:fails"));
-  return rt.parseOrFail(rt.boolean(), implementation.fails(input), "urn:urn-smith-tools:doctor:operation:fails");
+  input = rt.received(ResultsTextSchema, input, "urn:urn-smith-tools:doctor:operation:fails", ...fails$rules);
+  return rt.returned(rt.boolean(), implementation.fails(input), "urn:urn-smith-tools:doctor:operation:fails");
 }

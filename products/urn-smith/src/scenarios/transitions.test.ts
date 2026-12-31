@@ -5,6 +5,7 @@ import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { stringify } from "yaml";
 import { someStateIssue } from "../contracts/runtime.ts";
+import type * as Runtime from "../contracts/runtime.ts";
 import { EXAMPLES } from "../shell/snapshots.ts";
 import { GENERATED, generateAll, run } from "../shell/tally.ts";
 
@@ -67,6 +68,7 @@ let doors = "";
 let accounts = "";
 let door: DoorsModule;
 let account: DoorsModule;
+let zero: unknown;
 
 const imported = async (folder: string, name: string): Promise<DoorsModule> => (await import(pathToFileURL(join(folder, `${name}.generated.ts`)).href)) as DoorsModule;
 
@@ -86,6 +88,7 @@ before(async () => {
   }
   door = await imported(doors, "doors");
   account = await imported(accounts, "account-management");
+  zero = ((await import(pathToFileURL(join(accounts, "runtime.ts")).href)) as typeof Runtime).Decimal.of("0");
 });
 
 after(() => {
@@ -105,7 +108,7 @@ const refusal = (call: () => unknown): string[] => {
 };
 
 test("an app that calls the generated function cannot suspend a closed account, also when the implementation does not refuse it", () => {
-  const closed = { id: "0b7e6f1e-3c1a-4c2e-9a51-2f4d6f0a9b11", "account-status": "deactivated", "email-verified": true, "mfa-enabled": false, "failed-login-attempts": 0 };
+  const closed = { id: "0b7e6f1e-3c1a-4c2e-9a51-2f4d6f0a9b11", "account-status": "deactivated", "email-verified": true, "mfa-enabled": false, "failed-login-attempts": zero };
   assert.deepEqual(refusal(() => account["suspendAccount"]!(closed)), [
     `${LISTED} account-status`,
     "Must not lead from deactivated to suspended, because the lifecycle account lists only active to suspended",

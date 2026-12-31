@@ -5,7 +5,7 @@ import { pathFrom } from "../paths.ts";
 export type Sources = ReadonlyMap<string, string>;
 
 export const SHIPPED = ["runtime.ts", "core.implementation.ts", "i-regexp.ts", "tz-version.ts", "case-folding.generated.ts", "time-zone-data.generated.ts", "yaml.ts"];
-const FORBIDDEN = ["constructor", "prototype", "__proto__"];
+const FORBIDDEN = ["constructor", "prototype", "__proto__", "setFullChecks"];
 const VALUES = new Set(["undefined", "NaN", "Infinity"]);
 const FUNCTIONS = new Set(["isNaN", "isFinite", "parseInt", "parseFloat"]);
 const MATH = ["abs", "ceil", "clz32", "f16round", "floor", "fround", "imul", "max", "min", "round", "sign", "trunc", "E", "LN10", "LN2", "LOG10E", "LOG2E", "PI", "SQRT1_2", "SQRT2"];
@@ -211,10 +211,13 @@ const readOne = (path: string, start: string, sources: Sources, imported: (path:
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node)) {
       if (node.importClause?.isTypeOnly !== true) moduleOf(node, node.moduleSpecifier, true);
+      const names = node.importClause?.namedBindings;
+      if (names !== undefined && ts.isNamedImports(names)) for (const { propertyName, name } of names.elements) if (FORBIDDEN.includes((propertyName ?? name).text)) refuse(propertyName ?? name);
       return;
     }
     if (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined) {
       if (!node.isTypeOnly) moduleOf(node, node.moduleSpecifier, false);
+      if (node.exportClause !== undefined && ts.isNamedExports(node.exportClause)) for (const { propertyName, name } of node.exportClause.elements) if (FORBIDDEN.includes((propertyName ?? name).text)) refuse(propertyName ?? name);
       return;
     }
     if (ts.isImportEqualsDeclaration(node)) {

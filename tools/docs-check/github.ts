@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { githubApi, githubJson } from "../github-retry/gh.ts";
 import { MARKER, readReport, statusOf } from "./report.ts";

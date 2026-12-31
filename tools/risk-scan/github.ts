@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { githubApi, githubJson } from "../github-retry/gh.ts";
 import * as v from "valibot";

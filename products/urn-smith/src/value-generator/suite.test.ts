@@ -190,7 +190,7 @@ const brokenRuntime = async (folder: string, from: string, to: string): Promise<
 };
 
 test("a runtime that reads null as an object fails the generated suite", async () => {
-  const failures = await brokenRuntime("products/urn-smith/fixtures/edges", 'jsonType(input) === "object", token), v.transform(present)', 'input === null || jsonType(input) === "object", token), v.transform((input) => present(input ?? {}))');
+  const failures = await brokenRuntime("products/urn-smith/fixtures/edges", 'plain["~run"](dataset, config);\n    if (result.typed)', 'plain["~run"](dataset.value === null ? { value: {} } : dataset, config);\n    if (result.typed)');
   assert.ok(
     failures.some((line) => line.includes(" shape null")),
     failures.slice(0, 5).join("\n"),

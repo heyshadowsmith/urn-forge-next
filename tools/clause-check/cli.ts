@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import { parseArgs } from "node:util";
 import { problemsOf } from "./check.ts";
 import { stop } from "./stop.ts";

@@ -2428,6 +2428,8 @@ export interface DocsCheckImplementation {
   prStatus(input: StatusFactsFields): UncheckedPrStatus;
 }
 
+const parseDoc$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["text"] }))];
+
 /**
  * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
  *
@@ -2435,9 +2437,11 @@ export interface DocsCheckImplementation {
  * @see urn:urn-smith-tools:docs-check:operation:parse-doc
  */
 export function parseDoc(input: MarkdownTextFields): Doc {
-  input = rt.frozen(rt.parseOrFail(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:parse-doc"));
-  return rt.parseOrFail(DocSchema, implementation.parseDoc(input), "urn:urn-smith-tools:docs-check:operation:parse-doc");
+  input = rt.received(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:parse-doc", ...parseDoc$rules);
+  return rt.returned(DocSchema, implementation.parseDoc(input), "urn:urn-smith-tools:docs-check:operation:parse-doc");
 }
+
+const docBlocks$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["frontmatter", "prose", "fenced", "links", "code"] }))];
 
 /**
  * The headings, lists, paragraphs, tables and other blocks of the prose of a Markdown file
@@ -2446,9 +2450,11 @@ export function parseDoc(input: MarkdownTextFields): Doc {
  * @see urn:urn-smith-tools:docs-check:operation:doc-blocks
  */
 export function docBlocks(input: DocFields): Blocks {
-  input = rt.frozen(rt.parseOrFail(DocSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-blocks"));
-  return rt.parseOrFail(BlocksSchema, implementation.docBlocks(input), "urn:urn-smith-tools:docs-check:operation:doc-blocks");
+  input = rt.received(DocSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-blocks", ...docBlocks$rules);
+  return rt.returned(BlocksSchema, implementation.docBlocks(input), "urn:urn-smith-tools:docs-check:operation:doc-blocks");
 }
+
+const plainText$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["text"] }))];
 
 /**
  * A line of Markdown without its markup, case and punctuation
@@ -2457,9 +2463,11 @@ export function docBlocks(input: DocFields): Blocks {
  * @see urn:urn-smith-tools:docs-check:operation:plain-text
  */
 export function plainText(input: MarkdownTextFields): string {
-  input = rt.frozen(rt.parseOrFail(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:plain-text"));
-  return rt.parseOrFail(rt.string(), implementation.plainText(input), "urn:urn-smith-tools:docs-check:operation:plain-text");
+  input = rt.received(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:plain-text", ...plainText$rules);
+  return rt.returned(rt.string(), implementation.plainText(input), "urn:urn-smith-tools:docs-check:operation:plain-text");
 }
+
+const docsComment$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["mode", "failures"] }))];
 
 /**
  * The comment that docs-check writes on a pull request, with its verdict and its problems grouped by rule
@@ -2468,9 +2476,11 @@ export function plainText(input: MarkdownTextFields): string {
  * @see urn:urn-smith-tools:docs-check:operation:docs-comment
  */
 export function docsComment(input: CommentFactsFields): string {
-  input = rt.frozen(rt.parseOrFail(CommentFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:docs-comment"));
-  return rt.parseOrFail(rt.string(), implementation.docsComment(input), "urn:urn-smith-tools:docs-check:operation:docs-comment");
+  input = rt.received(CommentFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:docs-comment", ...docsComment$rules);
+  return rt.returned(rt.string(), implementation.docsComment(input), "urn:urn-smith-tools:docs-check:operation:docs-comment");
 }
+
+const sortFailures$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["failures"] }))];
 
 /**
  * The problems in the order of their rule, then their path, then their line
@@ -2479,9 +2489,11 @@ export function docsComment(input: CommentFactsFields): string {
  * @see urn:urn-smith-tools:docs-check:operation:sort-failures
  */
 export function sortFailures(input: FailureSetFields): Failures {
-  input = rt.frozen(rt.parseOrFail(FailureSetSchema, input, "urn:urn-smith-tools:docs-check:operation:sort-failures"));
-  return rt.parseOrFail(FailuresSchema, implementation.sortFailures(input), "urn:urn-smith-tools:docs-check:operation:sort-failures");
+  input = rt.received(FailureSetSchema, input, "urn:urn-smith-tools:docs-check:operation:sort-failures", ...sortFailures$rules);
+  return rt.returned(FailuresSchema, implementation.sortFailures(input), "urn:urn-smith-tools:docs-check:operation:sort-failures");
 }
+
+const docShape$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "layer", "blocks"] }))];
 
 /**
  * The problem in the shape of a README, an index or a page, or none
@@ -2490,9 +2502,11 @@ export function sortFailures(input: FailureSetFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:doc-shape
  */
 export function docShape(input: ShapeFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(ShapeFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-shape"));
-  return rt.parseOrFail(FailuresSchema, implementation.docShape(input), "urn:urn-smith-tools:docs-check:operation:doc-shape");
+  input = rt.received(ShapeFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-shape", ...docShape$rules);
+  return rt.returned(FailuresSchema, implementation.docShape(input), "urn:urn-smith-tools:docs-check:operation:doc-shape");
 }
+
+const decisionShape$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "prose", "blocks", "links", "numbers", "in-site"] }))];
 
 /**
  * The problems in the status, date, pull request link, sections, options and code links of a decision record
@@ -2501,9 +2515,11 @@ export function docShape(input: ShapeFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:decision-shape
  */
 export function decisionShape(input: DecisionFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(DecisionFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:decision-shape"));
-  return rt.parseOrFail(FailuresSchema, implementation.decisionShape(input), "urn:urn-smith-tools:docs-check:operation:decision-shape");
+  input = rt.received(DecisionFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:decision-shape", ...decisionShape$rules);
+  return rt.returned(FailuresSchema, implementation.decisionShape(input), "urn:urn-smith-tools:docs-check:operation:decision-shape");
 }
+
+const agentsImports$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "text", "files"] }))];
 
 /**
  * The lines of a top file that are not imports of files that exist, and a missing import of the root README
@@ -2512,9 +2528,11 @@ export function decisionShape(input: DecisionFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:agents-imports
  */
 export function agentsImports(input: ImportFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(ImportFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:agents-imports"));
-  return rt.parseOrFail(FailuresSchema, implementation.agentsImports(input), "urn:urn-smith-tools:docs-check:operation:agents-imports");
+  input = rt.received(ImportFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:agents-imports", ...agentsImports$rules);
+  return rt.returned(FailuresSchema, implementation.agentsImports(input), "urn:urn-smith-tools:docs-check:operation:agents-imports");
 }
+
+const duplicates$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["docs", "min-words"] }))];
 
 /**
  * The lines that repeat a sentence of an earlier file, once for each sentence and file
@@ -2523,9 +2541,11 @@ export function agentsImports(input: ImportFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:duplicates
  */
 export function duplicates(input: DuplicateFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(DuplicateFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:duplicates"));
-  return rt.parseOrFail(FailuresSchema, implementation.duplicates(input), "urn:urn-smith-tools:docs-check:operation:duplicates");
+  input = rt.received(DuplicateFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:duplicates", ...duplicates$rules);
+  return rt.returned(FailuresSchema, implementation.duplicates(input), "urn:urn-smith-tools:docs-check:operation:duplicates");
 }
+
+const scriptsExist$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "lines", "scripts"] }))];
 
 /**
  * The npm scripts that a Markdown file runs and that no package.json defines
@@ -2534,9 +2554,11 @@ export function duplicates(input: DuplicateFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:scripts-exist
  */
 export function scriptsExist(input: ScriptFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(ScriptFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:scripts-exist"));
-  return rt.parseOrFail(FailuresSchema, implementation.scriptsExist(input), "urn:urn-smith-tools:docs-check:operation:scripts-exist");
+  input = rt.received(ScriptFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:scripts-exist", ...scriptsExist$rules);
+  return rt.returned(FailuresSchema, implementation.scriptsExist(input), "urn:urn-smith-tools:docs-check:operation:scripts-exist");
 }
+
+const prProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["commits", "drift", "linked", "records", "decisions-dir", "triggered", "recorded"] }))];
 
 /**
  * The drift and decision problems of a pull request, from its commits, its changed docs and the rules of the docs map
@@ -2545,9 +2567,11 @@ export function scriptsExist(input: ScriptFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:pr-problems
  */
 export function prProblems(input: PrFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(PrFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-problems"));
-  return rt.parseOrFail(FailuresSchema, implementation.prProblems(input), "urn:urn-smith-tools:docs-check:operation:pr-problems");
+  input = rt.received(PrFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-problems", ...prProblems$rules);
+  return rt.returned(FailuresSchema, implementation.prProblems(input), "urn:urn-smith-tools:docs-check:operation:pr-problems");
 }
+
+const droppedFiles$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["dropped", "files"] }))];
 
 /**
  * The files that a copy from another project dropped and that are back in the repository
@@ -2556,9 +2580,11 @@ export function prProblems(input: PrFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:dropped-files
  */
 export function droppedFiles(input: DroppedFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(DroppedFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:dropped-files"));
-  return rt.parseOrFail(FailuresSchema, implementation.droppedFiles(input), "urn:urn-smith-tools:docs-check:operation:dropped-files");
+  input = rt.received(DroppedFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:dropped-files", ...droppedFiles$rules);
+  return rt.returned(FailuresSchema, implementation.droppedFiles(input), "urn:urn-smith-tools:docs-check:operation:dropped-files");
 }
+
+const readmeRequired$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }))];
 
 /**
  * The folders that hold files other than Markdown and have no README
@@ -2567,9 +2593,11 @@ export function droppedFiles(input: DroppedFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:readme-required
  */
 export function readmeRequired(input: FolderFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(FolderFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-required"));
-  return rt.parseOrFail(FailuresSchema, implementation.readmeRequired(input), "urn:urn-smith-tools:docs-check:operation:readme-required");
+  input = rt.received(FolderFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-required", ...readmeRequired$rules);
+  return rt.returned(FailuresSchema, implementation.readmeRequired(input), "urn:urn-smith-tools:docs-check:operation:readme-required");
 }
+
+const readmeChildren$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["files", "entries", "folders", "sites", "links"] }))];
 
 /**
  * The READMEs that do not link each file and each folder with a README under them
@@ -2578,9 +2606,11 @@ export function readmeRequired(input: FolderFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:readme-children
  */
 export function readmeChildren(input: ChildrenFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(ChildrenFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-children"));
-  return rt.parseOrFail(FailuresSchema, implementation.readmeChildren(input), "urn:urn-smith-tools:docs-check:operation:readme-children");
+  input = rt.received(ChildrenFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-children", ...readmeChildren$rules);
+  return rt.returned(FailuresSchema, implementation.readmeChildren(input), "urn:urn-smith-tools:docs-check:operation:readme-children");
 }
+
+const indexPages$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }))];
 
 /**
  * The folders of a docs site with no index, or with an index that does not link each page
@@ -2589,9 +2619,11 @@ export function readmeChildren(input: ChildrenFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:index-pages
  */
 export function indexPages(input: IndexFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(IndexFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:index-pages"));
-  return rt.parseOrFail(FailuresSchema, implementation.indexPages(input), "urn:urn-smith-tools:docs-check:operation:index-pages");
+  input = rt.received(IndexFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:index-pages", ...indexPages$rules);
+  return rt.returned(FailuresSchema, implementation.indexPages(input), "urn:urn-smith-tools:docs-check:operation:index-pages");
 }
+
+const recordNumbers$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }))];
 
 /**
  * The decision records that break the numbering from 0001 with no gaps, or that are not named NNNN-kebab-title.md
@@ -2600,9 +2632,11 @@ export function indexPages(input: IndexFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:record-numbers
  */
 export function recordNumbers(input: RecordFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(RecordFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:record-numbers"));
-  return rt.parseOrFail(FailuresSchema, implementation.recordNumbers(input), "urn:urn-smith-tools:docs-check:operation:record-numbers");
+  input = rt.received(RecordFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:record-numbers", ...recordNumbers$rules);
+  return rt.returned(FailuresSchema, implementation.recordNumbers(input), "urn:urn-smith-tools:docs-check:operation:record-numbers");
 }
+
+const pathPatterns$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["refs"] }))];
 
 /**
  * The code spans that may name a path, with the path each one names and the globs to match
@@ -2611,9 +2645,11 @@ export function recordNumbers(input: RecordFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:path-patterns
  */
 export function pathPatterns(input: RefListFields): PathPatterns {
-  input = rt.frozen(rt.parseOrFail(RefListSchema, input, "urn:urn-smith-tools:docs-check:operation:path-patterns"));
-  return rt.parseOrFail(PathPatternsSchema, implementation.pathPatterns(input), "urn:urn-smith-tools:docs-check:operation:path-patterns");
+  input = rt.received(RefListSchema, input, "urn:urn-smith-tools:docs-check:operation:path-patterns", ...pathPatterns$rules);
+  return rt.returned(PathPatternsSchema, implementation.pathPatterns(input), "urn:urn-smith-tools:docs-check:operation:path-patterns");
 }
+
+const resolveRefs$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["files", "dirs", "sites", "links", "paths"] }))];
 
 /**
  * Where each link of the docs leads, and which path each code span names
@@ -2622,9 +2658,11 @@ export function pathPatterns(input: RefListFields): PathPatterns {
  * @see urn:urn-smith-tools:docs-check:operation:resolve-refs
  */
 export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
-  input = rt.frozen(rt.parseOrFail(ResolveFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:resolve-refs"));
-  return rt.parseOrFail(ResolvedRefsSchema, implementation.resolveRefs(input), "urn:urn-smith-tools:docs-check:operation:resolve-refs");
+  input = rt.received(ResolveFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:resolve-refs", ...resolveRefs$rules);
+  return rt.returned(ResolvedRefsSchema, implementation.resolveRefs(input), "urn:urn-smith-tools:docs-check:operation:resolve-refs");
 }
+
+const linkProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "in-site", "readme", "links", "paths"] }))];
 
 /**
  * The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
@@ -2633,9 +2671,11 @@ export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
  * @see urn:urn-smith-tools:docs-check:operation:link-problems
  */
 export function linkProblems(input: LinkProblemFactsFields): Failures {
-  input = rt.frozen(rt.parseOrFail(LinkProblemFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:link-problems"));
-  return rt.parseOrFail(FailuresSchema, implementation.linkProblems(input), "urn:urn-smith-tools:docs-check:operation:link-problems");
+  input = rt.received(LinkProblemFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:link-problems", ...linkProblems$rules);
+  return rt.returned(FailuresSchema, implementation.linkProblems(input), "urn:urn-smith-tools:docs-check:operation:link-problems");
 }
+
+const prStatus$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["mode", "problems", "labels"] }))];
 
 /**
  * The label docs:ok or docs:problems with its color, each other docs label as stale, and a status that fails only when the mode is enforce and there is a problem, and that counts the problems
@@ -2644,6 +2684,6 @@ export function linkProblems(input: LinkProblemFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:pr-status
  */
 export function prStatus(input: StatusFactsFields): PrStatus {
-  input = rt.frozen(rt.parseOrFail(StatusFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-status"));
-  return rt.parseOrFail(PrStatusSchema, implementation.prStatus(input), "urn:urn-smith-tools:docs-check:operation:pr-status");
+  input = rt.received(StatusFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-status", ...prStatus$rules);
+  return rt.returned(PrStatusSchema, implementation.prStatus(input), "urn:urn-smith-tools:docs-check:operation:pr-status");
 }

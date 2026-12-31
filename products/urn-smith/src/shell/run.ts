@@ -21,7 +21,7 @@ import type { Waiver } from "../scenarios/waivers.ts";
 import { INPUT_BUDGET, timeLimit } from "./clock.ts";
 import { changedLines, changedSince } from "./git-base.ts";
 import { type GateRead, readByGate, sourcesFrom } from "./implementation-files.ts";
-import { domainIn, engineFor, sandboxFor } from "./sandbox.ts";
+import { engineFor, sandboxFor } from "./sandbox.ts";
 
 export interface MutantSetup {
   contract: string;
@@ -237,9 +237,9 @@ export const generatedLoadProblem = (folder: string, used: DomainModel[]): strin
 };
 
 export const implementationLoadProblem = (folder: string, used: DomainModel[]): string[] => {
-  const sandbox = sandboxFor(folder);
+  const engine = engineFor(folder);
   for (const model of used) {
-    const broken = throws(() => domainIn(sandbox, folder, model.contract.domain));
+    const broken = throws(() => engine.load(model.contract.domain));
     if (broken !== undefined) return [...problemLines(implementationPathOf(folder, model), problem(0, implementationReturnsRule)), causeLine(broken.error)];
   }
   return [];

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "./full-checks.ts";
 import { readFileSync } from "node:fs";
 import { commandOf, exitCodeOf, helpAsked, topicsOf, versionAsked, wrongUsageOf } from "../command.ts";
 import { helpText } from "../help.ts";

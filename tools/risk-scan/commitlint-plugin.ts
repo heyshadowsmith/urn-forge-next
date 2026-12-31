@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin, Rule } from "@commitlint/types";

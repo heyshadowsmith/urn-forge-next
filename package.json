@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "prepare": "husky",
-    "test": "node --test 'tools/**/*.test.ts' 'products/urn-smith/**/*.test.ts'",
+    "test": "node --test --import ./tools/full-checks.ts 'tools/**/*.test.ts' 'products/urn-smith/**/*.test.ts'",
     "lint": "eslint . && npm run lint:clauses",
     "lint:clauses": "node tools/clause-check/cli.ts --base origin/main",
     "lint:markdown": "markdownlint-cli2",

@@ -263,21 +263,49 @@ It gives `undefined` for any other key, such as `constructor` or `toString`, and
 ## Operations
 
 Each operation becomes a function with the input of the operation as its parameter, such as `total(input: OrderFields): rt.Decimal`.
-Each function parses its input, checks the rules of the operation, and calls [the implementation](#the-implementation).
-It then parses the value that the implementation gives back, and checks the rules of the output before it returns.
-Thus, a plain object from JavaScript or JSON is safe as an input, and a JavaScript number becomes a decimal.
-A function also refuses an object with a key that its input does not list, although TypeScript accepts such an object from a variable.
-A function throws a `Failure` with the URN of its operation when a value does not parse or breaks a rule, as [Failures](#failures) tells.
+Check the data that comes into your app with [`rt.parse`](#parse-a-value) and its schema, and then call the functions with the checked values.
 
-The implementation gets the parsed input, which is a copy of the object that the caller gave.
-The function freezes this copy, so an implementation that changes its input throws a `TypeError`, in `test scenarios` and in your app.
+In your app, each function does these steps:
+
+1. It checks the rules of the input object and the rules of the operation.
+2. It calls [the implementation](#the-implementation).
+3. It checks the change of state, as [The states of an output](#the-states-of-an-output) tells.
+4. It returns the value that the implementation gives.
+
+A function throws a `Failure` with the URN of its operation when one of these checks refuses, as [Failures](#failures) tells.
+
+The function does not check the values inside the input again, because TypeScript lets you give only checked values there.
+Thus, a value from plain JavaScript or a value with an `as` cast is not safe as an input.
+The implementation gets the object that the caller gave, and not a copy.
 To change a list or an object of the input, make a copy of it first, such as `[...input.lines]`.
-The object of the caller and the output of the function are not frozen.
-A value of a type parameter parses as a JSON value of one of the types that the parameter lists.
 
-The generated code parses each value one time.
+### Full checks
+
+Each URN Smith command that runs your code also checks each value that goes into a function or comes out of it:
+
+- The function parses its input.
+  It refuses a wrong type, a key that the input does not list and a value that breaks a rule.
+- The implementation gets a frozen copy of the input, so an implementation that changes its input throws a `TypeError`.
+- The function parses the value that the implementation gives back, and checks the rules of the output.
+
+The commands then make the same call in the way of your app, and [compare the two answers](feature-files.md#the-same-answer-in-your-app).
+
+To get these checks in the tests of your app too, turn them on before the first call:
+
+```ts
+import { setFullChecks } from "./shop/runtime.ts";
+
+setFullChecks(true);
+```
+
+The checks stay on for each function of that folder until you call `setFullChecks(false)`.
+They are off when your app starts, and an implementation cannot use `setFullChecks`.
+
+When the checks are on, a value of a type parameter parses as a JSON value of one of the types that the parameter lists.
+
+The generated code checks each value one time.
 An operation that checks a rule or is a condition thus has a second function with a trailing `$`, such as `isWorn$`.
-That function takes a parsed input and does not parse it again.
+That function takes a checked input and does not check it again.
 Only generated code calls a function with a trailing `$`.
 
 An operation with two or more outputs gives a result type, `<Name>Result`, with one member for each output:
@@ -290,13 +318,13 @@ The function calls the condition of each guard in order, such as `hasDiscount(in
 An output with no value gives only its name.
 
 For an operation with two or more outputs or with its own rules, the file also holds a function `<name>OutputName`, such as `classifyOutputName(input)`.
-It parses the input, checks the rules of the operation, and then gives the name of the output whose guard holds.
+It checks the input as the function of the operation does, and then gives the name of the output whose guard holds.
 It calls the implementation only for the conditions of the operation.
 
 ### The states of an output
 
 When the contract has a [lifecycle](domain-contracts.md#lifecycles), a function that gives the subject back also checks its state.
-It does this after it parses the value of the output:
+It does this in your app too:
 
 - When the input holds the subject, the function compares the state before with the state after.
   The two must be in one entry of the operation in `transitions`.
@@ -346,7 +374,8 @@ share(input: SplitFields): UncheckedCents;
 ```
 
 Thus, your code gives a plain value, such as `total.divide(people, 0, "up")`, with no cast and no call of `parseOrFail`.
-The generated function checks the value, and its caller gets the checked type `Cents`.
+The generated function gives the value to its caller with the checked type `Cents`.
+The commands check that the value keeps the rules of `Cents`, as [Full checks](#full-checks) tells.
 
 An unchecked type accepts these values:
 
@@ -366,19 +395,21 @@ const line = (total: Decimal): UncheckedLine => ({ total });
 A value that you give to a different operation must have the checked type, so check it with `parseOrFail` first.
 
 The generated file imports `implementation` from `<domain>.implementation.ts`.
-The generated function parses the input, calls your code, and parses what your code gives back.
+The generated function calls your code, as [Operations](#operations) tells.
 For an operation with two or more outputs, the generated code calls the conditions.
 Your code then has one function for each output with a value, such as `classify.discounted(input)`.
 
 An operation whose outputs hold no value needs no implementation of its own.
 When it has two or more outputs, its conditions select its answer, and each condition needs an implementation.
 It has no member in the interface and no member in the stub of the implementation.
-With one output, its function parses its input, checks the rules of the operation and returns nothing.
+With one output, its function checks its input and the rules of the operation, and returns nothing.
 
 ## Failures
 
 A run that fails throws an `rt.Failure`.
-A run fails when a rule of its input or its output breaks, or when a value does not parse into its definition.
+A run fails when a rule of the input object or of the operation breaks.
+It also fails when a lifecycle does not list the change of state.
+With [`setFullChecks`](#full-checks) on, it fails too when a value of the input or of the output does not parse or breaks a rule.
 It also fails when a core operation cannot give an answer, such as `date` for a zone that does not exist.
 A method of `Decimal` fails when it cannot give a number, such as `divide` with the divisor 0.
 A `Failure` holds three fields:
@@ -392,7 +423,7 @@ Two runtime functions throw such a `Failure` with the URN of an operation:
 - `rt.parseOrFail(schema, value, operation)` parses a value as `rt.parse` does, and gives the parsed value, or throws when the value does not parse.
 - `rt.checkOrFail(value, operation, ...checks)` runs the rule checks on a value, and gives the value, or throws when a check fails.
 
-The generated code calls the two functions.
+The two functions always check, also when `setFullChecks` is off.
 Your implementation can import `parseOrFail` from `runtime.ts` to make a value for the input of a different operation, such as `parseOrFail(pairSchema(decimal()), value, operation)`.
 
 When an operation fails on purpose for an input, your implementation can throw a `Failure` with the URN of that operation and a reason.

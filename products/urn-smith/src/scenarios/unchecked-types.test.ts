@@ -136,6 +136,8 @@ test("each generated function checks the value that the implementation gives", a
   const members = Object.entries(PLAIN).map(([name, code]) => `  ${name}: ${name === "isNoted" ? code : name === "pick" ? `{ noted: ${wrong}, plain: ${wrong} }` : wrong},`);
   writeFileSync(join(folder, "kinds.implementation.ts"), ['import type { KindsImplementation } from "./kinds.generated.ts";', "", "export const implementation: KindsImplementation = {", ...members, "};", ""].join("\n"));
   const kindsModule = (await import(pathToFileURL(join(folder, "kinds.generated.ts")).href)) as Record<string, (input: unknown) => unknown>;
+  const { setFullChecks } = (await import(pathToFileURL(join(folder, "runtime.ts")).href)) as { setFullChecks: (on: boolean) => void };
+  setFullChecks(true);
   const given = (note?: string) => ({ cents: 1, note: "a", tag: "t", line: { total: 1, ...(note === undefined ? {} : { note }) } });
   for (const name of Object.keys(PLAIN).filter((each) => each !== "isNoted")) {
     assert.throws(() => kindsModule[name]?.(given()), { name: "Failure" }, name);

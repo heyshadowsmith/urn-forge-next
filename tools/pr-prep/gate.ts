@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import * as v from "valibot";

@@ -15,6 +15,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`numbers.ts`](numbers.ts) tells which number of a list is not written as digits.
 - [`mutate.ts`](mutate.ts) parses an implementation with the TypeScript compiler, and gives each mutant with its line, function, change, occurrence and source.
 - [`difference.ts`](difference.ts) finds the first difference of two values, and writes a value as flow YAML for a message.
+- [`finished-app.ts`](finished-app.ts) makes a call again in the way of the finished app, and compares the two answers.
 - [`nearest.ts`](nearest.ts) finds the operations that use a line outside the `implementation` object, nearest first, and orders the scenarios of a mutant by them and by the scenario that failed last.
 - [`purity.ts`](purity.ts) parses the texts of an implementation and its relative imports with the TypeScript compiler, gives each of these files to the mutation gate, and gives each line that breaks the pure subset to `check purity` as `pure-implementation`.
 - [`read.ts`](read.ts) reads one feature file into the `feature` value of the scenario-checking contract, and finds each problem in it.

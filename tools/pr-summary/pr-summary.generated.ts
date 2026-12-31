@@ -813,6 +813,8 @@ export interface PrSummaryImplementation {
   parseNumstat(input: NumstatTextFields): UncheckedNumstatEntries;
 }
 
+const riskCallout$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["repo", "links"] }))];
+
 /**
  * The callout at the top of a pull request description, with the headline of its verdict, where to look, what is missing, and the fold of its riskiest files
  *
@@ -820,9 +822,11 @@ export interface PrSummaryImplementation {
  * @see urn:urn-smith-tools:pr-summary:operation:risk-callout
  */
 export function riskCallout(input: CalloutFactsFields): string {
-  input = rt.frozen(rt.parseOrFail(CalloutFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:risk-callout"));
-  return rt.parseOrFail(rt.string(), implementation.riskCallout(input), "urn:urn-smith-tools:pr-summary:operation:risk-callout");
+  input = rt.received(CalloutFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:risk-callout", ...riskCallout$rules);
+  return rt.returned(rt.string(), implementation.riskCallout(input), "urn:urn-smith-tools:pr-summary:operation:risk-callout");
 }
+
+const prSummary$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["callout", "commits", "names", "links"] }))];
 
 /**
  * The summary block of a pull request, with the risk callout, a pie of its lines by Surface and one section for each Surface of its commits, and its labels
@@ -831,9 +835,11 @@ export function riskCallout(input: CalloutFactsFields): string {
  * @see urn:urn-smith-tools:pr-summary:operation:pr-summary
  */
 export function prSummary(input: SummaryFactsFields): Summary {
-  input = rt.frozen(rt.parseOrFail(SummaryFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:pr-summary"));
-  return rt.parseOrFail(SummarySchema, implementation.prSummary(input), "urn:urn-smith-tools:pr-summary:operation:pr-summary");
+  input = rt.received(SummaryFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:pr-summary", ...prSummary$rules);
+  return rt.returned(SummarySchema, implementation.prSummary(input), "urn:urn-smith-tools:pr-summary:operation:pr-summary");
 }
+
+const labelPlan$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["current", "wanted"] }))];
 
 /**
  * The managed labels to take off a pull request and the labels to put on it
@@ -842,9 +848,11 @@ export function prSummary(input: SummaryFactsFields): Summary {
  * @see urn:urn-smith-tools:pr-summary:operation:label-plan
  */
 export function labelPlan(input: LabelFactsFields): LabelPlan {
-  input = rt.frozen(rt.parseOrFail(LabelFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:label-plan"));
-  return rt.parseOrFail(LabelPlanSchema, implementation.labelPlan(input), "urn:urn-smith-tools:pr-summary:operation:label-plan");
+  input = rt.received(LabelFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:label-plan", ...labelPlan$rules);
+  return rt.returned(LabelPlanSchema, implementation.labelPlan(input), "urn:urn-smith-tools:pr-summary:operation:label-plan");
 }
+
+const parseNumstat$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["text"] }))];
 
 /**
  * The path and the added and deleted lines of each file in numstat output, with 0 for a binary file
@@ -853,6 +861,6 @@ export function labelPlan(input: LabelFactsFields): LabelPlan {
  * @see urn:urn-smith-tools:pr-summary:operation:parse-numstat
  */
 export function parseNumstat(input: NumstatTextFields): NumstatEntries {
-  input = rt.frozen(rt.parseOrFail(NumstatTextSchema, input, "urn:urn-smith-tools:pr-summary:operation:parse-numstat"));
-  return rt.parseOrFail(NumstatEntriesSchema, implementation.parseNumstat(input), "urn:urn-smith-tools:pr-summary:operation:parse-numstat");
+  input = rt.received(NumstatTextSchema, input, "urn:urn-smith-tools:pr-summary:operation:parse-numstat", ...parseNumstat$rules);
+  return rt.returned(NumstatEntriesSchema, implementation.parseNumstat(input), "urn:urn-smith-tools:pr-summary:operation:parse-numstat");
 }

@@ -568,6 +568,8 @@ export interface CommandLineImplementation {
   };
 }
 
+const asksForHelp$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["words"] }))];
+
 /**
  * True when --help is the first word, or comes right after a command or the first word of one, such as check --help and check types --help
  *
@@ -575,7 +577,7 @@ export interface CommandLineImplementation {
  * @see urn:urn-smith:command-line:operation:asks-for-help
  */
 export function asksForHelp(input: WordsInputFields): boolean {
-  return asksForHelp$(rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:asks-for-help")));
+  return asksForHelp$(rt.received(WordsInputSchema, input, "urn:urn-smith:command-line:operation:asks-for-help", ...asksForHelp$rules));
 }
 
 /**
@@ -584,8 +586,10 @@ export function asksForHelp(input: WordsInputFields): boolean {
  * @see urn:urn-smith:command-line:operation:asks-for-help
  */
 export function asksForHelp$(input: WordsInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.asksForHelp(input), "urn:urn-smith:command-line:operation:asks-for-help");
+  return rt.returned(rt.boolean(), implementation.asksForHelp(input), "urn:urn-smith:command-line:operation:asks-for-help");
 }
+
+const asksForVersion$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["words"] }))];
 
 /**
  * True when --version is the only word
@@ -594,7 +598,7 @@ export function asksForHelp$(input: WordsInputFields): boolean {
  * @see urn:urn-smith:command-line:operation:asks-for-version
  */
 export function asksForVersion(input: WordsInputFields): boolean {
-  return asksForVersion$(rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:asks-for-version")));
+  return asksForVersion$(rt.received(WordsInputSchema, input, "urn:urn-smith:command-line:operation:asks-for-version", ...asksForVersion$rules));
 }
 
 /**
@@ -603,8 +607,10 @@ export function asksForVersion(input: WordsInputFields): boolean {
  * @see urn:urn-smith:command-line:operation:asks-for-version
  */
 export function asksForVersion$(input: WordsInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.asksForVersion(input), "urn:urn-smith:command-line:operation:asks-for-version");
+  return rt.returned(rt.boolean(), implementation.asksForVersion(input), "urn:urn-smith:command-line:operation:asks-for-version");
 }
+
+const isCommand$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["words"] }))];
 
 /**
  * True when the words are a command, with its options before its paths and in the order of the usage. A word that starts with -- is never a path, a folder or a Git ref, so an unknown option is not part of a command
@@ -613,7 +619,7 @@ export function asksForVersion$(input: WordsInputFields): boolean {
  * @see urn:urn-smith:command-line:operation:is-command
  */
 export function isCommand(input: WordsInputFields): boolean {
-  return isCommand$(rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:is-command")));
+  return isCommand$(rt.received(WordsInputSchema, input, "urn:urn-smith:command-line:operation:is-command", ...isCommand$rules));
 }
 
 /**
@@ -622,7 +628,7 @@ export function isCommand(input: WordsInputFields): boolean {
  * @see urn:urn-smith:command-line:operation:is-command
  */
 export function isCommand$(input: WordsInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.isCommand(input), "urn:urn-smith:command-line:operation:is-command");
+  return rt.returned(rt.boolean(), implementation.isCommand(input), "urn:urn-smith:command-line:operation:is-command");
 }
 
 /**
@@ -633,6 +639,8 @@ export function isCommand$(input: WordsInputFields): boolean {
  */
 export type ReadCommandResult = { output: "version" } | { output: "help"; value: HelpTopics } | { output: "command"; value: Command } | { output: "wrong-usage"; value: string };
 
+const readCommand$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["words"] }))];
+
 /**
  * What the words ask for. version is the version of the installed package. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The version and the help go to the standard output, and the text for wrong usage to the standard error
  *
@@ -640,11 +648,11 @@ export type ReadCommandResult = { output: "version" } | { output: "help"; value:
  * @see urn:urn-smith:command-line:operation:read-command
  */
 export function readCommand(input: WordsInputFields): ReadCommandResult {
-  input = rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:read-command"));
+  input = rt.received(WordsInputSchema, input, "urn:urn-smith:command-line:operation:read-command", ...readCommand$rules);
   if (asksForVersion$(input)) return { output: "version" };
-  if (asksForHelp$(input)) return { output: "help", value: rt.parseOrFail(HelpTopicsSchema, implementation.readCommand.help(input), "urn:urn-smith:command-line:operation:read-command") };
-  if (isCommand$(input)) return { output: "command", value: rt.parseOrFail(CommandSchema, implementation.readCommand.command(input), "urn:urn-smith:command-line:operation:read-command") };
-  return { output: "wrong-usage", value: rt.parseOrFail(rt.string(), implementation.readCommand.wrongUsage(input), "urn:urn-smith:command-line:operation:read-command") };
+  if (asksForHelp$(input)) return { output: "help", value: rt.returned(HelpTopicsSchema, implementation.readCommand.help(input), "urn:urn-smith:command-line:operation:read-command") };
+  if (isCommand$(input)) return { output: "command", value: rt.returned(CommandSchema, implementation.readCommand.command(input), "urn:urn-smith:command-line:operation:read-command") };
+  return { output: "wrong-usage", value: rt.returned(rt.string(), implementation.readCommand.wrongUsage(input), "urn:urn-smith:command-line:operation:read-command") };
 }
 
 /**
@@ -654,12 +662,14 @@ export function readCommand(input: WordsInputFields): ReadCommandResult {
  * @see urn:urn-smith:command-line:operation:read-command
  */
 export function readCommandOutputName(input: WordsInputFields): "version" | "help" | "command" | "wrong-usage" {
-  input = rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:read-command"));
+  input = rt.received(WordsInputSchema, input, "urn:urn-smith:command-line:operation:read-command", ...readCommand$rules);
   if (asksForVersion$(input)) return "version";
   if (asksForHelp$(input)) return "help";
   if (isCommand$(input)) return "command";
   return "wrong-usage";
 }
+
+const exitCode$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["understood", "strict", "errors", "warnings"] }))];
 
 /**
  * 2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after the version or help
@@ -668,9 +678,11 @@ export function readCommandOutputName(input: WordsInputFields): "version" | "hel
  * @see urn:urn-smith:command-line:operation:exit-code
  */
 export function exitCode(input: RunResultFields): rt.Decimal {
-  input = rt.frozen(rt.parseOrFail(RunResultSchema, input, "urn:urn-smith:command-line:operation:exit-code"));
-  return rt.parseOrFail(rt.decimal(), implementation.exitCode(input), "urn:urn-smith:command-line:operation:exit-code");
+  input = rt.received(RunResultSchema, input, "urn:urn-smith:command-line:operation:exit-code", ...exitCode$rules);
+  return rt.returned(rt.decimal(), implementation.exitCode(input), "urn:urn-smith:command-line:operation:exit-code");
 }
+
+const problemLines$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["place", "severity", "rule", "message"] }))];
 
 /**
  * The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, nearest and fix, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change. When many places have the same problem, a command prints it one time, with an also line for each other place
@@ -679,9 +691,11 @@ export function exitCode(input: RunResultFields): rt.Decimal {
  * @see urn:urn-smith:command-line:operation:problem-lines
  */
 export function problemLines(input: PrintedProblemFields): PrintedLines {
-  input = rt.frozen(rt.parseOrFail(PrintedProblemSchema, input, "urn:urn-smith:command-line:operation:problem-lines"));
-  return rt.parseOrFail(PrintedLinesSchema, implementation.problemLines(input), "urn:urn-smith:command-line:operation:problem-lines");
+  input = rt.received(PrintedProblemSchema, input, "urn:urn-smith:command-line:operation:problem-lines", ...problemLines$rules);
+  return rt.returned(PrintedLinesSchema, implementation.problemLines(input), "urn:urn-smith:command-line:operation:problem-lines");
 }
+
+const needsEarlierCommand$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "contract-broken", "generated-files-old", "implementation-missing", "scenarios-missing", "waivers-wrong", "scenarios-invalid", "scenario-fails", "part-not-covered"] }))];
 
 /**
  * True when a fact is true that stops the command. generate contract-stub and check contract need nothing first, and each other command needs a contract with no error. The other needs are in the description of next-command
@@ -690,7 +704,7 @@ export function problemLines(input: PrintedProblemFields): PrintedLines {
  * @see urn:urn-smith:command-line:operation:needs-earlier-command
  */
 export function needsEarlierCommand(input: ProjectFactsFields): boolean {
-  return needsEarlierCommand$(rt.frozen(rt.parseOrFail(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:needs-earlier-command")));
+  return needsEarlierCommand$(rt.received(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:needs-earlier-command", ...needsEarlierCommand$rules));
 }
 
 /**
@@ -699,7 +713,7 @@ export function needsEarlierCommand(input: ProjectFactsFields): boolean {
  * @see urn:urn-smith:command-line:operation:needs-earlier-command
  */
 export function needsEarlierCommand$(input: ProjectFactsFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.needsEarlierCommand(input), "urn:urn-smith:command-line:operation:needs-earlier-command");
+  return rt.returned(rt.boolean(), implementation.needsEarlierCommand(input), "urn:urn-smith:command-line:operation:needs-earlier-command");
 }
 
 /**
@@ -710,6 +724,8 @@ export function needsEarlierCommand$(input: ProjectFactsFields): boolean {
  */
 export type NextCommandResult = { output: "run-first"; value: CommandName } | { output: "go-on" };
 
+const nextCommand$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "contract-broken", "generated-files-old", "implementation-missing", "scenarios-missing", "waivers-wrong", "scenarios-invalid", "scenario-fails", "part-not-covered"] }))];
+
 /**
  * The command to run first, for the first fact that stops the command. A broken contract leads to check contract, and comes first. Then generate scenario-stubs, check types, check purity, test inputs, test scenarios and challenge scenarios need generated files that are not old, and an implementation. test scenarios, challenge scenarios, check scenarios and check coverage need scenarios. After that, check scenarios needs generated files that are not old, and challenge scenarios needs correct waivers. Next, check coverage, test scenarios and challenge scenarios need valid scenarios. Last, challenge scenarios needs scenarios that pass, and then a scenario for each part
  *
@@ -717,8 +733,8 @@ export type NextCommandResult = { output: "run-first"; value: CommandName } | { 
  * @see urn:urn-smith:command-line:operation:next-command
  */
 export function nextCommand(input: ProjectFactsFields): NextCommandResult {
-  input = rt.frozen(rt.parseOrFail(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:next-command"));
-  if (needsEarlierCommand$(input)) return { output: "run-first", value: rt.parseOrFail(CommandNameSchema, implementation.nextCommand.runFirst(input), "urn:urn-smith:command-line:operation:next-command") };
+  input = rt.received(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:next-command", ...nextCommand$rules);
+  if (needsEarlierCommand$(input)) return { output: "run-first", value: rt.returned(CommandNameSchema, implementation.nextCommand.runFirst(input), "urn:urn-smith:command-line:operation:next-command") };
   return { output: "go-on" };
 }
 
@@ -729,7 +745,7 @@ export function nextCommand(input: ProjectFactsFields): NextCommandResult {
  * @see urn:urn-smith:command-line:operation:next-command
  */
 export function nextCommandOutputName(input: ProjectFactsFields): "run-first" | "go-on" {
-  input = rt.frozen(rt.parseOrFail(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:next-command"));
+  input = rt.received(ProjectFactsSchema, input, "urn:urn-smith:command-line:operation:next-command", ...nextCommand$rules);
   if (needsEarlierCommand$(input)) return "run-first";
   return "go-on";
 }

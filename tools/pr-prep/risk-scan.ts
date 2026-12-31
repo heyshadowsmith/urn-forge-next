@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,6 +31,8 @@ const tests = saved !== undefined ? { status: 0 } : spawnSync(
     "--test-reporter-destination=stdout",
     "--test-reporter=lcov",
     `--test-reporter-destination=${lcov}`,
+    "--import",
+    "./tools/full-checks.ts",
     "tools/**/*.test.ts",
     "products/urn-smith/**/*.test.ts",
   ],

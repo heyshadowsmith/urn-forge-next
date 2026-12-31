@@ -1,3 +1,4 @@
+import "./full-checks.ts";
 import assert from "node:assert/strict";
 import { type Command, commandOf, exitCodeOf } from "../command.ts";
 import { earlierCommandPassesRule } from "../contracts/scenario-checking.generated.ts";

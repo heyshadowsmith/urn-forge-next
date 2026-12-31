@@ -351,8 +351,10 @@ export const domainIn = (sandbox: Sandbox, folder: string, domain: string): Gene
 
 export const engineFor = (folder: string, overrides?: Map<string, string>): Engine => {
   const sandbox = sandboxFor(folder, overrides);
+  const runtime = sandbox.load(join(folder, "runtime.ts")) as unknown as typeof Runtime;
+  runtime.setFullChecks(true);
   return {
-    runtime: sandbox.load(join(folder, "runtime.ts")) as unknown as typeof Runtime,
+    runtime,
     load: (domain) => domainIn(sandbox, folder, domain),
     loadFresh: (domain) => domainIn(sandbox.fresh(), folder, domain),
     enter: sandbox.enter,

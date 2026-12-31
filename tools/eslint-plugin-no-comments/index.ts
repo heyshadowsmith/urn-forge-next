@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import type { ESLint, Rule } from 'eslint';
 import { lintComments } from './comments.ts';
 

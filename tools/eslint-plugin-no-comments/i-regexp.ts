@@ -231,13 +231,15 @@ const matcherOf = (pattern: Pattern): ((text: string) => boolean) => {
     place.after.set(point, next);
     return next;
   };
+  let start = placeOf([0]);
   return (text) => {
-    let place = placeOf([0]);
+    let place = start;
     for (const character of text) {
       const point = codeOf(character);
       if (known > MOST_KNOWN) {
         known = 0;
         places.clear();
+        start = placeOf([0]);
         place = { ...place, after: new Map() };
       }
       place = place.after.get(point) ?? after(place, point);
