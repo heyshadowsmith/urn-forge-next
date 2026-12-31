@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-24
 
-PR: [#322](https://github.com/heyshadowsmith/urn-forge-next/pull/322)
+PR: [#322](https://github.com/heyshadowsmith/urn-smith/pull/322)
 
 ## Context
 
@@ -46,9 +46,9 @@ The check proves only what the standard rules show, so an impossible contract ca
 
 ## Code
 
-- [`products/urn-smith/src/contract/satisfiable.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/satisfiable.ts)
-- [`products/urn-smith/src/contract/conditions.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/conditions.ts)
-- [`products/urn-smith/src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
-- [`products/urn-smith/src/shell/contract-files.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/contract-files.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/scenarios/stubs.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/stubs.ts)
+- [`products/urn-smith/src/contract/satisfiable.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/satisfiable.ts)
+- [`products/urn-smith/src/contract/conditions.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/conditions.ts)
+- [`products/urn-smith/src/contract/references.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/references.ts)
+- [`products/urn-smith/src/shell/contract-files.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/contract-files.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/scenarios/stubs.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/stubs.ts)

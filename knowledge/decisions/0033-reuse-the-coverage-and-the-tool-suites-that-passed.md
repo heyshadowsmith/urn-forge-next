@@ -4,7 +4,7 @@ Status: amended by 0038
 
 Date: 2026-12-19
 
-PR: [#266](https://github.com/heyshadowsmith/urn-forge-next/pull/266)
+PR: [#266](https://github.com/heyshadowsmith/urn-smith/pull/266)
 
 ## Context
 
@@ -37,7 +37,7 @@ A cached tool suite adds no coverage, so only the coverage of changed tools reac
 
 ## Code
 
-- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/check-commits.ts)
-- [`tools/pr-prep/tree-cache.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/tree-cache.ts)
-- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/risk-scan.ts)
-- [`products/urn-smith/src/scenarios/run.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/run.test.ts)
+- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/check-commits.ts)
+- [`tools/pr-prep/tree-cache.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/tree-cache.ts)
+- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/risk-scan.ts)
+- [`products/urn-smith/src/scenarios/run.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/run.test.ts)

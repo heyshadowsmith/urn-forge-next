@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-12
 
-PR: [#144](https://github.com/heyshadowsmith/urn-forge-next/pull/144)
+PR: [#144](https://github.com/heyshadowsmith/urn-smith/pull/144)
 
 ## Context
 
@@ -28,4 +28,4 @@ A pull request that adds or changes an example no longer lands elevated for it.
 
 ## Code
 
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)

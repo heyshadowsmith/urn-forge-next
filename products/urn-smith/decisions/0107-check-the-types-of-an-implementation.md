@@ -4,7 +4,7 @@ Status: amended by 0109
 
 Date: 2026-12-27
 
-PR: [#343](https://github.com/heyshadowsmith/urn-forge-next/pull/343)
+PR: [#343](https://github.com/heyshadowsmith/urn-smith/pull/343)
 
 ## Context
 
@@ -41,8 +41,8 @@ The first contract in a run of test takes about half a second longer.
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/types.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/types.ts)
-- [`products/urn-smith/src/shell/implementation-files.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/implementation-files.ts)
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/scenarios/types.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/types.ts)
+- [`products/urn-smith/src/shell/implementation-files.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/implementation-files.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)

@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-20
 
-PR: [#269](https://github.com/heyshadowsmith/urn-forge-next/pull/269)
+PR: [#269](https://github.com/heyshadowsmith/urn-smith/pull/269)
 
 ## Context
 
@@ -40,8 +40,8 @@ The test command no longer trusts an old gen file in the sandbox.
 
 ## Code
 
-- [`products/urn-smith/src/shell/write.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/write.ts)
-- [`products/urn-smith/src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
-- [`products/urn-smith/src/shell/build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/build.ts)
-- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/purity.ts)
-- [`products/urn-smith/src/shell/sandbox.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/sandbox.ts)
+- [`products/urn-smith/src/shell/write.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/write.ts)
+- [`products/urn-smith/src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
+- [`products/urn-smith/src/shell/build.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/build.ts)
+- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/purity.ts)
+- [`products/urn-smith/src/shell/sandbox.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/sandbox.ts)

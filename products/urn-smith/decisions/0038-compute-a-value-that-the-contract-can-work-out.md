@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-11
 
-PR: [#135](https://github.com/heyshadowsmith/urn-forge-next/pull/135)
+PR: [#135](https://github.com/heyshadowsmith/urn-smith/pull/135)
 
 ## Context
 
@@ -58,8 +58,8 @@ Each later move sorts each invariant into an operation or a rule by where its va
 
 ## Code
 
-- [`tools/doctor/doctor.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.contract.yaml)
-- [`tools/doctor/doctor.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.implementation.ts)
-- [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.ts)
-- [`tools/doctor/doctor.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.test.ts)
-- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/github-retry.contract.yaml)
+- [`tools/doctor/doctor.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/doctor/doctor.contract.yaml)
+- [`tools/doctor/doctor.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/doctor/doctor.implementation.ts)
+- [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/doctor/doctor.ts)
+- [`tools/doctor/doctor.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/doctor/doctor.test.ts)
+- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/github-retry/github-retry.contract.yaml)

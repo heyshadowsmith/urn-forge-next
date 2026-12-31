@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-10
 
-PR: [#118](https://github.com/heyshadowsmith/urn-forge-next/pull/118)
+PR: [#118](https://github.com/heyshadowsmith/urn-smith/pull/118)
 
 ## Context
 
@@ -38,4 +38,4 @@ A type that a body leaves open shows as open, with the kinds it may take.
 
 ## Code
 
-- [`src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/normalize.ts)
+- [`src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/normalize.ts)

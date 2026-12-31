@@ -4,7 +4,7 @@ Status: amended by 0067
 
 Date: 2026-12-10
 
-PR: [#128](https://github.com/heyshadowsmith/urn-forge-next/pull/128)
+PR: [#128](https://github.com/heyshadowsmith/urn-smith/pull/128)
 
 ## Context
 
@@ -43,7 +43,7 @@ The `fold` operation gives the same result on every machine and every Node.js ve
 
 ## Code
 
-- [`src/contracts/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/case-folding-table.ts)
-- [`src/contracts/case-folding.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/case-folding.generated.ts)
-- [`src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
-- [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)
+- [`src/contracts/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/case-folding-table.ts)
+- [`src/contracts/case-folding.generated.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/case-folding.generated.ts)
+- [`src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
+- [`package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/package.json)

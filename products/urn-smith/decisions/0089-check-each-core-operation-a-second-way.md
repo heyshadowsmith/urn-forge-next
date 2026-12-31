@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-23
 
-PR: [#314](https://github.com/heyshadowsmith/urn-forge-next/pull/314)
+PR: [#314](https://github.com/heyshadowsmith/urn-smith/pull/314)
 
 ## Context
 
@@ -46,7 +46,7 @@ A new time zone version needs a new copy of its source file in the repository.
 
 ## Code
 
-- [`products/urn-smith/src/value-generator/second-opinion.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/second-opinion.ts)
-- [`products/urn-smith/src/value-generator/second-time.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/second-time.ts)
-- [`products/urn-smith/src/value-generator/second-formats.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/second-formats.ts)
-- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
+- [`products/urn-smith/src/value-generator/second-opinion.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/second-opinion.ts)
+- [`products/urn-smith/src/value-generator/second-time.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/second-time.ts)
+- [`products/urn-smith/src/value-generator/second-formats.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/second-formats.ts)
+- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.implementation.ts)

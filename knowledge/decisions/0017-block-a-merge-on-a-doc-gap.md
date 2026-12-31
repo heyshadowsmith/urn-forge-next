@@ -1,10 +1,10 @@
 # 0017: Block a merge when docs-check finds a gap
 
-Status: amended by 0036
+Status: amended by 0046
 
 Date: 2026-12-05
 
-PR: [#41](https://github.com/heyshadowsmith/urn-forge-next/pull/41)
+PR: [#41](https://github.com/heyshadowsmith/urn-smith/pull/41)
 
 ## Context
 
@@ -33,7 +33,7 @@ To block a merge, the `Production` ruleset must require the `docs-check` status.
 
 ## Code
 
-- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml)
-- [`tools/docs-check/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/cli.ts)
-- [`tools/docs-check/github.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/github.ts)
-- [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml)
+- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/docs-map.yml)
+- [`tools/docs-check/cli.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/cli.ts)
+- [`tools/docs-check/github.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/github.ts)
+- [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/docs.yml)

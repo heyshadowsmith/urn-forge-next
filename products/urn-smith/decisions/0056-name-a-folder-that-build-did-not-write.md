@@ -4,7 +4,7 @@ Status: amended by 0109
 
 Date: 2026-12-16
 
-PR: [#204](https://github.com/heyshadowsmith/urn-forge-next/pull/204)
+PR: [#204](https://github.com/heyshadowsmith/urn-smith/pull/204)
 
 ## Context
 
@@ -38,6 +38,6 @@ Each problem that test reports gives a fix that ends the problem, so a new user 
 
 ## Code
 
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
-- [`products/urn-smith/src/cli-test.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/cli-test.test.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/cli-test.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/cli-test.test.ts)

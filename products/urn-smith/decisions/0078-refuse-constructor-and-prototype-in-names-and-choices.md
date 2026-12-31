@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-22
 
-PR: [#292](https://github.com/heyshadowsmith/urn-forge-next/pull/292)
+PR: [#292](https://github.com/heyshadowsmith/urn-smith/pull/292)
 
 ## Context
 
@@ -43,6 +43,6 @@ The pure subset stays as it is, with no exception to explain or to attack.
 
 ## Code
 
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)

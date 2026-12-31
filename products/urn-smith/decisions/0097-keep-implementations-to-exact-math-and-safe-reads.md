@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-24
 
-PR: [#326](https://github.com/heyshadowsmith/urn-forge-next/pull/326)
+PR: [#326](https://github.com/heyshadowsmith/urn-smith/pull/326)
 
 ## Context
 
@@ -45,5 +45,5 @@ The `test` command can take half a second longer for an implementation that uses
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/purity.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/purity.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)

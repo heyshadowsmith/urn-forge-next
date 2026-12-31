@@ -4,7 +4,7 @@ Status: amended by 0039
 
 Date: 2026-12-04
 
-PR: [#2](https://github.com/heyshadowsmith/urn-forge-next/pull/2)
+PR: [#2](https://github.com/heyshadowsmith/urn-smith/pull/2)
 
 ## Context
 
@@ -39,5 +39,5 @@ A commit with no body gets the `needs: commit reasons` label.
 
 ## Code
 
-- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)
-- [`tools/pr-summary/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-summary)
+- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/pr-prep/SKILL.md)
+- [`tools/pr-summary/`](https://github.com/heyshadowsmith/urn-smith/tree/main/tools/pr-summary)

@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-21
 
-PR: [#282](https://github.com/heyshadowsmith/urn-forge-next/pull/282)
+PR: [#282](https://github.com/heyshadowsmith/urn-smith/pull/282)
 
 ## Context
 
@@ -37,9 +37,9 @@ Old decision records keep the old names in their text, and only their code links
 
 ## Code
 
-- [`tools/risk-scan/risk-scan.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-scan.contract.yaml)
-- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/github-retry.contract.yaml)
-- [`tools/why-ledger/guard.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/why-ledger/guard.ts)
-- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json)
-- [`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/commitlint.config.ts)
-- [`tools/tool-build/check.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.test.ts)
+- [`tools/risk-scan/risk-scan.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/risk-scan.contract.yaml)
+- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/github-retry/github-retry.contract.yaml)
+- [`tools/why-ledger/guard.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/why-ledger/guard.ts)
+- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/.claude/settings.json)
+- [`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/commitlint.config.ts)
+- [`tools/tool-build/check.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/tool-build/check.test.ts)

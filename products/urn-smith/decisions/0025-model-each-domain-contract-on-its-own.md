@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-10
 
-PR: [#117](https://github.com/heyshadowsmith/urn-forge-next/pull/117)
+PR: [#117](https://github.com/heyshadowsmith/urn-smith/pull/117)
 
 ## Context
 
@@ -44,6 +44,6 @@ Two models live side by side until the capability contracts go away.
 
 ## Code
 
-- [`src/model/model.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/model.ts)
-- [`src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/normalize.ts)
-- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`src/model/model.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/model.ts)
+- [`src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/normalize.ts)
+- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)

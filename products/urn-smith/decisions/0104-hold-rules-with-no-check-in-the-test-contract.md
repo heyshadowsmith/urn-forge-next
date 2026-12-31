@@ -4,7 +4,7 @@ Status: amended by 0109
 
 Date: 2026-12-26
 
-PR: [#340](https://github.com/heyshadowsmith/urn-forge-next/pull/340)
+PR: [#340](https://github.com/heyshadowsmith/urn-smith/pull/340)
 
 ## Context
 
@@ -35,6 +35,6 @@ The names and messages of the 14 rules stay the same, so test prints the same pr
 
 ## Code
 
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/contract/references.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/references.ts)

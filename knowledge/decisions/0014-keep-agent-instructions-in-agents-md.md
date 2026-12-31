@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-05
 
-PR: [#32](https://github.com/heyshadowsmith/urn-forge-next/pull/32)
+PR: [#32](https://github.com/heyshadowsmith/urn-smith/pull/32)
 
 ## Context
 
@@ -43,7 +43,7 @@ Skills and agents are in a folder that each tool can use, and tools such as `ski
 
 ## Code
 
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
-- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml)
-- [`tools/docs-check/tree.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/tree.ts)
-- [`tools/pr-prep/instruction-files.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/instruction-files.ts)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)
+- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/docs-map.yml)
+- [`tools/docs-check/tree.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/tree.ts)
+- [`tools/pr-prep/instruction-files.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/instruction-files.ts)

@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-23
 
-PR: [#315](https://github.com/heyshadowsmith/urn-forge-next/pull/315)
+PR: [#315](https://github.com/heyshadowsmith/urn-smith/pull/315)
 
 ## Context
 
@@ -42,5 +42,5 @@ Each parse also measures the depth of the value, which took about a tenth of the
 
 ## Code
 
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
-- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.implementation.ts)

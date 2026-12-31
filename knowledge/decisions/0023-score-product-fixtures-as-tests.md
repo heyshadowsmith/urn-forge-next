@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-07
 
-PR: [#66](https://github.com/heyshadowsmith/urn-forge-next/pull/66)
+PR: [#66](https://github.com/heyshadowsmith/urn-smith/pull/66)
 
 ## Context
 
@@ -30,4 +30,4 @@ Changing an existing fixture counts as editing a test, so its commit cannot prov
 
 ## Code
 
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)

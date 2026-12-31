@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-05
 
-PR: [#45](https://github.com/heyshadowsmith/urn-forge-next/pull/45)
+PR: [#45](https://github.com/heyshadowsmith/urn-smith/pull/45)
 
 ## Context
 
@@ -41,7 +41,7 @@ A typed answer takes one more question, to confirm the cleaned wording.
 
 ## Code
 
-- [`tools/why-ledger/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why-ledger)
-- [`tools/risk-scan/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/commitlint-plugin.ts)
-- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json)
-- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)
+- [`tools/why-ledger/`](https://github.com/heyshadowsmith/urn-smith/tree/main/tools/why-ledger)
+- [`tools/risk-scan/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/commitlint-plugin.ts)
+- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/.claude/settings.json)
+- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/pr-prep/SKILL.md)

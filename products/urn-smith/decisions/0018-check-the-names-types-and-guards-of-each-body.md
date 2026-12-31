@@ -4,7 +4,7 @@ Status: superseded by 0084
 
 Date: 2026-12-08
 
-PR: [#108](https://github.com/heyshadowsmith/urn-forge-next/pull/108)
+PR: [#108](https://github.com/heyshadowsmith/urn-smith/pull/108)
 
 ## Context
 
@@ -50,5 +50,5 @@ Every body in a test or an example must now type-check, not only parse.
 
 ## Code
 
-- [`src/contract/bodies.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/bodies.ts)
-- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
+- [`src/contract/bodies.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/bodies.ts)
+- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/references.ts)

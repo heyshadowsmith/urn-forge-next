@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-25
 
-PR: [#338](https://github.com/heyshadowsmith/urn-forge-next/pull/338)
+PR: [#338](https://github.com/heyshadowsmith/urn-smith/pull/338)
 
 ## Context
 
@@ -33,5 +33,5 @@ The rules that already moved into contracts stay there.
 
 ## Code
 
-- [`tools/clause-check/clause-check.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/clause-check/clause-check.contract.yaml)
-- [`tools/clause-check/check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/clause-check/check.ts)
+- [`tools/clause-check/clause-check.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/clause-check/clause-check.contract.yaml)
+- [`tools/clause-check/check.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/clause-check/check.ts)

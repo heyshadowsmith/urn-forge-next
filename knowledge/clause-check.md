@@ -33,7 +33,7 @@ The check also passes an error that the code only throws again, and a problem th
 ## Name a clause
 
 Give the URN of the rule or the operation that tells when the refusal happens.
-A command stops with `stop` from [`stop.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/clause-check/stop.ts), which prints the text and then the clause:
+A command stops with `stop` from [`stop.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/clause-check/stop.ts), which prints the text and then the clause:
 
 ```ts
 stop("urn:urn-smith-tools:pr-prep:operation:open-pull-request", answer.value, 2);
@@ -50,7 +50,7 @@ When no clause fits, add the rule to the contract first.
 
 ## The list
 
-[`without-clause.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/clause-check/without-clause.yaml) lists the places that had no clause when the check started, with the code of each place.
+[`without-clause.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/clause-check/without-clause.yaml) lists the places that had no clause when the check started, with the code of each place.
 The check compares the list with the list at the commit where the branch started, so the list can only get shorter:
 
 - A place that names a clause now must leave the list.

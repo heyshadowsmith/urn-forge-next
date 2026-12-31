@@ -4,7 +4,7 @@ Status: amended by 0075
 
 Date: 2026-12-11
 
-PR: [#133](https://github.com/heyshadowsmith/urn-forge-next/pull/133)
+PR: [#133](https://github.com/heyshadowsmith/urn-smith/pull/133)
 
 ## Context
 
@@ -34,7 +34,7 @@ Each folder directly in `tools/` that holds a `<domain>.contract.yaml` file is a
 For each tool, the check runs the public command into an empty scratch folder, and into a copy of the tool folder.
 It compares the tool folder with the copy, so it does not use a list of the hand files.
 It runs the strict TypeScript check on the copy, which holds the hand file from the tool folder.
-[The tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the check works.
+[The tool build page](https://github.com/heyshadowsmith/urn-smith/blob/main/knowledge/tool-build.md) tells how the check works.
 
 The root `build` script runs the check after the `build` script of each workspace.
 The test of the check runs it on the tools in `tools/`.
@@ -54,8 +54,8 @@ The `build` script of the `urn-forge` workspace alone no longer checks the tool 
 
 ## Code
 
-- [`tools/tool-build/check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts)
-- [`tools/tool-build/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/cli.ts)
-- [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)
-- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/gate.ts)
-- [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/check-build.ts)
+- [`tools/tool-build/check.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/tool-build/check.ts)
+- [`tools/tool-build/cli.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/tool-build/cli.ts)
+- [`package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/package.json)
+- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/gate.ts)
+- [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/check-build.ts)

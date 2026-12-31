@@ -4,7 +4,7 @@ Status: amended by 0118
 
 Date: 2026-12-23
 
-PR: [#308](https://github.com/heyshadowsmith/urn-forge-next/pull/308)
+PR: [#308](https://github.com/heyshadowsmith/urn-smith/pull/308)
 
 ## Context
 
@@ -58,10 +58,10 @@ A contract with a body now fails check until its logic moves to the implementati
 
 ## Code
 
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
-- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
-- [`products/urn-smith/src/contract/types.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/types.ts)
-- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
-- [`products/urn-smith/src/scenarios/coverage.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/coverage.ts)
-- [`products/urn-smith/src/value-generator/reference-evaluator.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/reference-evaluator.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
+- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`products/urn-smith/src/contract/types.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/types.ts)
+- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
+- [`products/urn-smith/src/scenarios/coverage.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/coverage.ts)
+- [`products/urn-smith/src/value-generator/reference-evaluator.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/reference-evaluator.ts)

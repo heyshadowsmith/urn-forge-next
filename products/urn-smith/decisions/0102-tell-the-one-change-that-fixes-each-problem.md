@@ -4,7 +4,7 @@ Status: amended by 0135
 
 Date: 2026-12-24
 
-PR: [#332](https://github.com/heyshadowsmith/urn-forge-next/pull/332)
+PR: [#332](https://github.com/heyshadowsmith/urn-smith/pull/332)
 
 ## Context
 
@@ -46,5 +46,5 @@ A change to the message code makes the full check some minutes longer.
 
 ## Code
 
-- [`products/urn-smith/src/contract/facts.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/facts.ts)
-- [`products/urn-smith/src/contract/message-standard.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/message-standard.test.ts)
+- [`products/urn-smith/src/contract/facts.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/facts.ts)
+- [`products/urn-smith/src/contract/message-standard.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/message-standard.test.ts)

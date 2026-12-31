@@ -1,6 +1,6 @@
 version: 1
 mode: enforce
-repo_url: https://github.com/heyshadowsmith/urn-forge-next
+repo_url: https://github.com/heyshadowsmith/urn-smith
 
 sites: [knowledge, products/docs]
 

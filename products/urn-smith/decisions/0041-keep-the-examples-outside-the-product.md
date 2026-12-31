@@ -4,7 +4,7 @@ Status: amended by 0110
 
 Date: 2026-12-12
 
-PR: [#145](https://github.com/heyshadowsmith/urn-forge-next/pull/145)
+PR: [#145](https://github.com/heyshadowsmith/urn-smith/pull/145)
 
 ## Context
 
@@ -40,6 +40,6 @@ A change to the language that changes an example fails the ratchet until its sna
 
 ## Code
 
-- [`examples/account-management.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/examples/account-management.contract.yaml)
-- [`products/urn-smith/src/examples.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/examples.test.ts)
-- [`products/urn-smith/src/shell/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/snapshots.ts)
+- [`examples/account-management.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/examples/account-management.contract.yaml)
+- [`products/urn-smith/src/examples.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/examples.test.ts)
+- [`products/urn-smith/src/shell/snapshots.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/snapshots.ts)

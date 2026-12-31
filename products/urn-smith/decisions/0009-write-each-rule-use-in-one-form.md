@@ -4,7 +4,7 @@ Status: amended by 0073
 
 Date: 2026-12-08
 
-PR: [#97](https://github.com/heyshadowsmith/urn-forge-next/pull/97)
+PR: [#97](https://github.com/heyshadowsmith/urn-smith/pull/97)
 
 ## Context
 
@@ -35,4 +35,4 @@ A measure with both bounds needs a number in each, or the pair is refused.
 
 ## Code
 
-- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)

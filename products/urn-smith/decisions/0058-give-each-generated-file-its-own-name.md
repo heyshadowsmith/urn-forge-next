@@ -4,7 +4,7 @@ Status: amended by 0067
 
 Date: 2026-12-16
 
-PR: [#209](https://github.com/heyshadowsmith/urn-forge-next/pull/209)
+PR: [#209](https://github.com/heyshadowsmith/urn-smith/pull/209)
 
 ## Context
 
@@ -35,6 +35,6 @@ build never writes the file of one contract over another, or over a file it ship
 
 ## Code
 
-- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/cli-check.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/cli-check.test.ts)
+- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/cli-check.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/cli-check.test.ts)

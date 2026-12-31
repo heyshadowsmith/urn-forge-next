@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-06
 
-PR: [#50](https://github.com/heyshadowsmith/urn-forge-next/pull/50)
+PR: [#50](https://github.com/heyshadowsmith/urn-smith/pull/50)
 
 ## Context
 
@@ -41,4 +41,4 @@ The core that an agent completes stays pure, with no I/O, no database, no networ
 
 ## Code
 
-- [`products/docs/what-urn-forge-is.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/what-urn-smith-is.md)
+- [`products/docs/what-urn-forge-is.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/docs/what-urn-smith-is.md)

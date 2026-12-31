@@ -56,13 +56,13 @@ It prints one page that tells how to write a contract, the code and the scenario
 
 ## Try the examples
 
-The [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder at the root of the repository has three domain contracts.
+The [`examples/`](https://github.com/heyshadowsmith/urn-smith/tree/main/examples) folder at the root of the repository has three domain contracts.
 They are the account example (`urn:acme:account-management`), the invoice example (`urn:acme:invoice-management`) and the shipment example (`urn:acme:shipment-management`).
 To try them, clone the repository and install its packages:
 
 ```sh
-git clone https://github.com/heyshadowsmith/urn-forge-next.git
-cd urn-forge-next
+git clone https://github.com/heyshadowsmith/urn-smith.git
+cd urn-smith
 npm ci
 ```
 

@@ -5,7 +5,7 @@ The risk scan scores the risk of each pull request and gives it one of these ver
 Each changed file gets a Severity, Occurrence and Detection score, and the pull request gets the highest product.
 [Decision 0011](decisions/0011-score-each-pull-request-by-its-risk.md) tells why the repository scores each pull request by its risk.
 [Decision 0022](decisions/0022-score-product-tests-in-the-risk-scan.md) tells why the coverage run includes the product tests.
-The [`risk-scan` README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/README.md) lists the parts of the tool.
+The [`risk-scan` README](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/README.md) lists the parts of the tool.
 
 ## Run it
 
@@ -30,7 +30,7 @@ node tools/risk-scan/cli.ts scan --base origin/main --head HEAD --coverage cover
 ```
 
 The scan writes `risk-scan-report.json` and prints the pull request comment.
-[`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml) at the root of the repository holds all the rules and thresholds.
+[`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml) at the root of the repository holds all the rules and thresholds.
 
 ## Rollout
 

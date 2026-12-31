@@ -4,7 +4,7 @@ Status: amended by 0032
 
 Date: 2026-12-06
 
-PR: [#54](https://github.com/heyshadowsmith/urn-forge-next/pull/54)
+PR: [#54](https://github.com/heyshadowsmith/urn-smith/pull/54)
 
 ## Context
 
@@ -30,4 +30,4 @@ The coverage commands of prisk.yml and pr-summary.yml must change together.
 
 ## Code
 
-- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/risk-scan.ts)
+- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/risk-scan.ts)

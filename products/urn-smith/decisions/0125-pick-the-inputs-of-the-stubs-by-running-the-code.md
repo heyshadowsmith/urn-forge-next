@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#363](https://github.com/heyshadowsmith/urn-forge-next/pull/363)
+PR: [#363](https://github.com/heyshadowsmith/urn-smith/pull/363)
 
 ## Context
 
@@ -33,5 +33,5 @@ The command takes about one and a half times as long, because it runs the code o
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/stubs.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/stubs.ts)
-- [`products/urn-smith/src/value-generator/value-generator.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/value-generator.ts)
+- [`products/urn-smith/src/scenarios/stubs.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/stubs.ts)
+- [`products/urn-smith/src/value-generator/value-generator.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/value-generator.ts)

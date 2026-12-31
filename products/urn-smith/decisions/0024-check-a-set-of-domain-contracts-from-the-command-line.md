@@ -4,7 +4,7 @@ Status: amended by 0071
 
 Date: 2026-12-08
 
-PR: [#116](https://github.com/heyshadowsmith/urn-forge-next/pull/116)
+PR: [#116](https://github.com/heyshadowsmith/urn-smith/pull/116)
 
 ## Context
 
@@ -37,5 +37,5 @@ A script reads the problems from text lines, not JSON.
 
 ## Code
 
-- [`src/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/cli.ts)
-- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`src/cli.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/cli.ts)
+- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)

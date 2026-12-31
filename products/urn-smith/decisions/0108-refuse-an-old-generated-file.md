@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-27
 
-PR: [#344](https://github.com/heyshadowsmith/urn-forge-next/pull/344)
+PR: [#344](https://github.com/heyshadowsmith/urn-smith/pull/344)
 
 ## Context
 
@@ -39,7 +39,7 @@ An old file can no longer make a correct example look wrong.
 
 ## Code
 
-- [`products/urn-smith/src/shell/generated-files.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/generated-files.ts)
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
-- [`products/urn-smith/src/emit/typescript/plan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/plan.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/shell/generated-files.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/generated-files.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/emit/typescript/plan.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/plan.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)

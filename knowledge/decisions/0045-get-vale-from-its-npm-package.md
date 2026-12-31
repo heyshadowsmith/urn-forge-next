@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-25
 
-PR: [#339](https://github.com/heyshadowsmith/urn-forge-next/pull/339)
+PR: [#339](https://github.com/heyshadowsmith/urn-smith/pull/339)
 
 ## Context
 
@@ -33,5 +33,5 @@ A person who runs Vale by hand writes `npx vale`, so that the pinned version run
 
 ## Code
 
-- [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)
-- [`tools/doctor/doctor.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.contract.yaml)
+- [`package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/package.json)
+- [`tools/doctor/doctor.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/doctor/doctor.contract.yaml)

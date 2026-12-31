@@ -6,8 +6,9 @@ Vercel builds and serves the two docs sites from the `main` branch and from each
 
 Each site has one Vercel project in the `shadow-smiths-projects` team.
 
-| Setting | `urn-forge-knowledge` | `urn-forge-docs` | Source |
+| Setting | `urn-smith-knowledge` | `urn-smith-docs` | Source |
 | --- | --- | --- | --- |
+| Domain | `knowledge.urnsmith.dev` | `urnsmith.dev` | Vercel project settings |
 | Root Directory | `knowledge` | `products/docs` | Vercel project settings |
 | Framework | VitePress | VitePress | `vercel.json` in the site folder |
 | Install Command | `npm install --ignore-scripts` | `npm install --ignore-scripts` | `vercel.json` in the site folder |
@@ -17,8 +18,8 @@ Each site has one Vercel project in the `shadow-smiths-projects` team.
 
 Vercel reads `vercel.json` and `package.json` from the Root Directory of the project.
 The values in these files replace the values in the project settings.
-The Root Directory is the only setting that a file cannot hold.
-When you change the Root Directory in Vercel, change this table in the same pull request.
+A file cannot hold the Domain or the Root Directory.
+When you change one of them in Vercel, change this table in a pull request.
 
 ## Install
 
@@ -46,7 +47,7 @@ It skips the build when nothing changed in the site folder, the root `package.js
 When there is no last deployment, or the clone does not have its commit, the command exits with 1, and Vercel builds the site.
 A force-push removes the commit of the last deployment, so this case happens after each force-push.
 Vercel fails a deployment when the command exits with any code other than 0 or 1.
-The [`doctor`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) check fails when a site does not set `ignoreCommand`.
+The [`doctor`](https://github.com/heyshadowsmith/urn-smith/tree/main/tools/doctor) check fails when a site does not set `ignoreCommand`.
 
 ## Status
 
@@ -55,8 +56,8 @@ A failed status shows on the commit and on its pull request.
 To read the statuses of a commit, run this command:
 
 ```sh
-gh api repos/heyshadowsmith/urn-forge-next/commits/<sha>/statuses
+gh api repos/heyshadowsmith/urn-smith/commits/<sha>/statuses
 ```
 
-The [`deployment-manager`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/deployment-manager/SKILL.md) skill finds why a deployment failed, or why a site does not show the latest `main`.
+The [`deployment-manager`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/deployment-manager/SKILL.md) skill finds why a deployment failed, or why a site does not show the latest `main`.
 It redeploys a commit only after the human approves.

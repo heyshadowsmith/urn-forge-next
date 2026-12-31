@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#356](https://github.com/heyshadowsmith/urn-forge-next/pull/356)
+PR: [#356](https://github.com/heyshadowsmith/urn-smith/pull/356)
 
 ## Context
 
@@ -38,6 +38,6 @@ A tool that reads the printed problems must also read the also lines to find eac
 
 ## Code
 
-- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
-- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/commands.ts)
-- [`products/urn-smith/src/scenarios/judge.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/judge.ts)
+- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/commands.ts)
+- [`products/urn-smith/src/scenarios/judge.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/judge.ts)

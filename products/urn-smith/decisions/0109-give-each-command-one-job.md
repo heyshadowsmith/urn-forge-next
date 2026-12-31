@@ -4,7 +4,7 @@ Status: amended by 0124
 
 Date: 2026-12-27
 
-PR: [#345](https://github.com/heyshadowsmith/urn-forge-next/pull/345)
+PR: [#345](https://github.com/heyshadowsmith/urn-smith/pull/345)
 
 ## Context
 
@@ -57,7 +57,7 @@ Running each command alone is slower than verify, because each run starts URN Sm
 
 ## Code
 
-- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
-- [`products/urn-smith/src/command.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/command.ts)
-- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/commands.ts)
+- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/command.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/command.ts)
+- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/commands.ts)

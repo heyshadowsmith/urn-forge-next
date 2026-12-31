@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-05
 
-PR: [#36](https://github.com/heyshadowsmith/urn-forge-next/pull/36)
+PR: [#36](https://github.com/heyshadowsmith/urn-smith/pull/36)
 
 ## Context
 
@@ -33,5 +33,5 @@ A move of a file that ships still splits from other changes, so a rename cannot 
 
 ## Code
 
-- [`tools/risk-scan/scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/scan.ts)
-- [`tools/risk-scan/acceptance.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/acceptance.test.ts)
+- [`tools/risk-scan/scan.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/scan.ts)
+- [`tools/risk-scan/acceptance.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/acceptance.test.ts)

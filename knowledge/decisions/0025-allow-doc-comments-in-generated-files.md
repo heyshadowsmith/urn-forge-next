@@ -4,7 +4,7 @@ Status: amended by 0034
 
 Date: 2026-12-07
 
-PR: [#77](https://github.com/heyshadowsmith/urn-forge-next/pull/77)
+PR: [#77](https://github.com/heyshadowsmith/urn-smith/pull/77)
 
 ## Context
 
@@ -34,5 +34,5 @@ ESLint still checks generated files with every other rule.
 
 ## Code
 
-- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/eslint.config.ts)
-- [`tools/eslint-plugin-no-comments/generated.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/generated.test.ts)
+- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/eslint.config.ts)
+- [`tools/eslint-plugin-no-comments/generated.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/eslint-plugin-no-comments/generated.test.ts)

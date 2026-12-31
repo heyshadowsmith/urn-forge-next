@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-12
 
-PR: [#153](https://github.com/heyshadowsmith/urn-forge-next/pull/153)
+PR: [#153](https://github.com/heyshadowsmith/urn-smith/pull/153)
 
 ## Context
 
@@ -51,6 +51,6 @@ The set rules run the current check until each of them has a body.
 
 ## Code
 
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/contracts/contract-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.implementation.ts)
-- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/contracts/contract-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.implementation.ts)
+- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)

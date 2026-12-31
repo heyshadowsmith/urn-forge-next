@@ -4,11 +4,11 @@ Status: accepted
 
 Date: 2026-12-24
 
-PR: [#330](https://github.com/heyshadowsmith/urn-forge-next/pull/330)
+PR: [#330](https://github.com/heyshadowsmith/urn-smith/pull/330)
 
 ## Context
 
-[Decision 0100 of the product](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0100-keep-each-effect-in-one-shell-folder.md) keeps each effect of URN Smith in one shell folder.
+[Decision 0100 of the product](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/decisions/0100-keep-each-effect-in-one-shell-folder.md) keeps each effect of URN Smith in one shell folder.
 Without a check, a later change can put an effect back into the core.
 
 ## Options considered
@@ -28,5 +28,5 @@ The rule knows effects by their names, so code that hides an effect on purpose c
 
 ## Code
 
-- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/eslint.config.ts)
-- [`products/urn-smith/src/shell/core-rule.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/core-rule.test.ts)
+- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/eslint.config.ts)
+- [`products/urn-smith/src/shell/core-rule.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/core-rule.test.ts)

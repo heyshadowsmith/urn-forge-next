@@ -4,7 +4,7 @@ Status: amended by 0096
 
 Date: 2026-12-19
 
-PR: [#268](https://github.com/heyshadowsmith/urn-forge-next/pull/268)
+PR: [#268](https://github.com/heyshadowsmith/urn-smith/pull/268)
 
 ## Context
 
@@ -46,11 +46,11 @@ Each tool folder holds case-folding.gen.ts and tz-version.ts after the next buil
 
 ## Code
 
-- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
-- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
-- [`products/urn-smith/src/shell/build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/build.ts)
-- [`products/urn-smith/src/contracts/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/case-folding-table.ts)
-- [`products/urn-smith/src/contracts/case-folding.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/case-folding.generated.ts)
-- [`products/urn-smith/src/contracts/tz-version.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/tz-version.ts)
-- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
-- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/purity.ts)
+- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
+- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`products/urn-smith/src/shell/build.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/build.ts)
+- [`products/urn-smith/src/contracts/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/case-folding-table.ts)
+- [`products/urn-smith/src/contracts/case-folding.generated.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/case-folding.generated.ts)
+- [`products/urn-smith/src/contracts/tz-version.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/tz-version.ts)
+- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
+- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/purity.ts)

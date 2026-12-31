@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-24
 
-PR: [#329](https://github.com/heyshadowsmith/urn-forge-next/pull/329)
+PR: [#329](https://github.com/heyshadowsmith/urn-smith/pull/329)
 
 ## Context
 
@@ -30,5 +30,5 @@ The same rule covers the copies in every tool, so they all score as generated fi
 
 ## Code
 
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
-- [`tools/risk-scan/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-map.test.ts)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)
+- [`tools/risk-scan/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/risk-map.test.ts)

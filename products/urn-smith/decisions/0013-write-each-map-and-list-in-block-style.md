@@ -4,7 +4,7 @@ Status: amended by 0120
 
 Date: 2026-12-08
 
-PR: [#102](https://github.com/heyshadowsmith/urn-forge-next/pull/102)
+PR: [#102](https://github.com/heyshadowsmith/urn-smith/pull/102)
 
 ## Context
 
@@ -35,5 +35,5 @@ It replaces the flow-style examples and empty forms in records 0007, 0009 and 00
 
 ## Code
 
-- [`src/contract/read.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/read.ts)
-- [`src/contract/problem.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/problem.ts)
+- [`src/contract/read.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/read.ts)
+- [`src/contract/problem.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/problem.ts)

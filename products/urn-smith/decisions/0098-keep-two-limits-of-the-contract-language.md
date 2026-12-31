@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-24
 
-PR: [#327](https://github.com/heyshadowsmith/urn-forge-next/pull/327)
+PR: [#327](https://github.com/heyshadowsmith/urn-smith/pull/327)
 
 ## Context
 
@@ -38,5 +38,5 @@ Each limit can go away after the first release, and no contract that passes toda
 
 ## Code
 
-- [`products/urn-smith/src/contract/explain.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/explain.ts)
-- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`products/urn-smith/src/contract/explain.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/explain.ts)
+- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)

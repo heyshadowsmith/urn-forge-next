@@ -4,7 +4,7 @@ Status: amended by 0073
 
 Date: 2026-12-08
 
-PR: [#94](https://github.com/heyshadowsmith/urn-forge-next/pull/94)
+PR: [#94](https://github.com/heyshadowsmith/urn-smith/pull/94)
 
 ## Context
 
@@ -39,4 +39,4 @@ The capability domain contracts keep working until the domain contracts replace 
 
 ## Code
 
-- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)

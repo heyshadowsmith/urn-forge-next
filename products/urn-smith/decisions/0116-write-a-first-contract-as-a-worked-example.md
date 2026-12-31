@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#352](https://github.com/heyshadowsmith/urn-forge-next/pull/352)
+PR: [#352](https://github.com/heyshadowsmith/urn-smith/pull/352)
 
 ## Context
 
@@ -36,6 +36,6 @@ A fresh stub fails check contract until someone writes each of its 28 texts.
 
 ## Code
 
-- [`products/urn-smith/src/contract/contract-stub.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/contract-stub.ts)
-- [`products/urn-smith/src/command.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/command.ts)
-- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/commands.ts)
+- [`products/urn-smith/src/contract/contract-stub.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/contract-stub.ts)
+- [`products/urn-smith/src/command.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/command.ts)
+- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/commands.ts)

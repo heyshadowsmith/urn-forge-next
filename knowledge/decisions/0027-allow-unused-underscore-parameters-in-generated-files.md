@@ -4,7 +4,7 @@ Status: amended by 0034
 
 Date: 2026-12-10
 
-PR: [#124](https://github.com/heyshadowsmith/urn-forge-next/pull/124)
+PR: [#124](https://github.com/heyshadowsmith/urn-smith/pull/124)
 
 ## Context
 
@@ -33,5 +33,5 @@ ESLint still reports every other unused name in generated files.
 
 ## Code
 
-- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/eslint.config.ts)
-- [`products/urn-smith/src/emit/typescript/definitions.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/definitions.ts)
+- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/eslint.config.ts)
+- [`products/urn-smith/src/emit/typescript/definitions.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/definitions.ts)

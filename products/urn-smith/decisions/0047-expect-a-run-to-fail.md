@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-13
 
-PR: [#172](https://github.com/heyshadowsmith/urn-forge-next/pull/172)
+PR: [#172](https://github.com/heyshadowsmith/urn-smith/pull/172)
 
 ## Context
 
@@ -50,7 +50,7 @@ A YAML number in an input with no schema keeps only the digits that a JavaScript
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/read.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/read.ts)
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
-- [`products/urn-smith/src/scenarios/failures.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/failures.test.ts)
-- [`products/urn-smith/fixtures/failures/split.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/fixtures/failures/split.contract.yaml)
+- [`products/urn-smith/src/scenarios/read.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/read.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/scenarios/failures.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/failures.test.ts)
+- [`products/urn-smith/fixtures/failures/split.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/fixtures/failures/split.contract.yaml)

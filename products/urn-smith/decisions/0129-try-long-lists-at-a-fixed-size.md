@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-29
 
-PR: [#366](https://github.com/heyshadowsmith/urn-forge-next/pull/366)
+PR: [#366](https://github.com/heyshadowsmith/urn-smith/pull/366)
 
 ## Context
 
@@ -33,7 +33,7 @@ No command tries a list at a limit above 1,000 items, so only a scenario can tes
 
 ## Code
 
-- [`products/urn-smith/src/value-generator/value-generator.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/value-generator.ts)
-- [`products/urn-smith/src/value-generator/budget.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/budget.ts)
-- [`products/urn-smith/src/scenarios/judge.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/judge.ts)
-- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/commands.ts)
+- [`products/urn-smith/src/value-generator/value-generator.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/value-generator.ts)
+- [`products/urn-smith/src/value-generator/budget.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/budget.ts)
+- [`products/urn-smith/src/scenarios/judge.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/judge.ts)
+- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/commands.ts)

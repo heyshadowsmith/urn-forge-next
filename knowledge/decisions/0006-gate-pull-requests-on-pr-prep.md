@@ -4,7 +4,7 @@ Status: amended by 0032
 
 Date: 2026-12-04
 
-PR: [#2](https://github.com/heyshadowsmith/urn-forge-next/pull/2)
+PR: [#2](https://github.com/heyshadowsmith/urn-smith/pull/2)
 
 ## Context
 
@@ -29,6 +29,6 @@ Commit messages and descriptions hold only what PR Prep and the workflow write.
 
 ## Code
 
-- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json)
-- [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/gate.ts)
-- [`tools/pr-summary/update-pr.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-summary/update-pr.ts)
+- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/.claude/settings.json)
+- [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/gate.ts)
+- [`tools/pr-summary/update-pr.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-summary/update-pr.ts)

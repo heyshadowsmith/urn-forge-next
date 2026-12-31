@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-08
 
-PR: [#112](https://github.com/heyshadowsmith/urn-forge-next/pull/112)
+PR: [#112](https://github.com/heyshadowsmith/urn-smith/pull/112)
 
 ## Context
 
@@ -45,5 +45,5 @@ The check reports each part on a cycle, so one cycle gives several problems.
 
 ## Code
 
-- [`src/contract/cycles.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/cycles.ts)
-- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
+- [`src/contract/cycles.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/cycles.ts)
+- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/references.ts)

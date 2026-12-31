@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-20
 
-PR: [#276](https://github.com/heyshadowsmith/urn-forge-next/pull/276)
+PR: [#276](https://github.com/heyshadowsmith/urn-smith/pull/276)
 
 ## Context
 
@@ -64,7 +64,7 @@ Records 0003 and 0027 keep their old words and point to 0074 for the new ones.
 
 ## Code
 
-- [`products/urn-smith/src/model/compare-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/compare-snapshots.ts)
-- [`products/urn-smith/src/model/model.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/model.ts)
-- [`products/urn-smith/src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/normalize.ts)
-- [`products/urn-smith/src/shell/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/snapshots.ts)
+- [`products/urn-smith/src/model/compare-snapshots.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/compare-snapshots.ts)
+- [`products/urn-smith/src/model/model.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/model.ts)
+- [`products/urn-smith/src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/normalize.ts)
+- [`products/urn-smith/src/shell/snapshots.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/snapshots.ts)

@@ -4,7 +4,7 @@ Status: superseded by 0044
 
 Date: 2026-12-24
 
-PR: [#334](https://github.com/heyshadowsmith/urn-forge-next/pull/334)
+PR: [#334](https://github.com/heyshadowsmith/urn-smith/pull/334)
 
 ## Context
 
@@ -33,5 +33,5 @@ The 3207 decisions of today stay in the list until a later change moves them int
 
 ## Code
 
-- [`tools/clause-check/decisions.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/clause-check/decisions.ts)
-- [`tools/clause-check/decisions.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/clause-check/decisions.yaml)
+- [`tools/clause-check/decisions.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/clause-check/decisions.ts)
+- [`tools/clause-check/decisions.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/clause-check/decisions.yaml)

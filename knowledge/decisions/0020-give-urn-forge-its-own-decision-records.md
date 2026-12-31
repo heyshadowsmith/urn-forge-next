@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-06
 
-PR: [#46](https://github.com/heyshadowsmith/urn-forge-next/pull/46)
+PR: [#46](https://github.com/heyshadowsmith/urn-smith/pull/46)
 
 ## Context
 
@@ -32,9 +32,9 @@ The product numbers its decisions from 0001, apart from the rules of the reposit
 
 ## Code
 
-- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml)
-- [`tools/docs-check/tree.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/tree.ts)
-- [`tools/docs-check/pr.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/pr.ts)
-- [`tools/docs-check/config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/config.ts)
-- [`tools/docs-check/docs-check.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/docs-check.contract.yaml)
-- [`tools/why-ledger/branch.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/why-ledger/branch.ts)
+- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/docs-map.yml)
+- [`tools/docs-check/tree.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/tree.ts)
+- [`tools/docs-check/pr.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/pr.ts)
+- [`tools/docs-check/config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/config.ts)
+- [`tools/docs-check/docs-check.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/docs-check.contract.yaml)
+- [`tools/why-ledger/branch.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/why-ledger/branch.ts)

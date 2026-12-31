@@ -4,7 +4,7 @@ Status: superseded by 0032
 
 Date: 2026-12-19
 
-PR: [#259](https://github.com/heyshadowsmith/urn-forge-next/pull/259)
+PR: [#259](https://github.com/heyshadowsmith/urn-smith/pull/259)
 
 ## Context
 
@@ -42,6 +42,6 @@ Each pull request runs the full test suite once for coverage, not twice.
 
 ## Code
 
-- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/pr-prep.contract.yaml)
-- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/check-commits.ts)
-- [`.github/workflows/prisk.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/prisk.yml)
+- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/pr-prep.contract.yaml)
+- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/check-commits.ts)
+- [`.github/workflows/prisk.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/prisk.yml)

@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-31
 
-PR: [#374](https://github.com/heyshadowsmith/urn-forge-next/pull/374)
+PR: [#374](https://github.com/heyshadowsmith/urn-smith/pull/374)
 
 ## Context
 
@@ -40,6 +40,6 @@ A project can hold two versions of TypeScript, its own and the one of URN Smith.
 
 ## Code
 
-- [`products/urn-smith/src/shell/write-package.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/write-package.ts)
-- [`products/urn-smith/package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/package.json)
-- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)
+- [`products/urn-smith/src/shell/write-package.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/write-package.ts)
+- [`products/urn-smith/package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/package.json)
+- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)

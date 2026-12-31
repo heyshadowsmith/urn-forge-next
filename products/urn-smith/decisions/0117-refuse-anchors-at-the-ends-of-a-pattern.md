@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#353](https://github.com/heyshadowsmith/urn-forge-next/pull/353)
+PR: [#353](https://github.com/heyshadowsmith/urn-smith/pull/353)
 
 ## Context
 
@@ -33,6 +33,6 @@ A pattern that starts with a real ^ must write \^, and one that ends with a real
 
 ## Code
 
-- [`products/urn-smith/src/contract/patterns.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/patterns.ts)
-- [`products/urn-smith/src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
-- [`products/urn-smith/src/contract/facts.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/facts.ts)
+- [`products/urn-smith/src/contract/patterns.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/patterns.ts)
+- [`products/urn-smith/src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
+- [`products/urn-smith/src/contract/facts.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/facts.ts)

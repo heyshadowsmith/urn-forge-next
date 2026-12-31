@@ -28,7 +28,9 @@ export const run = (input: RunInput): Report => {
   const mergeBase = input.base === undefined ? undefined : git.run("merge-base", input.base, head).trim();
   const text = settingsText(git, mergeBase, head, configPath);
   if (text === undefined) throw new ConfigError(`${configPath} was not found`);
-  const map = parseDocsMap(text);
+  const rules = parseDocsMap(text);
+  const address = parseDocsMap(git.show(head, configPath) ?? text)["repo-url"];
+  const map = address === undefined ? rules : { ...rules, "repo-url": address };
   const tree = { paths: lines(git.run("ls-tree", "-r", "--name-only", head)), read: (path: string) => git.show(head, path) };
   const index = indexTree(tree, map, OUTPUTS);
   const failures = checkTree(tree, map, index);

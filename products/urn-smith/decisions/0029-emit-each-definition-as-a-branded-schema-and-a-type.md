@@ -4,7 +4,7 @@ Status: amended by 0106
 
 Date: 2026-12-10
 
-PR: [#122](https://github.com/heyshadowsmith/urn-forge-next/pull/122)
+PR: [#122](https://github.com/heyshadowsmith/urn-smith/pull/122)
 
 ## Context
 
@@ -39,7 +39,7 @@ Renaming a definition renames its exported type and schema.
 
 ## Code
 
-- [`src/emit/typescript/definitions.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/definitions.ts)
-- [`src/emit/typescript/context.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/context.ts)
-- [`src/emit/typescript/names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/names.ts)
-- [`src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
+- [`src/emit/typescript/definitions.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/definitions.ts)
+- [`src/emit/typescript/context.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/context.ts)
+- [`src/emit/typescript/names.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/names.ts)
+- [`src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/emit.ts)

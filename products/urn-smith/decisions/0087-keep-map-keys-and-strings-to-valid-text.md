@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-23
 
-PR: [#312](https://github.com/heyshadowsmith/urn-forge-next/pull/312)
+PR: [#312](https://github.com/heyshadowsmith/urn-smith/pull/312)
 
 ## Context
 
@@ -39,6 +39,6 @@ A text that is cut in the middle of an emoji now gets an issue.
 
 ## Code
 
-- [`products/urn-smith/src/contract/identity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/identity.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/contract/identity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/identity.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)

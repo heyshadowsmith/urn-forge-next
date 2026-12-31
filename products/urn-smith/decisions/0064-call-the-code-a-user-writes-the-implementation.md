@@ -4,7 +4,7 @@ Status: amended by 0097
 
 Date: 2026-12-19
 
-PR: [#256](https://github.com/heyshadowsmith/urn-forge-next/pull/256)
+PR: [#256](https://github.com/heyshadowsmith/urn-smith/pull/256)
 
 ## Context
 
@@ -34,6 +34,6 @@ The rules implementation-present, implementation-returns and pure-implementation
 
 ## Code
 
-- [`products/urn-smith/src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
-- [`products/urn-smith/src/shell/write.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/write.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
+- [`products/urn-smith/src/shell/write.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/write.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)

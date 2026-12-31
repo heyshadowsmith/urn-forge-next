@@ -4,7 +4,7 @@ Status: amended by 0088
 
 Date: 2026-12-08
 
-PR: [#95](https://github.com/heyshadowsmith/urn-forge-next/pull/95)
+PR: [#95](https://github.com/heyshadowsmith/urn-smith/pull/95)
 
 ## Context
 
@@ -43,5 +43,5 @@ Function types pass the structure check in any contract until a later check limi
 
 ## Code
 
-- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`src/contract/problem.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/problem.ts)
+- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`src/contract/problem.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/problem.ts)

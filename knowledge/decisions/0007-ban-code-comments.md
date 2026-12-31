@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-04
 
-PR: [#3](https://github.com/heyshadowsmith/urn-forge-next/pull/3)
+PR: [#3](https://github.com/heyshadowsmith/urn-smith/pull/3)
 
 ## Context
 
@@ -27,5 +27,5 @@ Intent is in names and docs, where Vale and reviewers can check it.
 
 ## Code
 
-- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/eslint.config.ts)
-- [`tools/eslint-plugin-no-comments/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/eslint-plugin-no-comments)
+- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/eslint.config.ts)
+- [`tools/eslint-plugin-no-comments/`](https://github.com/heyshadowsmith/urn-smith/tree/main/tools/eslint-plugin-no-comments)

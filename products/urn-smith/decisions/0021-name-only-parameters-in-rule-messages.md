@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-08
 
-PR: [#113](https://github.com/heyshadowsmith/urn-forge-next/pull/113)
+PR: [#113](https://github.com/heyshadowsmith/urn-smith/pull/113)
 
 ## Context
 
@@ -29,4 +29,4 @@ Renaming a parameter of a check means editing the messages of its rule.
 
 ## Code
 
-- [`src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
+- [`src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/rule-arguments.ts)

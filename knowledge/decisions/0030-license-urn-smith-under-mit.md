@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-16
 
-PR: [#203](https://github.com/heyshadowsmith/urn-forge-next/pull/203)
+PR: [#203](https://github.com/heyshadowsmith/urn-smith/pull/203)
 
 ## Context
 
@@ -34,6 +34,6 @@ A user can put the files that URN Smith writes into any project, open or closed.
 
 ## Code
 
-- [`LICENSE`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/LICENSE)
-- [`products/urn-smith/src/smoke.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/smoke.test.ts)
-- [`products/urn-smith/src/contracts/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/case-folding-table.ts)
+- [`LICENSE`](https://github.com/heyshadowsmith/urn-smith/blob/main/LICENSE)
+- [`products/urn-smith/src/smoke.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/smoke.test.ts)
+- [`products/urn-smith/src/contracts/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/case-folding-table.ts)

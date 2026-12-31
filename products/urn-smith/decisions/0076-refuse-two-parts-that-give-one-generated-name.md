@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-22
 
-PR: [#289](https://github.com/heyshadowsmith/urn-forge-next/pull/289)
+PR: [#289](https://github.com/heyshadowsmith/urn-smith/pull/289)
 
 ## Context
 
@@ -39,6 +39,6 @@ No operation can be named then.
 
 ## Code
 
-- [`products/urn-smith/src/emit/typescript/names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/names.ts)
-- [`products/urn-smith/src/contract/generated-names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/generated-names.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/emit/typescript/names.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/names.ts)
+- [`products/urn-smith/src/contract/generated-names.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/generated-names.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)

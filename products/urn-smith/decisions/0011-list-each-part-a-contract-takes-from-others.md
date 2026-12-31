@@ -4,7 +4,7 @@ Status: superseded by 0015
 
 Date: 2026-12-08
 
-PR: [#100](https://github.com/heyshadowsmith/urn-forge-next/pull/100)
+PR: [#100](https://github.com/heyshadowsmith/urn-smith/pull/100)
 
 ## Context
 
@@ -31,4 +31,4 @@ A contract names each listed part by its bare name, so a local part may not take
 
 ## Code
 
-- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)

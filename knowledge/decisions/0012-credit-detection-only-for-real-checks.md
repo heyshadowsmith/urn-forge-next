@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-04
 
-PR: [#10](https://github.com/heyshadowsmith/urn-forge-next/pull/10)
+PR: [#10](https://github.com/heyshadowsmith/urn-smith/pull/10)
 
 ## Context
 
@@ -38,6 +38,6 @@ A pull request cannot loosen its own rules.
 
 ## Code
 
-- [`tools/risk-scan/scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/scan.ts)
-- [`tools/risk-scan/ts-analysis.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/ts-analysis.ts)
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
+- [`tools/risk-scan/scan.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/scan.ts)
+- [`tools/risk-scan/ts-analysis.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/ts-analysis.ts)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)

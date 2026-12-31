@@ -4,11 +4,11 @@ Status: accepted
 
 Date: 2026-12-07
 
-PR: [#75](https://github.com/heyshadowsmith/urn-forge-next/pull/75)
+PR: [#75](https://github.com/heyshadowsmith/urn-smith/pull/75)
 
 ## Context
 
-Decision 0003 of the product, in [#74](https://github.com/heyshadowsmith/urn-forge-next/pull/74), stores a golden IR snapshot for each ratcheted contract in `products/urn-forge/snapshots/`.
+Decision 0003 of the product, in [#74](https://github.com/heyshadowsmith/urn-smith/pull/74), stores a golden IR snapshot for each ratcheted contract in `products/urn-forge/snapshots/`.
 Only the tests read these files, so no coverage report names them.
 So `prisk` scored each snapshot as code with no coverage, as it scored fixtures before [decision 0023](0023-score-product-fixtures-as-tests.md).
 
@@ -31,4 +31,4 @@ A locked section still changes only in a reviewed pull request, as decision 0003
 
 ## Code
 
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)

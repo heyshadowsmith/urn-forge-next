@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-30
 
-PR: [#368](https://github.com/heyshadowsmith/urn-forge-next/pull/368)
+PR: [#368](https://github.com/heyshadowsmith/urn-smith/pull/368)
 
 ## Context
 
@@ -36,7 +36,7 @@ A gap that needs an input the gate never makes now passes with a note.
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/mutant-jobs.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/mutant-jobs.ts)
-- [`products/urn-smith/src/scenarios/mutate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/mutate.ts)
-- [`products/urn-smith/src/value-generator/code-inputs.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/code-inputs.ts)
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/scenarios/mutant-jobs.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/mutant-jobs.ts)
+- [`products/urn-smith/src/scenarios/mutate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/mutate.ts)
+- [`products/urn-smith/src/value-generator/code-inputs.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/code-inputs.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)

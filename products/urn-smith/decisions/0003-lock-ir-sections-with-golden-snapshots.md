@@ -4,7 +4,7 @@ Status: amended by 0074
 
 Date: 2026-12-07
 
-PR: [#74](https://github.com/heyshadowsmith/urn-forge-next/pull/74)
+PR: [#74](https://github.com/heyshadowsmith/urn-smith/pull/74)
 
 ## Context
 

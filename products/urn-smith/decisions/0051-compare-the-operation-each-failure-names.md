@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-15
 
-PR: [#192](https://github.com/heyshadowsmith/urn-forge-next/pull/192)
+PR: [#192](https://github.com/heyshadowsmith/urn-smith/pull/192)
 
 ## Context
 
@@ -56,7 +56,7 @@ The gen code that calls hand code runs in the suite, so a wrong guard there fail
 
 ## Code
 
-- [`products/urn-smith/src/value-generator/reference-evaluator.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/reference-evaluator.ts)
-- [`products/urn-smith/src/shell/agreement.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/agreement.ts)
-- [`products/urn-smith/src/value-generator/suite.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/suite.test.ts)
-- [`products/urn-smith/fixtures/emitter/orders.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/fixtures/emitter/orders.contract.yaml)
+- [`products/urn-smith/src/value-generator/reference-evaluator.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/reference-evaluator.ts)
+- [`products/urn-smith/src/shell/agreement.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/agreement.ts)
+- [`products/urn-smith/src/value-generator/suite.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/suite.test.ts)
+- [`products/urn-smith/fixtures/emitter/orders.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/fixtures/emitter/orders.contract.yaml)

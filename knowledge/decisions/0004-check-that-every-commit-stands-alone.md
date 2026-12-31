@@ -4,7 +4,7 @@ Status: superseded by 0031
 
 Date: 2026-12-04
 
-PR: [#2](https://github.com/heyshadowsmith/urn-forge-next/pull/2)
+PR: [#2](https://github.com/heyshadowsmith/urn-smith/pull/2)
 
 ## Context
 
@@ -28,5 +28,5 @@ The check takes longer as the number of commits grows.
 
 ## Code
 
-- [`.github/workflows/commits.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/commits.yml)
-- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/check-commits.ts)
+- [`.github/workflows/commits.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/commits.yml)
+- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/check-commits.ts)

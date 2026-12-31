@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-30
 
-PR: [#370](https://github.com/heyshadowsmith/urn-forge-next/pull/370)
+PR: [#370](https://github.com/heyshadowsmith/urn-smith/pull/370)
 
 ## Context
 
@@ -33,5 +33,5 @@ A reader with a plain typing error no longer sees the change to make.
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/judge.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/judge.ts)
-- [`products/urn-smith/src/contract/problem-lines.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/problem-lines.ts)
+- [`products/urn-smith/src/scenarios/judge.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/judge.ts)
+- [`products/urn-smith/src/contract/problem-lines.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/problem-lines.ts)

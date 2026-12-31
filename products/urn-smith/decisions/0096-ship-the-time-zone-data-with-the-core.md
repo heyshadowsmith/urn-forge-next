@@ -4,7 +4,7 @@ Status: amended by 0108
 
 Date: 2026-12-24
 
-PR: [#325](https://github.com/heyshadowsmith/urn-forge-next/pull/325)
+PR: [#325](https://github.com/heyshadowsmith/urn-smith/pull/325)
 
 ## Context
 
@@ -43,9 +43,9 @@ An app that calls a zone operation only outside its implementations must name th
 
 ## Code
 
-- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
-- [`products/urn-smith/src/contracts/time-zone-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/time-zone-table.ts)
-- [`products/urn-smith/src/contracts/time-zone-data.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/time-zone-data.generated.ts)
-- [`products/urn-smith/src/emit/typescript/time-zone-use.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/time-zone-use.ts)
-- [`products/urn-smith/src/shell/build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/build.ts)
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
+- [`products/urn-smith/src/contracts/time-zone-table.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/time-zone-table.ts)
+- [`products/urn-smith/src/contracts/time-zone-data.generated.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/time-zone-data.generated.ts)
+- [`products/urn-smith/src/emit/typescript/time-zone-use.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/time-zone-use.ts)
+- [`products/urn-smith/src/shell/build.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/build.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)
