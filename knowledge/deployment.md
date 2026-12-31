@@ -13,7 +13,7 @@ Each site has one Vercel project in the `shadow-smiths-projects` team.
 | Install Command | `npm install --ignore-scripts` | `npm install --ignore-scripts` | `vercel.json` in the site folder |
 | Output Directory | `.vitepress/dist` | `.vitepress/dist` | `vercel.json` in the site folder |
 | Ignored Build Step | `ignoreCommand` | `ignoreCommand` | `vercel.json` in the site folder |
-| Node.js version | 24.x | 24.x | `engines.node` in the `package.json` of the site |
+| Node.js version | 26.x | 26.x | `engines.node` in the `package.json` of the site |
 
 Vercel reads `vercel.json` and `package.json` from the Root Directory of the project.
 The values in these files replace the values in the project settings.

@@ -19,7 +19,7 @@ This directory contains the URN Smith product.
 
 ## Dependencies
 
-- [Node.js](https://nodejs.org/) 24, with its [test runner](https://nodejs.org/api/test.html) and its types from [`@types/node`](https://www.npmjs.com/package/@types/node) 24
+- [Node.js](https://nodejs.org/) 26, with its [test runner](https://nodejs.org/api/test.html) and its types from [`@types/node`](https://www.npmjs.com/package/@types/node) 26
 - [TypeScript](https://www.typescriptlang.org/) 6.0.3
 - [Valibot](https://valibot.dev/) 1.6.0, which the generated files import
 - [YAML](https://eemeli.org/yaml/) 2.9.1

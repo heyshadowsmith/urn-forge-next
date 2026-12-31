@@ -480,7 +480,7 @@ Some core operations use data that changes with time, so URN Smith pins the vers
 The table is in `case-folding.generated.ts`, which [`generate code`](#generate-the-files) copies into each out folder.
 
 The zone operations `date`, `parts`, `from-parts`, `resolve-time`, `offset-at` and `format-time` read the time zones from `time-zone-data.generated.ts`.
-The data is version `2026c` of the tz database, which `TZ_VERSION` in `tz-version.ts` names.
+The data is version `2026e` of the tz database, which `TZ_VERSION` in `tz-version.ts` names.
 The operations never read the time zones of the machine, so they give the same answer in each browser and each Node.js version.
 
 The data adds about 107 kB to a folder, so `generate code` writes it only into a folder that uses time zones.
