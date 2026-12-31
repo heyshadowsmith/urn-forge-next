@@ -48,3 +48,4 @@ Each record tells why the repository works as it does.
 - [0044: Let scripts decide without a contract](0044-let-scripts-decide-without-a-contract.md)
 - [0045: Get Vale from its npm package](0045-get-vale-from-its-npm-package.md)
 - [0046: Read the address of the repository from the pull request](0046-read-the-repository-address-from-the-pull-request.md)
+- [0047: Send each version to npm for approval](0047-send-each-version-to-npm-for-approval.md)

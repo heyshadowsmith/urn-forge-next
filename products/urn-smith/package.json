@@ -4,6 +4,12 @@
   "private": true,
   "description": "Checks TypeScript code against a contract that people and AI agents can read",
   "license": "MIT",
+  "homepage": "https://urnsmith.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heyshadowsmith/urn-smith.git",
+    "directory": "products/urn-smith"
+  },
   "type": "module",
   "engines": {
     "node": ">=24"

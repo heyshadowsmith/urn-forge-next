@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [products/urn-smith/package.json]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  package:
+    name: Build and try the package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Look for the version on npm
+        id: version
+        run: |
+          version=$(node -p 'require("./products/urn-smith/package.json").version')
+          status() { curl --silent --show-error --retry 3 --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/$1"; }
+          case "$(status urn-smith) $(status "urn-smith/$version")" in
+            "200 404") echo "version=$version" >> "$GITHUB_OUTPUT" ;;
+            "200 200") echo "::notice::npm already has version $version" ;;
+            "404 404") echo "::notice::npm does not have urn-smith. A person publishes the first version." ;;
+            *) echo "::error::npm did not answer"; exit 1 ;;
+          esac
+
+      - name: Build the package
+        if: steps.version.outputs.version
+        run: |
+          npm ci --ignore-scripts
+          npm run package --workspace products/urn-smith
+          npm pack ./products/urn-smith/generated/package --pack-destination "$RUNNER_TEMP"
+
+      - name: Install the package in an empty project and run it
+        if: steps.version.outputs.version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          project=$(mktemp -d)
+          cp -r examples "$project/examples"
+          cd "$project"
+          npm init --yes > /dev/null
+          npm install --ignore-scripts valibot "$RUNNER_TEMP/urn-smith-$VERSION.tgz"
+          test "$(npx urn-smith --version)" = "$VERSION"
+          npx urn-smith generate code --out examples examples
+          npx urn-smith verify examples
+
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.version
+        with:
+          name: package
+          path: ${{ runner.temp }}/urn-smith-${{ steps.version.outputs.version }}.tgz
+          if-no-files-found: error
+
+  stage:
+    name: Send the package to npm for approval
+    needs: package
+    if: needs.package.outputs.version
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+
+      - run: npm stage publish "./urn-smith-$VERSION.tgz"
+        env:
+          VERSION: ${{ needs.package.outputs.version }}
+
+  notes:
+    name: Draft the GitHub release
+    needs: [package, stage]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "v$VERSION" --draft --generate-notes --target "$GITHUB_SHA" --title "URN Smith $VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}

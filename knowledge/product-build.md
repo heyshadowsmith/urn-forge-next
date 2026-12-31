@@ -84,7 +84,7 @@ It also holds the TypeScript files that `generate code` copies into the folder o
 
 The version comes from `products/urn-smith/package.json`.
 That file has `"private": true`, so npm refuses to publish it by mistake, and the package leaves this line out.
-Only a person publishes the package.
+[The release page](release.md) tells how a version gets to npm.
 [Decision 0136](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/decisions/0136-publish-one-npm-package.md) tells what the package holds.
 
 ## The time zone source
