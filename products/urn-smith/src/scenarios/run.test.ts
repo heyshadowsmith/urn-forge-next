@@ -6,6 +6,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { COPIED_FILES } from "../emit/typescript/plan.ts";
 import { checkScenarios, everyCommand, everyCommandSince, generateAll } from "../shell/tally.ts";
 
 const TOOLS = fileURLToPath(new URL("../../../../tools", import.meta.url));
@@ -42,7 +43,7 @@ const unchangedNote = (tool: string): string => {
   const [name] = readdirSync(join(TOOLS, tool)).filter((each) => each.endsWith(".implementation.ts") && !each.startsWith("core."));
   assert.ok(name !== undefined, tool);
   const file = join(TOOLS, tool, name);
-  const { status } = spawnSync("git", ["diff", "--quiet", BRANCH_BASE, "--", file, ...[name.replace("implementation.ts", "contract.yaml"), name.replace("implementation.ts", "features"), "runtime.ts", "core.generated.ts", "core.implementation.ts"].map((shared) => join(TOOLS, tool, shared))], { cwd: TOOLS });
+  const { status } = spawnSync("git", ["diff", "--quiet", BRANCH_BASE, "--", file, ...[name.replace("implementation.ts", "contract.yaml"), name.replace("implementation.ts", "features"), ...COPIED_FILES].map((shared) => join(TOOLS, tool, shared))], { cwd: TOOLS });
   return status === 0 ? `${file} has no change since ${BRANCH_BASE}, so challenge scenarios changed no code in it\n` : "";
 };
 

@@ -4,10 +4,10 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   },
   "volta": {
-    "node": "24.21.0"
+    "node": "26.15.1"
   },
   "workspaces": [
     "knowledge",
@@ -35,7 +35,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/types": "^21.3.0",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^24.19.4",
+    "@types/node": "^26.6.12",
     "@types/picomatch": "^4.0.2",
     "@types/semver": "^7.8.0",
     "@vale-cli/vale": "3.29.0",
