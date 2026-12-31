@@ -11,7 +11,7 @@ This repository contains the knowledge, the products and the tools that humans a
 
 - [`.agents/`](.agents/README.md) holds the skills and agents that each coding agent can use.
 - [`.claude/`](.claude/README.md) holds the settings of Claude Code, and links to the shared skills and agents.
-- [`.github/workflows/`](.github/workflows/README.md) holds the checks that run on each pull request.
+- [`.github/workflows/`](.github/workflows/README.md) holds the checks that run on each pull request, and the release of the npm package.
 - [`.husky/`](.husky/README.md) holds the Git hooks that check each commit.
 - [`.vale/`](.vale/README.md) holds the Vale styles that check the writing.
 - [`examples/`](examples/README.md) holds the example domain contracts, with their implementations, that the tests of the product build.
