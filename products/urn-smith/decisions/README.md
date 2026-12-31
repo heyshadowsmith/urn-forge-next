@@ -139,3 +139,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0133-give-only-the-facts-of-a-value-that-does-not-fit.md`](0133-give-only-the-facts-of-a-value-that-does-not-fit.md) decides that a problem of `step-value-fits-type` gives facts and no fix.
 - [`0134-ask-for-a-scenario-at-each-number-limit.md`](0134-ask-for-a-scenario-at-each-number-limit.md) decides that `check coverage` asks for a scenario with each least and each most number.
 - [`0135-give-facts-in-each-message.md`](0135-give-facts-in-each-message.md) decides that a message gives only facts, and that no rule of a contract has a fix.
+- [`0136-publish-one-npm-package.md`](0136-publish-one-npm-package.md) decides that the first release is one npm package, `urn-smith`, and that TypeScript comes with it.

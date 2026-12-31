@@ -798,9 +798,31 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:command-line:operation:asks-for-help"
     },
+    "asks-for-version": {
+      "deprecated": false,
+      "description": "True when --version is the only word",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:command-line:definition:words-input"
+      },
+      "intent": "Lets a person or an agent ask which version of URN Smith is installed",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:operation:asks-for-version"
+    },
     "exit-code": {
       "deprecated": false,
-      "description": "2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after help",
+      "description": "2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after the version or help",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:command-line:definition:run-result"
@@ -919,13 +941,20 @@
     },
     "read-command": {
       "deprecated": false,
-      "description": "What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error",
+      "description": "What the words ask for. version is the version of the installed package. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The version and the help go to the standard output, and the text for wrong usage to the standard error",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:command-line:definition:words-input"
       },
       "intent": "Reads each command line the same way",
       "outputs": [
+        {
+          "name": "version",
+          "rules": [],
+          "when": {
+            "operation": "urn:urn-smith:command-line:operation:asks-for-version"
+          }
+        },
         {
           "name": "help",
           "rules": [],

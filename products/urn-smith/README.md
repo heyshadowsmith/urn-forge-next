@@ -14,7 +14,7 @@ This directory contains the URN Smith product.
 - [`snapshots/`](snapshots/README.md) holds the golden snapshot of the model of each contract with a model snapshot.
 - [`src/`](src/README.md) holds the source code of the product.
 - [`LICENSE`](LICENSE) holds the MIT license that the npm package carries.
-- [`package.json`](package.json) names the `urn-smith` workspace, makes it an ES module package, sets its Node.js version to 24 and holds its `build` script.
+- [`package.json`](package.json) names the `urn-smith` workspace, holds the version of the product, and has its `build` and `package` scripts.
 - [`tsconfig.json`](tsconfig.json) sets the strict TypeScript options that the source code must follow.
 
 ## Dependencies

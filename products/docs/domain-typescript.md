@@ -31,9 +31,9 @@ The out folder is usually the folder of the contract.
 In this example, the out folder is `generated`:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts generate code --out generated products/urn-smith/fixtures/test-contract-set
-node products/urn-smith/src/shell/cli.ts generate implementation-stub --out generated products/urn-smith/fixtures/test-contract-set
-node products/urn-smith/src/shell/cli.ts generate scenario-stubs --out generated products/urn-smith/fixtures/test-contract-set
+npx urn-smith generate code --out generated shop
+npx urn-smith generate implementation-stub --out generated shop
+npx urn-smith generate scenario-stubs --out generated shop
 ```
 
 A folder adds each `<domain>.contract.yaml` file in it and in its subfolders.

@@ -5,6 +5,23 @@ Welcome.
 URN Smith reads a set of domain contracts, in files named `<domain>.contract.yaml`.
 It writes TypeScript from the set, and grades the code that you add with the feature files beside each contract.
 
+## Install URN Smith
+
+URN Smith needs [Node.js](https://nodejs.org/) 24 or newer.
+In the folder of your project, install it with npm:
+
+```sh
+npm install valibot
+npm install --save-dev urn-smith
+```
+
+The generated code imports [Valibot](https://valibot.dev/), so your project needs it when it runs.
+Your project can use another version of TypeScript, because URN Smith brings its own.
+
+To see which version you have, run `npx urn-smith --version`.
+
+## The commands
+
 Each command does one job.
 Run them in this order:
 
@@ -30,7 +47,7 @@ When it passes, URN Smith has no error to report.
 To start, run this command:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts --help
+npx urn-smith --help
 ```
 
 It prints one page that tells how to write a contract, the code and the scenarios, and what each command does.
@@ -41,18 +58,26 @@ It prints one page that tells how to write a contract, the code and the scenario
 
 The [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder at the root of the repository has three domain contracts.
 They are the account example (`urn:acme:account-management`), the invoice example (`urn:acme:invoice-management`) and the shipment example (`urn:acme:shipment-management`).
-You can check them and generate their code:
+To try them, clone the repository and install its packages:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts check contract examples/account-management.contract.yaml
-node products/urn-smith/src/shell/cli.ts generate code --out generated examples/account-management.contract.yaml
+git clone https://github.com/heyshadowsmith/urn-forge-next.git
+cd urn-forge-next
+npm ci
+```
+
+Then check an example and generate its code:
+
+```sh
+npx urn-smith check contract examples/account-management.contract.yaml
+npx urn-smith generate code --out generated examples/account-management.contract.yaml
 ```
 
 Because the invoice example uses the account example, give the two files to each command:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts check contract examples/invoice-management.contract.yaml examples/account-management.contract.yaml
-node products/urn-smith/src/shell/cli.ts generate code --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+npx urn-smith check contract examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+npx urn-smith generate code --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
 ```
 
 The shipment example uses the invoice example, and the invoice example uses the account example.
@@ -60,8 +85,8 @@ Thus, a command on the shipment example must have all three files.
 To use all three examples, give the folder to each command:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts check contract examples
-node products/urn-smith/src/shell/cli.ts generate code --out generated examples
+npx urn-smith check contract examples
+npx urn-smith generate code --out generated examples
 ```
 
 Each example has a `<domain>.features` folder.
@@ -77,8 +102,8 @@ The second command writes the generated files into `my-examples`, and the third 
 
 ```sh
 cp -r examples my-examples
-node products/urn-smith/src/shell/cli.ts generate code --out my-examples my-examples
-node products/urn-smith/src/shell/cli.ts verify my-examples
+npx urn-smith generate code --out my-examples my-examples
+npx urn-smith verify my-examples
 ```
 
 The `verify` command prints [one line](feature-files.md#the-verify-command) that starts with `passed:` and exits with 0, because the examples pass each command.

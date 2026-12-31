@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { impureTold } from "../scenarios/impure.ts";
 import { problemLines } from "../contract/problem-lines.ts";
@@ -98,7 +98,7 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   };
 };
 
-const WORKER = new URL("mutant-worker.ts", import.meta.url);
+const WORKER = new URL(`mutant-worker${extname(import.meta.url)}`, import.meta.url);
 
 const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promise<MutantAnswer | undefined> =>
   new Promise((resolve) => {

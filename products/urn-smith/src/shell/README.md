@@ -25,6 +25,7 @@ This directory contains all code of URN Smith that has effects, such as the code
 - [`snapshots.ts`](snapshots.ts) lists the models of the own contracts and of the example contracts, and reads their snapshots.
 - [`update-snapshots.ts`](update-snapshots.ts) writes the snapshot of each model that `snapshots.ts` lists, and the generated file of each own contract.
 - [`write-case-folding.ts`](write-case-folding.ts) downloads the case folding file of the pinned Unicode version and writes `case-folding.generated.ts`.
+- [`write-package.ts`](write-package.ts) writes the folder of the npm package, with the compiled commands and the files that they copy.
 - [`write-time-zones.ts`](write-time-zones.ts) reads each zone of the pinned tz database from Node.js and writes `time-zone-data.generated.ts`.
 - [`time-zones.ts`](time-zones.ts) reads `tzdata.zi`, and gives it to the second versions of the time operations.
 - [`agreement.ts`](agreement.ts) builds each contract set with the implementation of each fixture, and loads the emitted code, for the tests that compare it with the reference evaluator.

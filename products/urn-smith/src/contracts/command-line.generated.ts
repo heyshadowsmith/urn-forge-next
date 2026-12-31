@@ -512,6 +512,13 @@ export interface CommandLineImplementation {
    */
   asksForHelp(input: WordsInputFields): boolean;
   /**
+   * True when --version is the only word
+   *
+   * @intent Lets a person or an agent ask which version of URN Smith is installed
+   * @see urn:urn-smith:command-line:operation:asks-for-version
+   */
+  asksForVersion(input: WordsInputFields): boolean;
+  /**
    * True when the words are a command, with its options before its paths and in the order of the usage. A word that starts with -- is never a path, a folder or a Git ref, so an unknown option is not part of a command
    *
    * @intent Refuses a misplaced option, in place of reading it as a file
@@ -519,7 +526,7 @@ export interface CommandLineImplementation {
    */
   isCommand(input: WordsInputFields): boolean;
   /**
-   * What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error
+   * What the words ask for. version is the version of the installed package. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The version and the help go to the standard output, and the text for wrong usage to the standard error
    *
    * @intent Reads each command line the same way
    * @see urn:urn-smith:command-line:operation:read-command
@@ -530,7 +537,7 @@ export interface CommandLineImplementation {
     wrongUsage(input: WordsInputFields): string;
   };
   /**
-   * 2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after help
+   * 2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after the version or help
    *
    * @intent Tells a script or an agent whether there is something to fix
    * @see urn:urn-smith:command-line:operation:exit-code
@@ -581,6 +588,25 @@ export function asksForHelp$(input: WordsInputFields): boolean {
 }
 
 /**
+ * True when --version is the only word
+ *
+ * @intent Lets a person or an agent ask which version of URN Smith is installed
+ * @see urn:urn-smith:command-line:operation:asks-for-version
+ */
+export function asksForVersion(input: WordsInputFields): boolean {
+  return asksForVersion$(rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:asks-for-version")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:command-line:operation:asks-for-version
+ */
+export function asksForVersion$(input: WordsInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.asksForVersion(input), "urn:urn-smith:command-line:operation:asks-for-version");
+}
+
+/**
  * True when the words are a command, with its options before its paths and in the order of the usage. A word that starts with -- is never a path, a folder or a Git ref, so an unknown option is not part of a command
  *
  * @intent Refuses a misplaced option, in place of reading it as a file
@@ -600,21 +626,22 @@ export function isCommand$(input: WordsInputFields): boolean {
 }
 
 /**
- * What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error
+ * What the words ask for. version is the version of the installed package. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The version and the help go to the standard output, and the text for wrong usage to the standard error
  *
  * @intent Reads each command line the same way
  * @see urn:urn-smith:command-line:operation:read-command
  */
-export type ReadCommandResult = { output: "help"; value: HelpTopics } | { output: "command"; value: Command } | { output: "wrong-usage"; value: string };
+export type ReadCommandResult = { output: "version" } | { output: "help"; value: HelpTopics } | { output: "command"; value: Command } | { output: "wrong-usage"; value: string };
 
 /**
- * What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error
+ * What the words ask for. version is the version of the installed package. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The version and the help go to the standard output, and the text for wrong usage to the standard error
  *
  * @intent Reads each command line the same way
  * @see urn:urn-smith:command-line:operation:read-command
  */
 export function readCommand(input: WordsInputFields): ReadCommandResult {
   input = rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:read-command"));
+  if (asksForVersion$(input)) return { output: "version" };
   if (asksForHelp$(input)) return { output: "help", value: rt.parseOrFail(HelpTopicsSchema, implementation.readCommand.help(input), "urn:urn-smith:command-line:operation:read-command") };
   if (isCommand$(input)) return { output: "command", value: rt.parseOrFail(CommandSchema, implementation.readCommand.command(input), "urn:urn-smith:command-line:operation:read-command") };
   return { output: "wrong-usage", value: rt.parseOrFail(rt.string(), implementation.readCommand.wrongUsage(input), "urn:urn-smith:command-line:operation:read-command") };
@@ -626,15 +653,16 @@ export function readCommand(input: WordsInputFields): ReadCommandResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith:command-line:operation:read-command
  */
-export function readCommandOutputName(input: WordsInputFields): "help" | "command" | "wrong-usage" {
+export function readCommandOutputName(input: WordsInputFields): "version" | "help" | "command" | "wrong-usage" {
   input = rt.frozen(rt.parseOrFail(WordsInputSchema, input, "urn:urn-smith:command-line:operation:read-command"));
+  if (asksForVersion$(input)) return "version";
   if (asksForHelp$(input)) return "help";
   if (isCommand$(input)) return "command";
   return "wrong-usage";
 }
 
 /**
- * 2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after help
+ * 2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after the version or help
  *
  * @intent Tells a script or an agent whether there is something to fix
  * @see urn:urn-smith:command-line:operation:exit-code
