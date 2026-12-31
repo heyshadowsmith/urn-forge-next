@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#360](https://github.com/heyshadowsmith/urn-forge-next/pull/360)
+PR: [#360](https://github.com/heyshadowsmith/urn-smith/pull/360)
 
 ## Context
 
@@ -38,6 +38,6 @@ A second run of a stub command now prints a line for the files that it leaves as
 
 ## Code
 
-- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/commands.ts)
-- [`products/urn-smith/src/shell/stubs.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/stubs.ts)
-- [`products/urn-smith/src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
+- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/commands.ts)
+- [`products/urn-smith/src/shell/stubs.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/stubs.ts)
+- [`products/urn-smith/src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/emit.ts)

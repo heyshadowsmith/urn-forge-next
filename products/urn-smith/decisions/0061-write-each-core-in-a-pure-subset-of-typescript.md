@@ -4,7 +4,7 @@ Status: amended by 0064
 
 Date: 2026-12-17
 
-PR: [#227](https://github.com/heyshadowsmith/urn-forge-next/pull/227)
+PR: [#227](https://github.com/heyshadowsmith/urn-smith/pull/227)
 
 ## Context
 
@@ -36,6 +36,6 @@ The checker and the comment finder run as pure cores, with no trusted exception.
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/purity.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/purity.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)

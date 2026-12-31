@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-21
 
-PR: [#285](https://github.com/heyshadowsmith/urn-forge-next/pull/285)
+PR: [#285](https://github.com/heyshadowsmith/urn-smith/pull/285)
 
 ## Context
 
@@ -33,5 +33,5 @@ The banners use the files in products/docs/public, so a move of them breaks the 
 
 ## Code
 
-- [`tools/docs-check/docs-check.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/docs-check.implementation.ts)
-- [`tools/docs-check/docs-check.features/doc-shape.feature`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/docs-check.features/doc-shape.feature)
+- [`tools/docs-check/docs-check.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/docs-check.implementation.ts)
+- [`tools/docs-check/docs-check.features/doc-shape.feature`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/docs-check.features/doc-shape.feature)

@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-22
 
-PR: [#290](https://github.com/heyshadowsmith/urn-forge-next/pull/290)
+PR: [#290](https://github.com/heyshadowsmith/urn-smith/pull/290)
 
 ## Context
 
@@ -46,5 +46,5 @@ A definition can still have one of these names, because its type starts with a c
 
 ## Code
 
-- [`products/urn-smith/src/emit/typescript/names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/names.ts)
-- [`products/urn-smith/src/contract/generated-names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/generated-names.ts)
+- [`products/urn-smith/src/emit/typescript/names.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/names.ts)
+- [`products/urn-smith/src/contract/generated-names.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/generated-names.ts)

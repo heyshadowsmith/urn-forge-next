@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#361](https://github.com/heyshadowsmith/urn-forge-next/pull/361)
+PR: [#361](https://github.com/heyshadowsmith/urn-smith/pull/361)
 
 ## Context
 
@@ -48,7 +48,7 @@ A script that reads the usage lines from --help must read the help of one comman
 
 ## Code
 
-- [`products/urn-smith/src/help.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/help.ts)
-- [`products/urn-smith/src/wrong-usage.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/wrong-usage.ts)
-- [`products/urn-smith/src/emit/typescript/help.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/help.ts)
-- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)
+- [`products/urn-smith/src/help.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/help.ts)
+- [`products/urn-smith/src/wrong-usage.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/wrong-usage.ts)
+- [`products/urn-smith/src/emit/typescript/help.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/help.ts)
+- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)

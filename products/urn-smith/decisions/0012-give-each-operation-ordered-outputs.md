@@ -4,7 +4,7 @@ Status: amended by 0111
 
 Date: 2026-12-08
 
-PR: [#101](https://github.com/heyshadowsmith/urn-forge-next/pull/101)
+PR: [#101](https://github.com/heyshadowsmith/urn-smith/pull/101)
 
 ## Context
 
@@ -42,4 +42,4 @@ The last of several outputs answers every input that no earlier guard takes.
 
 ## Code
 
-- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)

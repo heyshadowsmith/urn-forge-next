@@ -4,7 +4,7 @@ Status: superseded by 0084
 
 Date: 2026-12-15
 
-PR: [#191](https://github.com/heyshadowsmith/urn-forge-next/pull/191)
+PR: [#191](https://github.com/heyshadowsmith/urn-smith/pull/191)
 
 ## Context
 
@@ -32,5 +32,5 @@ Emitted code that passes a list or map from one generic call to the next type-ch
 
 ## Code
 
-- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
-- [`products/urn-smith/src/value-generator/suite.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/suite.test.ts)
+- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
+- [`products/urn-smith/src/value-generator/suite.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/suite.test.ts)

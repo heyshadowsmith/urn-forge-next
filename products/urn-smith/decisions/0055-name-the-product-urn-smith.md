@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-16
 
-PR: [#202](https://github.com/heyshadowsmith/urn-forge-next/pull/202)
+PR: [#202](https://github.com/heyshadowsmith/urn-smith/pull/202)
 
 ## Context
 
@@ -37,7 +37,7 @@ A user and a contributor see one name, URN Smith, in the command, the package an
 
 ## Code
 
-- [`products/urn-smith/package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/package.json)
-- [`products/urn-smith/src/shell/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/cli.ts)
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
-- [`.vale.ini`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.vale.ini)
+- [`products/urn-smith/package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/package.json)
+- [`products/urn-smith/src/shell/cli.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/cli.ts)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`.vale.ini`](https://github.com/heyshadowsmith/urn-smith/blob/main/.vale.ini)

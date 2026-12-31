@@ -4,7 +4,7 @@ Status: amended by 0038
 
 Date: 2026-12-04
 
-PR: [#10](https://github.com/heyshadowsmith/urn-forge-next/pull/10)
+PR: [#10](https://github.com/heyshadowsmith/urn-smith/pull/10)
 
 ## Context
 
@@ -33,8 +33,8 @@ The reason for a change stays next to it, for reviewers and future readers.
 
 ## Code
 
-- [`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/commitlint.config.ts)
-- [`tools/risk-scan/message.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/message.ts)
-- [`tools/risk-scan/risk-scan.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-scan.contract.yaml)
-- [`tools/risk-scan/risk-scan.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-scan.implementation.ts)
-- [`tools/risk-scan/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/commitlint-plugin.ts)
+- [`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/commitlint.config.ts)
+- [`tools/risk-scan/message.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/message.ts)
+- [`tools/risk-scan/risk-scan.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/risk-scan.contract.yaml)
+- [`tools/risk-scan/risk-scan.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/risk-scan.implementation.ts)
+- [`tools/risk-scan/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/commitlint-plugin.ts)

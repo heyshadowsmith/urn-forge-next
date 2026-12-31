@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-27
 
-PR: [#349](https://github.com/heyshadowsmith/urn-forge-next/pull/349)
+PR: [#349](https://github.com/heyshadowsmith/urn-smith/pull/349)
 
 ## Context
 
@@ -26,7 +26,7 @@ The generated file shows the list in the comment of each operation in `transitio
 - `@initial` gives the initial states, above an operation that makes a new value.
 
 The stub of the implementation shows the same lines as arguments of `missing`, the placeholder that the agent replaces with code.
-They are not comments there, because [decision 0007](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/decisions/0007-ban-code-comments.md) bans comments in the files of an agent.
+They are not comments there, because [decision 0007](https://github.com/heyshadowsmith/urn-smith/blob/main/knowledge/decisions/0007-ban-code-comments.md) bans comments in the files of an agent.
 
 A condition has a `@refuse` line only when it alone decides the refusal, because each of several conditions can refuse a different state.
 A condition whose output gives the value back in another state does not count, because it refuses nothing.
@@ -38,6 +38,6 @@ A change to a lifecycle now also changes the comments of the generated file.
 
 ## Code
 
-- [`products/urn-smith/src/emit/typescript/state-tags.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/state-tags.ts)
-- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
-- [`products/urn-smith/src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
+- [`products/urn-smith/src/emit/typescript/state-tags.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/state-tags.ts)
+- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
+- [`products/urn-smith/src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/emit.ts)

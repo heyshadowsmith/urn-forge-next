@@ -4,7 +4,7 @@ Status: superseded by 0063
 
 Date: 2026-12-13
 
-PR: [#175](https://github.com/heyshadowsmith/urn-forge-next/pull/175)
+PR: [#175](https://github.com/heyshadowsmith/urn-smith/pull/175)
 
 ## Context
 
@@ -36,6 +36,6 @@ A mutant that only makes a core ten times slower counts as caught, as a slow ans
 
 ## Code
 
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
-- [`products/urn-smith/src/shell/mutant-worker.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/mutant-worker.ts)
-- [`products/urn-smith/src/scenarios/mutation.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/mutation.test.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/shell/mutant-worker.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/mutant-worker.ts)
+- [`products/urn-smith/src/scenarios/mutation.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/mutation.test.ts)

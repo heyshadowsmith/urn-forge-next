@@ -4,7 +4,7 @@ Status: amended by 0073
 
 Date: 2026-12-12
 
-PR: [#152](https://github.com/heyshadowsmith/urn-forge-next/pull/152)
+PR: [#152](https://github.com/heyshadowsmith/urn-smith/pull/152)
 
 ## Context
 
@@ -32,4 +32,4 @@ Each tool's copy of runtime.ts changes with the runtime.
 
 ## Code
 
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)

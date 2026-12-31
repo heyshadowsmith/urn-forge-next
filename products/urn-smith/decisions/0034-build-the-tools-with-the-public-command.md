@@ -4,7 +4,7 @@ Status: amended by 0064
 
 Date: 2026-12-10
 
-PR: [#131](https://github.com/heyshadowsmith/urn-forge-next/pull/131)
+PR: [#131](https://github.com/heyshadowsmith/urn-smith/pull/131)
 
 ## Context
 
@@ -66,7 +66,7 @@ A warning in a contract of URN Forge or of a tool fails the build script.
 
 ## Code
 
-- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/gate.ts)
-- [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/check-build.ts)
-- [`src/model/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/snapshots.ts)
-- [`src/model/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/update-snapshots.ts)
+- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/gate.ts)
+- [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/check-build.ts)
+- [`src/model/snapshots.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/snapshots.ts)
+- [`src/model/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/update-snapshots.ts)

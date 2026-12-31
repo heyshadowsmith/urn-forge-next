@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-30
 
-PR: [#371](https://github.com/heyshadowsmith/urn-forge-next/pull/371)
+PR: [#371](https://github.com/heyshadowsmith/urn-smith/pull/371)
 
 ## Context
 
@@ -31,6 +31,6 @@ A contract with number limits can need more scenarios before verify passes.
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/bounds.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/bounds.ts)
-- [`products/urn-smith/src/scenarios/coverage.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/coverage.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/scenarios/bounds.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/bounds.ts)
+- [`products/urn-smith/src/scenarios/coverage.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/coverage.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)

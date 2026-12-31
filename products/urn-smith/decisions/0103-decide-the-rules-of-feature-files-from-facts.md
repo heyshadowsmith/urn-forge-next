@@ -4,7 +4,7 @@ Status: amended by 0104
 
 Date: 2026-12-24
 
-PR: [#335](https://github.com/heyshadowsmith/urn-forge-next/pull/335)
+PR: [#335](https://github.com/heyshadowsmith/urn-smith/pull/335)
 
 ## Context
 
@@ -36,6 +36,6 @@ A change to this code makes the full check up to a minute longer, because the mu
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/facts.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/facts.ts)
-- [`products/urn-smith/src/scenarios/features.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/features.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.implementation.ts)
+- [`products/urn-smith/src/scenarios/facts.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/facts.ts)
+- [`products/urn-smith/src/scenarios/features.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/features.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.implementation.ts)

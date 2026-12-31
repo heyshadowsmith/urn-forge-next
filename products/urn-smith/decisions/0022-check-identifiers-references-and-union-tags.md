@@ -4,7 +4,7 @@ Status: amended by 0088
 
 Date: 2026-12-08
 
-PR: [#114](https://github.com/heyshadowsmith/urn-forge-next/pull/114)
+PR: [#114](https://github.com/heyshadowsmith/urn-smith/pull/114)
 
 ## Context
 
@@ -41,5 +41,5 @@ The JSON type rule treats an object and a map as the same type.
 
 ## Code
 
-- [`src/contract/identity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/identity.ts)
-- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
+- [`src/contract/identity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/identity.ts)
+- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/references.ts)

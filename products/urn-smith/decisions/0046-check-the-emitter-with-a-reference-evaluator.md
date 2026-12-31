@@ -4,7 +4,7 @@ Status: amended by 0089
 
 Date: 2026-12-13
 
-PR: [#170](https://github.com/heyshadowsmith/urn-forge-next/pull/170)
+PR: [#170](https://github.com/heyshadowsmith/urn-smith/pull/170)
 
 ## Context
 
@@ -54,5 +54,5 @@ Each change to the language of bodies needs a change in the emitter and in the e
 
 ## Code
 
-- [`products/urn-smith/src/value-generator/reference-evaluator.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/reference-evaluator.ts)
-- [`products/urn-smith/src/value-generator/reference-evaluator.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/reference-evaluator.test.ts)
+- [`products/urn-smith/src/value-generator/reference-evaluator.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/reference-evaluator.ts)
+- [`products/urn-smith/src/value-generator/reference-evaluator.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/reference-evaluator.test.ts)

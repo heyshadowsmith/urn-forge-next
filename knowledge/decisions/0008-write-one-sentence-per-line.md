@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-04
 
-PR: [#4](https://github.com/heyshadowsmith/urn-forge-next/pull/4)
+PR: [#4](https://github.com/heyshadowsmith/urn-smith/pull/4)
 
 ## Context
 
@@ -26,4 +26,4 @@ Each Markdown file has the same structure.
 
 ## Code
 
-- [`.markdownlint-cli2.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.markdownlint-cli2.yaml)
+- [`.markdownlint-cli2.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.markdownlint-cli2.yaml)

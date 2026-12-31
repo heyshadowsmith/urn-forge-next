@@ -4,7 +4,7 @@ Status: amended by 0117
 
 Date: 2026-12-23
 
-PR: [#316](https://github.com/heyshadowsmith/urn-forge-next/pull/316)
+PR: [#316](https://github.com/heyshadowsmith/urn-smith/pull/316)
 
 ## Context
 
@@ -49,6 +49,6 @@ Each build folder gets one more file, `i-regexp.ts`.
 
 ## Code
 
-- [`products/urn-smith/src/contracts/i-regexp.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/i-regexp.ts)
-- [`products/urn-smith/src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
-- [`products/urn-smith/src/value-generator/second-pattern.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/second-pattern.ts)
+- [`products/urn-smith/src/contracts/i-regexp.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/i-regexp.ts)
+- [`products/urn-smith/src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
+- [`products/urn-smith/src/value-generator/second-pattern.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/second-pattern.ts)

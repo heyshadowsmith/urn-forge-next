@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-22
 
-PR: [#297](https://github.com/heyshadowsmith/urn-forge-next/pull/297)
+PR: [#297](https://github.com/heyshadowsmith/urn-smith/pull/297)
 
 ## Context
 
@@ -46,6 +46,6 @@ Docs and code share one commit, so a reviewer finds the docs in the same diff as
 
 ## Code
 
-- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/check-commits.ts)
-- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/pr-prep.contract.yaml)
-- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)
+- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/check-commits.ts)
+- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/pr-prep.contract.yaml)
+- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/pr-prep/SKILL.md)

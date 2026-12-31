@@ -4,7 +4,7 @@ Status: amended by 0074
 
 Date: 2026-12-10
 
-PR: [#119](https://github.com/heyshadowsmith/urn-forge-next/pull/119)
+PR: [#119](https://github.com/heyshadowsmith/urn-smith/pull/119)
 
 ## Context
 
@@ -32,6 +32,6 @@ Each URN Forge contract gets its snapshot when it moves to the new format.
 
 ## Code
 
-- [`src/model/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/snapshots.ts)
-- [`src/model/compare-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/compare-snapshots.ts)
-- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/gate.ts)
+- [`src/model/snapshots.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/snapshots.ts)
+- [`src/model/compare-snapshots.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/compare-snapshots.ts)
+- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/gate.ts)

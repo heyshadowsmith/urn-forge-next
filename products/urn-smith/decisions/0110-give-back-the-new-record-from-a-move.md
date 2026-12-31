@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-27
 
-PR: [#346](https://github.com/heyshadowsmith/urn-forge-next/pull/346)
+PR: [#346](https://github.com/heyshadowsmith/urn-smith/pull/346)
 
 ## Context
 
@@ -41,6 +41,6 @@ An implementation must now make the record of each move, which is more code than
 
 ## Code
 
-- [`examples/account-management.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/examples/account-management.contract.yaml)
-- [`examples/account-management.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/examples/account-management.implementation.ts)
-- [`products/urn-smith/src/examples.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/examples.test.ts)
+- [`examples/account-management.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/examples/account-management.contract.yaml)
+- [`examples/account-management.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/examples/account-management.implementation.ts)
+- [`products/urn-smith/src/examples.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/examples.test.ts)

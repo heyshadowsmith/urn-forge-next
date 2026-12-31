@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-05
 
-PR: [#18](https://github.com/heyshadowsmith/urn-forge-next/pull/18)
+PR: [#18](https://github.com/heyshadowsmith/urn-smith/pull/18)
 
 ## Context
 
@@ -50,10 +50,10 @@ commitlint fails a `Decision` trailer that names no record.
 
 ## Code
 
-- [`tools/docs-check/tree.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/tree.ts)
-- [`tools/docs-check/pr.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/pr.ts)
-- [`tools/risk-scan/message.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/message.ts)
-- [`tools/risk-scan/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/commitlint-plugin.ts)
-- [`tools/pr-summary/title.commitlint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-summary/title.commitlint.config.ts)
-- [`.agents/agents/knowledge-manager.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/agents/knowledge-manager.md)
-- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)
+- [`tools/docs-check/tree.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/tree.ts)
+- [`tools/docs-check/pr.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/pr.ts)
+- [`tools/risk-scan/message.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/message.ts)
+- [`tools/risk-scan/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/commitlint-plugin.ts)
+- [`tools/pr-summary/title.commitlint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-summary/title.commitlint.config.ts)
+- [`.agents/agents/knowledge-manager.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/agents/knowledge-manager.md)
+- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/pr-prep/SKILL.md)

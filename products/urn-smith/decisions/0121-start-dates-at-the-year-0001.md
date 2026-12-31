@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#357](https://github.com/heyshadowsmith/urn-forge-next/pull/357)
+PR: [#357](https://github.com/heyshadowsmith/urn-smith/pull/357)
 
 ## Context
 
@@ -31,5 +31,5 @@ A date in the year 0000 that passed before is now refused, also in saved data.
 
 ## Code
 
-- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
-- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
+- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
+- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.implementation.ts)

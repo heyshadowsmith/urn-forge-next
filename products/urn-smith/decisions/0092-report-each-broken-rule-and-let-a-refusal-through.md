@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-23
 
-PR: [#318](https://github.com/heyshadowsmith/urn-forge-next/pull/318)
+PR: [#318](https://github.com/heyshadowsmith/urn-smith/pull/318)
 
 ## Context
 
@@ -38,6 +38,6 @@ A refusal counts only when the operation is called as a generated function or th
 
 ## Code
 
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
-- [`products/urn-smith/src/shell/sandbox.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/sandbox.ts)
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/shell/sandbox.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/sandbox.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)

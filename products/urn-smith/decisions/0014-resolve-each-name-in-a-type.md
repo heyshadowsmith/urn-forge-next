@@ -4,7 +4,7 @@ Status: superseded by 0015
 
 Date: 2026-12-08
 
-PR: [#103](https://github.com/heyshadowsmith/urn-forge-next/pull/103)
+PR: [#103](https://github.com/heyshadowsmith/urn-smith/pull/103)
 
 ## Context
 
@@ -47,5 +47,5 @@ A type from another contract needs its definition URN listed in `uses`.
 
 ## Code
 
-- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
-- [`src/contract/type-names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/aa3c957de042121dbf0dfe913495abddb9af57f5/products/urn-forge/src/contract/type-names.ts)
+- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`src/contract/type-names.ts`](https://github.com/heyshadowsmith/urn-smith/blob/aa3c957de042121dbf0dfe913495abddb9af57f5/products/urn-forge/src/contract/type-names.ts)

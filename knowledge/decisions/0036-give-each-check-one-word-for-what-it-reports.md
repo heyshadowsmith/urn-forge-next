@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-21
 
-PR: [#284](https://github.com/heyshadowsmith/urn-forge-next/pull/284)
+PR: [#284](https://github.com/heyshadowsmith/urn-smith/pull/284)
 
 ## Context
 
@@ -40,8 +40,8 @@ docs-check reads the old rollout key until a later change drops it.
 
 ## Code
 
-- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml)
-- [`tools/docs-check/config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/config.ts)
-- [`tools/docs-check/docs-check.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/docs-check.contract.yaml)
-- [`tools/eslint-plugin-no-comments/no-comments.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.contract.yaml)
-- [`tools/tool-build/tool-build.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/tool-build.contract.yaml)
+- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/docs-map.yml)
+- [`tools/docs-check/config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/config.ts)
+- [`tools/docs-check/docs-check.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/docs-check.contract.yaml)
+- [`tools/eslint-plugin-no-comments/no-comments.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/eslint-plugin-no-comments/no-comments.contract.yaml)
+- [`tools/tool-build/tool-build.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/tool-build/tool-build.contract.yaml)

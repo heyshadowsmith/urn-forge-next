@@ -4,7 +4,7 @@ Status: amended by 0086
 
 Date: 2026-12-17
 
-PR: [#230](https://github.com/heyshadowsmith/urn-forge-next/pull/230)
+PR: [#230](https://github.com/heyshadowsmith/urn-smith/pull/230)
 
 ## Context
 
@@ -33,6 +33,6 @@ A core that must keep a value returns it in the output and takes it back as inpu
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/purity.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
-- [`products/urn-smith/src/shell/sandbox.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/sandbox.ts)
+- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/purity.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/shell/sandbox.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/sandbox.ts)

@@ -4,7 +4,7 @@ Status: superseded by 0084
 
 Date: 2026-12-10
 
-PR: [#123](https://github.com/heyshadowsmith/urn-forge-next/pull/123)
+PR: [#123](https://github.com/heyshadowsmith/urn-smith/pull/123)
 
 ## Context
 
@@ -39,5 +39,5 @@ A broken rule at run time throws a `Failure`, not a parse result.
 
 ## Code
 
-- [`src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
-- [`src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
+- [`src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
+- [`src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/emit.ts)

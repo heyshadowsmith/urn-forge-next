@@ -4,7 +4,7 @@ Status: amended by 0073
 
 Date: 2026-12-10
 
-PR: [#121](https://github.com/heyshadowsmith/urn-forge-next/pull/121)
+PR: [#121](https://github.com/heyshadowsmith/urn-smith/pull/121)
 
 ## Context
 
@@ -45,4 +45,4 @@ A warning never fails a parse, so a caller must read the warnings.
 
 ## Code
 
-- [`src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)

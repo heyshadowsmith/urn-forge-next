@@ -4,7 +4,7 @@ Status: superseded by 0084
 
 Date: 2026-12-10
 
-PR: [#132](https://github.com/heyshadowsmith/urn-forge-next/pull/132)
+PR: [#132](https://github.com/heyshadowsmith/urn-smith/pull/132)
 
 ## Context
 
@@ -67,9 +67,9 @@ A type error in the files of a tool fails the build script.
 
 ## Code
 
-- [`src/contract/bodies.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/bodies.ts)
-- [`src/model/model.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/model.ts)
-- [`src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/normalize.ts)
-- [`src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
-- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/gate.ts)
-- [`fixtures/test-contract-set/limits.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/fixtures/test-contract-set/limits.contract.yaml)
+- [`src/contract/bodies.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/bodies.ts)
+- [`src/model/model.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/model.ts)
+- [`src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/normalize.ts)
+- [`src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
+- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/gate.ts)
+- [`fixtures/test-contract-set/limits.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/fixtures/test-contract-set/limits.contract.yaml)

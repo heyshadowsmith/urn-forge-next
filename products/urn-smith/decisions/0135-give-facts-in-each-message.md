@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-30
 
-PR: [#372](https://github.com/heyshadowsmith/urn-forge-next/pull/372)
+PR: [#372](https://github.com/heyshadowsmith/urn-smith/pull/372)
 
 ## Context
 
@@ -37,6 +37,6 @@ Each contract with a fix line must drop it before it loads again.
 
 ## Code
 
-- [`products/urn-smith/src/contract/facts.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/facts.ts)
-- [`products/urn-smith/src/contract/message-standard.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/message-standard.test.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/contract/facts.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/facts.ts)
+- [`products/urn-smith/src/contract/message-standard.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/message-standard.test.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)

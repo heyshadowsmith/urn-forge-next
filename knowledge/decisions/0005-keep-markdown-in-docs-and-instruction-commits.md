@@ -4,7 +4,7 @@ Status: amended by 0038
 
 Date: 2026-12-04
 
-PR: [#2](https://github.com/heyshadowsmith/urn-forge-next/pull/2)
+PR: [#2](https://github.com/heyshadowsmith/urn-smith/pull/2)
 
 ## Context
 
@@ -30,6 +30,6 @@ Anyone can tell which Markdown steers agents, and PR Prep picks the type the sam
 
 ## Code
 
-- [`tools/pr-prep/commit-rules.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/commit-rules.ts)
-- [`tools/pr-prep/list-instructions.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/list-instructions.ts)
-- [`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/commitlint.config.ts)
+- [`tools/pr-prep/commit-rules.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/commit-rules.ts)
+- [`tools/pr-prep/list-instructions.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/list-instructions.ts)
+- [`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/commitlint.config.ts)

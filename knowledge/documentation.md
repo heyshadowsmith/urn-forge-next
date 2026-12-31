@@ -14,14 +14,14 @@ A reader starts at the top layer and stops at the first layer that answers the q
 4. A page gives information about one topic, and its first sentence is a summary of that topic.
 5. A decision record tells why the repository follows one lasting rule.
 
-The [`knowledge-manager`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/agents/knowledge-manager.md) agent gives the accurate shape of each layer.
+The [`knowledge-manager`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/agents/knowledge-manager.md) agent gives the accurate shape of each layer.
 
 ## The check
 
-`docs-check` runs on each pull request in the [`Docs` workflow](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml) and posts a comment that lists the problems it finds.
+`docs-check` runs on each pull request in the [`Docs` workflow](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/docs.yml) and posts a comment that lists the problems it finds.
 It checks coverage, shape, duplicate sentences, references, drift and decision records.
 A pull request with a problem cannot merge, for the reasons in [decision 0017](decisions/0017-block-a-merge-on-a-doc-gap.md).
-[`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml) holds its settings, and [the tool README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/README.md) lists its parts.
+[`docs-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/docs-map.yml) holds its settings, and [the tool README](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/docs-check/README.md) lists its parts.
 The check reads the rules from the merge base, and the address of the repository from the pull request.
 
 A page in a docs site links to a file outside the site by its GitHub address, because the site cannot serve that file.

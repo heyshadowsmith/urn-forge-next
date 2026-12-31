@@ -15,7 +15,7 @@ Change nothing on Vercel, except a redeploy that the human approves.
   Read it first.
 - The Vercel connector holds the deployments and their build logs.
   The team slug is `shadow-smiths-projects`.
-  The projects are `urn-forge-knowledge`, with the Root Directory `knowledge`, and `urn-forge-docs`, with the Root Directory `products/docs`.
+  The projects are `urn-smith-knowledge`, with the Root Directory `knowledge`, and `urn-smith-docs`, with the Root Directory `products/docs`.
 - GitHub can also hold a commit status with the context `Vercel` for each deployment.
   Some sessions cannot read commit statuses, so use the connector first.
 
@@ -25,7 +25,7 @@ The human connects the Vercel connector.
 ## Find the deployments
 
 1. Get the commit.
-   For a pull request, read `head.sha` from `gh api repos/heyshadowsmith/urn-forge-next/pulls/<number>`.
+   For a pull request, read `head.sha` from `gh api repos/heyshadowsmith/urn-smith/pulls/<number>`.
    For a site, use the head of `origin/main`.
 2. Call `list_deployments` with the team slug and the `sha`.
    Without a `sha`, filter by `projectId` and `target: production`.
@@ -69,7 +69,7 @@ A site is stale when its newest `READY` production deployment is for an older co
 3. **Explain a commit with no deployment.**
    A deployment that the daily limit of the plan refuses leaves no record on Vercel.
    The Vercel bot then comments "Resource is limited" with the code `api-deployments-free-per-day` on the pull request.
-   Read the comments with `gh api repos/heyshadowsmith/urn-forge-next/issues/<number>/comments`.
+   Read the comments with `gh api repos/heyshadowsmith/urn-smith/issues/<number>/comments`.
    To see how much of the limit a day used, list the deployments since that time, and count them by project, by branch and by target.
 
 ## Redeploy
@@ -78,7 +78,7 @@ Redeploy only to fix a missing or stale deployment, and only after the human say
 
 1. Ask the human with `AskUserQuestion`.
    Name the project, the branch, the commit, the target and the reason.
-2. After a yes, call `create_deployment` with the team slug and this request body: `name` and `project` set to the project, `target: production` for `main`, and `gitSource` set to `type: github`, `org: heyshadowsmith`, `repo: urn-forge-next`, the `ref` and the `sha`.
+2. After a yes, call `create_deployment` with the team slug and this request body: `name` and `project` set to the project, `target: production` for `main`, and `gitSource` set to `type: github`, `org: heyshadowsmith`, `repo: urn-smith`, the `ref` and the `sha`.
 3. Follow the new deployment with `get_deployment` until it is `READY` or `ERROR`, and report the result.
 
 Make one redeploy for each yes.

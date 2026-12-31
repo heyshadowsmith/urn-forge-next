@@ -4,7 +4,7 @@ Status: amended by 0045
 
 Date: 2026-12-05
 
-PR: [#22](https://github.com/heyshadowsmith/urn-forge-next/pull/22)
+PR: [#22](https://github.com/heyshadowsmith/urn-smith/pull/22)
 
 ## Context
 
@@ -41,14 +41,14 @@ The `doctor` check cannot see the Vercel connector, so the `deployment-manager` 
 
 ## Code
 
-- [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)
-- [`knowledge/package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/package.json)
-- [`knowledge/vercel.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/vercel.json)
-- [`products/docs/package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/package.json)
-- [`products/docs/vercel.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/vercel.json)
-- [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml)
-- [`.github/workflows/title.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/title.yml)
-- [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.ts)
-- [`tools/doctor/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/cli.ts)
-- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json)
-- [`.agents/skills/deployment-manager/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/deployment-manager/SKILL.md)
+- [`package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/package.json)
+- [`knowledge/package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/knowledge/package.json)
+- [`knowledge/vercel.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/knowledge/vercel.json)
+- [`products/docs/package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/docs/package.json)
+- [`products/docs/vercel.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/docs/vercel.json)
+- [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/docs.yml)
+- [`.github/workflows/title.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/title.yml)
+- [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/doctor/doctor.ts)
+- [`tools/doctor/cli.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/doctor/cli.ts)
+- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/.claude/settings.json)
+- [`.agents/skills/deployment-manager/SKILL.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/deployment-manager/SKILL.md)

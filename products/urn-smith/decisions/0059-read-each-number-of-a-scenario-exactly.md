@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-16
 
-PR: [#210](https://github.com/heyshadowsmith/urn-forge-next/pull/210)
+PR: [#210](https://github.com/heyshadowsmith/urn-smith/pull/210)
 
 ## Context
 
@@ -33,6 +33,6 @@ A scenario can no longer pass a wrong core because a float lost the digits of it
 
 ## Code
 
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
-- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
-- [`products/urn-smith/src/cli-test.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/cli-test.test.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/cli-test.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/cli-test.test.ts)

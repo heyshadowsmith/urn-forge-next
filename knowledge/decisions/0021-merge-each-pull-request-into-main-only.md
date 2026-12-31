@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-06
 
-PR: [#51](https://github.com/heyshadowsmith/urn-forge-next/pull/51)
+PR: [#51](https://github.com/heyshadowsmith/urn-smith/pull/51)
 
 ## Context
 
@@ -31,8 +31,8 @@ The PR gate reads the stacks on GitHub, so it blocks a stacked pull request when
 
 ## Code
 
-- [`.github/workflows/base.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/base.yml)
-- [`tools/pr-prep/stack.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/stack.ts)
-- [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/gate.ts)
-- [`tools/pr-prep/creates-pr.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/creates-pr.ts)
-- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)
+- [`.github/workflows/base.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/base.yml)
+- [`tools/pr-prep/stack.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/stack.ts)
+- [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/gate.ts)
+- [`tools/pr-prep/creates-pr.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/creates-pr.ts)
+- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/pr-prep/SKILL.md)

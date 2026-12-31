@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-17
 
-PR: [#232](https://github.com/heyshadowsmith/urn-forge-next/pull/232)
+PR: [#232](https://github.com/heyshadowsmith/urn-smith/pull/232)
 
 ## Context
 
@@ -30,4 +30,4 @@ The mutation gate of the core runs in about half the time.
 
 ## Code
 
-- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/run.ts)

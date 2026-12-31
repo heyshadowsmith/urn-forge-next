@@ -11,7 +11,7 @@ To build a new component, also search `node_modules/@ui-sdk/vue/docs/core.md` by
 
 ## Rules that win over the skill
 
-The [`ui-sdk` skill](https://github.com/heyshadowsmith/urn-forge-next/tree/main/.agents/skills/ui-sdk) comes from another project, so these rules of this repository win over it, as [decision 0016](decisions/0016-review-and-pin-copied-skills.md) says:
+The [`ui-sdk` skill](https://github.com/heyshadowsmith/urn-smith/tree/main/.agents/skills/ui-sdk) comes from another project, so these rules of this repository win over it, as [decision 0016](decisions/0016-review-and-pin-copied-skills.md) says:
 
 - Write no code comments, because ESLint bans them.
   Put a reason or a link to an issue in the commit body.

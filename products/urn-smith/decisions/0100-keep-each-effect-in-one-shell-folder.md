@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-24
 
-PR: [#330](https://github.com/heyshadowsmith/urn-forge-next/pull/330)
+PR: [#330](https://github.com/heyshadowsmith/urn-smith/pull/330)
 
 ## Context
 
@@ -36,5 +36,5 @@ The core still calls functions that the shell gives it, such as the clock and th
 
 ## Code
 
-- [`products/urn-smith/src/shell/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/shell)
-- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/eslint.config.ts)
+- [`products/urn-smith/src/shell/`](https://github.com/heyshadowsmith/urn-smith/tree/main/products/urn-smith/src/shell)
+- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/eslint.config.ts)

@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-08
 
-PR: [#115](https://github.com/heyshadowsmith/urn-forge-next/pull/115)
+PR: [#115](https://github.com/heyshadowsmith/urn-smith/pull/115)
 
 ## Context
 
@@ -34,5 +34,5 @@ Every rule except deprecated-part is an error.
 
 ## Code
 
-- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
-- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
+- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/references.ts)

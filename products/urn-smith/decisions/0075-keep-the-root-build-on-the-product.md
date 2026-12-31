@@ -4,18 +4,18 @@ Status: accepted
 
 Date: 2026-12-20
 
-PR: [#277](https://github.com/heyshadowsmith/urn-forge-next/pull/277)
+PR: [#277](https://github.com/heyshadowsmith/urn-smith/pull/277)
 
 ## Context
 
-The root `build` script ran the `build` script of each workspace, and then [the tool build check](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) ([decision 0037](0037-check-the-tool-files-from-the-repository.md)).
-The `build` script of the `urn-smith` workspace runs [the product build](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/product-build.md).
+The root `build` script ran the `build` script of each workspace, and then [the tool build check](https://github.com/heyshadowsmith/urn-smith/blob/main/knowledge/tool-build.md) ([decision 0037](0037-check-the-tool-files-from-the-repository.md)).
+The `build` script of the `urn-smith` workspace runs [the product build](https://github.com/heyshadowsmith/urn-smith/blob/main/knowledge/product-build.md).
 The `build` scripts of the `knowledge` and `products/docs` workspaces build the two VitePress sites.
 So `npm run build` checked the product and also built the docs sites.
 The human wants `npm run build` to be about the product, with the docs sites second to it.
 
 A commit that changed only Markdown ran `lint:markdown`, `lint:prose` and `build` in `check-commits`, because the sites build from Markdown.
-[Knowledge decision 0031](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/decisions/0031-check-each-commit-with-the-scripts-it-needs.md) set this list.
+[Knowledge decision 0031](https://github.com/heyshadowsmith/urn-smith/blob/main/knowledge/decisions/0031-check-each-commit-with-the-scripts-it-needs.md) set this list.
 The record 0037 has the status `amended by 0075`.
 
 ## Options considered
@@ -43,6 +43,6 @@ A code commit runs one more column, build:sites, in check-commits.
 
 ## Code
 
-- [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)
-- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/pr-prep.contract.yaml)
-- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/check-commits.ts)
+- [`package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/package.json)
+- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/pr-prep.contract.yaml)
+- [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/check-commits.ts)

@@ -4,7 +4,7 @@ Status: amended by 0064
 
 Date: 2026-12-11
 
-PR: [#142](https://github.com/heyshadowsmith/urn-forge-next/pull/142)
+PR: [#142](https://github.com/heyshadowsmith/urn-smith/pull/142)
 
 ## Context
 
@@ -45,7 +45,7 @@ The linter leaves the product, since its only caller is the ESLint rule of the r
 
 ## Code
 
-- [`tools/eslint-plugin-no-comments/no-comments.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.contract.yaml)
-- [`tools/eslint-plugin-no-comments/no-comments.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.implementation.ts)
-- [`tools/eslint-plugin-no-comments/comments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/comments.ts)
-- [`tools/eslint-plugin-no-comments/no-comments.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.test.ts)
+- [`tools/eslint-plugin-no-comments/no-comments.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/eslint-plugin-no-comments/no-comments.contract.yaml)
+- [`tools/eslint-plugin-no-comments/no-comments.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/eslint-plugin-no-comments/no-comments.implementation.ts)
+- [`tools/eslint-plugin-no-comments/comments.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/eslint-plugin-no-comments/comments.ts)
+- [`tools/eslint-plugin-no-comments/no-comments.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/eslint-plugin-no-comments/no-comments.test.ts)

@@ -4,7 +4,7 @@ Status: amended by 0125
 
 Date: 2026-12-27
 
-PR: [#348](https://github.com/heyshadowsmith/urn-forge-next/pull/348)
+PR: [#348](https://github.com/heyshadowsmith/urn-smith/pull/348)
 
 ## Context
 
@@ -37,7 +37,7 @@ An app that relied on an unlisted change of state now gets a Failure in place of
 
 ## Code
 
-- [`products/urn-smith/src/model/state-changes.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/state-changes.ts)
-- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
-- [`products/urn-smith/src/scenarios/stubs.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/stubs.ts)
+- [`products/urn-smith/src/model/state-changes.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/state-changes.ts)
+- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/scenarios/stubs.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/stubs.ts)

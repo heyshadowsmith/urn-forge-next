@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-08
 
-PR: [#96](https://github.com/heyshadowsmith/urn-forge-next/pull/96)
+PR: [#96](https://github.com/heyshadowsmith/urn-smith/pull/96)
 
 ## Context
 
@@ -35,5 +35,5 @@ An author writes 10, not 10.00, and states cents with the scale rule.
 
 ## Code
 
-- [`src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
-- [`src/contract/read.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/read.ts)
+- [`src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`src/contract/read.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/read.ts)

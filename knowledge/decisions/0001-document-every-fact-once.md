@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-04
 
-PR: [#14](https://github.com/heyshadowsmith/urn-forge-next/pull/14)
+PR: [#14](https://github.com/heyshadowsmith/urn-smith/pull/14)
 
 ## Context
 
@@ -37,7 +37,7 @@ This gives time to adjust its rules before the check blocks a pull request.
 
 ## Code
 
-- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml)
-- [`tools/docs-check/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/docs-check)
-- [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml)
-- [`.agents/agents/knowledge-manager.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/agents/knowledge-manager.md)
+- [`docs-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/docs-map.yml)
+- [`tools/docs-check/`](https://github.com/heyshadowsmith/urn-smith/tree/main/tools/docs-check)
+- [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/docs.yml)
+- [`.agents/agents/knowledge-manager.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/agents/knowledge-manager.md)

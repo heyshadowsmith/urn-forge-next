@@ -4,7 +4,7 @@ Status: amended by 0136
 
 Date: 2026-12-12
 
-PR: [#154](https://github.com/heyshadowsmith/urn-forge-next/pull/154)
+PR: [#154](https://github.com/heyshadowsmith/urn-smith/pull/154)
 
 ## Context
 
@@ -98,6 +98,6 @@ Each problem of test comes with a fix line that tells the agent what to change.
 
 ## Code
 
-- [`products/urn-smith/fixtures/scenarios/grading.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/fixtures/scenarios/grading.contract.yaml)
-- [`products/urn-smith/src/cli-test.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/cli-test.test.ts)
-- [`products/urn-smith/src/value-generator/suite.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/suite.test.ts)
+- [`products/urn-smith/fixtures/scenarios/grading.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/fixtures/scenarios/grading.contract.yaml)
+- [`products/urn-smith/src/cli-test.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/cli-test.test.ts)
+- [`products/urn-smith/src/value-generator/suite.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/value-generator/suite.test.ts)

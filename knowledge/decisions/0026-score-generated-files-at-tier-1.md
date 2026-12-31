@@ -4,7 +4,7 @@ Status: amended by 0034
 
 Date: 2026-12-07
 
-PR: [#83](https://github.com/heyshadowsmith/urn-forge-next/pull/83)
+PR: [#83](https://github.com/heyshadowsmith/urn-smith/pull/83)
 
 ## Context
 
@@ -32,5 +32,5 @@ Generated files stay code, so the Effect checks still apply to them.
 
 ## Code
 
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
-- [`tools/risk-scan/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-map.test.ts)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)
+- [`tools/risk-scan/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/risk-map.test.ts)

@@ -420,8 +420,8 @@ It promises four things to each person, script and agent that runs the commands:
 - `exit-code` tells which number a command ends with, and what `--strict` changes.
 - `problem-lines` tells how a printed problem looks.
 
-The contract does not tell how the commands work, as [decision 0105](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0105-promise-the-commands-in-a-contract.md) says.
-[Decision 0109](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0109-give-each-command-one-job.md) tells why each command has one job.
+The contract does not tell how the commands work, as [decision 0105](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/decisions/0105-promise-the-commands-in-a-contract.md) says.
+[Decision 0109](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/decisions/0109-give-each-command-one-job.md) tells why each command has one job.
 A set does not hold this contract.
 
 ## Definitions

@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#364](https://github.com/heyshadowsmith/urn-forge-next/pull/364)
+PR: [#364](https://github.com/heyshadowsmith/urn-smith/pull/364)
 
 ## Context
 
@@ -33,6 +33,6 @@ A new value in a wrong state still passes when another value in the input has th
 
 ## Code
 
-- [`products/urn-smith/src/model/state-changes.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/state-changes.ts)
-- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
-- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
+- [`products/urn-smith/src/model/state-changes.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/state-changes.ts)
+- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/runtime.ts)

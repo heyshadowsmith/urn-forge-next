@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-05
 
-PR: [#43](https://github.com/heyshadowsmith/urn-forge-next/pull/43)
+PR: [#43](https://github.com/heyshadowsmith/urn-smith/pull/43)
 
 ## Context
 
@@ -34,4 +34,4 @@ A stale site can come back up to date, but never without a yes from the human.
 
 ## Code
 
-- [`.agents/skills/deployment-manager/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/deployment-manager/SKILL.md)
+- [`.agents/skills/deployment-manager/SKILL.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/deployment-manager/SKILL.md)

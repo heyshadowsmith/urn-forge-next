@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-13
 
-PR: [#173](https://github.com/heyshadowsmith/urn-forge-next/pull/173)
+PR: [#173](https://github.com/heyshadowsmith/urn-smith/pull/173)
 
 ## Context
 
@@ -33,4 +33,4 @@ The Markdown files of the product stay on the `docs` Surface.
 
 ## Code
 
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)

@@ -2,14 +2,14 @@
 
 Husky runs two Git hooks that check each commit before Git records it.
 
-The `prepare` script in the root `package.json` runs Husky, and Husky installs the hooks from [`.husky`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/.husky).
+The `prepare` script in the root `package.json` runs Husky, and Husky installs the hooks from [`.husky`](https://github.com/heyshadowsmith/urn-smith/tree/main/.husky).
 Husky makes the `_` directory in `.husky`.
 Do not edit it.
 
 ## commit-msg
 
 The `commit-msg` hook runs commitlint on the commit message.
-[`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/commitlint.config.ts) holds the rules for the message and its trailers.
+[`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/commitlint.config.ts) holds the rules for the message and its trailers.
 
 ## pre-commit
 

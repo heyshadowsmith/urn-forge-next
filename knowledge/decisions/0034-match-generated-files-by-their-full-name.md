@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-20
 
-PR: [#269](https://github.com/heyshadowsmith/urn-forge-next/pull/269)
+PR: [#269](https://github.com/heyshadowsmith/urn-smith/pull/269)
 
 ## Context
 
@@ -12,7 +12,7 @@ PR: [#269](https://github.com/heyshadowsmith/urn-forge-next/pull/269)
 [Decision 0026](0026-score-generated-files-at-tier-1.md) scores a generated file at tier 1 in the risk scan.
 [Decision 0027](0027-allow-unused-underscore-parameters-in-generated-files.md) lets a generated file keep unused parameters whose names start with `_`.
 All three decisions find a generated file by the globs `*.gen.*` and `*_gen.*`.
-[Product decision 0068](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0068-name-each-generated-file-in-full.md) renames each generated file to `<name>.generated.<ext>`, or to `<name>_generated.<ext>` in Go and Rust.
+[Product decision 0068](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/decisions/0068-name-each-generated-file-in-full.md) renames each generated file to `<name>.generated.<ext>`, or to `<name>_generated.<ext>` in Go and Rust.
 The short marker gen no longer matched the spelled-out names of its siblings, such as `<domain>.implementation.ts`, `<domain>.contract.yaml` and `<domain>.model.json`.
 A blind read test picked the full word generated.
 The records 0025, 0026 and 0027 have the status `amended by 0034`.
@@ -40,9 +40,9 @@ A comment in a file with the old gen name now fails the no-comments rule.
 
 ## Code
 
-- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/eslint.config.ts)
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
-- [`tools/risk-scan/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-map.test.ts)
-- [`tools/eslint-plugin-no-comments/no-comments.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.contract.yaml)
-- [`tools/eslint-plugin-no-comments/generated.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/generated.test.ts)
-- [`tools/tool-build/tool-build.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/tool-build.implementation.ts)
+- [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/eslint.config.ts)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)
+- [`tools/risk-scan/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/risk-scan/risk-map.test.ts)
+- [`tools/eslint-plugin-no-comments/no-comments.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/eslint-plugin-no-comments/no-comments.contract.yaml)
+- [`tools/eslint-plugin-no-comments/generated.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/eslint-plugin-no-comments/generated.test.ts)
+- [`tools/tool-build/tool-build.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/tool-build/tool-build.implementation.ts)

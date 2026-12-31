@@ -4,7 +4,7 @@ Status: amended by 0064
 
 Date: 2026-12-10
 
-PR: [#126](https://github.com/heyshadowsmith/urn-forge-next/pull/126)
+PR: [#126](https://github.com/heyshadowsmith/urn-smith/pull/126)
 
 ## Context
 
@@ -35,10 +35,10 @@ The core depends on Node.js, through `node:crypto` and the Node types.
 
 ## Code
 
-- [`src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
-- [`src/contracts/core.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.generated.ts)
-- [`src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
-- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/gate.ts)
-- [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/check-build.ts)
-- [`src/model/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/update-snapshots.ts)
-- [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)
+- [`src/emit/typescript/emit.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/emit/typescript/emit.ts)
+- [`src/contracts/core.generated.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.generated.ts)
+- [`src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
+- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/gate.ts)
+- [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/check-build.ts)
+- [`src/model/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/update-snapshots.ts)
+- [`package.json`](https://github.com/heyshadowsmith/urn-smith/blob/main/package.json)

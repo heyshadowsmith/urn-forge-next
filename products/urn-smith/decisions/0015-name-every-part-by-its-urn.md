@@ -4,7 +4,7 @@ Status: amended by 0070
 
 Date: 2026-12-08
 
-PR: [#104](https://github.com/heyshadowsmith/urn-forge-next/pull/104)
+PR: [#104](https://github.com/heyshadowsmith/urn-smith/pull/104)
 
 ## Context
 
@@ -50,5 +50,5 @@ Moving to a new version of another contract is an edit to uses that a reviewer s
 
 ## Code
 
-- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
+- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/references.ts)

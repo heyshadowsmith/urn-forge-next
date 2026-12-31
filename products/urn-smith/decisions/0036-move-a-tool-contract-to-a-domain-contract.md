@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-10
 
-PR: [#133](https://github.com/heyshadowsmith/urn-forge-next/pull/133)
+PR: [#133](https://github.com/heyshadowsmith/urn-smith/pull/133)
 
 ## Context
 
@@ -70,7 +70,7 @@ The check of a rule on a definition gets the value as `value`, so the input of t
 
 ## Code
 
-- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/github-retry.contract.yaml)
-- [`tools/github-retry/gh.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/gh.ts)
-- [`tools/github-retry/gh.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/gh.test.ts)
-- [`tools/tool-build/check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts)
+- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/github-retry/github-retry.contract.yaml)
+- [`tools/github-retry/gh.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/github-retry/gh.ts)
+- [`tools/github-retry/gh.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/github-retry/gh.test.ts)
+- [`tools/tool-build/check.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/tool-build/check.ts)

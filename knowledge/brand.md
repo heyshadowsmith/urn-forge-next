@@ -34,7 +34,7 @@ The `public/` folder of each site holds its logo files, and the site serves them
 - The favicon of each site is the `u:s` mark on charcoal.
 - The home page of the product docs shows the `u:s` mark as its hero image, in light and dark versions.
 
-The [root README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/README.md) and the [product README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/README.md) start with the wordmark as a banner above the H1.
+The [root README](https://github.com/heyshadowsmith/urn-smith/blob/main/README.md) and the [product README](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/README.md) start with the wordmark as a banner above the H1.
 The banner is a `<picture>` block that picks the light or the dark wordmark from `products/docs/public/` by the color scheme of the reader.
 `docs-check` accepts one such block before the H1 of a README, as [Documentation](documentation.md#layers) tells.
 
@@ -46,5 +46,5 @@ So a change to the brand changes the two copies in the same pull request.
 
 ## Command colors
 
-On a terminal, the `urn-smith` command shows its output in color, as [the product docs](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/domain-contracts.md#colors) tell.
+On a terminal, the `urn-smith` command shows its output in color, as [the product docs](https://github.com/heyshadowsmith/urn-smith/blob/main/products/docs/domain-contracts.md#colors) tell.
 It uses the 16 colors of the terminal, not the Proof palette.

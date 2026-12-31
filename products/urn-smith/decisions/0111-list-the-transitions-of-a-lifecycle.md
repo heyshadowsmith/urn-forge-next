@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-27
 
-PR: [#347](https://github.com/heyshadowsmith/urn-forge-next/pull/347)
+PR: [#347](https://github.com/heyshadowsmith/urn-smith/pull/347)
 
 ## Context
 
@@ -43,6 +43,6 @@ A description can still disagree with the list, because no check reads the words
 
 ## Code
 
-- [`products/urn-smith/src/contract/lifecycles.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/lifecycles.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/normalize.ts)
+- [`products/urn-smith/src/contract/lifecycles.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/lifecycles.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/normalize.ts)

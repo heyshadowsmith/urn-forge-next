@@ -4,7 +4,7 @@ Status: amended by 0135
 
 Date: 2026-12-16
 
-PR: [#208](https://github.com/heyshadowsmith/urn-forge-next/pull/208)
+PR: [#208](https://github.com/heyshadowsmith/urn-smith/pull/208)
 
 ## Context
 
@@ -39,7 +39,7 @@ Every problem that a command prints names its rule and tells how to fix it.
 
 ## Code
 
-- [`products/urn-smith/src/shell/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/cli.ts)
-- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/cli-check.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/cli-check.test.ts)
+- [`products/urn-smith/src/shell/cli.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/cli.ts)
+- [`products/urn-smith/src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/cli-check.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/cli-check.test.ts)

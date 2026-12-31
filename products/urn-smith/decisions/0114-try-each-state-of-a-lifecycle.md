@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#350](https://github.com/heyshadowsmith/urn-forge-next/pull/350)
+PR: [#350](https://github.com/heyshadowsmith/urn-smith/pull/350)
 
 ## Context
 
@@ -36,6 +36,6 @@ Each run of test inputs makes a few more inputs for an operation that changes a 
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/states.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/states.ts)
-- [`products/urn-smith/src/scenarios/coverage.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/coverage.ts)
-- [`products/urn-smith/src/scenarios/judge.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/judge.ts)
+- [`products/urn-smith/src/scenarios/states.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/states.ts)
+- [`products/urn-smith/src/scenarios/coverage.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/coverage.ts)
+- [`products/urn-smith/src/scenarios/judge.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/judge.ts)

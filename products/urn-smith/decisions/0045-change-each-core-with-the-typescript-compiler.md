@@ -4,7 +4,7 @@ Status: amended by 0136
 
 Date: 2026-12-13
 
-PR: [#167](https://github.com/heyshadowsmith/urn-forge-next/pull/167)
+PR: [#167](https://github.com/heyshadowsmith/urn-smith/pull/167)
 
 ## Context
 
@@ -45,5 +45,5 @@ A constant gives two mutants and a comparison operator gives two, so a core give
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/mutate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/mutate.ts)
-- [`products/urn-smith/src/scenarios/mutate.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/mutate.test.ts)
+- [`products/urn-smith/src/scenarios/mutate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/mutate.ts)
+- [`products/urn-smith/src/scenarios/mutate.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/mutate.test.ts)

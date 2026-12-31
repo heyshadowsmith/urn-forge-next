@@ -4,7 +4,7 @@ Status: amended by 0033
 
 Date: 2026-12-19
 
-PR: [#263](https://github.com/heyshadowsmith/urn-forge-next/pull/263)
+PR: [#263](https://github.com/heyshadowsmith/urn-smith/pull/263)
 
 ## Context
 
@@ -40,7 +40,7 @@ CI checks only the title, the docs and the base branch, each in seconds.
 
 ## Code
 
-- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/risk-scan.ts)
-- [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/gate.ts)
-- [`.github/workflows/title.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/title.yml)
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
+- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/risk-scan.ts)
+- [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/gate.ts)
+- [`.github/workflows/title.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/.github/workflows/title.yml)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)

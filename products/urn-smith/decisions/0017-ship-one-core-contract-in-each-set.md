@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-08
 
-PR: [#107](https://github.com/heyshadowsmith/urn-forge-next/pull/107)
+PR: [#107](https://github.com/heyshadowsmith/urn-smith/pull/107)
 
 ## Context
 
@@ -43,5 +43,5 @@ The bodies of the core contract are not checked until the check reads bodies.
 
 ## Code
 
-- [`src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
-- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
+- [`src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
+- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/check-set.ts)

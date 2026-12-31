@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-16
 
-PR: [#198](https://github.com/heyshadowsmith/urn-forge-next/pull/198)
+PR: [#198](https://github.com/heyshadowsmith/urn-smith/pull/198)
 
 ## Context
 
@@ -54,5 +54,5 @@ Each URN that the product ships carries the name of the product.
 
 ## Code
 
-- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
-- [`products/urn-smith/src/contract/types.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/types.ts)
+- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
+- [`products/urn-smith/src/contract/types.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/types.ts)

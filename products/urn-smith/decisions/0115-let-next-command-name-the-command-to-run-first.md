@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-28
 
-PR: [#351](https://github.com/heyshadowsmith/urn-forge-next/pull/351)
+PR: [#351](https://github.com/heyshadowsmith/urn-smith/pull/351)
 
 ## Context
 
@@ -34,6 +34,6 @@ Each command still prints the same text, and only the place that picks the comma
 
 ## Code
 
-- [`products/urn-smith/src/next-command.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/next-command.ts)
-- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)
-- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/commands.ts)
+- [`products/urn-smith/src/next-command.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/next-command.ts)
+- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)
+- [`products/urn-smith/src/shell/commands.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/commands.ts)

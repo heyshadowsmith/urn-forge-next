@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-15
 
-PR: [#197](https://github.com/heyshadowsmith/urn-forge-next/pull/197)
+PR: [#197](https://github.com/heyshadowsmith/urn-smith/pull/197)
 
 ## Context
 
@@ -30,5 +30,5 @@ The product namespace holds only the contracts that ship, so the tools can chang
 
 ## Code
 
-- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/github-retry.contract.yaml)
-- [`tools/tool-build/check.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.test.ts)
+- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/github-retry/github-retry.contract.yaml)
+- [`tools/tool-build/check.test.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/tool-build/check.test.ts)

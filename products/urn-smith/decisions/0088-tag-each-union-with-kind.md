@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-23
 
-PR: [#313](https://github.com/heyshadowsmith/urn-forge-next/pull/313)
+PR: [#313](https://github.com/heyshadowsmith/urn-smith/pull/313)
 
 ## Context
 
@@ -40,6 +40,6 @@ The name of a variant is in the saved data, so a new name breaks old data until 
 
 ## Code
 
-- [`products/urn-smith/src/contract/identity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/identity.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
-- [`products/urn-smith/src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/normalize.ts)
+- [`products/urn-smith/src/contract/identity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/identity.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/model/normalize.ts)

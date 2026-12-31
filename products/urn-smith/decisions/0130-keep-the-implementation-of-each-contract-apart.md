@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-29
 
-PR: [#367](https://github.com/heyshadowsmith/urn-forge-next/pull/367)
+PR: [#367](https://github.com/heyshadowsmith/urn-smith/pull/367)
 
 ## Context
 
@@ -32,5 +32,5 @@ Sharing a small helper of another contract now takes an operation with its own s
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/purity.ts)
-- [`products/urn-smith/src/scenarios/impure.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/impure.ts)
+- [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/purity.ts)
+- [`products/urn-smith/src/scenarios/impure.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/scenarios/impure.ts)

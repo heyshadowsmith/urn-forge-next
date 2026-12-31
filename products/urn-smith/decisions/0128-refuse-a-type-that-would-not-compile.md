@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-29
 
-PR: [#365](https://github.com/heyshadowsmith/urn-forge-next/pull/365)
+PR: [#365](https://github.com/heyshadowsmith/urn-smith/pull/365)
 
 ## Context
 
@@ -33,5 +33,5 @@ An author must write one more definition, with no type parameter, for a type tha
 
 ## Code
 
-- [`products/urn-smith/src/contract/type-loops.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/type-loops.ts)
-- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/contract/type-loops.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/type-loops.ts)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)

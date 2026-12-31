@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-04
 
-PR: [#5](https://github.com/heyshadowsmith/urn-forge-next/pull/5)
+PR: [#5](https://github.com/heyshadowsmith/urn-smith/pull/5)
 
 ## Context
 
@@ -26,5 +26,5 @@ Banned words and the passive voice are caught before readers see them.
 
 ## Code
 
-- [`.vale.ini`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.vale.ini)
-- [`.vale/styles/urn-forge/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/.vale/styles/urn-smith)
+- [`.vale.ini`](https://github.com/heyshadowsmith/urn-smith/blob/main/.vale.ini)
+- [`.vale/styles/urn-forge/`](https://github.com/heyshadowsmith/urn-smith/tree/main/.vale/styles/urn-smith)

@@ -4,7 +4,7 @@ Status: amended by 0124
 
 Date: 2026-12-26
 
-PR: [#341](https://github.com/heyshadowsmith/urn-forge-next/pull/341)
+PR: [#341](https://github.com/heyshadowsmith/urn-smith/pull/341)
 
 ## Context
 
@@ -38,6 +38,6 @@ The shapes of the answers are held by tests, so no contract names them.
 
 ## Code
 
-- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)
-- [`products/urn-smith/src/command.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/command.ts)
-- [`products/urn-smith/src/shell/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/cli.ts)
+- [`products/urn-smith/src/contracts/command-line.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/command-line.contract.yaml)
+- [`products/urn-smith/src/command.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/command.ts)
+- [`products/urn-smith/src/shell/cli.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/shell/cli.ts)

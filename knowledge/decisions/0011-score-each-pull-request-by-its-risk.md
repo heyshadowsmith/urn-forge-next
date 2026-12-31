@@ -4,7 +4,7 @@ Status: amended by 0032
 
 Date: 2026-12-04
 
-PR: [#10](https://github.com/heyshadowsmith/urn-forge-next/pull/10)
+PR: [#10](https://github.com/heyshadowsmith/urn-smith/pull/10)
 
 ## Context
 
@@ -37,6 +37,6 @@ Branch rulesets can later read the `risk:` label to ask for the right reviewers.
 
 ## Code
 
-- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
-- [`tools/risk-scan/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/risk-scan)
-- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/risk-scan.ts)
+- [`risk-map.yml`](https://github.com/heyshadowsmith/urn-smith/blob/main/risk-map.yml)
+- [`tools/risk-scan/`](https://github.com/heyshadowsmith/urn-smith/tree/main/tools/risk-scan)
+- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/risk-scan.ts)

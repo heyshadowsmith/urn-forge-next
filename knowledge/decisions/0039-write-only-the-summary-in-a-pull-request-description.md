@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-22
 
-PR: [#298](https://github.com/heyshadowsmith/urn-forge-next/pull/298)
+PR: [#298](https://github.com/heyshadowsmith/urn-smith/pull/298)
 
 ## Context
 
@@ -44,8 +44,8 @@ An elevated pull request no longer has to say how to undo it.
 
 ## Code
 
-- [`tools/pr-summary/update-pr.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-summary/update-pr.ts)
-- [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/gate.ts)
-- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/pr-prep.contract.yaml)
-- [`tools/risk-scan/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/risk-scan)
-- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)
+- [`tools/pr-summary/update-pr.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-summary/update-pr.ts)
+- [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/gate.ts)
+- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/pr-prep/pr-prep.contract.yaml)
+- [`tools/risk-scan/`](https://github.com/heyshadowsmith/urn-smith/tree/main/tools/risk-scan)
+- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-smith/blob/main/.agents/skills/pr-prep/SKILL.md)

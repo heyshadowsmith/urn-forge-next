@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-24
 
-PR: [#333](https://github.com/heyshadowsmith/urn-forge-next/pull/333)
+PR: [#333](https://github.com/heyshadowsmith/urn-smith/pull/333)
 
 ## Context
 
@@ -30,5 +30,5 @@ A refusal of the list with new words counts as new, so its author must then name
 
 ## Code
 
-- [`tools/clause-check/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/clause-check/cli.ts)
-- [`tools/clause-check/without-clause.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/clause-check/without-clause.yaml)
+- [`tools/clause-check/cli.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/clause-check/cli.ts)
+- [`tools/clause-check/without-clause.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/tools/clause-check/without-clause.yaml)

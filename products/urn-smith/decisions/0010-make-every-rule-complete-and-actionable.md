@@ -4,7 +4,7 @@ Status: amended by 0135
 
 Date: 2026-12-08
 
-PR: [#99](https://github.com/heyshadowsmith/urn-forge-next/pull/99)
+PR: [#99](https://github.com/heyshadowsmith/urn-smith/pull/99)
 
 ## Context
 
@@ -37,4 +37,4 @@ Each rule takes seven fields to write, even when its text is short.
 
 ## Code
 
-- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)

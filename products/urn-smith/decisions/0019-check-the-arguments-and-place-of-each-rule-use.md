@@ -4,7 +4,7 @@ Status: amended by 0084
 
 Date: 2026-12-08
 
-PR: [#111](https://github.com/heyshadowsmith/urn-forge-next/pull/111)
+PR: [#111](https://github.com/heyshadowsmith/urn-smith/pull/111)
 
 ## Context
 
@@ -45,6 +45,6 @@ The arguments of a rule are literals, so a use cannot compute its bound.
 
 ## Code
 
-- [`src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
-- [`src/contract/types.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/types.ts)
-- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
+- [`src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
+- [`src/contract/types.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/types.ts)
+- [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-smith/blob/main/products/urn-smith/src/contract/references.ts)
