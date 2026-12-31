@@ -36,6 +36,8 @@ This command prints one page with all that you need to start:
 \`\`\`sh
 npx urn-smith --help
 \`\`\`
+
+The [docs](https://urnsmith.dev) tell more.
 `;
 
 interface Manifest {
