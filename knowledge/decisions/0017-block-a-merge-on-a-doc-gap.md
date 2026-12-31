@@ -1,6 +1,6 @@
 # 0017: Block a merge when docs-check finds a gap
 
-Status: amended by 0036
+Status: amended by 0046
 
 Date: 2026-12-05
 

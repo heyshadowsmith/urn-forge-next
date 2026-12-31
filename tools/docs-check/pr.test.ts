@@ -121,6 +121,17 @@ test("a docs map with an unknown, missing or wrong setting is refused, and the m
   assert.match(refused(`${MAP}vendored_dropped: ["/a/*.md"]\n`), /\/vendored_dropped\/0 /);
 });
 
+test("a pull request can change the address of the repository, and no other setting", () => {
+  const at = (owner: string): string => `${MAP}repo_url: https://github.com/${owner}/r\n`;
+  const record = (owner: string): Files => ({ "decisions/0001-a.md": `# 0001: A\n\nStatus: accepted\n\nDate: 2026-01-01\n\nPR: [#1](https://github.com/${owner}/r/pull/1)\n` });
+  const lineOfPr = (files: Files): string[] => run({ cwd: prRepo([{ files, message: message("docs: move", ["Effect: none"]) }], at("old")).dir, base: "main", head: "pr" }).failures.flatMap(({ message: text }) => (text.includes("needs a \"PR:") ? [text] : []));
+  assert.deepEqual(lineOfPr({ "docs-map.yml": at("new"), ...record("new") }), []);
+  assert.match(lineOfPr({ "docs-map.yml": at("new"), ...record("old") }).join(), /github\.com\/new\/r/);
+  assert.match(lineOfPr({ "docs-map.yml": MAP, ...record("new") }).join(), /github\.com\/old\/r/);
+  const loosened = { files: { "docs-map.yml": at("new").replace("/tool/**", "/none/**"), "tool/main.ts": "export const a = 2;\n" }, message: message("fix: change a", ["Effect: modify"]) };
+  assert.deepEqual(rules(prRepo([loosened], at("old"))), ["drift tool/main.ts"]);
+});
+
 test("the report reads back as it was written, and a report with other fields is refused", () => {
   const repo = prRepo([{ files: { "tool/main.ts": "export const a = 2;\n" }, message: message("feat: a", ["Effect: modify"]) }]);
   for (const base of ["main", undefined]) {

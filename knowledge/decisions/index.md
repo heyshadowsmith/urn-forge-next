@@ -47,3 +47,4 @@ Each record tells why the repository works as it does.
 - [0043: Stop new decisions in the scripts](0043-stop-new-decisions-in-the-scripts.md)
 - [0044: Let scripts decide without a contract](0044-let-scripts-decide-without-a-contract.md)
 - [0045: Get Vale from its npm package](0045-get-vale-from-its-npm-package.md)
+- [0046: Read the address of the repository from the pull request](0046-read-the-repository-address-from-the-pull-request.md)

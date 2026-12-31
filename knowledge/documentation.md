@@ -22,6 +22,7 @@ The [`knowledge-manager`](https://github.com/heyshadowsmith/urn-forge-next/blob/
 It checks coverage, shape, duplicate sentences, references, drift and decision records.
 A pull request with a problem cannot merge, for the reasons in [decision 0017](decisions/0017-block-a-merge-on-a-doc-gap.md).
 [`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml) holds its settings, and [the tool README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/README.md) lists its parts.
+The check reads the rules from the merge base, and the address of the repository from the pull request.
 
 A page in a docs site links to a file outside the site by its GitHub address, because the site cannot serve that file.
 
