@@ -12,7 +12,7 @@ The `generate contract-stub` command writes the first contract of a new domain.
 It takes a folder and the URN of the new contract:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts generate contract-stub --out shop urn:acme:billing
+npx urn-smith generate contract-stub --out shop urn:acme:billing
 ```
 
 This command writes the file `billing.contract.yaml` into the folder `shop`, and makes the folder when it does not exist.
@@ -37,7 +37,7 @@ urn:My_Org:billing error: breaks urn:urn-smith:core:rule:matches-pattern
 The `check contract` command takes files and folders, and checks every `<domain>.contract.yaml` file in each folder and its subfolders as one set:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts check contract products/urn-smith/fixtures/test-contract-set
+npx urn-smith check contract shop
 ```
 
 The first line of each problem gives the file, the line, the path and the severity.
@@ -115,6 +115,8 @@ Write it after a word such as `check` to print one sentence for each of those co
 Write it after a full command, such as `check contract`, to print the page of that command.
 Each form exits with 0.
 
+Write `--version` alone to print the version of URN Smith.
+
 ### Colors
 
 On a terminal, the command shows its output in color.
@@ -128,7 +130,7 @@ When the command prints to a pipe or a file, it prints plain text without color.
 It also prints plain text when the `NO_COLOR` environment variable holds a value that is not empty:
 
 ```sh
-NO_COLOR=1 node products/urn-smith/src/shell/cli.ts check contract examples
+NO_COLOR=1 npx urn-smith check contract shop
 ```
 
 The `check contract` command reads no feature file and no code.
@@ -414,7 +416,7 @@ The commands have their own domain contract, `urn:urn-smith:command-line`, at ve
 It promises four things to each person, script and agent that runs the commands:
 
 - `read-command` tells which words, options and paths each command takes, which commands the help tells about, and what is wrong in a command line.
-- `is-command` and `asks-for-help` tell when a command line is a command, and when it asks for help.
+- `is-command`, `asks-for-help` and `asks-for-version` tell when a command line is a command, and when it asks for help or for the version.
 - `exit-code` tells which number a command ends with, and what `--strict` changes.
 - `problem-lines` tells how a printed problem looks.
 

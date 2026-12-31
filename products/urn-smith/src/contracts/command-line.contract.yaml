@@ -260,6 +260,17 @@ operations:
           rules: none
           when: always
     rules: none
+  asks-for-version:
+    description: True when --version is the only word
+    intent: Lets a person or an agent ask which version of URN Smith is installed
+    type-parameters: none
+    input: urn:urn-smith:command-line:definition:words-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
   is-command:
     description: True when the words are a command, with its options before its paths and in the order of the usage. A word that starts with -- is never a path, a folder or a Git ref, so an unknown option is not part of a command
     intent: Refuses a misplaced option, in place of reading it as a file
@@ -272,11 +283,15 @@ operations:
           when: always
     rules: none
   read-command:
-    description: 'What the words ask for. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The help goes to the standard output, and the text for wrong usage to the standard error'
+    description: 'What the words ask for. version is the version of the installed package. help names the commands that the help tells about: the one command before --help, each command that starts with the word before it, or all commands when --help comes first. wrong-usage gives a text that says what is wrong in the words, and the command to write. The version and the help go to the standard output, and the text for wrong usage to the standard error'
     intent: Reads each command line the same way
     type-parameters: none
     input: urn:urn-smith:command-line:definition:words-input
     outputs:
+      - version:
+          value: none
+          rules: none
+          when: urn:urn-smith:command-line:operation:asks-for-version
       - help:
           value: urn:urn-smith:command-line:definition:help-topics
           rules: none
@@ -291,7 +306,7 @@ operations:
           when: otherwise
     rules: none
   exit-code:
-    description: 2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after help
+    description: 2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after the version or help
     intent: Tells a script or an agent whether there is something to fix
     type-parameters: none
     input: urn:urn-smith:command-line:definition:run-result

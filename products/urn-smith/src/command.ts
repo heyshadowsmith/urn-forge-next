@@ -98,6 +98,8 @@ const formsFrom = (start: readonly string[]): CommandForm[] => FORMS.filter(({ w
 
 export const helpAsked = (words: readonly string[]): boolean => words.includes("--help") && formsFrom(words.slice(0, words.indexOf("--help"))).length > 0;
 
+export const versionAsked = (words: readonly string[]): boolean => words.join(" ") === "--version";
+
 const nameOf = ({ words }: CommandForm): string => words.join(" ");
 const targetOf = ({ target = "<file or folder>..." }: CommandForm): string => target;
 

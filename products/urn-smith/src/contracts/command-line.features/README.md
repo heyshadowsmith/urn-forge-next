@@ -5,6 +5,7 @@ This directory contains the scenarios of the operations of `urn:urn-smith:comman
 ## Contents
 
 - [`asks-for-help.feature`](asks-for-help.feature) covers the words that ask for the usage.
+- [`asks-for-version.feature`](asks-for-version.feature) covers the words that ask for the version.
 - [`exit-code.feature`](exit-code.feature) covers the number that each command ends with.
 - [`is-command.feature`](is-command.feature) covers the words that are a command, and the misplaced and unknown options that are not.
 - [`needs-earlier-command.feature`](needs-earlier-command.feature) covers whether another command must come first.

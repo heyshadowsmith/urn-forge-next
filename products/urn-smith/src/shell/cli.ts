@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { commandOf, exitCodeOf, helpAsked, topicsOf, wrongUsageOf } from "../command.ts";
+import { readFileSync } from "node:fs";
+import { commandOf, exitCodeOf, helpAsked, topicsOf, versionAsked, wrongUsageOf } from "../command.ts";
 import { helpText } from "../help.ts";
 import { paint, usesColor } from "../paint.ts";
 import { runCommand } from "./commands.ts";
@@ -10,6 +11,11 @@ const print = (line: string): void => {
 };
 
 const run = async (words: string[]): Promise<0 | 1 | 2> => {
+  if (versionAsked(words)) {
+    const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
+    process.stdout.write(`${version}\n`);
+    return exitCodeOf({ understood: true, strict: false, errors: false, warnings: false });
+  }
   if (helpAsked(words)) {
     process.stdout.write(helpText(topicsOf(words)));
     return exitCodeOf({ understood: true, strict: false, errors: false, warnings: false });

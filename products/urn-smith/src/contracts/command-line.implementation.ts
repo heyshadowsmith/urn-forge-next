@@ -1,4 +1,4 @@
-import { commandOf, exitCodeOf, helpAsked, topicsOf, wrongUsageOf } from "../command.ts";
+import { commandOf, exitCodeOf, helpAsked, topicsOf, versionAsked, wrongUsageOf } from "../command.ts";
 import { problemLines } from "../contract/problem-lines.ts";
 import { nextCommandOf } from "../next-command.ts";
 import { type CommandLineImplementation, CommandNameSchema, CommandSchema, PrintedLinesSchema } from "./command-line.generated.ts";
@@ -8,6 +8,7 @@ const OPERATION = "urn:urn-smith:command-line:operation:";
 
 export const implementation: CommandLineImplementation = {
   asksForHelp: ({ words }) => helpAsked(words),
+  asksForVersion: ({ words }) => versionAsked(words),
   isCommand: ({ words }) => commandOf(words) !== undefined,
   readCommand: {
     help: ({ words }) => topicsOf(words),

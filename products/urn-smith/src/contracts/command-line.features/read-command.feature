@@ -1,6 +1,14 @@
 Feature: read-command
   What the words ask for, with the options and the paths of the command.
 
+  Scenario: --version alone asks for the version
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - '--version'
+      """
+    Then the output is "version"
+
   Scenario: generate contract-stub reads its folder and the URN of the new contract
     When I run "urn:urn-smith:command-line:operation:read-command" with:
       """

@@ -69,6 +69,24 @@ node products/urn-smith/src/shell/write-case-folding.ts
 
 The command downloads the case folding data of that version from the Unicode website, and writes `case-folding.generated.ts` again.
 
+## The npm package
+
+People install URN Smith as the npm package `urn-smith`.
+This command writes the folder of the package, in the `products/urn-smith` folder:
+
+```sh
+npm run package
+```
+
+The command prints the path of the folder, which Git ignores.
+Node.js runs no TypeScript from an installed package, so the folder holds the compiled JavaScript of the commands.
+It also holds the TypeScript files that `generate code` copies into the folder of a user.
+
+The version comes from `products/urn-smith/package.json`.
+That file has `"private": true`, so npm refuses to publish it by mistake, and the package leaves this line out.
+Only a person publishes the package.
+[Decision 0136](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0136-publish-one-npm-package.md) tells what the package holds.
+
 ## The time zone source
 
 The tests check the zone operations of the core against `tzdata.zi` in `products/urn-smith/src/value-generator/`.

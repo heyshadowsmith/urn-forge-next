@@ -18,7 +18,7 @@ A contract with no operation and no rule with a check of its own needs no featur
 The `generate scenario-stubs` command writes a scenario stub into the out folder for each operation and for each rule:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts generate scenario-stubs --out my-examples my-examples
+npx urn-smith generate scenario-stubs --out my-examples my-examples
 ```
 
 The out folder must hold the current [generated files](domain-typescript.md#generate-the-files) and an implementation file.
@@ -887,7 +887,7 @@ By default, the base is `HEAD`, so the gate mutates only the changes that are no
 The `--base <ref>` option of `challenge scenarios` and `verify` names a different base, such as the merge base of a branch:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts challenge scenarios --base origin/main products/urn-smith/fixtures/scenarios
+npx urn-smith challenge scenarios --base origin/main shop
 ```
 
 When the gate changes no code of a domain because nothing changed, the command prints a line and exits with 0:
@@ -1055,7 +1055,7 @@ These nine commands never write a file.
 Each command gets files and folders as [`check contract`](domain-contracts.md#the-check-contract-command) does:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts test scenarios products/urn-smith/fixtures/scenarios
+npx urn-smith test scenarios shop
 ```
 
 The `test inputs` command can get `--strict` before its files and folders, and then exits with 1 for a warning.
@@ -1066,7 +1066,7 @@ The `challenge scenarios` command can get [`--base <ref>`](#changed-operations).
 The `verify` command runs the nine commands in the order of the table, and stops at the first command that fails:
 
 ```sh
-node products/urn-smith/src/shell/cli.ts verify --strict --base origin/main products/urn-smith/fixtures/scenarios
+npx urn-smith verify --strict --base origin/main shop
 ```
 
 It prints what each command prints, and then the command that failed:
