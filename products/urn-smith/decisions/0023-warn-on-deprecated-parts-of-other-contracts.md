@@ -1,6 +1,6 @@
 # 0023: Warn on deprecated parts of other contracts
 
-Status: accepted
+Status: amended by 0043
 
 Date: 2026-12-08
 

@@ -29,7 +29,6 @@ When the URN has a name that a contract cannot have, the command writes nothing,
 urn:My_Org:billing error: breaks urn:urn-smith:core:rule:matches-pattern
   Must be lowercase words joined by hyphens, such as my-org
   found: My_Org
-  nearest: my-org
 ```
 
 ## The check contract command
@@ -100,8 +99,9 @@ When a folder also holds a contract in a YAML file with another name, such as `<
 The warning is under `urn:urn-smith:contract-checking:rule:contract-file-name`, and its message gives the correct name.
 Each other command reads a folder in the same way.
 
-When a contract has an error, each other command stops.
+When a contract has an error, each other command that reads it stops.
 It names the contract under the rule `urn:urn-smith:scenario-checking:rule:earlier-command-passes`, with a `fix:` line that has the `check contract` command to run.
+The `verify` command prints the problems of the contract in place of that line, because `check contract` is its first command.
 
 The `check contract` command exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
 It exits with 2 when it gets no path, or when an option is unknown or not in its place.
@@ -122,7 +122,7 @@ Write `--version` alone to print the version of URN Smith.
 On a terminal, the command shows its output in color.
 The file and the path of a problem are dim.
 The severity is bold, red for `error` and yellow for `warning`.
-Each colon of a URN is green.
+Each colon of a URN is green, except in the path of a problem.
 The `found:`, `allowed:`, `nearest:`, `fix:`, `cause:`, `decided by:`, `uses:`, `change:` and `reason:` labels are bold.
 The command uses the 16 colors of the terminal, so its output is clear on a light or a dark terminal.
 
@@ -166,8 +166,8 @@ A contract writes `none` only in these places:
 - the arguments of a rule use, and each argument whose parameter is a list or a map.
 - the `value` of an output that holds nothing.
 
-In each other place, `none` is a value of the wrong type, so an object definition with `properties: none` gives `urn:urn-smith:core:rule:value-fits-type`.
-In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-smith:core:rule:one-of-choices`.
+In each other place, the check refuses `none`, so an object definition with `properties: none` gives `urn:urn-smith:core:rule:value-fits-type`.
+In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-smith:core:rule:value-fits-type`.
 
 The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-smith:contract-checking:rule:block-style`.
 It still checks the rest of the file, so the other problems show in the same run.
@@ -189,7 +189,7 @@ contract:
 
 - `namespace` has 2 to 32 characters, and `domain` has at most 63.
 - Each is in lowercase words joined by hyphens, and each word starts with a letter.
-  For a name with another form, such as `my_pair`, the `nearest:` line gives `my-pair`.
+  For a name with another form, such as `my_pair`, the message gives `my-pair`.
 - `namespace` and `domain` do not hold `constructor` or `prototype`, as [Words of JavaScript objects](#words-of-javascript-objects) tells.
 - `domain` is the `<domain>` part of the file name, and is not a name that [Generated names](#generated-names) refuses.
 - `version` is `major.minor.patch`, with no suffix and no leading zero.
@@ -353,8 +353,8 @@ The check refuses these words, and each longer text that holds one, such as `pro
 - the name of a property, a variant or an output.
 - a choice of `one-of-choices`, because an implementation can give each choice.
 
-Each problem is under `urn:urn-smith:contract-checking:rule:free-key`, except for a name that holds `__proto__`.
-Such a name breaks `urn:urn-smith:core:rule:matches-pattern`, because a name has no `_`.
+Each problem is under `urn:urn-smith:contract-checking:rule:free-key`.
+A name that holds `__proto__` also breaks `urn:urn-smith:core:rule:matches-pattern`, because a name has no `_`.
 
 A definition and a rule can have a longer name that holds `constructor` or `prototype`, such as `prototype-box`.
 But a definition or a rule with the exact name `constructor` or `prototype` breaks `urn:urn-smith:core:rule:value-fits-type`.
@@ -413,10 +413,11 @@ Like the contract-checking contract, a set does not hold this contract.
 ## The command-line contract
 
 The commands have their own domain contract, `urn:urn-smith:command-line`, at version 0.1.0.
-It promises four things to each person, script and agent that runs the commands:
+It promises five things to each person, script and agent that runs the commands:
 
 - `read-command` tells which words, options and paths each command takes, which commands the help tells about, and what is wrong in a command line.
 - `is-command`, `asks-for-help` and `asks-for-version` tell when a command line is a command, and when it asks for help or for the version.
+- `needs-earlier-command` and `next-command` tell if a command must wait for an earlier one, and which command comes next.
 - `exit-code` tells which number a command ends with, and what `--strict` changes.
 - `problem-lines` tells how a printed problem looks.
 
@@ -440,7 +441,11 @@ definitions:
       label: string
       amount: decimal
     identifier: label
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - label
+            - amount
 ```
 
 Each definition has `description`, `intent`, `type`, `type-parameters` and `rules`.
@@ -568,7 +573,7 @@ The standard rules of a definition can refuse each value together, such as `stan
 The check refuses such a definition under `urn:urn-smith:contract-checking:rule:satisfiable-definition`, and the message names the rules:
 
 ```text
-lab.contract.yaml#/definitions/id/rules error: breaks urn:urn-smith:contract-checking:rule:satisfiable-definition
+lab.contract.yaml:15#/definitions/id/rules error: breaks urn:urn-smith:contract-checking:rule:satisfiable-definition
   Must have a value, but standard-format uuid and at-most-characters 16 refuse each one
 ```
 
@@ -651,6 +656,7 @@ These parts of a JavaScript regular expression are not in the standard:
 A pattern has at most 2000 steps.
 Each character and each class is a step, and a repeat adds its steps one time for each count.
 For example, `[a-z]{2000}` has 2000 steps, and so does `[a-z]{0,1000}`, because an optional part is one step more.
+An alternation such as `a|b` is also one step more, with two steps more for each of its branches.
 To limit the length of a long text, use `at-most-characters`.
 
 The check refuses other patterns under `urn:urn-smith:contract-checking:rule:i-regexp-pattern`.
@@ -682,7 +688,9 @@ Each rule has every one of these fields, and may also have `deprecated`:
   Its only output is a boolean, or the check refuses the rule under `urn:urn-smith:contract-checking:rule:rule-check-gives-boolean`.
 - `failure-message` says what a broken rule means.
   Write what must be true, and not what to do, because only the reader of the message can know which change is correct.
-- `severity` is `error`, which stops each command, or `warning`, which fails only a strict check.
+- `severity` is `error` or `warning`.
+  With `error`, the parse refuses the value.
+  With `warning`, the parse keeps the value and lists the problem in its `warnings`, and no command fails.
 
 Each `{name}` in `failure-message` names a parameter of the rule, such as `{bound}` for `at-least-bound`.
 The reserved names of each place that `applies-to` lists are not parameters, so a message cannot name `{value}`.
@@ -792,7 +800,7 @@ Each lifecycle has these fields:
 - `description` and `intent` are as in each other part.
 - `subject` is the URN of the object definition whose values have the states.
 - `state-property` is the required property of the subject that holds the state.
-  Its type has the rule `one-of-choices`, and those choices are the states.
+  Its type is a string with the rule `one-of-choices`, and those choices are the states.
 - `initial` lists the states that a new value can have.
 - `final` lists the states that no transition leaves, and is `none` when there is no such state.
 - `transitions` lists the operations that change the state, each with the states that it can start `from` and can lead `to`.
@@ -891,8 +899,9 @@ A number in quotes, such as `'007'`, is a string.
 ## Problems
 
 Each problem has the path of the value, the URN of what it breaks, a message and a severity.
-Each problem is an `error`, except these two, which are a `warning`:
+Each problem is an `error`, except these three, which are a `warning`:
 
+- `urn:urn-smith:contract-checking:rule:contract-file-name`, for a file that the command finds in a folder
 - `urn:urn-smith:contract-checking:rule:deprecated-part`
 - [`urn:urn-smith:contract-checking:rule:stated-required-properties`](#required-properties)
 
@@ -912,7 +921,7 @@ This rule also refuses a key that a map has two times, an alias that names nothi
 A type of `object`, `array`, `map` or `union` is correct only as the `type` of a definition, because only a definition tells what is in it.
 At each other place, it names `urn:urn-smith:contract-checking:rule:type-with-structure`.
 
-The check reads a version of `1.2` without quotes as its text, so it names the same rule, with the line `nearest: 1.2.0`.
+The check reads a version of `1.2` without quotes as its text, so it names `urn:urn-smith:core:rule:matches-pattern`, with the line `found: 1.2`.
 A file that is not a map also names `urn:urn-smith:core:rule:value-fits-type`.
 A file with any other name names `urn:urn-smith:contract-checking:rule:contract-file-name`.
 A `domain` that differs from the file name names `urn:urn-smith:contract-checking:rule:domain-matches-file`.

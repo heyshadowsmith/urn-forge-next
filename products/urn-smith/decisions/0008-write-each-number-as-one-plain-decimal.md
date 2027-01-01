@@ -1,6 +1,6 @@
 # 0008: Write each number as one plain decimal
 
-Status: accepted
+Status: amended by 0043
 
 Date: 2026-12-08
 

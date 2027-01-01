@@ -1,6 +1,6 @@
 # 0021: Name only parameters in rule messages
 
-Status: accepted
+Status: amended by 0043
 
 Date: 2026-12-08
 
