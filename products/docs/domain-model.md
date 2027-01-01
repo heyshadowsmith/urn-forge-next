@@ -34,7 +34,6 @@ Each type in the model is one of these objects:
 - `{"kind": "boolean"}`, `{"kind": "decimal"}` and `{"kind": "string"}` are the three simple types.
 - `{"ref": "<urn>", "arguments": {}}` names a definition, with a type for each of its type parameters.
 - `{"parameter": "t"}` names a type parameter of the part.
-- `{"function": {"takes": {}, "gives": <type>}}` is a function.
 
 ## Definitions
 

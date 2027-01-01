@@ -2710,8 +2710,6 @@ export interface ContractCheckingImplementation {
   problemsOfSet(input: SetCheckInputFields): UncheckedFoundProblems;
 }
 
-const notReservedCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when the part name is not a kind or a reserved word
  *
@@ -2719,7 +2717,7 @@ const notReservedCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRul
  * @see urn:urn-smith:contract-checking:operation:not-reserved-check
  */
 export function notReservedCheck(input: PartNameCheckInputFields): boolean {
-  return notReservedCheck$(rt.received(PartNameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:not-reserved-check", ...notReservedCheck$rules));
+  return notReservedCheck$(rt.received(PartNameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:not-reserved-check"));
 }
 
 /**
@@ -2733,8 +2731,6 @@ export function notReservedCheck$(input: PartNameCheckInputFields): boolean {
 
 const oneEntryCheck$input = mapCheckInputSchema(rt.json());
 
-const oneEntryCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when the map has exactly one entry
  *
@@ -2742,7 +2738,7 @@ const oneEntryCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, 
  * @see urn:urn-smith:contract-checking:operation:one-entry-check
  */
 export function oneEntryCheck<T>(input: MapCheckInputFields<T>): boolean {
-  return oneEntryCheck$(rt.received(oneEntryCheck$input, input, "urn:urn-smith:contract-checking:operation:one-entry-check", ...oneEntryCheck$rules) as unknown as MapCheckInputFields<T>);
+  return oneEntryCheck$(rt.received(oneEntryCheck$input, input, "urn:urn-smith:contract-checking:operation:one-entry-check") as unknown as MapCheckInputFields<T>);
 }
 
 /**
@@ -2754,8 +2750,6 @@ export function oneEntryCheck$<T>(input: MapCheckInputFields<T>): boolean {
   return rt.returned(rt.boolean(), implementation.oneEntryCheck(input), "urn:urn-smith:contract-checking:operation:one-entry-check");
 }
 
-const structureOfAnObjectCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when a definition of the kind object has properties, and no other definition has properties or identifier
  *
@@ -2763,7 +2757,7 @@ const structureOfAnObjectCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPrope
  * @see urn:urn-smith:contract-checking:operation:structure-of-an-object-check
  */
 export function structureOfAnObjectCheck(input: DefinitionCheckInputFields): boolean {
-  return structureOfAnObjectCheck$(rt.received(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-object-check", ...structureOfAnObjectCheck$rules));
+  return structureOfAnObjectCheck$(rt.received(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-object-check"));
 }
 
 /**
@@ -2775,8 +2769,6 @@ export function structureOfAnObjectCheck$(input: DefinitionCheckInputFields): bo
   return rt.returned(rt.boolean(), implementation.structureOfAnObjectCheck(input), "urn:urn-smith:contract-checking:operation:structure-of-an-object-check");
 }
 
-const structureOfAnArrayCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when a definition of the kind array has items, and no other definition has items
  *
@@ -2784,7 +2776,7 @@ const structureOfAnArrayCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProper
  * @see urn:urn-smith:contract-checking:operation:structure-of-an-array-check
  */
 export function structureOfAnArrayCheck(input: DefinitionCheckInputFields): boolean {
-  return structureOfAnArrayCheck$(rt.received(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-array-check", ...structureOfAnArrayCheck$rules));
+  return structureOfAnArrayCheck$(rt.received(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-array-check"));
 }
 
 /**
@@ -2796,8 +2788,6 @@ export function structureOfAnArrayCheck$(input: DefinitionCheckInputFields): boo
   return rt.returned(rt.boolean(), implementation.structureOfAnArrayCheck(input), "urn:urn-smith:contract-checking:operation:structure-of-an-array-check");
 }
 
-const structureOfAMapCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when a definition of the kind map has keys and values, and no other definition has keys or values
  *
@@ -2805,7 +2795,7 @@ const structureOfAMapCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertie
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-map-check
  */
 export function structureOfAMapCheck(input: DefinitionCheckInputFields): boolean {
-  return structureOfAMapCheck$(rt.received(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-map-check", ...structureOfAMapCheck$rules));
+  return structureOfAMapCheck$(rt.received(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-map-check"));
 }
 
 /**
@@ -2817,8 +2807,6 @@ export function structureOfAMapCheck$(input: DefinitionCheckInputFields): boolea
   return rt.returned(rt.boolean(), implementation.structureOfAMapCheck(input), "urn:urn-smith:contract-checking:operation:structure-of-a-map-check");
 }
 
-const structureOfAUnionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when a definition of the kind union has variants, and no other definition has variants
  *
@@ -2826,7 +2814,7 @@ const structureOfAUnionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropert
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
  */
 export function structureOfAUnionCheck(input: DefinitionCheckInputFields): boolean {
-  return structureOfAUnionCheck$(rt.received(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-union-check", ...structureOfAUnionCheck$rules));
+  return structureOfAUnionCheck$(rt.received(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-union-check"));
 }
 
 /**
@@ -2838,8 +2826,6 @@ export function structureOfAUnionCheck$(input: DefinitionCheckInputFields): bool
   return rt.returned(rt.boolean(), implementation.structureOfAUnionCheck(input), "urn:urn-smith:contract-checking:operation:structure-of-a-union-check");
 }
 
-const guardsInOrderCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when a single output has the guard always, or when each output but the last names an operation and the last has otherwise
  *
@@ -2847,7 +2833,7 @@ const guardsInOrderCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesR
  * @see urn:urn-smith:contract-checking:operation:guards-in-order-check
  */
 export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
-  return guardsInOrderCheck$(rt.received(OutputsCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:guards-in-order-check", ...guardsInOrderCheck$rules));
+  return guardsInOrderCheck$(rt.received(OutputsCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:guards-in-order-check"));
 }
 
 /**
@@ -2859,8 +2845,6 @@ export function guardsInOrderCheck$(input: OutputsCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.guardsInOrderCheck(input), "urn:urn-smith:contract-checking:operation:guards-in-order-check");
 }
 
-const oneBoundPerSideCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when the rule uses have at most one lower and one upper bound of each measure
  *
@@ -2868,7 +2852,7 @@ const oneBoundPerSideCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertie
  * @see urn:urn-smith:contract-checking:operation:one-bound-per-side-check
  */
 export function oneBoundPerSideCheck(input: RuleUsesCheckInputFields): boolean {
-  return oneBoundPerSideCheck$(rt.received(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-bound-per-side-check", ...oneBoundPerSideCheck$rules));
+  return oneBoundPerSideCheck$(rt.received(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-bound-per-side-check"));
 }
 
 /**
@@ -2880,8 +2864,6 @@ export function oneBoundPerSideCheck$(input: RuleUsesCheckInputFields): boolean 
   return rt.returned(rt.boolean(), implementation.oneBoundPerSideCheck(input), "urn:urn-smith:contract-checking:operation:one-bound-per-side-check");
 }
 
-const boundsInOrderCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when each lower bound of each measure is at most its upper bound, and below it when either is exclusive
  *
@@ -2889,7 +2871,7 @@ const boundsInOrderCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesR
  * @see urn:urn-smith:contract-checking:operation:bounds-in-order-check
  */
 export function boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean {
-  return boundsInOrderCheck$(rt.received(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:bounds-in-order-check", ...boundsInOrderCheck$rules));
+  return boundsInOrderCheck$(rt.received(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:bounds-in-order-check"));
 }
 
 /**
@@ -2901,8 +2883,6 @@ export function boundsInOrderCheck$(input: RuleUsesCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.boundsInOrderCheck(input), "urn:urn-smith:contract-checking:operation:bounds-in-order-check");
 }
 
-const readablePathCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "error"] }))];
-
 /**
  * True when the read of the path gave no error
  *
@@ -2910,7 +2890,7 @@ const readablePathCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRu
  * @see urn:urn-smith:contract-checking:operation:readable-path-check
  */
 export function readablePathCheck(input: ReadResultFields): boolean {
-  return readablePathCheck$(rt.received(ReadResultSchema, input, "urn:urn-smith:contract-checking:operation:readable-path-check", ...readablePathCheck$rules));
+  return readablePathCheck$(rt.received(ReadResultSchema, input, "urn:urn-smith:contract-checking:operation:readable-path-check"));
 }
 
 /**
@@ -2922,8 +2902,6 @@ export function readablePathCheck$(input: ReadResultFields): boolean {
   return rt.returned(rt.boolean(), implementation.readablePathCheck(input), "urn:urn-smith:contract-checking:operation:readable-path-check");
 }
 
-const acyclicPartsCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule acyclic-parts
  *
@@ -2931,7 +2909,7 @@ const acyclicPartsCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRu
  * @see urn:urn-smith:contract-checking:operation:acyclic-parts-check
  */
 export function acyclicPartsCheck(input: SetCheckInputFields): boolean {
-  return acyclicPartsCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-parts-check", ...acyclicPartsCheck$rules));
+  return acyclicPartsCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-parts-check"));
 }
 
 /**
@@ -2943,8 +2921,6 @@ export function acyclicPartsCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.acyclicPartsCheck(input), "urn:urn-smith:contract-checking:operation:acyclic-parts-check");
 }
 
-const satisfiableDefinitionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule satisfiable-definition
  *
@@ -2952,7 +2928,7 @@ const satisfiableDefinitionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPro
  * @see urn:urn-smith:contract-checking:operation:satisfiable-definition-check
  */
 export function satisfiableDefinitionCheck(input: SetCheckInputFields): boolean {
-  return satisfiableDefinitionCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:satisfiable-definition-check", ...satisfiableDefinitionCheck$rules));
+  return satisfiableDefinitionCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:satisfiable-definition-check"));
 }
 
 /**
@@ -2964,8 +2940,6 @@ export function satisfiableDefinitionCheck$(input: SetCheckInputFields): boolean
   return rt.returned(rt.boolean(), implementation.satisfiableDefinitionCheck(input), "urn:urn-smith:contract-checking:operation:satisfiable-definition-check");
 }
 
-const knownPropertyCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule known-property
  *
@@ -2973,7 +2947,7 @@ const knownPropertyCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesR
  * @see urn:urn-smith:contract-checking:operation:known-property-check
  */
 export function knownPropertyCheck(input: SetCheckInputFields): boolean {
-  return knownPropertyCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-property-check", ...knownPropertyCheck$rules));
+  return knownPropertyCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-property-check"));
 }
 
 /**
@@ -2985,8 +2959,6 @@ export function knownPropertyCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.knownPropertyCheck(input), "urn:urn-smith:contract-checking:operation:known-property-check");
 }
 
-const statePropertyWithChoicesCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule state-property-with-choices
  *
@@ -2994,7 +2966,7 @@ const statePropertyWithChoicesCheck$rules = [rt.rules(rt.ruleCheck(core.required
  * @see urn:urn-smith:contract-checking:operation:state-property-with-choices-check
  */
 export function statePropertyWithChoicesCheck(input: SetCheckInputFields): boolean {
-  return statePropertyWithChoicesCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:state-property-with-choices-check", ...statePropertyWithChoicesCheck$rules));
+  return statePropertyWithChoicesCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:state-property-with-choices-check"));
 }
 
 /**
@@ -3006,8 +2978,6 @@ export function statePropertyWithChoicesCheck$(input: SetCheckInputFields): bool
   return rt.returned(rt.boolean(), implementation.statePropertyWithChoicesCheck(input), "urn:urn-smith:contract-checking:operation:state-property-with-choices-check");
 }
 
-const knownStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule known-state
  *
@@ -3015,7 +2985,7 @@ const knownStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule
  * @see urn:urn-smith:contract-checking:operation:known-state-check
  */
 export function knownStateCheck(input: SetCheckInputFields): boolean {
-  return knownStateCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-state-check", ...knownStateCheck$rules));
+  return knownStateCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-state-check"));
 }
 
 /**
@@ -3027,8 +2997,6 @@ export function knownStateCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.knownStateCheck(input), "urn:urn-smith:contract-checking:operation:known-state-check");
 }
 
-const reachableStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule reachable-state
  *
@@ -3036,7 +3004,7 @@ const reachableStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperties
  * @see urn:urn-smith:contract-checking:operation:reachable-state-check
  */
 export function reachableStateCheck(input: SetCheckInputFields): boolean {
-  return reachableStateCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:reachable-state-check", ...reachableStateCheck$rules));
+  return reachableStateCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:reachable-state-check"));
 }
 
 /**
@@ -3048,8 +3016,6 @@ export function reachableStateCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.reachableStateCheck(input), "urn:urn-smith:contract-checking:operation:reachable-state-check");
 }
 
-const noTransitionFromFinalCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule no-transition-from-final
  *
@@ -3057,7 +3023,7 @@ const noTransitionFromFinalCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPro
  * @see urn:urn-smith:contract-checking:operation:no-transition-from-final-check
  */
 export function noTransitionFromFinalCheck(input: SetCheckInputFields): boolean {
-  return noTransitionFromFinalCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:no-transition-from-final-check", ...noTransitionFromFinalCheck$rules));
+  return noTransitionFromFinalCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:no-transition-from-final-check"));
 }
 
 /**
@@ -3069,8 +3035,6 @@ export function noTransitionFromFinalCheck$(input: SetCheckInputFields): boolean
   return rt.returned(rt.boolean(), implementation.noTransitionFromFinalCheck(input), "urn:urn-smith:contract-checking:operation:no-transition-from-final-check");
 }
 
-const pathToFinalStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule path-to-final-state
  *
@@ -3078,7 +3042,7 @@ const pathToFinalStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperti
  * @see urn:urn-smith:contract-checking:operation:path-to-final-state-check
  */
 export function pathToFinalStateCheck(input: SetCheckInputFields): boolean {
-  return pathToFinalStateCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:path-to-final-state-check", ...pathToFinalStateCheck$rules));
+  return pathToFinalStateCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:path-to-final-state-check"));
 }
 
 /**
@@ -3090,8 +3054,6 @@ export function pathToFinalStateCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.pathToFinalStateCheck(input), "urn:urn-smith:contract-checking:operation:path-to-final-state-check");
 }
 
-const subjectInAndOutCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule subject-in-and-out
  *
@@ -3099,7 +3061,7 @@ const subjectInAndOutCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertie
  * @see urn:urn-smith:contract-checking:operation:subject-in-and-out-check
  */
 export function subjectInAndOutCheck(input: SetCheckInputFields): boolean {
-  return subjectInAndOutCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:subject-in-and-out-check", ...subjectInAndOutCheck$rules));
+  return subjectInAndOutCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:subject-in-and-out-check"));
 }
 
 /**
@@ -3111,8 +3073,6 @@ export function subjectInAndOutCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.subjectInAndOutCheck(input), "urn:urn-smith:contract-checking:operation:subject-in-and-out-check");
 }
 
-const oneEntryPerFromStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule one-entry-per-from-state
  *
@@ -3120,7 +3080,7 @@ const oneEntryPerFromStateCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProp
  * @see urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check
  */
 export function oneEntryPerFromStateCheck(input: SetCheckInputFields): boolean {
-  return oneEntryPerFromStateCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check", ...oneEntryPerFromStateCheck$rules));
+  return oneEntryPerFromStateCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check"));
 }
 
 /**
@@ -3132,8 +3092,6 @@ export function oneEntryPerFromStateCheck$(input: SetCheckInputFields): boolean 
   return rt.returned(rt.boolean(), implementation.oneEntryPerFromStateCheck(input), "urn:urn-smith:contract-checking:operation:one-entry-per-from-state-check");
 }
 
-const operationInTransitionsCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule operation-in-transitions
  *
@@ -3141,7 +3099,7 @@ const operationInTransitionsCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPr
  * @see urn:urn-smith:contract-checking:operation:operation-in-transitions-check
  */
 export function operationInTransitionsCheck(input: SetCheckInputFields): boolean {
-  return operationInTransitionsCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:operation-in-transitions-check", ...operationInTransitionsCheck$rules));
+  return operationInTransitionsCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:operation-in-transitions-check"));
 }
 
 /**
@@ -3153,8 +3111,6 @@ export function operationInTransitionsCheck$(input: SetCheckInputFields): boolea
   return rt.returned(rt.boolean(), implementation.operationInTransitionsCheck(input), "urn:urn-smith:contract-checking:operation:operation-in-transitions-check");
 }
 
-const ruleCheckGivesBooleanCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule rule-check-gives-boolean
  *
@@ -3162,7 +3118,7 @@ const ruleCheckGivesBooleanCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPro
  * @see urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check
  */
 export function ruleCheckGivesBooleanCheck(input: SetCheckInputFields): boolean {
-  return ruleCheckGivesBooleanCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check", ...ruleCheckGivesBooleanCheck$rules));
+  return ruleCheckGivesBooleanCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check"));
 }
 
 /**
@@ -3174,8 +3130,6 @@ export function ruleCheckGivesBooleanCheck$(input: SetCheckInputFields): boolean
   return rt.returned(rt.boolean(), implementation.ruleCheckGivesBooleanCheck(input), "urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check");
 }
 
-const contractInFolderCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when the files of the folder hold a contract file
  *
@@ -3183,7 +3137,7 @@ const contractInFolderCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperti
  * @see urn:urn-smith:contract-checking:operation:contract-in-folder-check
  */
 export function contractInFolderCheck(input: SetCheckInputFields): boolean {
-  return contractInFolderCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:contract-in-folder-check", ...contractInFolderCheck$rules));
+  return contractInFolderCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:contract-in-folder-check"));
 }
 
 /**
@@ -3195,8 +3149,6 @@ export function contractInFolderCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.contractInFolderCheck(input), "urn:urn-smith:contract-checking:operation:contract-in-folder-check");
 }
 
-const acyclicUsesCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule acyclic-uses
  *
@@ -3204,7 +3156,7 @@ const acyclicUsesCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRul
  * @see urn:urn-smith:contract-checking:operation:acyclic-uses-check
  */
 export function acyclicUsesCheck(input: SetCheckInputFields): boolean {
-  return acyclicUsesCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-uses-check", ...acyclicUsesCheck$rules));
+  return acyclicUsesCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-uses-check"));
 }
 
 /**
@@ -3216,8 +3168,6 @@ export function acyclicUsesCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.acyclicUsesCheck(input), "urn:urn-smith:contract-checking:operation:acyclic-uses-check");
 }
 
-const listedPlaceCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule listed-place
  *
@@ -3225,7 +3175,7 @@ const listedPlaceCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRul
  * @see urn:urn-smith:contract-checking:operation:listed-place-check
  */
 export function listedPlaceCheck(input: SetCheckInputFields): boolean {
-  return listedPlaceCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-place-check", ...listedPlaceCheck$rules));
+  return listedPlaceCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-place-check"));
 }
 
 /**
@@ -3237,8 +3187,6 @@ export function listedPlaceCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.listedPlaceCheck(input), "urn:urn-smith:contract-checking:operation:listed-place-check");
 }
 
-const blockStyleCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule block-style
  *
@@ -3246,7 +3194,7 @@ const blockStyleCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule
  * @see urn:urn-smith:contract-checking:operation:block-style-check
  */
 export function blockStyleCheck(input: SetCheckInputFields): boolean {
-  return blockStyleCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:block-style-check", ...blockStyleCheck$rules));
+  return blockStyleCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:block-style-check"));
 }
 
 /**
@@ -3258,8 +3206,6 @@ export function blockStyleCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.blockStyleCheck(input), "urn:urn-smith:contract-checking:operation:block-style-check");
 }
 
-const conditionFitsOperationCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule condition-fits-operation
  *
@@ -3267,7 +3213,7 @@ const conditionFitsOperationCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPr
  * @see urn:urn-smith:contract-checking:operation:condition-fits-operation-check
  */
 export function conditionFitsOperationCheck(input: SetCheckInputFields): boolean {
-  return conditionFitsOperationCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:condition-fits-operation-check", ...conditionFitsOperationCheck$rules));
+  return conditionFitsOperationCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:condition-fits-operation-check"));
 }
 
 /**
@@ -3279,8 +3225,6 @@ export function conditionFitsOperationCheck$(input: SetCheckInputFields): boolea
   return rt.returned(rt.boolean(), implementation.conditionFitsOperationCheck(input), "urn:urn-smith:contract-checking:operation:condition-fits-operation-check");
 }
 
-const contractFileNameCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule contract-file-name
  *
@@ -3288,7 +3232,7 @@ const contractFileNameCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperti
  * @see urn:urn-smith:contract-checking:operation:contract-file-name-check
  */
 export function contractFileNameCheck(input: SetCheckInputFields): boolean {
-  return contractFileNameCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:contract-file-name-check", ...contractFileNameCheck$rules));
+  return contractFileNameCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:contract-file-name-check"));
 }
 
 /**
@@ -3300,8 +3244,6 @@ export function contractFileNameCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.contractFileNameCheck(input), "urn:urn-smith:contract-checking:operation:contract-file-name-check");
 }
 
-const deprecatedPartCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule deprecated-part
  *
@@ -3309,7 +3251,7 @@ const deprecatedPartCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperties
  * @see urn:urn-smith:contract-checking:operation:deprecated-part-check
  */
 export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
-  return deprecatedPartCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:deprecated-part-check", ...deprecatedPartCheck$rules));
+  return deprecatedPartCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:deprecated-part-check"));
 }
 
 /**
@@ -3321,8 +3263,6 @@ export function deprecatedPartCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.deprecatedPartCheck(input), "urn:urn-smith:contract-checking:operation:deprecated-part-check");
 }
 
-const statedRequiredPropertiesCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule stated-required-properties
  *
@@ -3330,7 +3270,7 @@ const statedRequiredPropertiesCheck$rules = [rt.rules(rt.ruleCheck(core.required
  * @see urn:urn-smith:contract-checking:operation:stated-required-properties-check
  */
 export function statedRequiredPropertiesCheck(input: SetCheckInputFields): boolean {
-  return statedRequiredPropertiesCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:stated-required-properties-check", ...statedRequiredPropertiesCheck$rules));
+  return statedRequiredPropertiesCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:stated-required-properties-check"));
 }
 
 /**
@@ -3342,8 +3282,6 @@ export function statedRequiredPropertiesCheck$(input: SetCheckInputFields): bool
   return rt.returned(rt.boolean(), implementation.statedRequiredPropertiesCheck(input), "urn:urn-smith:contract-checking:operation:stated-required-properties-check");
 }
 
-const iRegexpPatternCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule i-regexp-pattern
  *
@@ -3351,7 +3289,7 @@ const iRegexpPatternCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperties
  * @see urn:urn-smith:contract-checking:operation:i-regexp-pattern-check
  */
 export function iRegexpPatternCheck(input: SetCheckInputFields): boolean {
-  return iRegexpPatternCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:i-regexp-pattern-check", ...iRegexpPatternCheck$rules));
+  return iRegexpPatternCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:i-regexp-pattern-check"));
 }
 
 /**
@@ -3363,8 +3301,6 @@ export function iRegexpPatternCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.iRegexpPatternCheck(input), "urn:urn-smith:contract-checking:operation:i-regexp-pattern-check");
 }
 
-const stringKeysCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule string-keys
  *
@@ -3372,7 +3308,7 @@ const stringKeysCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule
  * @see urn:urn-smith:contract-checking:operation:string-keys-check
  */
 export function stringKeysCheck(input: SetCheckInputFields): boolean {
-  return stringKeysCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:string-keys-check", ...stringKeysCheck$rules));
+  return stringKeysCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:string-keys-check"));
 }
 
 /**
@@ -3384,8 +3320,6 @@ export function stringKeysCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.stringKeysCheck(input), "urn:urn-smith:contract-checking:operation:string-keys-check");
 }
 
-const domainMatchesFileCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule domain-matches-file
  *
@@ -3393,7 +3327,7 @@ const domainMatchesFileCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropert
  * @see urn:urn-smith:contract-checking:operation:domain-matches-file-check
  */
 export function domainMatchesFileCheck(input: SetCheckInputFields): boolean {
-  return domainMatchesFileCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:domain-matches-file-check", ...domainMatchesFileCheck$rules));
+  return domainMatchesFileCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:domain-matches-file-check"));
 }
 
 /**
@@ -3405,8 +3339,6 @@ export function domainMatchesFileCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.domainMatchesFileCheck(input), "urn:urn-smith:contract-checking:operation:domain-matches-file-check");
 }
 
-const finiteDefinitionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule finite-definition
  *
@@ -3414,7 +3346,7 @@ const finiteDefinitionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperti
  * @see urn:urn-smith:contract-checking:operation:finite-definition-check
  */
 export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
-  return finiteDefinitionCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:finite-definition-check", ...finiteDefinitionCheck$rules));
+  return finiteDefinitionCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:finite-definition-check"));
 }
 
 /**
@@ -3426,8 +3358,6 @@ export function finiteDefinitionCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.finiteDefinitionCheck(input), "urn:urn-smith:contract-checking:operation:finite-definition-check");
 }
 
-const noCycleThroughGenericCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule no-cycle-through-generic
  *
@@ -3435,7 +3365,7 @@ const noCycleThroughGenericCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPro
  * @see urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check
  */
 export function noCycleThroughGenericCheck(input: SetCheckInputFields): boolean {
-  return noCycleThroughGenericCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check", ...noCycleThroughGenericCheck$rules));
+  return noCycleThroughGenericCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check"));
 }
 
 /**
@@ -3447,8 +3377,6 @@ export function noCycleThroughGenericCheck$(input: SetCheckInputFields): boolean
   return rt.returned(rt.boolean(), implementation.noCycleThroughGenericCheck(input), "urn:urn-smith:contract-checking:operation:no-cycle-through-generic-check");
 }
 
-const freeDomainNameCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule free-domain-name
  *
@@ -3456,7 +3384,7 @@ const freeDomainNameCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperties
  * @see urn:urn-smith:contract-checking:operation:free-domain-name-check
  */
 export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
-  return freeDomainNameCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-domain-name-check", ...freeDomainNameCheck$rules));
+  return freeDomainNameCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-domain-name-check"));
 }
 
 /**
@@ -3468,8 +3396,6 @@ export function freeDomainNameCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.freeDomainNameCheck(input), "urn:urn-smith:contract-checking:operation:free-domain-name-check");
 }
 
-const freeGeneratedNameCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule free-generated-name
  *
@@ -3477,7 +3403,7 @@ const freeGeneratedNameCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropert
  * @see urn:urn-smith:contract-checking:operation:free-generated-name-check
  */
 export function freeGeneratedNameCheck(input: SetCheckInputFields): boolean {
-  return freeGeneratedNameCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-generated-name-check", ...freeGeneratedNameCheck$rules));
+  return freeGeneratedNameCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-generated-name-check"));
 }
 
 /**
@@ -3489,8 +3415,6 @@ export function freeGeneratedNameCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.freeGeneratedNameCheck(input), "urn:urn-smith:contract-checking:operation:free-generated-name-check");
 }
 
-const freeKeyCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when the text does not hold constructor, prototype or __proto__
  *
@@ -3498,7 +3422,7 @@ const freeKeyCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, c
  * @see urn:urn-smith:contract-checking:operation:free-key-check
  */
 export function freeKeyCheck(input: NameCheckInputFields): boolean {
-  return freeKeyCheck$(rt.received(NameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-key-check", ...freeKeyCheck$rules));
+  return freeKeyCheck$(rt.received(NameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-key-check"));
 }
 
 /**
@@ -3510,8 +3434,6 @@ export function freeKeyCheck$(input: NameCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.freeKeyCheck(input), "urn:urn-smith:contract-checking:operation:free-key-check");
 }
 
-const identifiedContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule identified-contract
  *
@@ -3519,7 +3441,7 @@ const identifiedContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProper
  * @see urn:urn-smith:contract-checking:operation:identified-contract-check
  */
 export function identifiedContractCheck(input: SetCheckInputFields): boolean {
-  return identifiedContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identified-contract-check", ...identifiedContractCheck$rules));
+  return identifiedContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identified-contract-check"));
 }
 
 /**
@@ -3531,8 +3453,6 @@ export function identifiedContractCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.identifiedContractCheck(input), "urn:urn-smith:contract-checking:operation:identified-contract-check");
 }
 
-const identifierPropertyCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule identifier-property
  *
@@ -3540,7 +3460,7 @@ const identifierPropertyCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProper
  * @see urn:urn-smith:contract-checking:operation:identifier-property-check
  */
 export function identifierPropertyCheck(input: SetCheckInputFields): boolean {
-  return identifierPropertyCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identifier-property-check", ...identifierPropertyCheck$rules));
+  return identifierPropertyCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identifier-property-check"));
 }
 
 /**
@@ -3552,8 +3472,6 @@ export function identifierPropertyCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.identifierPropertyCheck(input), "urn:urn-smith:contract-checking:operation:identifier-property-check");
 }
 
-const knownPartCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule known-part
  *
@@ -3561,7 +3479,7 @@ const knownPartCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule,
  * @see urn:urn-smith:contract-checking:operation:known-part-check
  */
 export function knownPartCheck(input: SetCheckInputFields): boolean {
-  return knownPartCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-part-check", ...knownPartCheck$rules));
+  return knownPartCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-part-check"));
 }
 
 /**
@@ -3573,8 +3491,6 @@ export function knownPartCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.knownPartCheck(input), "urn:urn-smith:contract-checking:operation:known-part-check");
 }
 
-const listedContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule listed-contract
  *
@@ -3582,7 +3498,7 @@ const listedContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperties
  * @see urn:urn-smith:contract-checking:operation:listed-contract-check
  */
 export function listedContractCheck(input: SetCheckInputFields): boolean {
-  return listedContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-contract-check", ...listedContractCheck$rules));
+  return listedContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-contract-check"));
 }
 
 /**
@@ -3594,8 +3510,6 @@ export function listedContractCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.listedContractCheck(input), "urn:urn-smith:contract-checking:operation:listed-contract-check");
 }
 
-const loadedContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule loaded-contract
  *
@@ -3603,7 +3517,7 @@ const loadedContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperties
  * @see urn:urn-smith:contract-checking:operation:loaded-contract-check
  */
 export function loadedContractCheck(input: SetCheckInputFields): boolean {
-  return loadedContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:loaded-contract-check", ...loadedContractCheck$rules));
+  return loadedContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:loaded-contract-check"));
 }
 
 /**
@@ -3615,8 +3529,6 @@ export function loadedContractCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.loadedContractCheck(input), "urn:urn-smith:contract-checking:operation:loaded-contract-check");
 }
 
-const messageParametersCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule message-parameters
  *
@@ -3624,7 +3536,7 @@ const messageParametersCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropert
  * @see urn:urn-smith:contract-checking:operation:message-parameters-check
  */
 export function messageParametersCheck(input: SetCheckInputFields): boolean {
-  return messageParametersCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:message-parameters-check", ...messageParametersCheck$rules));
+  return messageParametersCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:message-parameters-check"));
 }
 
 /**
@@ -3636,8 +3548,6 @@ export function messageParametersCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.messageParametersCheck(input), "urn:urn-smith:contract-checking:operation:message-parameters-check");
 }
 
-const namedContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule named-contract
  *
@@ -3645,7 +3555,7 @@ const namedContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesR
  * @see urn:urn-smith:contract-checking:operation:named-contract-check
  */
 export function namedContractCheck(input: SetCheckInputFields): boolean {
-  return namedContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:named-contract-check", ...namedContractCheck$rules));
+  return namedContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:named-contract-check"));
 }
 
 /**
@@ -3657,8 +3567,6 @@ export function namedContractCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.namedContractCheck(input), "urn:urn-smith:contract-checking:operation:named-contract-check");
 }
 
-const oneFilePerContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule one-file-per-contract
  *
@@ -3666,7 +3574,7 @@ const oneFilePerContractCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProper
  * @see urn:urn-smith:contract-checking:operation:one-file-per-contract-check
  */
 export function oneFilePerContractCheck(input: SetCheckInputFields): boolean {
-  return oneFilePerContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-file-per-contract-check", ...oneFilePerContractCheck$rules));
+  return oneFilePerContractCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-file-per-contract-check"));
 }
 
 /**
@@ -3678,8 +3586,6 @@ export function oneFilePerContractCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.oneFilePerContractCheck(input), "urn:urn-smith:contract-checking:operation:one-file-per-contract-check");
 }
 
-const parseRuleInCoreCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule parse-rule-in-core
  *
@@ -3687,7 +3593,7 @@ const parseRuleInCoreCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertie
  * @see urn:urn-smith:contract-checking:operation:parse-rule-in-core-check
  */
 export function parseRuleInCoreCheck(input: SetCheckInputFields): boolean {
-  return parseRuleInCoreCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check", ...parseRuleInCoreCheck$rules));
+  return parseRuleInCoreCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check"));
 }
 
 /**
@@ -3699,8 +3605,6 @@ export function parseRuleInCoreCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.parseRuleInCoreCheck(input), "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check");
 }
 
-const pinnedVersionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule pinned-version
  *
@@ -3708,7 +3612,7 @@ const pinnedVersionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesR
  * @see urn:urn-smith:contract-checking:operation:pinned-version-check
  */
 export function pinnedVersionCheck(input: SetCheckInputFields): boolean {
-  return pinnedVersionCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:pinned-version-check", ...pinnedVersionCheck$rules));
+  return pinnedVersionCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:pinned-version-check"));
 }
 
 /**
@@ -3720,8 +3624,6 @@ export function pinnedVersionCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.pinnedVersionCheck(input), "urn:urn-smith:contract-checking:operation:pinned-version-check");
 }
 
-const plainDecimalCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule plain-decimal
  *
@@ -3729,7 +3631,7 @@ const plainDecimalCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRu
  * @see urn:urn-smith:contract-checking:operation:plain-decimal-check
  */
 export function plainDecimalCheck(input: SetCheckInputFields): boolean {
-  return plainDecimalCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:plain-decimal-check", ...plainDecimalCheck$rules));
+  return plainDecimalCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:plain-decimal-check"));
 }
 
 /**
@@ -3741,8 +3643,6 @@ export function plainDecimalCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.plainDecimalCheck(input), "urn:urn-smith:contract-checking:operation:plain-decimal-check");
 }
 
-const rightSectionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule right-section
  *
@@ -3750,7 +3650,7 @@ const rightSectionCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRu
  * @see urn:urn-smith:contract-checking:operation:right-section-check
  */
 export function rightSectionCheck(input: SetCheckInputFields): boolean {
-  return rightSectionCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:right-section-check", ...rightSectionCheck$rules));
+  return rightSectionCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:right-section-check"));
 }
 
 /**
@@ -3762,8 +3662,6 @@ export function rightSectionCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.rightSectionCheck(input), "urn:urn-smith:contract-checking:operation:right-section-check");
 }
 
-const ruleArgumentsCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule rule-arguments
  *
@@ -3771,7 +3669,7 @@ const ruleArgumentsCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesR
  * @see urn:urn-smith:contract-checking:operation:rule-arguments-check
  */
 export function ruleArgumentsCheck(input: SetCheckInputFields): boolean {
-  return ruleArgumentsCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:rule-arguments-check", ...ruleArgumentsCheck$rules));
+  return ruleArgumentsCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:rule-arguments-check"));
 }
 
 /**
@@ -3783,8 +3681,6 @@ export function ruleArgumentsCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.ruleArgumentsCheck(input), "urn:urn-smith:contract-checking:operation:rule-arguments-check");
 }
 
-const taggedVariantsCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule tagged-variants
  *
@@ -3792,7 +3688,7 @@ const taggedVariantsCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProperties
  * @see urn:urn-smith:contract-checking:operation:tagged-variants-check
  */
 export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
-  return taggedVariantsCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:tagged-variants-check", ...taggedVariantsCheck$rules));
+  return taggedVariantsCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:tagged-variants-check"));
 }
 
 /**
@@ -3804,8 +3700,6 @@ export function taggedVariantsCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.taggedVariantsCheck(input), "urn:urn-smith:contract-checking:operation:tagged-variants-check");
 }
 
-const typeArgumentsMatchCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule type-arguments-match
  *
@@ -3813,7 +3707,7 @@ const typeArgumentsMatchCheck$rules = [rt.rules(rt.ruleCheck(core.requiredProper
  * @see urn:urn-smith:contract-checking:operation:type-arguments-match-check
  */
 export function typeArgumentsMatchCheck(input: SetCheckInputFields): boolean {
-  return typeArgumentsMatchCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:type-arguments-match-check", ...typeArgumentsMatchCheck$rules));
+  return typeArgumentsMatchCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:type-arguments-match-check"));
 }
 
 /**
@@ -3825,8 +3719,6 @@ export function typeArgumentsMatchCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.typeArgumentsMatchCheck(input), "urn:urn-smith:contract-checking:operation:type-arguments-match-check");
 }
 
-const uniqueDomainCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule unique-domain
  *
@@ -3834,7 +3726,7 @@ const uniqueDomainCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRu
  * @see urn:urn-smith:contract-checking:operation:unique-domain-check
  */
 export function uniqueDomainCheck(input: SetCheckInputFields): boolean {
-  return uniqueDomainCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:unique-domain-check", ...uniqueDomainCheck$rules));
+  return uniqueDomainCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:unique-domain-check"));
 }
 
 /**
@@ -3846,8 +3738,6 @@ export function uniqueDomainCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.uniqueDomainCheck(input), "urn:urn-smith:contract-checking:operation:unique-domain-check");
 }
 
-const typeWithStructureCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule type-with-structure
  *
@@ -3855,7 +3745,7 @@ const typeWithStructureCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropert
  * @see urn:urn-smith:contract-checking:operation:type-with-structure-check
  */
 export function typeWithStructureCheck(input: SetCheckInputFields): boolean {
-  return typeWithStructureCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:type-with-structure-check", ...typeWithStructureCheck$rules));
+  return typeWithStructureCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:type-with-structure-check"));
 }
 
 /**
@@ -3867,8 +3757,6 @@ export function typeWithStructureCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.typeWithStructureCheck(input), "urn:urn-smith:contract-checking:operation:type-with-structure-check");
 }
 
-const validYamlCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when no file of the set breaks the rule valid-yaml
  *
@@ -3876,7 +3764,7 @@ const validYamlCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule,
  * @see urn:urn-smith:contract-checking:operation:valid-yaml-check
  */
 export function validYamlCheck(input: SetCheckInputFields): boolean {
-  return validYamlCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:valid-yaml-check", ...validYamlCheck$rules));
+  return validYamlCheck$(rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:valid-yaml-check"));
 }
 
 /**
@@ -3888,8 +3776,6 @@ export function validYamlCheck$(input: SetCheckInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.validYamlCheck(input), "urn:urn-smith:contract-checking:operation:valid-yaml-check");
 }
 
-const problemsOfSet$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * Each problem that check finds in a set of contract files, with its message
  *
@@ -3897,6 +3783,6 @@ const problemsOfSet$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, 
  * @see urn:urn-smith:contract-checking:operation:problems-of-set
  */
 export function problemsOfSet(input: SetCheckInputFields): FoundProblems {
-  input = rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:problems-of-set", ...problemsOfSet$rules);
+  input = rt.received(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:problems-of-set");
   return rt.returned(FoundProblemsSchema, implementation.problemsOfSet(input), "urn:urn-smith:contract-checking:operation:problems-of-set");
 }

@@ -88,6 +88,7 @@ The commands ignore this line, as they ignore all free text.
 
 When the input must keep a rule whose check is not written yet, the command cannot find a valid input.
 The When step then holds an empty doc string, and the scenario stub gives an example that can break that rule.
+For an operation of a lifecycle, the When step can hold the example itself, with a note that names the rule.
 A line for each such rule follows the example.
 
 When the command finds no input at all, the scenario stub says so before its first scenario.
@@ -542,7 +543,7 @@ The last line names the code that `check purity` found.
 Often, one of these changes gives a pure line:
 
 - Add the time to the input of the operation in the contract.
-- Count days with `daysBetween`, and read a time with `timestampOf`, as [Dates](domain-typescript.md#dates) shows.
+- Count days with `daysBetween`, as [Dates](domain-typescript.md#dates) shows, and read a time with `timestampOf` of `core.generated.ts`.
 - Compare two texts with `<` and `>`.
 - Make a shared function an operation of its contract, and import it from the generated file of that contract.
 When an operation must have the time or a random value, add it to the input of the operation.
@@ -613,7 +614,7 @@ One of these options refuses code that Node.js cannot remove as a type, such as 
 An implementation with no declared type must also fit its interface, such as `BillImplementation`.
 
 TypeScript does not always report a property that the definition does not list, and it reads the result of `JSON.parse` as `any`.
-The generated code still checks each value that the implementation gives.
+The commands still check each value that the implementation gives, but your app does not.
 
 #### Forced types
 
@@ -663,7 +664,7 @@ Thus, `test scenarios` and `test inputs` make each call one more time in the way
 When the input has no value for an optional property, they also make the call with `undefined` for that property.
 In the comparison, a property with the value `undefined` counts as missing.
 
-Your app must also refuse an input that breaks a rule of its own object, with the same rule.
+Your app must also refuse an input in which an object breaks one of its rules, with the same rule.
 An input with a wrong value inside runs only with all checks, because your app refuses that value when it comes in.
 
 A different answer breaks `same-output`, and the problem gives the input and the two answers:
@@ -680,7 +681,9 @@ The first answer is the one of your app, and `expected` gives the one with all c
 This often finds code that asks if a property is there, such as `"note" in input`.
 Ask for the value instead, such as `input.note !== undefined`.
 
-An implementation that changes its input also breaks `same-output`, and a line that starts with `  changed to:` gives the changed input.
+The input is frozen in the commands, so an implementation that changes its input throws a `TypeError`.
+Thus, it breaks `implementation-returns` or `generated-inputs-pass`.
+When the code catches that error, it breaks `same-output`, and a line that starts with `  changed to:` gives the changed input.
 
 ### Values and refused inputs
 
@@ -984,10 +987,10 @@ When an input gives two different answers, the `challenge scenarios` command rep
 The problem shows the shortest of these inputs:
 
 ```text
-products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
+products/urn-smith/fixtures/scenarios/grading.implementation.ts:23 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
   Must make a scenario fail when this line of the implementation changes
   change: `>=` to `>`
-  input: { left: 0, right: 0 }
+  input: { n: 100 }
 ```
 
 The problem does not show the answer of the code, because the code can be wrong.

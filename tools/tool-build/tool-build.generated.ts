@@ -309,8 +309,6 @@ export interface ToolBuildImplementation {
   rebaseErrors(input: TypeErrorFactsFields): UncheckedValues;
 }
 
-const toolFolders$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }))];
-
 /**
  * The paths of the folders that hold a file whose name ends with .contract.yaml, in order
  *
@@ -318,11 +316,9 @@ const toolFolders$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, co
  * @see urn:urn-smith-tools:tool-build:operation:tool-folders
  */
 export function toolFolders(input: ToolCandidatesFields): Values {
-  input = rt.received(ToolCandidatesSchema, input, "urn:urn-smith-tools:tool-build:operation:tool-folders", ...toolFolders$rules);
+  input = rt.received(ToolCandidatesSchema, input, "urn:urn-smith-tools:tool-build:operation:tool-folders");
   return rt.returned(ValuesSchema, implementation.toolFolders(input), "urn:urn-smith-tools:tool-build:operation:tool-folders");
 }
-
-const buildFailure$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "stdout", "stderr"] }))];
 
 /**
  * The lines of stdout that are not wrote lines, or one line with what URN Smith printed to stderr
@@ -331,11 +327,9 @@ const buildFailure$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, c
  * @see urn:urn-smith-tools:tool-build:operation:build-failure
  */
 export function buildFailure(input: BuildOutputFields): Values {
-  input = rt.received(BuildOutputSchema, input, "urn:urn-smith-tools:tool-build:operation:build-failure", ...buildFailure$rules);
+  input = rt.received(BuildOutputSchema, input, "urn:urn-smith-tools:tool-build:operation:build-failure");
   return rt.returned(ValuesSchema, implementation.buildFailure(input), "urn:urn-smith-tools:tool-build:operation:build-failure");
 }
-
-const buildDifferences$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "written", "files"] }))];
 
 /**
  * Each written file that the tool folder lacks or holds with other text, and each generated file that URN Smith no longer writes, in order
@@ -344,11 +338,9 @@ const buildDifferences$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRul
  * @see urn:urn-smith-tools:tool-build:operation:build-differences
  */
 export function buildDifferences(input: DifferenceFactsFields): Values {
-  input = rt.received(DifferenceFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:build-differences", ...buildDifferences$rules);
+  input = rt.received(DifferenceFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:build-differences");
   return rt.returned(ValuesSchema, implementation.buildDifferences(input), "urn:urn-smith-tools:tool-build:operation:build-differences");
 }
-
-const typeRoots$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "files"] }))];
 
 /**
  * The path of each TypeScript file of a folder
@@ -357,11 +349,9 @@ const typeRoots$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core
  * @see urn:urn-smith-tools:tool-build:operation:type-roots
  */
 export function typeRoots(input: FolderFilesFields): Values {
-  input = rt.received(FolderFilesSchema, input, "urn:urn-smith-tools:tool-build:operation:type-roots", ...typeRoots$rules);
+  input = rt.received(FolderFilesSchema, input, "urn:urn-smith-tools:tool-build:operation:type-roots");
   return rt.returned(ValuesSchema, implementation.typeRoots(input), "urn:urn-smith-tools:tool-build:operation:type-roots");
 }
-
-const rebaseErrors$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "copy", "errors"] }))];
 
 /**
  * The type errors, with each path in the scratch copy moved to the tool folder
@@ -370,6 +360,6 @@ const rebaseErrors$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, c
  * @see urn:urn-smith-tools:tool-build:operation:rebase-errors
  */
 export function rebaseErrors(input: TypeErrorFactsFields): Values {
-  input = rt.received(TypeErrorFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:rebase-errors", ...rebaseErrors$rules);
+  input = rt.received(TypeErrorFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:rebase-errors");
   return rt.returned(ValuesSchema, implementation.rebaseErrors(input), "urn:urn-smith-tools:tool-build:operation:rebase-errors");
 }

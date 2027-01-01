@@ -266,8 +266,6 @@ export interface GithubRetryImplementation {
   isLastCall(input: FailureFields): boolean;
 }
 
-const withinLimitCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }))];
-
 /**
  * True when the attempt is at most the limit
  *
@@ -275,7 +273,7 @@ const withinLimitCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRul
  * @see urn:urn-smith-tools:github-retry:operation:within-limit-check
  */
 export function withinLimitCheck(input: WithinLimitInputFields): boolean {
-  return withinLimitCheck$(rt.received(WithinLimitInputSchema, input, "urn:urn-smith-tools:github-retry:operation:within-limit-check", ...withinLimitCheck$rules));
+  return withinLimitCheck$(rt.received(WithinLimitInputSchema, input, "urn:urn-smith-tools:github-retry:operation:within-limit-check"));
 }
 
 /**
@@ -287,8 +285,6 @@ export function withinLimitCheck$(input: WithinLimitInputFields): boolean {
   return rt.returned(rt.boolean(), implementation.withinLimitCheck(input), "urn:urn-smith-tools:github-retry:operation:within-limit-check");
 }
 
-const isTransient$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["stderr"] }))];
-
 /**
  * False when the error output holds HTTP and a status from 400 to 499, and true otherwise
  *
@@ -296,11 +292,9 @@ const isTransient$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, co
  * @see urn:urn-smith-tools:github-retry:operation:is-transient
  */
 export function isTransient(input: ErrorOutputFields): boolean {
-  input = rt.received(ErrorOutputSchema, input, "urn:urn-smith-tools:github-retry:operation:is-transient", ...isTransient$rules);
+  input = rt.received(ErrorOutputSchema, input, "urn:urn-smith-tools:github-retry:operation:is-transient");
   return rt.returned(rt.boolean(), implementation.isTransient(input), "urn:urn-smith-tools:github-retry:operation:is-transient");
 }
-
-const shouldRetry$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck$, {}))];
 
 /**
  * True when the attempt is below the limit and the error is transient, and false otherwise
@@ -309,11 +303,9 @@ const shouldRetry$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, co
  * @see urn:urn-smith-tools:github-retry:operation:should-retry
  */
 export function shouldRetry(input: FailureFields): boolean {
-  input = rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:should-retry", ...shouldRetry$rules);
+  input = rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:should-retry");
   return rt.returned(rt.boolean(), implementation.shouldRetry(input), "urn:urn-smith-tools:github-retry:operation:should-retry");
 }
-
-const backoffMs$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["delay-ms", "attempt"] }))];
 
 /**
  * The delay times 2 to the power of the attempt minus 1
@@ -322,7 +314,7 @@ const backoffMs$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core
  * @see urn:urn-smith-tools:github-retry:operation:backoff-ms
  */
 export function backoffMs(input: WaitFields): rt.Decimal {
-  input = rt.received(WaitSchema, input, "urn:urn-smith-tools:github-retry:operation:backoff-ms", ...backoffMs$rules);
+  input = rt.received(WaitSchema, input, "urn:urn-smith-tools:github-retry:operation:backoff-ms");
   return rt.returned(rt.decimal(), implementation.backoffMs(input), "urn:urn-smith-tools:github-retry:operation:backoff-ms");
 }
 
@@ -334,8 +326,6 @@ export function backoffMs(input: WaitFields): rt.Decimal {
  */
 export type RetryResult = { output: "refused" } | { output: "retrying" };
 
-const retry$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck$, {}))];
-
 /**
  * Runs the call again after the wait, or refuses when the tool has made every call it may
  *
@@ -343,7 +333,7 @@ const retry$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.req
  * @see urn:urn-smith-tools:github-retry:operation:retry
  */
 export function retry(input: FailureFields): RetryResult {
-  input = rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry", ...retry$rules);
+  input = rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry");
   if (isLastCall$(input)) return { output: "refused" };
   return { output: "retrying" };
 }
@@ -355,12 +345,10 @@ export function retry(input: FailureFields): RetryResult {
  * @see urn:urn-smith-tools:github-retry:operation:retry
  */
 export function retryOutputName(input: FailureFields): "refused" | "retrying" {
-  input = rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry", ...retry$rules);
+  input = rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry");
   if (isLastCall$(input)) return "refused";
   return "retrying";
 }
-
-const isLastCall$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck$, {}))];
 
 /**
  * True when the tool has made every call it may
@@ -369,7 +357,7 @@ const isLastCall$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, cor
  * @see urn:urn-smith-tools:github-retry:operation:is-last-call
  */
 export function isLastCall(input: FailureFields): boolean {
-  return isLastCall$(rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:is-last-call", ...isLastCall$rules));
+  return isLastCall$(rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:is-last-call"));
 }
 
 /**
@@ -381,8 +369,6 @@ export function isLastCall$(input: FailureFields): boolean {
   return rt.returned(rt.boolean(), implementation.isLastCall(input), "urn:urn-smith-tools:github-retry:operation:is-last-call");
 }
 
-const stop$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck$, {}))];
-
 /**
  * Ends the request with the error
  *
@@ -390,5 +376,5 @@ const stop$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requ
  * @see urn:urn-smith-tools:github-retry:operation:stop
  */
 export function stop(input: FailureFields): void {
-  rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:stop", ...stop$rules);
+  rt.received(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:stop");
 }

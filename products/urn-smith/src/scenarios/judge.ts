@@ -113,7 +113,11 @@ const sameAnswer = (first: Answer, second: Answer): boolean => {
 
 const finishedCall = (run: Run, operation: OperationModel, type: TypeModel, call: (input: unknown) => unknown, input: unknown, answer: Answer): Difference | undefined => {
   if (!run.finished || ("error" in answer && isUnwritten(run, answer.error))) return undefined;
-  return finishedDifference({ rt: run.rt, models: modelsOf(run), enter: run.engine.enter }, operation, type, call, input, answer);
+  const accepts = (value: unknown): boolean => {
+    const schema = loadedSchema(run, type);
+    return schema !== undefined && run.rt.parse(schema, value).ok;
+  };
+  return finishedDifference({ rt: run.rt, models: modelsOf(run), enter: run.engine.enter, accepts }, operation, type, call, input, answer);
 };
 
 const callOf = (run: Run, operation: OperationModel, type = operation.input) => (input: unknown): unknown => {
@@ -348,13 +352,17 @@ const countedChecker =
 
 const REFUSED_TRIED = 3;
 
-const keptRefusals = (run: Run, checker: Checker, input: TypeModel, keep: Map<string, ValueModel[]>): Checker => (type, value) => {
-  const issues = checker(type, value);
-  const [first] = issues ?? [];
-  if (!run.finished || type !== input || first === undefined) return issues;
-  const known = keep.get(first.rule) ?? [];
-  if (known.length < REFUSED_TRIED && refusedByOwnRules({ models: modelsOf(run) }, type, issues ?? [])) keep.set(first.rule, [...known, value]);
-  return issues;
+const keptRefusals = (run: Run, checker: Checker, input: TypeModel, keep: Map<string, ValueModel[]>): Checker => {
+  const whole = JSON.stringify(input);
+  return (type, value) => {
+    const issues = checker(type, value);
+    const [first] = issues ?? [];
+    if (!run.finished || first === undefined || JSON.stringify(type) !== whole) return issues;
+    const place = JSON.stringify([first.rule, first.path.filter((step) => typeof step === "string")]);
+    const known = keep.get(place) ?? [];
+    if (known.length < REFUSED_TRIED && refusedByOwnRules({ models: modelsOf(run) }, type, issues ?? [])) keep.set(place, [...known, value]);
+    return issues;
+  };
 };
 
 const mostRefusing = (refusals: Map<string, number>): string | undefined => [...refusals].toSorted(([, one], [, other]) => other - one)[0]?.[0];

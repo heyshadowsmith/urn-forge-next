@@ -1,6 +1,6 @@
 # 0001: Govern each capability through its contract, and compile the rest
 
-Status: accepted
+Status: amended by 0015
 
 Date: 2026-12-06
 

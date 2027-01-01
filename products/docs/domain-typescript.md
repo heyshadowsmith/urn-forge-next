@@ -44,7 +44,10 @@ When a contract has an error, the command names it, writes nothing and exits wit
 Run `check contract` to see the problem.
 A warning does not stop these commands.
 To stop at a warning, run `check contract --strict` first.
-When an option is unknown or not in its place, the command prints the command to write, writes no file and exits with 2.
+
+When an option is not in its place, the command prints the command to write.
+When an option is unknown, it prints the options that it has.
+In both cases, it writes no file and exits with 2.
 
 The `generate code` command writes these files into the out folder:
 
@@ -71,8 +74,8 @@ Each name in a generated file comes from the name of its part, with no prefix of
 An output can have a name that is a reserved word of JavaScript.
 Its function in [the implementation](#the-implementation) then gets a trailing `_`, such as `default_` for the output `default`.
 
-A `let` name, an `each` name and the schema parameter for a type parameter can equal another name in the file.
-Each gets a trailing `_` when it is one of these names:
+The schema parameter for a type parameter can equal another name in the file.
+It gets a trailing `_` when it is one of these names:
 
 - a function, a schema factory or the metadata of a rule of the same file.
 - the namespace of a contract in `uses`, such as `money`.
@@ -267,17 +270,25 @@ Check the data that comes into your app with [`rt.parse`](#parse-a-value) and it
 
 In your app, each function does these steps:
 
-1. It checks the rules of the input object and the rules of the operation.
+1. It checks the rules of each object in the input, at each depth, and the rules of the operation.
 2. It calls [the implementation](#the-implementation).
 3. It checks the change of state, as [The states of an output](#the-states-of-an-output) tells.
 4. It returns the value that the implementation gives.
 
 A function throws a `Failure` with the URN of its operation when one of these checks refuses, as [Failures](#failures) tells.
 
-The function does not check the values inside the input again, because TypeScript lets you give only checked values there.
+TypeScript accepts a changed copy of a checked object, such as `{ ...card, balance: zero }`.
+Thus, the first step finds a copy that breaks a rule of its definition, also in a list, a map or a union.
+It checks a map as it checks an object, with the rules of its keys.
+
+The function does not check the other values of the input again, because TypeScript lets you give only checked values there.
 Thus, a value from plain JavaScript or a value with an `as` cast is not safe as an input.
+The function also does not check the rules of a list, so a list that you change in place is not safe.
+To change a list, make a copy of it, and then give the copy to `rt.parse`.
+
 The implementation gets the object that the caller gave, and not a copy.
 To change a list or an object of the input, make a copy of it first, such as `[...input.lines]`.
+The answer can hold the same lists and objects as the input, so a change in one of them can also change the other.
 
 ### Full checks
 
@@ -288,7 +299,7 @@ Each URN Smith command that runs your code also checks each value that goes into
 - The implementation gets a frozen copy of the input, so an implementation that changes its input throws a `TypeError`.
 - The function parses the value that the implementation gives back, and checks the rules of the output.
 
-The commands then make the same call in the way of your app, and [compare the two answers](feature-files.md#the-same-answer-in-your-app).
+The `test scenarios` and `test inputs` commands then make the same call in the way of your app, and [compare the two answers](feature-files.md#the-same-answer-in-your-app).
 
 To get these checks in the tests of your app too, turn them on before the first call:
 
@@ -303,7 +314,7 @@ They are off when your app starts, and an implementation cannot use `setFullChec
 
 When the checks are on, a value of a type parameter parses as a JSON value of one of the types that the parameter lists.
 
-The generated code checks each value one time.
+With the full checks on, the generated code checks each value one time.
 An operation that checks a rule or is a condition thus has a second function with a trailing `$`, such as `isWorn$`.
 That function takes a checked input and does not check it again.
 Only generated code calls a function with a trailing `$`.
@@ -367,7 +378,7 @@ The command never writes the file again.
 Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `check purity` reports that your code breaks `pure-implementation`.
 It must also keep [no state between calls](feature-files.md#no-state-between-calls), and have [types that fit](feature-files.md#types-that-fit).
 
-Each member gives a value of an unchecked type, which is the type of a value before the generated code checks it:
+Each member gives a value of an unchecked type, which is the type of a value before a check:
 
 ```ts
 share(input: SplitFields): UncheckedCents;
@@ -402,16 +413,19 @@ Your code then has one function for each output with a value, such as `classify.
 An operation whose outputs hold no value needs no implementation of its own.
 When it has two or more outputs, its conditions select its answer, and each condition needs an implementation.
 It has no member in the interface and no member in the stub of the implementation.
-With one output, its function checks its input and the rules of the operation, and returns nothing.
+With one output, its function checks the rules of its input and the rules of the operation, and returns nothing.
 
 ## Failures
 
 A run that fails throws an `rt.Failure`.
-A run fails when a rule of the input object or of the operation breaks.
+A run fails when a rule of an object in the input or a rule of the operation breaks.
 It also fails when a lifecycle does not list the change of state.
 With [`setFullChecks`](#full-checks) on, it fails too when a value of the input or of the output does not parse or breaks a rule.
-It also fails when a core operation cannot give an answer, such as `date` for a zone that does not exist.
+
+A run also fails when a core operation cannot give an answer, such as `date` for a zone that does not exist.
 A method of `Decimal` fails when it cannot give a number, such as `divide` with the divisor 0.
+But `pow` throws a `RangeError` when the power is not a whole number of 0 or more.
+
 A `Failure` holds three fields:
 
 - `operation` is the URN of the operation that failed, or of the rule that a `Decimal` method breaks.
@@ -514,7 +528,7 @@ The zone operations `date`, `parts`, `from-parts`, `resolve-time`, `offset-at` a
 The data is version `2026e` of the tz database, which `TZ_VERSION` in `tz-version.ts` names.
 The operations never read the time zones of the machine, so they give the same answer in each browser and each Node.js version.
 
-The data adds about 107 kB to a folder, so `generate code` writes it only into a folder that uses time zones.
+The data adds about 109 kB to a folder, so `generate code` writes it only into a folder that uses time zones.
 A folder uses time zones when one of these is true:
 
 - A contract names `urn:urn-smith:core:definition:zone` or `urn:urn-smith:core:definition:time-parts`.

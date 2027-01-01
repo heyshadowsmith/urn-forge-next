@@ -1,6 +1,6 @@
 # 0002: Give every element of a contract a permanent URN
 
-Status: accepted
+Status: amended by 0015
 
 Date: 2026-12-06
 
