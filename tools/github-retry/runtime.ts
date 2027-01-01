@@ -594,7 +594,7 @@ export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.Gener
   const schema = checked(base, ...(checks as unknown as Check<unknown>[]));
   const run: Run = (dataset, config) => {
     const result = schema["~run"](dataset, config);
-    return result.issues === undefined ? result : { ...result, typed: false };
+    return result.issues === undefined || errorsIn(result) === 0 ? result : { ...result, typed: false };
   };
   return structured(direct(v.pipe(schema, v.brand(urn)), run), () => ({ ...structureOf(schema), urn })) as unknown as v.GenericSchema<unknown, T>;
 };
