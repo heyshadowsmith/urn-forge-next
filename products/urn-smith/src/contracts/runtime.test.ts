@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lazy, safeParse } from "valibot";
-import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, json, list, map, object, parse, parseOrFail, readJson, type Mode, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
+import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, json, list, map, object, parse, parseOrFail, readJson, type Mode, ruleCheck, string, unionByJsonType, unionByTag, valueOf, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
   urn: "urn:urn-smith:core:rule:at-least-bound",
@@ -230,6 +230,20 @@ test("an issue of a map key names the key, and an issue of its value does not", 
 test("a warning about a map key names the key too", () => {
   const warned = string(ruleCheck({ ...minimum, severity: "warning", message: ["Should be short"] }, () => false, {}));
   assert.deepEqual(parse(map(warned, string()), { a: "b" }).warnings.map(({ message }) => message), ['Key "a": Should be short']);
+});
+
+test("a map keeps an entry whose key breaks only a warning rule, at each depth, and refuses one whose key breaks an error rule", () => {
+  const code = (severity: Rule["severity"]) => define<string>("urn:acme:billing:definition:code", string(), ruleCheck(rule("short", severity), ({ value }: { value: string }) => value.length < 2, {}));
+  const prices = { a: "1", long: "2", b: "3" };
+  const [kept, refused] = [map(code("warning"), string()), map(code("error"), string())];
+  const warning = { rule: "urn:acme:billing:rule:short", path: ["long"], message: 'Key "long": short' };
+  assert.deepEqual(parse(kept, prices), { ok: true, value: prices, warnings: [warning] });
+  assert.deepEqual(parse(refused, prices), { ok: false, issues: [warning], warnings: [] });
+  const shelf = define<object>("urn:acme:billing:definition:shelf", object({ prices: kept }));
+  for (const [schema, value] of [[shelf, { prices }], [list(shelf), [{ prices }]], [map(code("warning"), shelf), { first: { prices } }], [unionByTag("kind", { shelf }), { kind: "shelf", prices }], [unionByJsonType({ object: shelf }), { prices }]] as const) {
+    const result = parse(schema, value);
+    assert.deepEqual(result.ok && result.value, value);
+  }
 });
 
 test("a string refuses half of a surrogate pair, in a value, a key and a value of any type", () => {
