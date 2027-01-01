@@ -813,8 +813,6 @@ export interface PrSummaryImplementation {
   parseNumstat(input: NumstatTextFields): UncheckedNumstatEntries;
 }
 
-const riskCallout$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["repo", "links"] }))];
-
 /**
  * The callout at the top of a pull request description, with the headline of its verdict, where to look, what is missing, and the fold of its riskiest files
  *
@@ -822,11 +820,9 @@ const riskCallout$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, co
  * @see urn:urn-smith-tools:pr-summary:operation:risk-callout
  */
 export function riskCallout(input: CalloutFactsFields): string {
-  input = rt.received(CalloutFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:risk-callout", ...riskCallout$rules);
+  input = rt.received(CalloutFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:risk-callout");
   return rt.returned(rt.string(), implementation.riskCallout(input), "urn:urn-smith-tools:pr-summary:operation:risk-callout");
 }
-
-const prSummary$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["callout", "commits", "names", "links"] }))];
 
 /**
  * The summary block of a pull request, with the risk callout, a pie of its lines by Surface and one section for each Surface of its commits, and its labels
@@ -835,11 +831,9 @@ const prSummary$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core
  * @see urn:urn-smith-tools:pr-summary:operation:pr-summary
  */
 export function prSummary(input: SummaryFactsFields): Summary {
-  input = rt.received(SummaryFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:pr-summary", ...prSummary$rules);
+  input = rt.received(SummaryFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:pr-summary");
   return rt.returned(SummarySchema, implementation.prSummary(input), "urn:urn-smith-tools:pr-summary:operation:pr-summary");
 }
-
-const labelPlan$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["current", "wanted"] }))];
 
 /**
  * The managed labels to take off a pull request and the labels to put on it
@@ -848,11 +842,9 @@ const labelPlan$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core
  * @see urn:urn-smith-tools:pr-summary:operation:label-plan
  */
 export function labelPlan(input: LabelFactsFields): LabelPlan {
-  input = rt.received(LabelFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:label-plan", ...labelPlan$rules);
+  input = rt.received(LabelFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:label-plan");
   return rt.returned(LabelPlanSchema, implementation.labelPlan(input), "urn:urn-smith-tools:pr-summary:operation:label-plan");
 }
-
-const parseNumstat$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["text"] }))];
 
 /**
  * The path and the added and deleted lines of each file in numstat output, with 0 for a binary file
@@ -861,6 +853,6 @@ const parseNumstat$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, c
  * @see urn:urn-smith-tools:pr-summary:operation:parse-numstat
  */
 export function parseNumstat(input: NumstatTextFields): NumstatEntries {
-  input = rt.received(NumstatTextSchema, input, "urn:urn-smith-tools:pr-summary:operation:parse-numstat", ...parseNumstat$rules);
+  input = rt.received(NumstatTextSchema, input, "urn:urn-smith-tools:pr-summary:operation:parse-numstat");
   return rt.returned(NumstatEntriesSchema, implementation.parseNumstat(input), "urn:urn-smith-tools:pr-summary:operation:parse-numstat");
 }

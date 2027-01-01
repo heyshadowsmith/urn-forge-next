@@ -1,7 +1,7 @@
 import { type OperationModel, type OutputModel, type RuleUseModel, type TypeModel } from "../../model/model.ts";
 import { stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
 import { stateTags } from "./state-tags.ts";
-import { type Context, definitionOf, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
+import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
 import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
 
 const valued = (operation: OperationModel): OutputModel[] => operation.outputs.filter((output) => output.value !== undefined);
@@ -31,14 +31,6 @@ const edgeOf = (context: Context, operation: OperationModel, type: TypeModel, na
 
 const checksText = (context: Context, rules: RuleUseModel[], place: "input" | "output"): string => `[${rules.map((use) => ruleCheckText(context, use, place)).join(", ")}]`;
 
-const ownRules = (context: Context, type: TypeModel | undefined): string[][] => {
-  const definition = type !== undefined && "ref" in type ? definitionOf(context, type.ref) : undefined;
-  if (definition === undefined) return [];
-  return [...ownRules(context, definition.narrows), ...(definition.rules.length === 0 ? [] : [definition.rules.map((use) => ruleCheckText(context, use))])];
-};
-
-const rulesOfInput = (context: Context, { input }: OperationModel): string[][] => ("ref" in input && definitionOf(context, input.ref)?.kind === "object" ? ownRules(context, input) : []);
-
 const literal = (value: string | string[] | { from: string[]; to: string[] }[]): string => {
   if (typeof value === "string") return quote(value);
   return `[${value.map((item) => (typeof item === "string" ? quote(item) : `{ from: ${literal(item.from)}, to: ${literal(item.to)} }`)).join(", ")}]`;
@@ -65,11 +57,9 @@ export const emitOperation = (context: Context, name: string, operation: Operati
   const inputType = fieldsText(context, operation.input);
   const result = outputType(context, name, operation);
   const input = edgeOf(context, operation, operation.input, `${call}$input`, inputType);
-  const own = rulesOfInput(context, operation);
-  const ownName = `${call}$rules`;
-  const parsed = `rt.received(${[input.schema, "input", quote(operation.urn), ...(own.length === 0 ? [] : [`...${ownName}`])].join(", ")})${input.cast}`;
+  const parsed = `rt.received(${input.schema}, input, ${quote(operation.urn)})${input.cast}`;
   const checksName = `${call}$checks`;
-  const schemas = [...input.lines, ...(operation.rules.length === 0 ? [] : [`const ${checksName} = ${checksText(context, operation.rules, "input")};`, ""]), ...(own.length === 0 ? [] : [`const ${ownName} = [${own.map((group) => `rt.rules(${group.join(", ")})`).join(", ")}];`, ""])];
+  const schemas = [...input.lines, ...(operation.rules.length === 0 ? [] : [`const ${checksName} = ${checksText(context, operation.rules, "input")};`, ""])];
   const finished = (output: OutputModel, value: TypeModel, code: string): string => {
     const edge = edgeOf(context, operation, value, `${call}$output$${camel(output.name)}`, typeText(context, value));
     schemas.push(...edge.lines);

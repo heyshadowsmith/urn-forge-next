@@ -583,8 +583,6 @@ export interface PrPrepImplementation {
   };
 }
 
-const isTyped$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["subject"] }))];
-
 /**
  * True when the subject starts with a word, an optional scope in parentheses, an optional ! and a colon
  *
@@ -592,7 +590,7 @@ const isTyped$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.r
  * @see urn:urn-smith-tools:pr-prep:operation:is-typed
  */
 export function isTyped(input: SubjectTextFields): boolean {
-  return isTyped$(rt.received(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-typed", ...isTyped$rules));
+  return isTyped$(rt.received(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-typed"));
 }
 
 /**
@@ -612,8 +610,6 @@ export function isTyped$(input: SubjectTextFields): boolean {
  */
 export type CommitTypeResult = { output: "typed"; value: string } | { output: "untyped" };
 
-const commitType$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["subject"] }))];
-
 /**
  * The word at the start of a typed subject
  *
@@ -621,7 +617,7 @@ const commitType$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, cor
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitType(input: SubjectTextFields): CommitTypeResult {
-  input = rt.received(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type", ...commitType$rules);
+  input = rt.received(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type");
   if (isTyped$(input)) return { output: "typed", value: rt.returned(rt.string(), implementation.commitType.typed(input), "urn:urn-smith-tools:pr-prep:operation:commit-type") };
   return { output: "untyped" };
 }
@@ -633,12 +629,10 @@ export function commitType(input: SubjectTextFields): CommitTypeResult {
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyped" {
-  input = rt.received(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type", ...commitType$rules);
+  input = rt.received(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type");
   if (isTyped$(input)) return "typed";
   return "untyped";
 }
-
-const checksOfFiles$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["paths"] }))];
 
 /**
  * The package.json scripts that check-commits runs for a change: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites
@@ -647,11 +641,9 @@ const checksOfFiles$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, 
  * @see urn:urn-smith-tools:pr-prep:operation:checks-of-files
  */
 export function checksOfFiles(input: ChangedFilesFields): Scripts {
-  input = rt.received(ChangedFilesSchema, input, "urn:urn-smith-tools:pr-prep:operation:checks-of-files", ...checksOfFiles$rules);
+  input = rt.received(ChangedFilesSchema, input, "urn:urn-smith-tools:pr-prep:operation:checks-of-files");
   return rt.returned(ScriptsSchema, implementation.checksOfFiles(input), "urn:urn-smith-tools:pr-prep:operation:checks-of-files");
 }
-
-const createsPullRequest$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["tool-name", "command"] }))];
 
 /**
  * True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository, also with a shell variable for its owner and name, that is not a GET
@@ -660,11 +652,9 @@ const createsPullRequest$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesR
  * @see urn:urn-smith-tools:pr-prep:operation:creates-pull-request
  */
 export function createsPullRequest(input: ToolCallFields): boolean {
-  input = rt.received(ToolCallSchema, input, "urn:urn-smith-tools:pr-prep:operation:creates-pull-request", ...createsPullRequest$rules);
+  input = rt.received(ToolCallSchema, input, "urn:urn-smith-tools:pr-prep:operation:creates-pull-request");
   return rt.returned(rt.boolean(), implementation.createsPullRequest(input), "urn:urn-smith-tools:pr-prep:operation:creates-pull-request");
 }
-
-const hasDescription$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "body"] }))];
 
 /**
  * True when a call that creates a pull request also gives it a description
@@ -673,11 +663,9 @@ const hasDescription$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule,
  * @see urn:urn-smith-tools:pr-prep:operation:has-description
  */
 export function hasDescription(input: NewPullRequestFields): boolean {
-  input = rt.received(NewPullRequestSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-description", ...hasDescription$rules);
+  input = rt.received(NewPullRequestSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-description");
   return rt.returned(rt.boolean(), implementation.hasDescription(input), "urn:urn-smith-tools:pr-prep:operation:has-description");
 }
-
-const hasHead$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
 
 /**
  * True when the command holds a head field or a --head flag with a value
@@ -686,7 +674,7 @@ const hasHead$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.r
  * @see urn:urn-smith-tools:pr-prep:operation:has-head
  */
 export function hasHead(input: CommandTextFields): boolean {
-  return hasHead$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-head", ...hasHead$rules));
+  return hasHead$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-head"));
 }
 
 /**
@@ -698,8 +686,6 @@ export function hasHead$(input: CommandTextFields): boolean {
   return rt.returned(rt.boolean(), implementation.hasHead(input), "urn:urn-smith-tools:pr-prep:operation:has-head");
 }
 
-const hasVariableHead$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
-
 /**
  * True when the head field or the --head flag of the command holds a $ or a backtick, so the shell fills it in later
  *
@@ -707,7 +693,7 @@ const hasVariableHead$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule
  * @see urn:urn-smith-tools:pr-prep:operation:has-variable-head
  */
 export function hasVariableHead(input: CommandTextFields): boolean {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-variable-head", ...hasVariableHead$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-variable-head");
   return rt.returned(rt.boolean(), implementation.hasVariableHead(input), "urn:urn-smith-tools:pr-prep:operation:has-variable-head");
 }
 
@@ -719,8 +705,6 @@ export function hasVariableHead(input: CommandTextFields): boolean {
  */
 export type HeadBranchResult = { output: "named"; value: string } | { output: "unnamed" };
 
-const headBranch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
-
 /**
  * The value of the head field or the --head flag
  *
@@ -728,7 +712,7 @@ const headBranch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, cor
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranch(input: CommandTextFields): HeadBranchResult {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch", ...headBranch$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch");
   if (hasHead$(input)) return { output: "named", value: rt.returned(rt.string(), implementation.headBranch.named(input), "urn:urn-smith-tools:pr-prep:operation:head-branch") };
   return { output: "unnamed" };
 }
@@ -740,12 +724,10 @@ export function headBranch(input: CommandTextFields): HeadBranchResult {
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch", ...headBranch$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch");
   if (hasHead$(input)) return "named";
   return "unnamed";
 }
-
-const hasBase$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
 
 /**
  * True when the command holds a base field, a --base flag or a -B flag with a value
@@ -754,7 +736,7 @@ const hasBase$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.r
  * @see urn:urn-smith-tools:pr-prep:operation:has-base
  */
 export function hasBase(input: CommandTextFields): boolean {
-  return hasBase$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-base", ...hasBase$rules));
+  return hasBase$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-base"));
 }
 
 /**
@@ -774,8 +756,6 @@ export function hasBase$(input: CommandTextFields): boolean {
  */
 export type BaseBranchResult = { output: "named"; value: string } | { output: "unnamed" };
 
-const baseBranch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
-
 /**
  * The value of the base field, the --base flag or the -B flag
  *
@@ -783,7 +763,7 @@ const baseBranch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, cor
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranch(input: CommandTextFields): BaseBranchResult {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch", ...baseBranch$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch");
   if (hasBase$(input)) return { output: "named", value: rt.returned(rt.string(), implementation.baseBranch.named(input), "urn:urn-smith-tools:pr-prep:operation:base-branch") };
   return { output: "unnamed" };
 }
@@ -795,12 +775,10 @@ export function baseBranch(input: CommandTextFields): BaseBranchResult {
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch", ...baseBranch$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch");
   if (hasBase$(input)) return "named";
   return "unnamed";
 }
-
-const hasRepo$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
 
 /**
  * True when the command holds a repos/owner/name/pulls path
@@ -809,7 +787,7 @@ const hasRepo$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.r
  * @see urn:urn-smith-tools:pr-prep:operation:has-repo
  */
 export function hasRepo(input: CommandTextFields): boolean {
-  return hasRepo$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-repo", ...hasRepo$rules));
+  return hasRepo$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-repo"));
 }
 
 /**
@@ -829,8 +807,6 @@ export function hasRepo$(input: CommandTextFields): boolean {
  */
 export type RepoResult = { output: "named"; value: string } | { output: "unnamed" };
 
-const repo$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
-
 /**
  * The owner and name from the repos/owner/name/pulls path of the command
  *
@@ -838,7 +814,7 @@ const repo$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requ
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repo(input: CommandTextFields): RepoResult {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo", ...repo$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo");
   if (hasRepo$(input)) return { output: "named", value: rt.returned(rt.string(), implementation.repo.named(input), "urn:urn-smith-tools:pr-prep:operation:repo") };
   return { output: "unnamed" };
 }
@@ -850,12 +826,10 @@ export function repo(input: CommandTextFields): RepoResult {
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repoOutputName(input: CommandTextFields): "named" | "unnamed" {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo", ...repo$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo");
   if (hasRepo$(input)) return "named";
   return "unnamed";
 }
-
-const isBlocked$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["branch", "head-commit", "base", "stacks"] }))];
 
 /**
  * True when the branch is not prepared, has commits after it was prepared, or has no risk report or an invalid one, and when the base is not main and the stacks are not known, no open pull request has the base as its head, or that pull request is not the top of its open stack
@@ -864,7 +838,7 @@ const isBlocked$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core
  * @see urn:urn-smith-tools:pr-prep:operation:is-blocked
  */
 export function isBlocked(input: PullRequestFactsFields): boolean {
-  return isBlocked$(rt.received(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-blocked", ...isBlocked$rules));
+  return isBlocked$(rt.received(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-blocked"));
 }
 
 /**
@@ -884,8 +858,6 @@ export function isBlocked$(input: PullRequestFactsFields): boolean {
  */
 export type OpenPullRequestResult = { output: "refused"; value: string } | { output: "allowed" };
 
-const openPullRequest$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["branch", "head-commit", "base", "stacks"] }))];
-
 /**
  * Allows the pull request, or refuses it with the first reason, in the order of is-blocked, and what to do
  *
@@ -893,7 +865,7 @@ const openPullRequest$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule
  * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
  */
 export function openPullRequest(input: PullRequestFactsFields): OpenPullRequestResult {
-  input = rt.received(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request", ...openPullRequest$rules);
+  input = rt.received(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request");
   if (isBlocked$(input)) return { output: "refused", value: rt.returned(rt.string(), implementation.openPullRequest.refused(input), "urn:urn-smith-tools:pr-prep:operation:open-pull-request") };
   return { output: "allowed" };
 }
@@ -905,7 +877,7 @@ export function openPullRequest(input: PullRequestFactsFields): OpenPullRequestR
  * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
  */
 export function openPullRequestOutputName(input: PullRequestFactsFields): "refused" | "allowed" {
-  input = rt.received(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request", ...openPullRequest$rules);
+  input = rt.received(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request");
   if (isBlocked$(input)) return "refused";
   return "allowed";
 }

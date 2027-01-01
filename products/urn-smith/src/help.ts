@@ -126,13 +126,13 @@ Next:    urn-smith generate implementation-stub --out shop shop
 --out is the folder to write to, and the last word is the folder to read. Both are the folder of the contract.
 Read <domain>.generated.ts for the types of your code. You do not need to read the other files.
 Your app checks outside data with rt.parse and its schema when it comes in, and then calls the functions of <domain>.generated.ts, and not the implementation.
-The functions refuse an input that breaks a rule of its object or of the operation, and a change of state that the contract does not list.`,
+The functions refuse an input in which an object breaks one of its rules, an input that breaks a rule of the operation, and a change of state that the contract does not list.`,
   },
   {
     words: "generate implementation-stub",
     does: "Writes an implementation to fill in. It never changes one that exists.",
     body: `Example: urn-smith generate implementation-stub --out shop shop
-Needs:   the files of generate code.
+Needs:   a contract that passes check contract.
 Writes:  shop/<domain>.implementation.ts, with a member for each operation that gives a value.
 Next:    write the code, then urn-smith generate scenario-stubs --out shop shop
 
@@ -288,7 +288,7 @@ Options come before the files and folders. These are all of them:
   --base <ref>    challenges only the code that is new since a Git ref. For challenge scenarios and verify. The default is HEAD, so code that you have committed is not challenged.
   --out <folder>  the folder to write to. For the generate commands.
 
-A command prints nothing when all is well. Only verify prints a line, and the generate commands name each file that they write or keep.
+A command prints nothing when all is well. Only verify and challenge scenarios can print a line then, and the generate commands name each file that they write or keep.
 Each problem says what was seen and where. It has a fix: line only when just one fix is possible. A later problem can show only after an earlier one is gone.
 Exit codes: 0 when it passes, 1 when it finds a problem, 2 when the command is written wrong.
 `;

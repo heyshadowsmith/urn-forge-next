@@ -332,8 +332,6 @@ export interface ClauseCheckImplementation {
   clauseProblems(input: ClauseFactsFields): UncheckedProblems;
 }
 
-const clauseProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["sites", "clauses", "short-names", "listed"] }))];
-
 /**
  * For each place that the list does not have, a clause-exists problem for each name that is not the URN of a clause or a short name of the folder of the place, and a clause-named problem when it names no clause. A list-current problem for each place of the list that names a clause now or is gone, and a list-only-shrinks problem for each place of the list whose code the list at the base does not have as many times
  *
@@ -341,6 +339,6 @@ const clauseProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule,
  * @see urn:urn-smith-tools:clause-check:operation:clause-problems
  */
 export function clauseProblems(input: ClauseFactsFields): Problems {
-  input = rt.received(ClauseFactsSchema, input, "urn:urn-smith-tools:clause-check:operation:clause-problems", ...clauseProblems$rules);
+  input = rt.received(ClauseFactsSchema, input, "urn:urn-smith-tools:clause-check:operation:clause-problems");
   return rt.returned(ProblemsSchema, implementation.clauseProblems(input), "urn:urn-smith-tools:clause-check:operation:clause-problems");
 }

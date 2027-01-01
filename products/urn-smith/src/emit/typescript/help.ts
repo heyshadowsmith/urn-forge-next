@@ -22,18 +22,18 @@ export const CODE_NOTES = `  import { priceLine } from "./billing.generated.ts";
     never less than b: a.compare(b) < 0 ? b : a
     the first of a list by some order: [...list].sort(order)[0]!
 - Write the last three in just this form. verify accepts them, and it can refuse another form that gives the same answers, such as an early return that changes no answer. When b is a number, give it a name first, such as const zero = Decimal.of("0").
-- Give back plain values, with no cast and no any. The generated code checks them.
+- Give back plain values, with no cast and no any. The commands check them, and the finished app does not.
 - A value that you worked out must be checked before you pass it to another operation: priceLine(parseOrFail(LineSchema, { count, "unit-price": price }, "urn:acme:billing:operation:place-order")). The last text is the operation that you are in. parseOrFail comes from ./runtime.ts, and LineSchema from ./billing.generated.ts.
 - A helper function that gets an order has the type OrderFields for it. One that makes an order has the type UncheckedOrder for its result. Both are in <domain>.generated.ts.
 - An optional property that is not there is undefined. To take one away, give it undefined: { ...order, receipt: undefined }.
 - When a rule or the state says that an optional property is there, write order.receipt! and no test for undefined, because no scenario can reach that test. A refusal that needs it tests the state first, in the same operation: order.status !== "paid" || day <= order["paid-on"]!
 - The same input must always give the same answer: no clock, no random value, no package, no localeCompare. Add the time to the input when you need it.
 - A value for each choice, such as a price for each zone: zone === "centre" ? centre : zone === "station" ? station : harbour. verify refuses a computed key such as prices[zone].
-- An input is frozen. Copy a list before you sort it: [...input.lines].sort(...).
+- Never change an input: the commands freeze it, and the finished app gives the object of the caller. Copy a list before you sort it: [...input.lines].sort(...).
 - Dates are texts such as "2026-12-31", and a < b is true when a is the earlier one. For that, both need the same definition, or one that narrows the other. Count with the functions of ./core.generated.ts: daysBetween({ start, end }) gives a Decimal, below zero when end is the earlier one. addDays({ date, days }) and addMonths({ date, months, "missing-day": "last-day" }) give a date, and fail when it falls after the year 9999.
 - Time zones, hashes and letter case: see the functions of core.generated.ts.`;
 
-export const TYPE_NOTES = `Give a plain value, and the generated code checks it. No cast is allowed, so no "as Money" and no any.
+export const TYPE_NOTES = `Give a plain value, and test scenarios and test inputs check it. No cast is allowed, so no "as Money" and no any.
 A checked value of one definition is not a value of another one. To use money as a balance: parseOrFail(BalanceSchema, amount, "<URN of this operation>"), with parseOrFail from ./runtime.ts and BalanceSchema from ./<domain>.generated.ts.
 A helper function that gets an order has the type OrderFields for it, and one that makes an order has the type UncheckedOrder for its result.`;
 

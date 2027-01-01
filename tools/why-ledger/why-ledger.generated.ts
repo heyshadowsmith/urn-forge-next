@@ -526,8 +526,6 @@ export interface WhyLedgerImplementation {
   reasonProblems(input: ReasonCheckFields): UncheckedProblems;
 }
 
-const namesLedger$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "ledger-file"] }))];
-
 /**
  * True when the command holds the name of the ledger file anywhere
  *
@@ -535,11 +533,9 @@ const namesLedger$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, co
  * @see urn:urn-smith-tools:why-ledger:operation:names-ledger
  */
 export function namesLedger(input: CommandCheckFields): boolean {
-  input = rt.received(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:names-ledger", ...namesLedger$rules);
+  input = rt.received(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:names-ledger");
   return rt.returned(rt.boolean(), implementation.namesLedger(input), "urn:urn-smith-tools:why-ledger:operation:names-ledger");
 }
-
-const tamperingReason$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "ledger-file"] }))];
 
 /**
  * The reason of the first rule that the command breaks, or an empty text. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE, in this order
@@ -548,11 +544,9 @@ const tamperingReason$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule
  * @see urn:urn-smith-tools:why-ledger:operation:tampering-reason
  */
 export function tamperingReason(input: CommandCheckFields): string {
-  input = rt.received(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:tampering-reason", ...tamperingReason$rules);
+  input = rt.received(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:tampering-reason");
   return rt.returned(rt.string(), implementation.tamperingReason(input), "urn:urn-smith-tools:why-ledger:operation:tampering-reason");
 }
-
-const isPush$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
 
 /**
  * True when a line of the command runs git push
@@ -561,7 +555,7 @@ const isPush$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.re
  * @see urn:urn-smith-tools:why-ledger:operation:is-push
  */
 export function isPush(input: CommandTextFields): boolean {
-  return isPush$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:is-push", ...isPush$rules));
+  return isPush$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:is-push"));
 }
 
 /**
@@ -573,8 +567,6 @@ export function isPush$(input: CommandTextFields): boolean {
   return rt.returned(rt.boolean(), implementation.isPush(input), "urn:urn-smith-tools:why-ledger:operation:is-push");
 }
 
-const deletesBranch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
-
 /**
  * True when the command runs git push and holds --delete or a -d flag
  *
@@ -582,7 +574,7 @@ const deletesBranch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, 
  * @see urn:urn-smith-tools:why-ledger:operation:deletes-branch
  */
 export function deletesBranch(input: CommandTextFields): boolean {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:deletes-branch", ...deletesBranch$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:deletes-branch");
   return rt.returned(rt.boolean(), implementation.deletesBranch(input), "urn:urn-smith-tools:why-ledger:operation:deletes-branch");
 }
 
@@ -594,8 +586,6 @@ export function deletesBranch(input: CommandTextFields): boolean {
  */
 export type PushedBranchResult = { output: "pushed"; value: string } | { output: "not-a-push" };
 
-const pushedBranch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
-
 /**
  * The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
  *
@@ -603,7 +593,7 @@ const pushedBranch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, c
  * @see urn:urn-smith-tools:why-ledger:operation:pushed-branch
  */
 export function pushedBranch(input: CommandTextFields): PushedBranchResult {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch", ...pushedBranch$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch");
   if (isPush$(input)) return { output: "pushed", value: rt.returned(rt.string(), implementation.pushedBranch.pushed(input), "urn:urn-smith-tools:why-ledger:operation:pushed-branch") };
   return { output: "not-a-push" };
 }
@@ -615,12 +605,10 @@ export function pushedBranch(input: CommandTextFields): PushedBranchResult {
  * @see urn:urn-smith-tools:why-ledger:operation:pushed-branch
  */
 export function pushedBranchOutputName(input: CommandTextFields): "pushed" | "not-a-push" {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch", ...pushedBranch$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch");
   if (isPush$(input)) return "pushed";
   return "not-a-push";
 }
-
-const hasTitle$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
 
 /**
  * True when the command holds a -f title= field or a --title flag with a value
@@ -629,7 +617,7 @@ const hasTitle$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.
  * @see urn:urn-smith-tools:why-ledger:operation:has-title
  */
 export function hasTitle(input: CommandTextFields): boolean {
-  return hasTitle$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:has-title", ...hasTitle$rules));
+  return hasTitle$(rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:has-title"));
 }
 
 /**
@@ -649,8 +637,6 @@ export function hasTitle$(input: CommandTextFields): boolean {
  */
 export type TitleResult = { output: "titled"; value: string } | { output: "untitled" };
 
-const title$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }))];
-
 /**
  * The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
  *
@@ -658,7 +644,7 @@ const title$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.req
  * @see urn:urn-smith-tools:why-ledger:operation:title
  */
 export function title(input: CommandTextFields): TitleResult {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title", ...title$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title");
   if (hasTitle$(input)) return { output: "titled", value: rt.returned(rt.string(), implementation.title.titled(input), "urn:urn-smith-tools:why-ledger:operation:title") };
   return { output: "untitled" };
 }
@@ -670,12 +656,10 @@ export function title(input: CommandTextFields): TitleResult {
  * @see urn:urn-smith-tools:why-ledger:operation:title
  */
 export function titleOutputName(input: CommandTextFields): "titled" | "untitled" {
-  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title", ...title$rules);
+  input = rt.received(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title");
   if (hasTitle$(input)) return "titled";
   return "untitled";
 }
-
-const messageProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["header", "body", "decisions", "answers"] }))];
 
 /**
  * A why-from-human problem for each line of the body that is not the text of an option that the human picked, or for a body with no text. A line can also be Follows decision and the number of one of the decisions, with a period. A merge commit has none. White space counts as one space, and typed text never counts
@@ -684,11 +668,9 @@ const messageProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule
  * @see urn:urn-smith-tools:why-ledger:operation:message-problems
  */
 export function messageProblems(input: MessageCheckFields): Problems {
-  input = rt.received(MessageCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:message-problems", ...messageProblems$rules);
+  input = rt.received(MessageCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:message-problems");
   return rt.returned(ProblemsSchema, implementation.messageProblems(input), "urn:urn-smith-tools:why-ledger:operation:message-problems");
 }
-
-const titleProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["title", "answers"] }))];
 
 /**
  * A why-title-from-human problem when the title is not the text of an option that the human picked. White space counts as one space, and typed text never counts
@@ -697,11 +679,9 @@ const titleProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, 
  * @see urn:urn-smith-tools:why-ledger:operation:title-problems
  */
 export function titleProblems(input: TitleCheckFields): Problems {
-  input = rt.received(TitleCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:title-problems", ...titleProblems$rules);
+  input = rt.received(TitleCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:title-problems");
   return rt.returned(ProblemsSchema, implementation.titleProblems(input), "urn:urn-smith-tools:why-ledger:operation:title-problems");
 }
-
-const reasonProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "lines", "answers"] }))];
 
 /**
  * A why-reason-from-human problem for each line of the sections Options considered and Consequences that is not the text of an option that the human picked. In Options considered, the reason is the text after the name of the option. A period at the end makes no difference. White space counts as one space, and typed text never counts
@@ -710,6 +690,6 @@ const reasonProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule,
  * @see urn:urn-smith-tools:why-ledger:operation:reason-problems
  */
 export function reasonProblems(input: ReasonCheckFields): Problems {
-  input = rt.received(ReasonCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:reason-problems", ...reasonProblems$rules);
+  input = rt.received(ReasonCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:reason-problems");
   return rt.returned(ProblemsSchema, implementation.reasonProblems(input), "urn:urn-smith-tools:why-ledger:operation:reason-problems");
 }

@@ -46,7 +46,7 @@ const scenariosWith = async (...changes: Change[]): Promise<string[]> => (await 
 
 const inputsWith = async (...changes: Change[]): Promise<string[]> => (await propertyLines(runWith(changes), invoices, () => () => false)).lines;
 
-const RULES = ": keepOrFail(value as T, operation, own)";
+const RULES = ": keepOrFail(value as T, operation, refusalsIn(schema, value, true))";
 const CODE = "invoice-management.implementation.ts";
 
 test("the code of the finished app gives the answers that the commands grade", async () => {
@@ -58,6 +58,11 @@ test("generated code that skips a rule of the input in the finished app is caugh
   const lines = await inputsWith(["runtime.ts", RULES, ": (value as T)"]);
   assert.ok(lines.some((line) => line.endsWith(SAME)), lines.join("\n"));
   assert.ok(lines.some((line) => line.startsWith("  expected: a refusal by urn:acme:invoice-management:rule:")), lines.join("\n"));
+});
+
+test("an output that breaks a rule of its own object breaks the rule for outputs, and not the rule for the same answer", async () => {
+  const wrong: Change = [CODE, 'status: "paid"', 'status: "paid", "tax-rate-percent": undefined'];
+  for (const lines of [await scenariosWith(wrong), await inputsWith(wrong)]) assert.ok(lines.length > 0 && !lines.some((line) => line.endsWith(SAME)), lines.join("\n"));
 });
 
 test("generated code that skips the check of the state in the finished app is caught by a scenario", async () => {

@@ -270,4 +270,4 @@ export const typeProblems = (domain: ContractWithFeatures, { path, sources, gate
   return [...typeLines(misfits, implementationFitsTypesRule, shownFrom(path)), ...typeLines(forcedTypesIn(files, sources), unforcedTypesRule, shownFrom(path))];
 };
 
-export const purityProblems = ({ gate }: ImplementationRead): string[] => gate().impure.flatMap(({ place, found }) => [...problemLines(place, { ...problem(0, pureImplementationRule), ...impureTold(found) }), causeLine(found)]);
+export const purityProblems = ({ path, gate }: ImplementationRead): string[] => gate().impure.flatMap(({ place, found }) => [...problemLines(shownFrom(path)(place), { ...problem(0, pureImplementationRule), ...impureTold(found) }), causeLine(found)]);

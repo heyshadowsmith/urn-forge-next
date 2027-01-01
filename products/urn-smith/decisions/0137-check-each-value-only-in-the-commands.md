@@ -1,6 +1,6 @@
 # 0137: Check each value only in the commands
 
-Status: accepted
+Status: amended by 0138
 
 Date: 2026-12-31
 

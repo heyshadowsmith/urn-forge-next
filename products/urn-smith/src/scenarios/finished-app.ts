@@ -15,6 +15,7 @@ interface Finished {
   rt: typeof Runtime;
   models: ReadonlyMap<string, DomainModel>;
   enter: (value: unknown) => unknown;
+  accepts: (input: unknown) => boolean;
 }
 
 type Issues = readonly Pick<Runtime.RuleIssue, "rule" | "path">[];
@@ -35,16 +36,39 @@ const ownRules = (finished: Pick<Finished, "models">, type: TypeModel | undefine
   return definition === undefined ? [] : [...definition.rules, ...ownRules(finished, definition.narrows)];
 };
 
-const isObjectType = (finished: Pick<Finished, "models">, type: TypeModel): boolean => {
-  const definition = definitionOf(finished, type);
-  return definition?.kind === "object";
+const withArguments = (type: TypeModel, given: TypeModel): TypeModel => {
+  const held = "ref" in given ? given.arguments : {};
+  if ("parameter" in type) return held[type.parameter] ?? type;
+  return "ref" in type ? { ref: type.ref, arguments: Object.fromEntries(Object.entries(type.arguments).map(([name, item]) => [name, withArguments(item, given)])) } : type;
 };
 
-export const refusedByOwnRules = (finished: Pick<Finished, "models">, type: TypeModel, issues: Issues): boolean => {
-  if (issues.length === 0 || !isObjectType(finished, type)) return false;
-  const own = new Set(ownRules(finished, type).map(({ rule }) => rule));
-  return issues.every(({ rule, path }) => own.has(rule) && path.length === (rule === REQUIRED ? 1 : 0));
+const narrowedOf = (finished: Pick<Finished, "models">, type: TypeModel): TypeModel[] => {
+  const narrows = definitionOf(finished, type)?.narrows;
+  return narrows === undefined ? [type] : [type, ...narrowedOf(finished, withArguments(narrows, type))];
 };
+
+const KEPT_KINDS = ["object", "map", "union"];
+
+const keepsRule = (finished: Pick<Finished, "models">, type: TypeModel, rule: string): boolean =>
+  narrowedOf(finished, type).some((each) => KEPT_KINDS.includes(definitionOf(finished, each)?.kind ?? "")) && ownRules(finished, type).some((use) => use.rule === rule);
+
+const refusedAt = (finished: Pick<Finished, "models">, type: TypeModel, { rule, path }: Issues[number], whole = true): boolean => {
+  const held = narrowedOf(finished, type);
+  const below = (next: TypeModel | undefined, from: TypeModel, rest: Issues[number]["path"]): boolean => next !== undefined && refusedAt(finished, withArguments(next, from), { rule, path: rest }, false);
+  if (rule === REQUIRED && path.length === 1) return whole && keepsRule(finished, type, rule);
+  if (path.length === 0 && rule !== REQUIRED && keepsRule(finished, type, rule)) return true;
+  const [first, ...rest] = path;
+  return held.some((each) => {
+    const { properties = {}, items, keys, values, variants = {} } = definitionOf(finished, each) ?? {};
+    if (Object.values(variants).some((variant) => below(variant.type, each, path))) return true;
+    if (first === undefined) return false;
+    const isKey = keys !== undefined && rest.length === 0 && ownRules(finished, withArguments(keys, each)).some((use) => use.rule === rule);
+    const inValue = values !== undefined && rest.length === 0 && ownRules(finished, withArguments(values, each)).some((use) => use.rule === rule);
+    return (isKey && !inValue) || below(properties[String(first)]?.type ?? items ?? values, each, rest);
+  });
+};
+
+export const refusedByOwnRules = (finished: Pick<Finished, "models">, type: TypeModel, issues: Issues): boolean => issues.length > 0 && issues.every((issue) => refusedAt(finished, type, issue));
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
@@ -103,7 +127,7 @@ const answerLines = (finished: Finished, expected: Answer, gave: Answer): string
 };
 
 export const finishedDifference = (finished: Finished, operation: OperationModel, input: TypeModel, call: (input: unknown) => unknown, given: unknown, expected: Answer): Difference | undefined => {
-  if ("error" in expected && !refusesInput(finished, operation, expected.error) && !refusedByOwnRules(finished, input, refusalsOf(finished, expected.error))) return undefined;
+  if ("error" in expected && !refusesInput(finished, operation, expected.error) && (finished.accepts(given) || !refusedByOwnRules(finished, input, refusalsOf(finished, expected.error)))) return undefined;
   const { rt, enter } = finished;
   const plain = copied(finished, given);
   const filled = withUndefined(finished, input, plain);
