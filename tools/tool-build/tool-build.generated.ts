@@ -309,6 +309,8 @@ export interface ToolBuildImplementation {
   rebaseErrors(input: TypeErrorFactsFields): UncheckedValues;
 }
 
+const toolFolders$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }))];
+
 /**
  * The paths of the folders that hold a file whose name ends with .contract.yaml, in order
  *
@@ -316,9 +318,11 @@ export interface ToolBuildImplementation {
  * @see urn:urn-smith-tools:tool-build:operation:tool-folders
  */
 export function toolFolders(input: ToolCandidatesFields): Values {
-  input = rt.frozen(rt.parseOrFail(ToolCandidatesSchema, input, "urn:urn-smith-tools:tool-build:operation:tool-folders"));
-  return rt.parseOrFail(ValuesSchema, implementation.toolFolders(input), "urn:urn-smith-tools:tool-build:operation:tool-folders");
+  input = rt.received(ToolCandidatesSchema, input, "urn:urn-smith-tools:tool-build:operation:tool-folders", ...toolFolders$rules);
+  return rt.returned(ValuesSchema, implementation.toolFolders(input), "urn:urn-smith-tools:tool-build:operation:tool-folders");
 }
+
+const buildFailure$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "stdout", "stderr"] }))];
 
 /**
  * The lines of stdout that are not wrote lines, or one line with what URN Smith printed to stderr
@@ -327,9 +331,11 @@ export function toolFolders(input: ToolCandidatesFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:build-failure
  */
 export function buildFailure(input: BuildOutputFields): Values {
-  input = rt.frozen(rt.parseOrFail(BuildOutputSchema, input, "urn:urn-smith-tools:tool-build:operation:build-failure"));
-  return rt.parseOrFail(ValuesSchema, implementation.buildFailure(input), "urn:urn-smith-tools:tool-build:operation:build-failure");
+  input = rt.received(BuildOutputSchema, input, "urn:urn-smith-tools:tool-build:operation:build-failure", ...buildFailure$rules);
+  return rt.returned(ValuesSchema, implementation.buildFailure(input), "urn:urn-smith-tools:tool-build:operation:build-failure");
 }
+
+const buildDifferences$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "written", "files"] }))];
 
 /**
  * Each written file that the tool folder lacks or holds with other text, and each generated file that URN Smith no longer writes, in order
@@ -338,9 +344,11 @@ export function buildFailure(input: BuildOutputFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:build-differences
  */
 export function buildDifferences(input: DifferenceFactsFields): Values {
-  input = rt.frozen(rt.parseOrFail(DifferenceFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:build-differences"));
-  return rt.parseOrFail(ValuesSchema, implementation.buildDifferences(input), "urn:urn-smith-tools:tool-build:operation:build-differences");
+  input = rt.received(DifferenceFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:build-differences", ...buildDifferences$rules);
+  return rt.returned(ValuesSchema, implementation.buildDifferences(input), "urn:urn-smith-tools:tool-build:operation:build-differences");
 }
+
+const typeRoots$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "files"] }))];
 
 /**
  * The path of each TypeScript file of a folder
@@ -349,9 +357,11 @@ export function buildDifferences(input: DifferenceFactsFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:type-roots
  */
 export function typeRoots(input: FolderFilesFields): Values {
-  input = rt.frozen(rt.parseOrFail(FolderFilesSchema, input, "urn:urn-smith-tools:tool-build:operation:type-roots"));
-  return rt.parseOrFail(ValuesSchema, implementation.typeRoots(input), "urn:urn-smith-tools:tool-build:operation:type-roots");
+  input = rt.received(FolderFilesSchema, input, "urn:urn-smith-tools:tool-build:operation:type-roots", ...typeRoots$rules);
+  return rt.returned(ValuesSchema, implementation.typeRoots(input), "urn:urn-smith-tools:tool-build:operation:type-roots");
 }
+
+const rebaseErrors$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "copy", "errors"] }))];
 
 /**
  * The type errors, with each path in the scratch copy moved to the tool folder
@@ -360,6 +370,6 @@ export function typeRoots(input: FolderFilesFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:rebase-errors
  */
 export function rebaseErrors(input: TypeErrorFactsFields): Values {
-  input = rt.frozen(rt.parseOrFail(TypeErrorFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:rebase-errors"));
-  return rt.parseOrFail(ValuesSchema, implementation.rebaseErrors(input), "urn:urn-smith-tools:tool-build:operation:rebase-errors");
+  input = rt.received(TypeErrorFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:rebase-errors", ...rebaseErrors$rules);
+  return rt.returned(ValuesSchema, implementation.rebaseErrors(input), "urn:urn-smith-tools:tool-build:operation:rebase-errors");
 }

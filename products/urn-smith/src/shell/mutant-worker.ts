@@ -1,3 +1,4 @@
+import "./full-checks.ts";
 import { parentPort, workerData } from "node:worker_threads";
 import { type MutantAnswer, type MutantJob, type MutantSetup, mutantRunner } from "./run.ts";
 

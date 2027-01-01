@@ -21,7 +21,7 @@ This directory contains the own contracts of URN Smith, with their feature files
 - [`scenario-checking.implementation.ts`](scenario-checking.implementation.ts) holds the checks of the scenario rules, the feature rules and the waiver rule, and the three operations that give what they read.
 - [`command-line.generated.ts`](command-line.generated.ts) is the file that the emitter writes from the command-line contract.
 - [`command-line.implementation.ts`](command-line.implementation.ts) holds the operations of the command-line contract, which call the functions that the command itself uses.
-- [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse`, `parseOrFail`, `checkOrFail`, `frozen`, `json` and the schema helpers.
+- [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse`, `parseOrFail`, `checkOrFail`, `setFullChecks`, `frozen`, `json` and the schema helpers.
 - [`i-regexp.ts`](i-regexp.ts) reads an I-Regexp ([RFC 9485](https://www.rfc-editor.org/rfc/rfc9485)), and matches a text in a time that grows only in line with its length.
 - [`tz-version.ts`](tz-version.ts) holds `TZ_VERSION`, the pinned tz database version.
 - [`time-zone-table.ts`](time-zone-table.ts) gives the text of `time-zone-data.generated.ts` from the offsets of each zone.

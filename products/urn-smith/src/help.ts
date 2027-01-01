@@ -125,7 +125,8 @@ Next:    urn-smith generate implementation-stub --out shop shop
 
 --out is the folder to write to, and the last word is the folder to read. Both are the folder of the contract.
 Read <domain>.generated.ts for the types of your code. You do not need to read the other files.
-Your app calls the functions of <domain>.generated.ts, and not the implementation, because they check each value that goes in and comes out.`,
+Your app checks outside data with rt.parse and its schema when it comes in, and then calls the functions of <domain>.generated.ts, and not the implementation.
+The functions refuse an input that breaks a rule of its object or of the operation, and a change of state that the contract does not list.`,
   },
   {
     words: "generate implementation-stub",

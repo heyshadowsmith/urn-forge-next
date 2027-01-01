@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { ConfigError, rollout } from "./config.ts";
 import { comment, serialize } from "./report.ts";

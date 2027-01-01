@@ -172,7 +172,7 @@ const judgingOf = (): Judging => {
   const valid = kept((domain: ContractWithFeatures) => scenarioOutcome(runOf(standInEngine(folderOf(domain), usedBy(domain)), domain), domain, { callImplementation: false }));
   const engine = kept((domain: ContractWithFeatures) => engineFor(folderOf(domain)));
   const ran = kept(async (domain: ContractWithFeatures) => {
-    const run = runOf(engine(domain), domain);
+    const run = runOf(engine(domain), domain, true);
     const { refused } = await valid(domain);
     return { ...(await scenarioOutcome(run, domain, { callImplementation: true, skipped: refused })), run };
   });
@@ -244,7 +244,7 @@ const inputsJob =
   async (set, domain, judging) => {
     const stopped = inRun(set, "test-inputs", domain, judging);
     if (stopped.length > 0) return failed(stopped);
-    const run = runOf(judging.engine(domain), domain);
+    const run = runOf(judging.engine(domain), domain, true);
     const { lines, warnings } = await propertyLines(run, domain, () => timeLimit(budget));
     return { ...NOTHING, errors: [...lines, ...unwrittenLines(domain, run)], warnings };
   };

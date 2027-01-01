@@ -14,6 +14,7 @@ This directory contains the tools that humans and AI agents write for the URN Sm
 - [`risk-scan/`](risk-scan/README.md) scores the risk of each pull request, checks the commit message trailers, and says when to split a pull request.
 - [`tool-build/`](tool-build/README.md) checks that the files of each tool are the same as the files that the public command of URN Smith writes.
 - [`why-ledger/`](why-ledger/README.md) records each answer of the human, and checks that each why comes from one.
+- [`full-checks.ts`](full-checks.ts) turns on the full checks for all tools and for the tests.
 
 ## Dependencies
 

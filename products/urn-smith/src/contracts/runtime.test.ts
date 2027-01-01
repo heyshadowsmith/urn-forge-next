@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lazy } from "valibot";
+import { lazy, safeParse } from "valibot";
 import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, json, list, map, object, parse, parseOrFail, readJson, type Mode, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
@@ -380,4 +380,13 @@ test("a Decimal that cannot be made or given names a rule that a contract has", 
   const RETURNS = "urn:urn-smith:scenario-checking:rule:implementation-returns";
   assert.deepEqual([() => Decimal.of("one"), () => Decimal.json("1e10001"), () => Decimal.json(`${"[".repeat(100_000)}${"]".repeat(100_000)}`)].map(operationOf), [FITS, FITS, FITS]);
   assert.deepEqual([() => one.divide(Decimal.of("0"), 0, "down"), () => Decimal.of("10").pow(10_001), () => one.negate().sqrt(0, "down")].map(operationOf), [RETURNS, RETURNS, RETURNS]);
+});
+
+test("Valibot and the standard schema entry of a definition check the same rules as a parse, and mark a refused value as not typed", () => {
+  const least = ruleCheck<unknown>({ urn: "urn:acme:lamp:rule:least", message: ["Must be at least 1"], severity: "error" }, ({ value }: { value: Decimal }) => value.compare(Decimal.of("1")) >= 0, {});
+  const schema = define<{ size: Decimal }>("urn:acme:lamp:definition:lamp", object({ size: define<Decimal>("urn:acme:lamp:definition:size", decimal(), least) }));
+  const standard = (value: unknown): unknown => (schema["~standard"].validate(value) as { issues?: unknown[] }).issues?.length;
+  assert.deepEqual([standard({ size: 1 }), standard({ size: 0 }), standard({ size: "x" }), standard({ other: 1 })], [undefined, 1, 1, 1]);
+  assert.deepEqual([{ size: 1 }, { size: 0 }].map((value) => safeParse(schema, value)).map(({ success, typed }) => [success, typed]), [[true, true], [false, false]]);
+  assert.deepEqual(parse(schema, { size: 0 }).ok, false);
 });

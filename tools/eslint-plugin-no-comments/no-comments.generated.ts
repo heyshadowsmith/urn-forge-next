@@ -336,6 +336,8 @@ export interface NoCommentsImplementation {
   };
 }
 
+const languageOf$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file-name"] }))];
+
 /**
  * yaml when the file name ends with .yml or .yaml, and typescript otherwise
  *
@@ -343,9 +345,11 @@ export interface NoCommentsImplementation {
  * @see urn:urn-smith-tools:no-comments:operation:language-of
  */
 export function languageOf(input: FileNameTextFields): Language {
-  input = rt.frozen(rt.parseOrFail(FileNameTextSchema, input, "urn:urn-smith-tools:no-comments:operation:language-of"));
-  return rt.parseOrFail(LanguageSchema, implementation.languageOf(input), "urn:urn-smith-tools:no-comments:operation:language-of");
+  input = rt.received(FileNameTextSchema, input, "urn:urn-smith-tools:no-comments:operation:language-of", ...languageOf$rules);
+  return rt.returned(LanguageSchema, implementation.languageOf(input), "urn:urn-smith-tools:no-comments:operation:language-of");
 }
+
+const hasGeneratedFileName$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file-name", "source"] }))];
 
 /**
  * True when the last part of the file name has .generated. or _generated. after at least one other character
@@ -354,7 +358,7 @@ export function languageOf(input: FileNameTextFields): Language {
  * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
  */
 export function hasGeneratedFileName(input: FileFields): boolean {
-  return hasGeneratedFileName$(rt.frozen(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-generated-file-name")));
+  return hasGeneratedFileName$(rt.received(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-generated-file-name", ...hasGeneratedFileName$rules));
 }
 
 /**
@@ -363,8 +367,10 @@ export function hasGeneratedFileName(input: FileFields): boolean {
  * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
  */
 export function hasGeneratedFileName$(input: FileFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.hasGeneratedFileName(input), "urn:urn-smith-tools:no-comments:operation:has-generated-file-name");
+  return rt.returned(rt.boolean(), implementation.hasGeneratedFileName(input), "urn:urn-smith-tools:no-comments:operation:has-generated-file-name");
 }
+
+const findComments$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["source", "language"] }))];
 
 /**
  * The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
@@ -373,9 +379,11 @@ export function hasGeneratedFileName$(input: FileFields): boolean {
  * @see urn:urn-smith-tools:no-comments:operation:find-comments
  */
 export function findComments(input: SourceTextFields): Problems {
-  input = rt.frozen(rt.parseOrFail(SourceTextSchema, input, "urn:urn-smith-tools:no-comments:operation:find-comments"));
-  return rt.parseOrFail(ProblemsSchema, implementation.findComments(input), "urn:urn-smith-tools:no-comments:operation:find-comments");
+  input = rt.received(SourceTextSchema, input, "urn:urn-smith-tools:no-comments:operation:find-comments", ...findComments$rules);
+  return rt.returned(ProblemsSchema, implementation.findComments(input), "urn:urn-smith-tools:no-comments:operation:find-comments");
 }
+
+const hasComments$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file-name", "source"] }))];
 
 /**
  * True when the file has at least one comment in the language of its name
@@ -384,7 +392,7 @@ export function findComments(input: SourceTextFields): Problems {
  * @see urn:urn-smith-tools:no-comments:operation:has-comments
  */
 export function hasComments(input: FileFields): boolean {
-  return hasComments$(rt.frozen(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-comments")));
+  return hasComments$(rt.received(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-comments", ...hasComments$rules));
 }
 
 /**
@@ -393,7 +401,7 @@ export function hasComments(input: FileFields): boolean {
  * @see urn:urn-smith-tools:no-comments:operation:has-comments
  */
 export function hasComments$(input: FileFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.hasComments(input), "urn:urn-smith-tools:no-comments:operation:has-comments");
+  return rt.returned(rt.boolean(), implementation.hasComments(input), "urn:urn-smith-tools:no-comments:operation:has-comments");
 }
 
 /**
@@ -404,6 +412,8 @@ export function hasComments$(input: FileFields): boolean {
  */
 export type LintResult = { output: "skipped" } | { output: "flagged"; value: Problems } | { output: "clean" };
 
+const lint$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file-name", "source"] }))];
+
 /**
  * Skips a generated file, flags a file with comments with each comment, and passes a file with none
  *
@@ -411,9 +421,9 @@ export type LintResult = { output: "skipped" } | { output: "flagged"; value: Pro
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lint(input: FileFields): LintResult {
-  input = rt.frozen(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint"));
+  input = rt.received(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint", ...lint$rules);
   if (hasGeneratedFileName$(input)) return { output: "skipped" };
-  if (hasComments$(input)) return { output: "flagged", value: rt.parseOrFail(ProblemsSchema, implementation.lint.flagged(input), "urn:urn-smith-tools:no-comments:operation:lint") };
+  if (hasComments$(input)) return { output: "flagged", value: rt.returned(ProblemsSchema, implementation.lint.flagged(input), "urn:urn-smith-tools:no-comments:operation:lint") };
   return { output: "clean" };
 }
 
@@ -424,7 +434,7 @@ export function lint(input: FileFields): LintResult {
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lintOutputName(input: FileFields): "skipped" | "flagged" | "clean" {
-  input = rt.frozen(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint"));
+  input = rt.received(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint", ...lint$rules);
   if (hasGeneratedFileName$(input)) return "skipped";
   if (hasComments$(input)) return "flagged";
   return "clean";

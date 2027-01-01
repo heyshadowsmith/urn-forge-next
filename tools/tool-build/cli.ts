@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import { toolBuildErrors, toolFolders, toolTypeErrors } from "./check.ts";
 
 const errors = [...toolBuildErrors(toolFolders()), ...toolTypeErrors()];

@@ -106,6 +106,7 @@ export class Decimal {
   }
 
   private aligned(other: Decimal): [bigint, bigint, number] {
+    if (this.scale === other.scale) return [this.units, other.units, this.scale];
     const scale = Math.max(this.scale, other.scale);
     return [this.units * 10n ** BigInt(scale - this.scale), other.units * 10n ** BigInt(scale - other.scale), scale];
   }
@@ -285,11 +286,29 @@ const refusalOf = (check: (input: never) => boolean, input: Record<string, unkno
   }
 };
 
+const directCheck = <T>(refused: (value: unknown) => string | undefined): v.RawCheckAction<T> => ({
+  ...v.rawCheck<T>(() => undefined),
+  "~run"(dataset, config) {
+    const refusal = refused(dataset.value);
+    if (refusal === undefined) return dataset;
+    return v.rawCheck<T>(({ addIssue }) => {
+      addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "" });
+    })["~run"](dataset, config);
+  },
+});
+
 const PARTS = new WeakSet<object>();
 
 const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean, properties: string[]): v.RawCheckAction<T> => {
   const tokens = properties.map((name) => [name, tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }) })] as const);
-  const action = v.rawCheck<T>(({ dataset, addIssue }) => {
+  const holdsAll = (value: unknown): boolean => {
+    try {
+      return check({ properties, value } as never);
+    } catch {
+      return false;
+    }
+  };
+  const each = v.rawCheck<T>(({ dataset, addIssue }) => {
     const value = dataset.value;
     if (jsonType(value) !== "object") return;
     for (const [name, token] of tokens) {
@@ -298,6 +317,7 @@ const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean
       addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "", path: [{ type: "object", origin: "value", input: value as Record<string, unknown>, key: name, value: undefined }] });
     }
   });
+  const action: v.RawCheckAction<T> = { ...each, "~run": (dataset, config) => (isPlain(dataset.value) && holdsAll(dataset.value) ? dataset : each["~run"](dataset, config)) };
   PARTS.add(action);
   return action;
 };
@@ -331,37 +351,60 @@ export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, value
   if (rule.urn === REQUIRED && place === "value" && Array.isArray(values["properties"])) return requiredPropertiesCheck(rule, check, values["properties"].map(String));
   const token = tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, values) });
   if (rule.urn === DISTINCT && place === "value") return distinctItemsCheck(token, check);
-  return v.rawCheck(({ dataset, addIssue }) => {
-    const refusal = refusalOf(check, { ...values, [place]: dataset.value }, token);
-    if (refusal !== undefined) addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "" });
-  });
+  const inputOf = { value: (value: unknown) => ({ ...values, value }), input: (input: unknown) => ({ ...values, input }), output: (output: unknown) => ({ ...values, output }) }[place];
+  return directCheck<T>((value) => refusalOf(check, inputOf(value), token));
 };
 
 type Check<T> = v.RawCheckAction<T>;
 
+interface Listed<T> {
+  check: Check<T>;
+  ofParts: boolean;
+}
+
+const partsFirst = <T>(checks: Check<T>[]): Listed<T>[] => {
+  const listed = checks.map((check) => ({ check, ofParts: PARTS.has(check) }));
+  return [...listed.filter((each) => each.ofParts), ...listed.filter((each) => !each.ofParts)];
+};
+
+interface Dataset {
+  issues?: readonly v.BaseIssue<unknown>[] | undefined;
+}
+
+const errorsIn = ({ issues }: Dataset): number => (issues === undefined ? 0 : issues.filter((issue) => !isWarning(issue)).length);
+
+type Run = v.GenericSchema["~run"];
+
+const direct = <S extends v.GenericSchema>(schema: S, run: Run): S => ({
+  ...schema,
+  "~standard": { ...schema["~standard"], validate: (value: unknown) => run({ value }, v.getGlobalConfig()) },
+  "~run": run,
+});
+
+const runChecks = <T>(dataset: Dataset, config: unknown, checks: readonly Listed<T>[]): void => {
+  let whole = errorsIn(dataset) === 0;
+  let refused = false;
+  for (const { check, ofParts } of checks) {
+    if (!whole && !ofParts) continue;
+    const before = errorsIn(dataset);
+    try {
+      check["~run"](dataset as never, config as never);
+    } catch (error) {
+      if (!refused) throw error;
+    }
+    if (errorsIn(dataset) === before) continue;
+    if (ofParts) whole = false;
+    else refused = true;
+  }
+};
+
 export const checked = <S extends v.GenericSchema>(schema: S, ...listed: Check<v.InferOutput<S>>[]) => {
-  const checks = [...listed.filter((check) => PARTS.has(check)), ...listed.filter((check) => !PARTS.has(check))];
-  return v.pipe(
-    schema,
-    v.rawCheck<v.InferOutput<S>>(({ dataset, config }) => {
-      const errors = (): number => (dataset.issues ?? []).filter((issue) => !isWarning(issue)).length;
-      let whole = errors() === 0;
-      let refused = false;
-      for (const check of checks) {
-        const ofParts = PARTS.has(check);
-        if (!whole && !ofParts) continue;
-        const before = errors();
-        try {
-          check["~run"](dataset as never, config as never);
-        } catch (error) {
-          if (!refused) throw error;
-        }
-        if (errors() === before) continue;
-        if (ofParts) whole = false;
-        else refused = true;
-      }
-    }),
-  );
+  const checks = partsFirst(listed);
+  return direct(v.pipe(schema, v.rawCheck<v.InferOutput<S>>(() => undefined)), (dataset, config) => {
+    const result = schema["~run"](dataset, config);
+    if (checks.length > 0 && (result.issues === undefined || !(config.abortEarly || config.abortPipeEarly))) runChecks(result, config, checks);
+    return result;
+  });
 };
 
 const shape = (name: Shape): string => `${SHAPE}${name}`;
@@ -382,10 +425,19 @@ const isPlain = (value: unknown): boolean => {
   return parent === null || Object.getPrototypeOf(parent) === null;
 };
 
-const present = (record: Record<string, unknown>): Record<string, unknown> =>
-  Object.values(record).includes(undefined) ? Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined)) : record;
+const present = (record: Record<string, unknown>): Record<string, unknown> => {
+  for (const key in record) if (record[key] === undefined) return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
+  return record;
+};
 
-const record = (token: string) => v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", token), v.transform(present));
+const record = (token: string) => {
+  const plain = v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", token);
+  return direct(v.pipe(plain, v.transform(present)), (dataset, config) => {
+    const result = plain["~run"](dataset, config);
+    if (result.typed) result.value = present(result.value);
+    return result;
+  });
+};
 
 export const jsonType = (value: unknown): JsonType | undefined => {
   if (value instanceof Decimal || typeof value === "number") return "number";
@@ -439,7 +491,12 @@ const optional = <E extends v.ObjectEntries>(entries: E): Optional<E> =>
 
 export const object = <E extends v.ObjectEntries>(entries: E) => {
   const keys = Object.keys(entries);
-  return v.pipe(record(namedShape("objectWith", keys)), v.strictObject(optional(entries), namedShape("keysOf", keys)));
+  const plain = record(namedShape("objectWith", keys));
+  const strict = v.strictObject(optional(entries), namedShape("keysOf", keys));
+  return direct(v.pipe(plain, strict), (dataset, config) => {
+    const result = plain["~run"](dataset, config);
+    return result.typed ? strict["~run"](result as never, config) : result;
+  });
 };
 
 const noVariant = (name: NamedShape, names: string[]) => v.custom<never>(() => false, namedShape(name, names));
@@ -488,8 +545,14 @@ export const unionByTag = <T extends string, V extends Record<string, v.GenericS
   } as unknown as v.GenericSchema<unknown, Tagged<T, V>>;
 };
 
-export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.GenericValidation[]): v.GenericSchema<unknown, T> =>
-  v.pipe(checked(base, ...(checks as unknown as Check<unknown>[])), v.brand(urn)) as unknown as v.GenericSchema<unknown, T>;
+export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.GenericValidation[]): v.GenericSchema<unknown, T> => {
+  const schema = checked(base, ...(checks as unknown as Check<unknown>[]));
+  const run: Run = (dataset, config) => {
+    const result = schema["~run"](dataset, config);
+    return result.issues === undefined ? result : { ...result, typed: false };
+  };
+  return direct(v.pipe(schema, v.brand(urn)), run) as unknown as v.GenericSchema<unknown, T>;
+};
 
 const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const last = issue.path?.at(-1);
@@ -536,6 +599,14 @@ const deepIn = (value: unknown, left = MOST_LEVELS): (string | number)[] | undef
   return undefined;
 };
 
+const isDeep = (value: unknown, left = MOST_LEVELS): boolean => {
+  if (typeof value !== "object" || value === null || value instanceof Decimal) return false;
+  if (left === 0) return true;
+  if (Array.isArray(value)) return value.some((item) => isDeep(item, left - 1));
+  for (const key in value) if (isDeep((value as Record<string, unknown>)[key], left - 1)) return true;
+  return false;
+};
+
 const refusedAt = (path: (string | number)[], shape: Shape): { ok: false; issues: RuleIssue[]; warnings: RuleIssue[] } => {
   return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path, message: SHAPES[shape] }], warnings: [] };
 };
@@ -558,7 +629,7 @@ const endless = (value: unknown): ReturnType<typeof refusedAt> | undefined => {
 export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {
   try {
     const result = parsed(schema, input);
-    return (result.ok ? endless(input) : undefined) ?? result;
+    return (result.ok && isDeep(input) ? endless(input) : undefined) ?? result;
   } catch (error) {
     const refused = error instanceof Failure ? undefined : endless(input);
     if (refused === undefined) throw error;
@@ -579,10 +650,34 @@ export const frozen = <T>(value: T): T => {
   return value;
 };
 
-export const checkOrFail = <T>(value: T, operation: string, ...checks: v.GenericValidation[]): T => {
-  parseOrFail(checked(v.unknown(), ...(checks as unknown as Check<unknown>[])), value, operation);
+export type Rules = readonly Listed<never>[];
+
+export const rules = (...checks: Check<never>[]): Rules => partsFirst(checks);
+
+const keepOrFail = <T>(value: T, operation: string, groups: readonly Rules[]): T => {
+  const dataset: Dataset & { typed: true; value: T } = { typed: true, value };
+  for (const group of groups) {
+    runChecks(dataset, v.getGlobalConfig(), group);
+    if (errorsIn(dataset) === 0) continue;
+    const issues = (dataset.issues ?? []).filter((issue) => !isWarning(issue)).map(issueOf);
+    throw new Failure(operation, issues[0]?.message ?? "", issues);
+  }
   return value;
 };
+
+export const checkOrFail = <T>(value: T, operation: string, ...checks: v.GenericValidation[]): T => keepOrFail(value, operation, [rules(...(checks as unknown as Check<never>[]))]);
+
+let fullChecks = false;
+
+export const setFullChecks = (on: boolean): void => {
+  fullChecks = on;
+};
+
+export const received = <T>(schema: v.GenericSchema<unknown, T>, value: unknown, operation: string, ...own: Rules[]): T =>
+  fullChecks ? frozen(parseOrFail(schema, value, operation)) : keepOrFail(value as T, operation, own);
+
+export const returned = <T>(schema: v.GenericSchema<unknown, T>, value: unknown, operation: string, checks: () => v.GenericValidation[] = () => []): T =>
+  fullChecks ? checkOrFail(parseOrFail(schema, value, operation), operation, ...checks()) : (value as T);
 
 export interface StateRule {
   operation: string;

@@ -8,6 +8,7 @@ const IMPURE: [RegExp, Told][] = [
   [/^Math\./u, { message: "Must not use a member of Math that is not exact" }],
   [/\b(?:localeCompare|toLocale\w*)\b/u, { message: "Must not order or write a value by the language of the computer, because the same input must always give the same output" }],
   [/\.at\(/u, { message: "Must not read an item with at and an index that is not a number" }],
+  [/setFullChecks/u, { message: "Must not use setFullChecks, because the app and its tests decide which checks run" }],
   [/^(?:let|var)\b/u, { message: "Must keep no value between calls" }],
   [/\[[^\]]+\]$/u, { message: "Must not read a computed text key" }],
 ];

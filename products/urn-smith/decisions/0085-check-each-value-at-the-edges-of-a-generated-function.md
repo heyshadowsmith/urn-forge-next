@@ -1,6 +1,6 @@
 # 0085: Check each value at the edges of a generated function
 
-Status: accepted
+Status: amended by 0137
 
 Date: 2026-12-23
 

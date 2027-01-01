@@ -44,12 +44,37 @@ definitions:
     properties:
       status: urn:acme:lamp:definition:status
       hours: urn:acme:lamp:definition:hours
+      note: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - status
             - hours
       - urn:acme:lamp:rule:known-lamp: none
+  noted-input:
+    description: A part of the test
+    intent: Gives the test a rule
+    type: object
+    type-parameters: none
+    properties:
+      input: urn:acme:lamp:definition:lamp
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - input
+  longer-input:
+    description: A part of the test
+    intent: Gives the test a rule
+    type: object
+    type-parameters: none
+    properties:
+      input: urn:acme:lamp:definition:lamp
+      output: urn:acme:lamp:definition:hours
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - input
+            - output
   lamp-check:
     description: A lamp to check
     intent: Types the input of the check of known-lamp
@@ -81,6 +106,22 @@ definitions:
             - list
             - key
 rules:
+  noted:
+    description: A part of the test
+    intent: Gives the test a rule
+    applies-to:
+      - operation
+    check: urn:acme:lamp:operation:noted-check
+    failure-message: Must have a note
+    severity: error
+  longer:
+    description: A part of the test
+    intent: Gives the test a rule
+    applies-to:
+      - output
+    check: urn:acme:lamp:operation:longer-check
+    failure-message: Must be more than the hours before
+    severity: error
   known-lamp:
     description: A lamp that the check knows
     intent: Gives the test a rule whose check takes the value that holds the rule
@@ -123,6 +164,41 @@ operations:
           rules: none
           when: always
     rules: none
+  noted-check:
+    description: A part of the test
+    intent: Gives the test a rule
+    type-parameters: none
+    input: urn:acme:lamp:definition:noted-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  longer-check:
+    description: A part of the test
+    intent: Gives the test a rule
+    type-parameters: none
+    input: urn:acme:lamp:definition:longer-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  burn:
+    description: The hours of a lamp after one more evening
+    intent: Gives the test a rule of an operation and a rule of an output
+    type-parameters: none
+    input: urn:acme:lamp:definition:lamp
+    outputs:
+      - after:
+          value: urn:acme:lamp:definition:hours
+          rules:
+            - urn:acme:lamp:rule:longer: none
+          when: always
+    rules:
+      - urn:acme:lamp:rule:noted: none
   replace:
     description: What to do with a lamp
     intent: Gives the test an operation with a condition
@@ -185,6 +261,9 @@ export const implementation: LampImplementation = {
   knownLampCheck: () => true,
   isWorn: (input) => input.hours.compare(Decimal.of("10")) >= 0,
   hoursLeft: (input) => (input.status === "on" ? JSON.parse("0.5") : Decimal.of("-1")),
+  notedCheck: ({ input }) => input.note !== undefined,
+  longerCheck: ({ input, output }) => output.compare(input.hours) > 0,
+  burn: (input) => (input.note === "stuck" ? input.hours : input.hours.add(Decimal.of("4"))),
   replace: { fresh: (input) => ({ ...input, hours: Decimal.of("0") }) },
   addItem: (input) => {
     if (input.key === "push") (input.list as unknown[]).push(1);
@@ -207,6 +286,7 @@ before(async () => {
   assert.deepEqual(lines, []);
   lamp = (await import(pathToFileURL(join(out, "lamp.generated.ts")).href)) as typeof lamp;
   rt = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof Runtime;
+  rt.setFullChecks(true);
 });
 
 after(() => {
@@ -247,6 +327,13 @@ test("a function parses what the implementation gives back, and refuses it when 
   assert.deepEqual(refusal("hoursLeft", { status: "off", hours: 11 }), { operation: "urn:acme:lamp:operation:hours-left", issues: ["/ at-least-bound"] });
 });
 
+test("a function checks the rules of the operation on its input, and the rules of the output on its answer", () => {
+  const operation = "urn:acme:lamp:operation:burn";
+  assert.deepEqual(run("burn", { status: "on", hours: 20, note: "a" }), rt.Decimal.of("24"));
+  assert.deepEqual(refusal("burn", { status: "on", hours: 20 }), { operation, issues: ["/ noted"] });
+  assert.deepEqual(refusal("burn", { status: "on", hours: 20, note: "stuck" }), { operation, issues: ["/ longer"] });
+});
+
 test("the check of a rule can take the value that holds the rule, because generated code does not parse a parsed value again", () => {
   assert.equal(run("knownLampCheck", { value: { status: "on", hours: 1 } }), true);
   assert.deepEqual(run("replace", { status: "on", hours: 12 }), { output: "fresh", value: { status: "on", hours: rt.Decimal.of("0") } });
@@ -268,4 +355,21 @@ test("an implementation cannot change its input, and the caller keeps an input a
   input.list.push({ a: 3 });
   assert.deepEqual(input, { list: [{ a: 2 }, { a: 3 }], key: "none" });
   assert.deepEqual(all, [{ a: rt.Decimal.of("2") }, 1]);
+});
+
+test("with the full checks off, a function still refuses what a rule of its input object or of the operation refuses, and checks no other value", () => {
+  rt.setFullChecks(false);
+  try {
+    const input = { list: [{ a: 2 }], key: "push" };
+    assert.deepEqual(refusal("isWorn", { status: "on" }), { operation: "urn:acme:lamp:operation:is-worn", issues: ["/hours required-properties"] });
+    assert.equal(run("isWorn", { status: "lit", hours: rt.Decimal.of("-5") }), false);
+    assert.equal(run("hoursLeft", { status: "on", hours: rt.Decimal.of("1") }), 0.5);
+    assert.deepEqual(refusal("burn", { status: "on", hours: rt.Decimal.of("1") }), { operation: "urn:acme:lamp:operation:burn", issues: ["/ noted"] });
+    assert.deepEqual(run("burn", { status: "on", hours: rt.Decimal.of("20"), note: "stuck" }), rt.Decimal.of("20"));
+    assert.equal(run("addItem", input), input.list);
+    assert.equal(input.list.length, 2);
+    assert.throws(() => rt.parseOrFail(rt.string(), 1, "urn:acme:lamp:operation:is-worn"), { name: "Failure" });
+  } finally {
+    rt.setFullChecks(true);
+  }
 });

@@ -5757,6 +5757,8 @@ export interface RiskScanImplementation {
   reasonWords(input: ReasonQueryFields): string;
 }
 
+const parseMessage$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["raw"] }))];
+
 /**
  * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
  *
@@ -5764,9 +5766,11 @@ export interface RiskScanImplementation {
  * @see urn:urn-smith-tools:risk-scan:operation:parse-message
  */
 export function parseMessage(input: MessageTextFields): Message {
-  input = rt.frozen(rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-message"));
-  return rt.parseOrFail(MessageSchema, implementation.parseMessage(input), "urn:urn-smith-tools:risk-scan:operation:parse-message");
+  input = rt.received(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-message", ...parseMessage$rules);
+  return rt.returned(MessageSchema, implementation.parseMessage(input), "urn:urn-smith-tools:risk-scan:operation:parse-message");
 }
+
+const trailerValues$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["message", "key"] }))];
 
 /**
  * The values of the trailers whose key is the given key in any case, in their order
@@ -5775,9 +5779,11 @@ export function parseMessage(input: MessageTextFields): Message {
  * @see urn:urn-smith-tools:risk-scan:operation:trailer-values
  */
 export function trailerValues(input: TrailerKeyFields): Values {
-  input = rt.frozen(rt.parseOrFail(TrailerKeySchema, input, "urn:urn-smith-tools:risk-scan:operation:trailer-values"));
-  return rt.parseOrFail(ValuesSchema, implementation.trailerValues(input), "urn:urn-smith-tools:risk-scan:operation:trailer-values");
+  input = rt.received(TrailerKeySchema, input, "urn:urn-smith-tools:risk-scan:operation:trailer-values", ...trailerValues$rules);
+  return rt.returned(ValuesSchema, implementation.trailerValues(input), "urn:urn-smith-tools:risk-scan:operation:trailer-values");
 }
+
+const hasDeclaredEffect$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["message"] }))];
 
 /**
  * True when the message has exactly one Effect trailer, and its value is one of the four Effects
@@ -5786,9 +5792,11 @@ export function trailerValues(input: TrailerKeyFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:has-declared-effect
  */
 export function hasDeclaredEffect(input: ReadMessageFields): boolean {
-  input = rt.frozen(rt.parseOrFail(ReadMessageSchema, input, "urn:urn-smith-tools:risk-scan:operation:has-declared-effect"));
-  return rt.parseOrFail(rt.boolean(), implementation.hasDeclaredEffect(input), "urn:urn-smith-tools:risk-scan:operation:has-declared-effect");
+  input = rt.received(ReadMessageSchema, input, "urn:urn-smith-tools:risk-scan:operation:has-declared-effect", ...hasDeclaredEffect$rules);
+  return rt.returned(rt.boolean(), implementation.hasDeclaredEffect(input), "urn:urn-smith-tools:risk-scan:operation:has-declared-effect");
 }
+
+const declaredEffect$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["message"] }))];
 
 /**
  * The Effect of the one Effect trailer, or an empty text when the message has none, more than one or an unknown value
@@ -5797,9 +5805,11 @@ export function hasDeclaredEffect(input: ReadMessageFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:declared-effect
  */
 export function declaredEffect(input: ReadMessageFields): string {
-  input = rt.frozen(rt.parseOrFail(ReadMessageSchema, input, "urn:urn-smith-tools:risk-scan:operation:declared-effect"));
-  return rt.parseOrFail(rt.string(), implementation.declaredEffect(input), "urn:urn-smith-tools:risk-scan:operation:declared-effect");
+  input = rt.received(ReadMessageSchema, input, "urn:urn-smith-tools:risk-scan:operation:declared-effect", ...declaredEffect$rules);
+  return rt.returned(rt.string(), implementation.declaredEffect(input), "urn:urn-smith-tools:risk-scan:operation:declared-effect");
 }
+
+const lintTrailers$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["raw"] }))];
 
 /**
  * The problems of the Effect, Flag, Reversible, Docs and Decision trailers of a message
@@ -5808,9 +5818,11 @@ export function declaredEffect(input: ReadMessageFields): string {
  * @see urn:urn-smith-tools:risk-scan:operation:lint-trailers
  */
 export function lintTrailers(input: MessageTextFields): Problems {
-  input = rt.frozen(rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-trailers"));
-  return rt.parseOrFail(ProblemsSchema, implementation.lintTrailers(input), "urn:urn-smith-tools:risk-scan:operation:lint-trailers");
+  input = rt.received(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-trailers", ...lintTrailers$rules);
+  return rt.returned(ProblemsSchema, implementation.lintTrailers(input), "urn:urn-smith-tools:risk-scan:operation:lint-trailers");
 }
+
+const lintFooter$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["raw"] }))];
 
 /**
  * A problem for each trailer whose key is not one of the trailers that the tools read
@@ -5819,9 +5831,11 @@ export function lintTrailers(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:risk-scan:operation:lint-footer
  */
 export function lintFooter(input: MessageTextFields): Problems {
-  input = rt.frozen(rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-footer"));
-  return rt.parseOrFail(ProblemsSchema, implementation.lintFooter(input), "urn:urn-smith-tools:risk-scan:operation:lint-footer");
+  input = rt.received(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-footer", ...lintFooter$rules);
+  return rt.returned(ProblemsSchema, implementation.lintFooter(input), "urn:urn-smith-tools:risk-scan:operation:lint-footer");
 }
+
+const lintBody$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["raw"] }))];
 
 /**
  * A problem when the body of a message is empty
@@ -5830,9 +5844,11 @@ export function lintFooter(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:risk-scan:operation:lint-body
  */
 export function lintBody(input: MessageTextFields): Problems {
-  input = rt.frozen(rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-body"));
-  return rt.parseOrFail(ProblemsSchema, implementation.lintBody(input), "urn:urn-smith-tools:risk-scan:operation:lint-body");
+  input = rt.received(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-body", ...lintBody$rules);
+  return rt.returned(ProblemsSchema, implementation.lintBody(input), "urn:urn-smith-tools:risk-scan:operation:lint-body");
 }
+
+const globRule$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["pattern"] }))];
 
 /**
  * The negation of a pattern, and its glob, with no slash at the end, no slash at the start, and **\/ before a pattern with no slash
@@ -5841,9 +5857,11 @@ export function lintBody(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:risk-scan:operation:glob-rule
  */
 export function globRule(input: PatternTextFields): GlobRule {
-  input = rt.frozen(rt.parseOrFail(PatternTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:glob-rule"));
-  return rt.parseOrFail(GlobRuleSchema, implementation.globRule(input), "urn:urn-smith-tools:risk-scan:operation:glob-rule");
+  input = rt.received(PatternTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:glob-rule", ...globRule$rules);
+  return rt.returned(GlobRuleSchema, implementation.globRule(input), "urn:urn-smith-tools:risk-scan:operation:glob-rule");
 }
+
+const globsMatch$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["hits"] }))];
 
 /**
  * True when the last pattern that hits the path is not a negation
@@ -5852,9 +5870,11 @@ export function globRule(input: PatternTextFields): GlobRule {
  * @see urn:urn-smith-tools:risk-scan:operation:globs-match
  */
 export function globsMatch(input: HitsInputFields): boolean {
-  input = rt.frozen(rt.parseOrFail(HitsInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:globs-match"));
-  return rt.parseOrFail(rt.boolean(), implementation.globsMatch(input), "urn:urn-smith-tools:risk-scan:operation:globs-match");
+  input = rt.received(HitsInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:globs-match", ...globsMatch$rules);
+  return rt.returned(rt.boolean(), implementation.globsMatch(input), "urn:urn-smith-tools:risk-scan:operation:globs-match");
 }
+
+const pickSurface$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["matched", "fallback"] }))];
 
 /**
  * The first Surface in the order schema, contract, instruction, config, deps, code, build, test and docs that matches the path, or the fallback
@@ -5863,9 +5883,11 @@ export function globsMatch(input: HitsInputFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:pick-surface
  */
 export function pickSurface(input: SurfaceHitsFields): SurfacePick {
-  input = rt.frozen(rt.parseOrFail(SurfaceHitsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pick-surface"));
-  return rt.parseOrFail(SurfacePickSchema, implementation.pickSurface(input), "urn:urn-smith-tools:risk-scan:operation:pick-surface");
+  input = rt.received(SurfaceHitsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pick-surface", ...pickSurface$rules);
+  return rt.returned(SurfacePickSchema, implementation.pickSurface(input), "urn:urn-smith-tools:risk-scan:operation:pick-surface");
 }
+
+const pickTier$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["tiers", "fallback"] }))];
 
 /**
  * The highest tier whose globs match the path, or the fallback
@@ -5874,9 +5896,11 @@ export function pickSurface(input: SurfaceHitsFields): SurfacePick {
  * @see urn:urn-smith-tools:risk-scan:operation:pick-tier
  */
 export function pickTier(input: TierFactsFields): TierPick {
-  input = rt.frozen(rt.parseOrFail(TierFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pick-tier"));
-  return rt.parseOrFail(TierPickSchema, implementation.pickTier(input), "urn:urn-smith-tools:risk-scan:operation:pick-tier");
+  input = rt.received(TierFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pick-tier", ...pickTier$rules);
+  return rt.returned(TierPickSchema, implementation.pickTier(input), "urn:urn-smith-tools:risk-scan:operation:pick-tier");
 }
+
+const importStep$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["existing", "found", "texts"] }))];
 
 /**
  * Adds each file of the head that a line of the form @path in the texts names, relative to the folder of its file, to the files found
@@ -5885,9 +5909,11 @@ export function pickTier(input: TierFactsFields): TierPick {
  * @see urn:urn-smith-tools:risk-scan:operation:import-step
  */
 export function importStep(input: ImportStateFields): ImportNext {
-  input = rt.frozen(rt.parseOrFail(ImportStateSchema, input, "urn:urn-smith-tools:risk-scan:operation:import-step"));
-  return rt.parseOrFail(ImportNextSchema, implementation.importStep(input), "urn:urn-smith-tools:risk-scan:operation:import-step");
+  input = rt.received(ImportStateSchema, input, "urn:urn-smith-tools:risk-scan:operation:import-step", ...importStep$rules);
+  return rt.returned(ImportNextSchema, implementation.importStep(input), "urn:urn-smith-tools:risk-scan:operation:import-step");
 }
+
+const destructiveSchema$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["lines"] }))];
 
 /**
  * Each added line, trimmed, that drops, renames, updates or deletes, changes a column type, or adds NOT NULL with no DEFAULT
@@ -5896,9 +5922,11 @@ export function importStep(input: ImportStateFields): ImportNext {
  * @see urn:urn-smith-tools:risk-scan:operation:destructive-schema
  */
 export function destructiveSchema(input: SqlLinesFields): Values {
-  input = rt.frozen(rt.parseOrFail(SqlLinesSchema, input, "urn:urn-smith-tools:risk-scan:operation:destructive-schema"));
-  return rt.parseOrFail(ValuesSchema, implementation.destructiveSchema(input), "urn:urn-smith-tools:risk-scan:operation:destructive-schema");
+  input = rt.received(SqlLinesSchema, input, "urn:urn-smith-tools:risk-scan:operation:destructive-schema", ...destructiveSchema$rules);
+  return rt.returned(ValuesSchema, implementation.destructiveSchema(input), "urn:urn-smith-tools:risk-scan:operation:destructive-schema");
 }
+
+const additiveSchema$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["text"] }))];
 
 /**
  * True when each statement of the file, after comments, creates a table, adds a column that is not NOT NULL with no DEFAULT, or creates an index concurrently
@@ -5907,9 +5935,11 @@ export function destructiveSchema(input: SqlLinesFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:additive-schema
  */
 export function additiveSchema(input: SqlTextFields): boolean {
-  input = rt.frozen(rt.parseOrFail(SqlTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:additive-schema"));
-  return rt.parseOrFail(rt.boolean(), implementation.additiveSchema(input), "urn:urn-smith-tools:risk-scan:operation:additive-schema");
+  input = rt.received(SqlTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:additive-schema", ...additiveSchema$rules);
+  return rt.returned(rt.boolean(), implementation.additiveSchema(input), "urn:urn-smith-tools:risk-scan:operation:additive-schema");
 }
+
+const parseHunks$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["patch"] }))];
 
 /**
  * The added and deleted lines of a patch, numbered from the start of each hunk
@@ -5918,9 +5948,11 @@ export function additiveSchema(input: SqlTextFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:parse-hunks
  */
 export function parseHunks(input: PatchTextFields): Hunks {
-  input = rt.frozen(rt.parseOrFail(PatchTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-hunks"));
-  return rt.parseOrFail(HunksSchema, implementation.parseHunks(input), "urn:urn-smith-tools:risk-scan:operation:parse-hunks");
+  input = rt.received(PatchTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-hunks", ...parseHunks$rules);
+  return rt.returned(HunksSchema, implementation.parseHunks(input), "urn:urn-smith-tools:risk-scan:operation:parse-hunks");
 }
+
+const parseNameStatus$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["fields"] }))];
 
 /**
  * Each changed file of the fields, with R for a rename and its two paths, and M for each code that is not A, D or R
@@ -5929,9 +5961,11 @@ export function parseHunks(input: PatchTextFields): Hunks {
  * @see urn:urn-smith-tools:risk-scan:operation:parse-name-status
  */
 export function parseNameStatus(input: NameStatusFields): ChangeEntries {
-  input = rt.frozen(rt.parseOrFail(NameStatusSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-name-status"));
-  return rt.parseOrFail(ChangeEntriesSchema, implementation.parseNameStatus(input), "urn:urn-smith-tools:risk-scan:operation:parse-name-status");
+  input = rt.received(NameStatusSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-name-status", ...parseNameStatus$rules);
+  return rt.returned(ChangeEntriesSchema, implementation.parseNameStatus(input), "urn:urn-smith-tools:risk-scan:operation:parse-name-status");
 }
+
+const parseLcov$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["text", "root"] }))];
 
 /**
  * The coverage of each file of an LCOV report, with paths relative to the root, and the most hits of each line
@@ -5940,9 +5974,11 @@ export function parseNameStatus(input: NameStatusFields): ChangeEntries {
  * @see urn:urn-smith-tools:risk-scan:operation:parse-lcov
  */
 export function parseLcov(input: LcovTextFields): Coverage {
-  input = rt.frozen(rt.parseOrFail(LcovTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-lcov"));
-  return rt.parseOrFail(CoverageSchema, implementation.parseLcov(input), "urn:urn-smith-tools:risk-scan:operation:parse-lcov");
+  input = rt.received(LcovTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-lcov", ...parseLcov$rules);
+  return rt.returned(CoverageSchema, implementation.parseLcov(input), "urn:urn-smith-tools:risk-scan:operation:parse-lcov");
 }
+
+const diffCoverage$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["coverage", "path", "added"] }))];
 
 /**
  * The share of the added lines that the report knows that tests ran, rounded down, or 100 when it knows none of them
@@ -5951,9 +5987,11 @@ export function parseLcov(input: LcovTextFields): Coverage {
  * @see urn:urn-smith-tools:risk-scan:operation:diff-coverage
  */
 export function diffCoverage(input: CoverageQueryFields): CoverageResult {
-  input = rt.frozen(rt.parseOrFail(CoverageQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:diff-coverage"));
-  return rt.parseOrFail(CoverageResultSchema, implementation.diffCoverage(input), "urn:urn-smith-tools:risk-scan:operation:diff-coverage");
+  input = rt.received(CoverageQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:diff-coverage", ...diffCoverage$rules);
+  return rt.returned(CoverageResultSchema, implementation.diffCoverage(input), "urn:urn-smith-tools:risk-scan:operation:diff-coverage");
 }
+
+const manifestOf$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path"] }))];
 
 /**
  * The manifest next to a lockfile, such as package.json for package-lock.json, or an empty text for another file
@@ -5962,9 +6000,11 @@ export function diffCoverage(input: CoverageQueryFields): CoverageResult {
  * @see urn:urn-smith-tools:risk-scan:operation:manifest-of
  */
 export function manifestOf(input: PathTextFields): string {
-  input = rt.frozen(rt.parseOrFail(PathTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:manifest-of"));
-  return rt.parseOrFail(rt.string(), implementation.manifestOf(input), "urn:urn-smith-tools:risk-scan:operation:manifest-of");
+  input = rt.received(PathTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:manifest-of", ...manifestOf$rules);
+  return rt.returned(rt.string(), implementation.manifestOf(input), "urn:urn-smith-tools:risk-scan:operation:manifest-of");
 }
+
+const dependencyDiff$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: [] }))];
 
 /**
  * The direct dependencies of a package.json that a change adds, removes and moves to another range, each sorted by name
@@ -5973,9 +6013,11 @@ export function manifestOf(input: PathTextFields): string {
  * @see urn:urn-smith-tools:risk-scan:operation:dependency-diff
  */
 export function dependencyDiff(input: ManifestTextsFields): DependencyDiff {
-  input = rt.frozen(rt.parseOrFail(ManifestTextsSchema, input, "urn:urn-smith-tools:risk-scan:operation:dependency-diff"));
-  return rt.parseOrFail(DependencyDiffSchema, implementation.dependencyDiff(input), "urn:urn-smith-tools:risk-scan:operation:dependency-diff");
+  input = rt.received(ManifestTextsSchema, input, "urn:urn-smith-tools:risk-scan:operation:dependency-diff", ...dependencyDiff$rules);
+  return rt.returned(DependencyDiffSchema, implementation.dependencyDiff(input), "urn:urn-smith-tools:risk-scan:operation:dependency-diff");
 }
+
+const dependencyOccurrence$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["added", "removed", "bumped"] }))];
 
 /**
  * 5 for more than five changes, 4 for more than one, an added dependency or a major bump, 3 otherwise, and no score for none
@@ -5984,9 +6026,11 @@ export function dependencyDiff(input: ManifestTextsFields): DependencyDiff {
  * @see urn:urn-smith-tools:risk-scan:operation:dependency-occurrence
  */
 export function dependencyOccurrence(input: DependencyChangesFields): OccurrenceResult {
-  input = rt.frozen(rt.parseOrFail(DependencyChangesSchema, input, "urn:urn-smith-tools:risk-scan:operation:dependency-occurrence"));
-  return rt.parseOrFail(OccurrenceResultSchema, implementation.dependencyOccurrence(input), "urn:urn-smith-tools:risk-scan:operation:dependency-occurrence");
+  input = rt.received(DependencyChangesSchema, input, "urn:urn-smith-tools:risk-scan:operation:dependency-occurrence", ...dependencyOccurrence$rules);
+  return rt.returned(OccurrenceResultSchema, implementation.dependencyOccurrence(input), "urn:urn-smith-tools:risk-scan:operation:dependency-occurrence");
 }
+
+const logicLines$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "old-path", "added", "deleted"] }))];
 
 /**
  * The added and deleted lines that hold code or text that is not a comment, minus the pairs that differ only in white space
@@ -5995,9 +6039,11 @@ export function dependencyOccurrence(input: DependencyChangesFields): Occurrence
  * @see urn:urn-smith-tools:risk-scan:operation:logic-lines
  */
 export function logicLines(input: LogicInputFields): LogicResult {
-  input = rt.frozen(rt.parseOrFail(LogicInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:logic-lines"));
-  return rt.parseOrFail(LogicResultSchema, implementation.logicLines(input), "urn:urn-smith-tools:risk-scan:operation:logic-lines");
+  input = rt.received(LogicInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:logic-lines", ...logicLines$rules);
+  return rt.returned(LogicResultSchema, implementation.logicLines(input), "urn:urn-smith-tools:risk-scan:operation:logic-lines");
 }
+
+const readRegistry$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["entries"] }))];
 
 /**
  * Each flag of the registry, on when its value, or the default of an object value, is true, on or the text true
@@ -6006,9 +6052,11 @@ export function logicLines(input: LogicInputFields): LogicResult {
  * @see urn:urn-smith-tools:risk-scan:operation:read-registry
  */
 export function readRegistry(input: RegistryTextFields): Registry {
-  input = rt.frozen(rt.parseOrFail(RegistryTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:read-registry"));
-  return rt.parseOrFail(RegistrySchema, implementation.readRegistry(input), "urn:urn-smith-tools:risk-scan:operation:read-registry");
+  input = rt.received(RegistryTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:read-registry", ...readRegistry$rules);
+  return rt.returned(RegistrySchema, implementation.readRegistry(input), "urn:urn-smith-tools:risk-scan:operation:read-registry");
 }
+
+const flagFlips$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["base", "head"] }))];
 
 /**
  * The flags that are off at the base and on at the head, sorted
@@ -6017,9 +6065,11 @@ export function readRegistry(input: RegistryTextFields): Registry {
  * @see urn:urn-smith-tools:risk-scan:operation:flag-flips
  */
 export function flagFlips(input: RegistryPairFields): Values {
-  input = rt.frozen(rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:flag-flips"));
-  return rt.parseOrFail(ValuesSchema, implementation.flagFlips(input), "urn:urn-smith-tools:risk-scan:operation:flag-flips");
+  input = rt.received(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:flag-flips", ...flagFlips$rules);
+  return rt.returned(ValuesSchema, implementation.flagFlips(input), "urn:urn-smith-tools:risk-scan:operation:flag-flips");
 }
+
+const removedFlags$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["base", "head"] }))];
 
 /**
  * The flags of the base that the head does not have, sorted
@@ -6028,9 +6078,11 @@ export function flagFlips(input: RegistryPairFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:removed-flags
  */
 export function removedFlags(input: RegistryPairFields): Values {
-  input = rt.frozen(rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:removed-flags"));
-  return rt.parseOrFail(ValuesSchema, implementation.removedFlags(input), "urn:urn-smith-tools:risk-scan:operation:removed-flags");
+  input = rt.received(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:removed-flags", ...removedFlags$rules);
+  return rt.returned(ValuesSchema, implementation.removedFlags(input), "urn:urn-smith-tools:risk-scan:operation:removed-flags");
 }
+
+const onlyValuesChanged$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["base", "head"] }))];
 
 /**
  * True when the base and the head have the same flags, in any order
@@ -6039,9 +6091,11 @@ export function removedFlags(input: RegistryPairFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:only-values-changed
  */
 export function onlyValuesChanged(input: RegistryPairFields): boolean {
-  input = rt.frozen(rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:only-values-changed"));
-  return rt.parseOrFail(rt.boolean(), implementation.onlyValuesChanged(input), "urn:urn-smith-tools:risk-scan:operation:only-values-changed");
+  input = rt.received(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:only-values-changed", ...onlyValuesChanged$rules);
+  return rt.returned(rt.boolean(), implementation.onlyValuesChanged(input), "urn:urn-smith-tools:risk-scan:operation:only-values-changed");
 }
+
+const unitScore$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "surface", "tier", "lockfile", "companion", "reversible", "effect", "lockfile-alone", "logic", "complexity", "hotspots", "concurrency-patterns", "added-texts", "flag-gated", "risk-map", "map-valid", "suite", "registry-values-only", "canary", "schema-check", "runs-on-pull-request", "loaded-by-tested-code", "script", "thresholds"] }))];
 
 /**
  * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
@@ -6050,9 +6104,11 @@ export function onlyValuesChanged(input: RegistryPairFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:unit-score
  */
 export function unitScore(input: UnitFactsFields): UnitScore {
-  input = rt.frozen(rt.parseOrFail(UnitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:unit-score"));
-  return rt.parseOrFail(UnitScoreSchema, implementation.unitScore(input), "urn:urn-smith-tools:risk-scan:operation:unit-score");
+  input = rt.received(UnitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:unit-score", ...unitScore$rules);
+  return rt.returned(UnitScoreSchema, implementation.unitScore(input), "urn:urn-smith-tools:risk-scan:operation:unit-score");
 }
+
+const coverageValue$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["executable", "report", "type-only"] }))];
 
 /**
  * The measured coverage, or 100 for a file of only types, or 0 for an executable file that a given report lacks, or no value
@@ -6061,9 +6117,11 @@ export function unitScore(input: UnitFactsFields): UnitScore {
  * @see urn:urn-smith-tools:risk-scan:operation:coverage-value
  */
 export function coverageValue(input: CoverageFactsFields): CoverageValue {
-  input = rt.frozen(rt.parseOrFail(CoverageFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:coverage-value"));
-  return rt.parseOrFail(CoverageValueSchema, implementation.coverageValue(input), "urn:urn-smith-tools:risk-scan:operation:coverage-value");
+  input = rt.received(CoverageFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:coverage-value", ...coverageValue$rules);
+  return rt.returned(CoverageValueSchema, implementation.coverageValue(input), "urn:urn-smith-tools:risk-scan:operation:coverage-value");
 }
+
+const bandOf$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["bands", "rpn"] }))];
 
 /**
  * The band whose range holds the score, or blocked when no range holds it
@@ -6072,9 +6130,11 @@ export function coverageValue(input: CoverageFactsFields): CoverageValue {
  * @see urn:urn-smith-tools:risk-scan:operation:band-of
  */
 export function bandOf(input: BandQueryFields): Band {
-  input = rt.frozen(rt.parseOrFail(BandQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:band-of"));
-  return rt.parseOrFail(BandSchema, implementation.bandOf(input), "urn:urn-smith-tools:risk-scan:operation:band-of");
+  input = rt.received(BandQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:band-of", ...bandOf$rules);
+  return rt.returned(BandSchema, implementation.bandOf(input), "urn:urn-smith-tools:risk-scan:operation:band-of");
 }
+
+const scoreGroup$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["units", "bands"] }))];
 
 /**
  * The highest risk score of the files, with review for a Severity of 4, elevated for 5, and blocked for a Severity of 4 or more with a Detection of 5
@@ -6083,9 +6143,11 @@ export function bandOf(input: BandQueryFields): Band {
  * @see urn:urn-smith-tools:risk-scan:operation:score-group
  */
 export function scoreGroup(input: GroupInputFields): GroupScore {
-  input = rt.frozen(rt.parseOrFail(GroupInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:score-group"));
-  return rt.parseOrFail(GroupScoreSchema, implementation.scoreGroup(input), "urn:urn-smith-tools:risk-scan:operation:score-group");
+  input = rt.received(GroupInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:score-group", ...scoreGroup$rules);
+  return rt.returned(GroupScoreSchema, implementation.scoreGroup(input), "urn:urn-smith-tools:risk-scan:operation:score-group");
 }
+
+const verdictOf$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["invalid", "split", "atomicity", "band"] }))];
 
 /**
  * Invalid when a check failed, then split, then blocked when atomicity failed, and otherwise the band
@@ -6094,9 +6156,11 @@ export function scoreGroup(input: GroupInputFields): GroupScore {
  * @see urn:urn-smith-tools:risk-scan:operation:verdict-of
  */
 export function verdictOf(input: VerdictInputFields): VerdictResult {
-  input = rt.frozen(rt.parseOrFail(VerdictInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:verdict-of"));
-  return rt.parseOrFail(VerdictResultSchema, implementation.verdictOf(input), "urn:urn-smith-tools:risk-scan:operation:verdict-of");
+  input = rt.received(VerdictInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:verdict-of", ...verdictOf$rules);
+  return rt.returned(VerdictResultSchema, implementation.verdictOf(input), "urn:urn-smith-tools:risk-scan:operation:verdict-of");
 }
+
+const unitEffect$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["surface", "lockfile", "effects"] }))];
 
 /**
  * The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
@@ -6105,9 +6169,11 @@ export function verdictOf(input: VerdictInputFields): VerdictResult {
  * @see urn:urn-smith-tools:risk-scan:operation:unit-effect
  */
 export function unitEffect(input: EffectFactsFields): UnitEffect {
-  input = rt.frozen(rt.parseOrFail(EffectFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:unit-effect"));
-  return rt.parseOrFail(UnitEffectSchema, implementation.unitEffect(input), "urn:urn-smith-tools:risk-scan:operation:unit-effect");
+  input = rt.received(EffectFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:unit-effect", ...unitEffect$rules);
+  return rt.returned(UnitEffectSchema, implementation.unitEffect(input), "urn:urn-smith-tools:risk-scan:operation:unit-effect");
 }
+
+const commitChecks$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["type", "surfaces", "flags", "off-flags"] }))];
 
 /**
  * The failures of a commit that claims an Effect on only test or docs files, a chore that changes more than dependencies, or a Flag that the registry does not turn off
@@ -6116,9 +6182,11 @@ export function unitEffect(input: EffectFactsFields): UnitEffect {
  * @see urn:urn-smith-tools:risk-scan:operation:commit-checks
  */
 export function commitChecks(input: CommitFactsFields): CheckFailures {
-  input = rt.frozen(rt.parseOrFail(CommitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:commit-checks"));
-  return rt.parseOrFail(CheckFailuresSchema, implementation.commitChecks(input), "urn:urn-smith-tools:risk-scan:operation:commit-checks");
+  input = rt.received(CommitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:commit-checks", ...commitChecks$rules);
+  return rt.returned(CheckFailuresSchema, implementation.commitChecks(input), "urn:urn-smith-tools:risk-scan:operation:commit-checks");
 }
+
+const additiveProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["tests-touched", "surface", "status", "schema-additive", "dependencies-narrowed", "parsed", "lines-deleted", "head", "script", "offending", "structured", "subset"] }))];
 
 /**
  * The reasons that a file of Effect additive may change existing behavior, in the order of the checks
@@ -6127,9 +6195,11 @@ export function commitChecks(input: CommitFactsFields): CheckFailures {
  * @see urn:urn-smith-tools:risk-scan:operation:additive-problems
  */
 export function additiveProblems(input: AdditiveFactsFields): Values {
-  input = rt.frozen(rt.parseOrFail(AdditiveFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:additive-problems"));
-  return rt.parseOrFail(ValuesSchema, implementation.additiveProblems(input), "urn:urn-smith-tools:risk-scan:operation:additive-problems");
+  input = rt.received(AdditiveFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:additive-problems", ...additiveProblems$rules);
+  return rt.returned(ValuesSchema, implementation.additiveProblems(input), "urn:urn-smith-tools:risk-scan:operation:additive-problems");
 }
+
+const effectCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["surface", "effect", "companion", "mechanical", "tests-touched", "suite", "d2-min-coverage", "additive-problems", "deleted", "exports-unreadable", "gone-exports", "removed-flags", "destructive", "removed-dependencies"] }))];
 
 /**
  * How the scan proves the Effect of a file, and the failures of an Effect none or additive that no check proves, or of a removal under a weaker Effect
@@ -6138,9 +6208,11 @@ export function additiveProblems(input: AdditiveFactsFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:effect-check
  */
 export function effectCheck(input: VerifyFactsFields): VerifyResult {
-  input = rt.frozen(rt.parseOrFail(VerifyFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:effect-check"));
-  return rt.parseOrFail(VerifyResultSchema, implementation.effectCheck(input), "urn:urn-smith-tools:risk-scan:operation:effect-check");
+  input = rt.received(VerifyFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:effect-check", ...effectCheck$rules);
+  return rt.returned(VerifyResultSchema, implementation.effectCheck(input), "urn:urn-smith-tools:risk-scan:operation:effect-check");
 }
+
+const callSite$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "status", "companion", "verified", "added", "guarded", "new-modules", "new-names"] }))];
 
 /**
  * The failure of the first added line that calls a new module or a new name outside a flag check
@@ -6149,9 +6221,11 @@ export function effectCheck(input: VerifyFactsFields): VerifyResult {
  * @see urn:urn-smith-tools:risk-scan:operation:call-site
  */
 export function callSite(input: CallSiteFactsFields): CheckFailures {
-  input = rt.frozen(rt.parseOrFail(CallSiteFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:call-site"));
-  return rt.parseOrFail(CheckFailuresSchema, implementation.callSite(input), "urn:urn-smith-tools:risk-scan:operation:call-site");
+  input = rt.received(CallSiteFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:call-site", ...callSite$rules);
+  return rt.returned(CheckFailuresSchema, implementation.callSite(input), "urn:urn-smith-tools:risk-scan:operation:call-site");
 }
+
+const reversibleCheck$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["surface", "effect", "destructive", "irreversible-path", "declared"] }))];
 
 /**
  * False when a detector or a Reversible trailer marks the file irreversible, with a failure for Reversible yes on a file that a detector marks
@@ -6160,9 +6234,11 @@ export function callSite(input: CallSiteFactsFields): CheckFailures {
  * @see urn:urn-smith-tools:risk-scan:operation:reversible-check
  */
 export function reversibleCheck(input: ReversibleFactsFields): ReversibleResult {
-  input = rt.frozen(rt.parseOrFail(ReversibleFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:reversible-check"));
-  return rt.parseOrFail(ReversibleResultSchema, implementation.reversibleCheck(input), "urn:urn-smith-tools:risk-scan:operation:reversible-check");
+  input = rt.received(ReversibleFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:reversible-check", ...reversibleCheck$rules);
+  return rt.returned(ReversibleResultSchema, implementation.reversibleCheck(input), "urn:urn-smith-tools:risk-scan:operation:reversible-check");
 }
+
+const homogeneity$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["units", "dilution-share", "dilution-min-lines"] }))];
 
 /**
  * H1 for more than one Effect, H2 for a top band diluted by other lines, H3 for schema with other files, and H4 for code that names a contract that changes
@@ -6171,9 +6247,11 @@ export function reversibleCheck(input: ReversibleFactsFields): ReversibleResult 
  * @see urn:urn-smith-tools:risk-scan:operation:homogeneity
  */
 export function homogeneity(input: MixFactsFields): MixResult {
-  input = rt.frozen(rt.parseOrFail(MixFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:homogeneity"));
-  return rt.parseOrFail(MixResultSchema, implementation.homogeneity(input), "urn:urn-smith-tools:risk-scan:operation:homogeneity");
+  input = rt.received(MixFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:homogeneity", ...homogeneity$rules);
+  return rt.returned(MixResultSchema, implementation.homogeneity(input), "urn:urn-smith-tools:risk-scan:operation:homogeneity");
 }
+
+const droppedNames$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["lines"] }))];
 
 /**
  * The tables and columns that DROP TABLE and DROP COLUMN lines drop, in their order
@@ -6182,9 +6260,11 @@ export function homogeneity(input: MixFactsFields): MixResult {
  * @see urn:urn-smith-tools:risk-scan:operation:dropped-names
  */
 export function droppedNames(input: SchemaLinesFields): Values {
-  input = rt.frozen(rt.parseOrFail(SchemaLinesSchema, input, "urn:urn-smith-tools:risk-scan:operation:dropped-names"));
-  return rt.parseOrFail(ValuesSchema, implementation.droppedNames(input), "urn:urn-smith-tools:risk-scan:operation:dropped-names");
+  input = rt.received(SchemaLinesSchema, input, "urn:urn-smith-tools:risk-scan:operation:dropped-names", ...droppedNames$rules);
+  return rt.returned(ValuesSchema, implementation.droppedNames(input), "urn:urn-smith-tools:risk-scan:operation:dropped-names");
 }
+
+const atomicity$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["split", "suite", "body", "effects", "schema-lines", "dropped-used", "contracts", "flips"] }))];
 
 /**
  * The atomicity checks that a pull request fails, once each in their order, and none for a pull request that must split
@@ -6193,9 +6273,11 @@ export function droppedNames(input: SchemaLinesFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:atomicity
  */
 export function atomicity(input: AtomicityFactsFields): Values {
-  input = rt.frozen(rt.parseOrFail(AtomicityFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:atomicity"));
-  return rt.parseOrFail(ValuesSchema, implementation.atomicity(input), "urn:urn-smith-tools:risk-scan:operation:atomicity");
+  input = rt.received(AtomicityFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:atomicity", ...atomicity$rules);
+  return rt.returned(ValuesSchema, implementation.atomicity(input), "urn:urn-smith-tools:risk-scan:operation:atomicity");
 }
+
+const splitPlan$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["units", "commits", "merge-base", "head", "bands"] }))];
 
 /**
  * Groups the files by rollout step, band and Effect, places each test, docs file and lockfile with the code it names, and writes the git commands of each group
@@ -6204,9 +6286,11 @@ export function atomicity(input: AtomicityFactsFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:split-plan
  */
 export function splitPlan(input: SplitFactsFields): SplitPlan {
-  input = rt.frozen(rt.parseOrFail(SplitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:split-plan"));
-  return rt.parseOrFail(SplitPlanSchema, implementation.splitPlan(input), "urn:urn-smith-tools:risk-scan:operation:split-plan");
+  input = rt.received(SplitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:split-plan", ...splitPlan$rules);
+  return rt.returned(SplitPlanSchema, implementation.splitPlan(input), "urn:urn-smith-tools:risk-scan:operation:split-plan");
 }
+
+const riskComment$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failures", "atomicity", "unmatched", "units"] }))];
 
 /**
  * The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, unmatched paths and the ten riskiest files
@@ -6215,9 +6299,11 @@ export function splitPlan(input: SplitFactsFields): SplitPlan {
  * @see urn:urn-smith-tools:risk-scan:operation:risk-comment
  */
 export function riskComment(input: CommentFactsFields): string {
-  input = rt.frozen(rt.parseOrFail(CommentFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:risk-comment"));
-  return rt.parseOrFail(rt.string(), implementation.riskComment(input), "urn:urn-smith-tools:risk-scan:operation:risk-comment");
+  input = rt.received(CommentFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:risk-comment", ...riskComment$rules);
+  return rt.returned(rt.string(), implementation.riskComment(input), "urn:urn-smith-tools:risk-scan:operation:risk-comment");
 }
+
+const squashTrailers$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["effects", "risk", "band"] }))];
 
 /**
  * The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
@@ -6226,9 +6312,11 @@ export function riskComment(input: CommentFactsFields): string {
  * @see urn:urn-smith-tools:risk-scan:operation:squash-trailers
  */
 export function squashTrailers(input: SquashFactsFields): string {
-  input = rt.frozen(rt.parseOrFail(SquashFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:squash-trailers"));
-  return rt.parseOrFail(rt.string(), implementation.squashTrailers(input), "urn:urn-smith-tools:risk-scan:operation:squash-trailers");
+  input = rt.received(SquashFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:squash-trailers", ...squashTrailers$rules);
+  return rt.returned(rt.string(), implementation.squashTrailers(input), "urn:urn-smith-tools:risk-scan:operation:squash-trailers");
 }
+
+const hotspotCount$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["log", "until", "lookback-days"] }))];
 
 /**
  * The number of commits in the window that fix, revert or carry an Incident trailer
@@ -6237,9 +6325,11 @@ export function squashTrailers(input: SquashFactsFields): string {
  * @see urn:urn-smith-tools:risk-scan:operation:hotspot-count
  */
 export function hotspotCount(input: HotspotFactsFields): Count {
-  input = rt.frozen(rt.parseOrFail(HotspotFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:hotspot-count"));
-  return rt.parseOrFail(CountSchema, implementation.hotspotCount(input), "urn:urn-smith-tools:risk-scan:operation:hotspot-count");
+  input = rt.received(HotspotFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:hotspot-count", ...hotspotCount$rules);
+  return rt.returned(CountSchema, implementation.hotspotCount(input), "urn:urn-smith-tools:risk-scan:operation:hotspot-count");
 }
+
+const contractReferences$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["from", "targets"] }))];
 
 /**
  * The contract files that the text of a file imports, by a relative or a bare specifier, with or without its extension
@@ -6248,9 +6338,11 @@ export function hotspotCount(input: HotspotFactsFields): Count {
  * @see urn:urn-smith-tools:risk-scan:operation:contract-references
  */
 export function contractReferences(input: ReferenceFactsFields): Values {
-  input = rt.frozen(rt.parseOrFail(ReferenceFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:contract-references"));
-  return rt.parseOrFail(ValuesSchema, implementation.contractReferences(input), "urn:urn-smith-tools:risk-scan:operation:contract-references");
+  input = rt.received(ReferenceFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:contract-references", ...contractReferences$rules);
+  return rt.returned(ValuesSchema, implementation.contractReferences(input), "urn:urn-smith-tools:risk-scan:operation:contract-references");
 }
+
+const structureCompare$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path"] }))];
 
 /**
  * Whether a JSON or YAML file holds the same data at its base and head, and whether its head keeps every value of its base
@@ -6259,9 +6351,11 @@ export function contractReferences(input: ReferenceFactsFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:structure-compare
  */
 export function structureCompare(input: StructureFactsFields): StructureResult {
-  input = rt.frozen(rt.parseOrFail(StructureFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:structure-compare"));
-  return rt.parseOrFail(StructureResultSchema, implementation.structureCompare(input), "urn:urn-smith-tools:risk-scan:operation:structure-compare");
+  input = rt.received(StructureFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:structure-compare", ...structureCompare$rules);
+  return rt.returned(StructureResultSchema, implementation.structureCompare(input), "urn:urn-smith-tools:risk-scan:operation:structure-compare");
 }
+
+const prStatus$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["verdict", "risk", "rollout", "labels"] }))];
 
 /**
  * The label, commit status, approvals and automatic merge that a scan sets on its pull request, by its rollout
@@ -6270,9 +6364,11 @@ export function structureCompare(input: StructureFactsFields): StructureResult {
  * @see urn:urn-smith-tools:risk-scan:operation:pr-status
  */
 export function prStatus(input: StatusFactsFields): PrStatus {
-  input = rt.frozen(rt.parseOrFail(StatusFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pr-status"));
-  return rt.parseOrFail(PrStatusSchema, implementation.prStatus(input), "urn:urn-smith-tools:risk-scan:operation:pr-status");
+  input = rt.received(StatusFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pr-status", ...prStatus$rules);
+  return rt.returned(PrStatusSchema, implementation.prStatus(input), "urn:urn-smith-tools:risk-scan:operation:pr-status");
 }
+
+const allowedEffects$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["breaking"] }))];
 
 /**
  * The Effects that a commit can declare: none for style, refactor, docs, test, build and ci; none, modify and remove for chore; additive and modify for feat; modify for fix; none and modify for perf; modify and remove for instruction; each Effect for revert; modify and remove for each other breaking change; and no Effect for any other type. A chore can declare modify or remove only when it changes dependencies alone, which commit-checks checks
@@ -6281,9 +6377,11 @@ export function prStatus(input: StatusFactsFields): PrStatus {
  * @see urn:urn-smith-tools:risk-scan:operation:allowed-effects
  */
 export function allowedEffects(input: CommitKindFields): Effects {
-  input = rt.frozen(rt.parseOrFail(CommitKindSchema, input, "urn:urn-smith-tools:risk-scan:operation:allowed-effects"));
-  return rt.parseOrFail(EffectsSchema, implementation.allowedEffects(input), "urn:urn-smith-tools:risk-scan:operation:allowed-effects");
+  input = rt.received(CommitKindSchema, input, "urn:urn-smith-tools:risk-scan:operation:allowed-effects", ...allowedEffects$rules);
+  return rt.returned(EffectsSchema, implementation.allowedEffects(input), "urn:urn-smith-tools:risk-scan:operation:allowed-effects");
 }
+
+const decisionProblems$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["raw", "records"] }))];
 
 /**
  * A problem for each Decision trailer with a four-digit number that no record has, or one problem when docs-map.yml names no folder of records
@@ -6292,9 +6390,11 @@ export function allowedEffects(input: CommitKindFields): Effects {
  * @see urn:urn-smith-tools:risk-scan:operation:decision-problems
  */
 export function decisionProblems(input: DecisionFactsFields): Problems {
-  input = rt.frozen(rt.parseOrFail(DecisionFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:decision-problems"));
-  return rt.parseOrFail(ProblemsSchema, implementation.decisionProblems(input), "urn:urn-smith-tools:risk-scan:operation:decision-problems");
+  input = rt.received(DecisionFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:decision-problems", ...decisionProblems$rules);
+  return rt.returned(ProblemsSchema, implementation.decisionProblems(input), "urn:urn-smith-tools:risk-scan:operation:decision-problems");
 }
+
+const settingsSource$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["on-base", "on-head"] }))];
 
 /**
  * The copy of the base when the base has one, then the copy of the head
@@ -6303,9 +6403,11 @@ export function decisionProblems(input: DecisionFactsFields): Problems {
  * @see urn:urn-smith-tools:risk-scan:operation:settings-source
  */
 export function settingsSource(input: SettingsCopiesFields): SettingsSource {
-  input = rt.frozen(rt.parseOrFail(SettingsCopiesSchema, input, "urn:urn-smith-tools:risk-scan:operation:settings-source"));
-  return rt.parseOrFail(SettingsSourceSchema, implementation.settingsSource(input), "urn:urn-smith-tools:risk-scan:operation:settings-source");
+  input = rt.received(SettingsCopiesSchema, input, "urn:urn-smith-tools:risk-scan:operation:settings-source", ...settingsSource$rules);
+  return rt.returned(SettingsSourceSchema, implementation.settingsSource(input), "urn:urn-smith-tools:risk-scan:operation:settings-source");
 }
+
+const renameConflicts$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["renames"] }))];
 
 /**
  * Each old name that got another new name than before, or whose new name was already the new name of another
@@ -6314,9 +6416,11 @@ export function settingsSource(input: SettingsCopiesFields): SettingsSource {
  * @see urn:urn-smith-tools:risk-scan:operation:rename-conflicts
  */
 export function renameConflicts(input: RenameListFields): Values {
-  input = rt.frozen(rt.parseOrFail(RenameListSchema, input, "urn:urn-smith-tools:risk-scan:operation:rename-conflicts"));
-  return rt.parseOrFail(ValuesSchema, implementation.renameConflicts(input), "urn:urn-smith-tools:risk-scan:operation:rename-conflicts");
+  input = rt.received(RenameListSchema, input, "urn:urn-smith-tools:risk-scan:operation:rename-conflicts", ...renameConflicts$rules);
+  return rt.returned(ValuesSchema, implementation.renameConflicts(input), "urn:urn-smith-tools:risk-scan:operation:rename-conflicts");
 }
+
+const mechanicalChange$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["status", "both-texts", "same-text", "script", "same-structure", "renames", "conflicts"] }))];
 
 /**
  * Yes for a modified or renamed file with a text in both versions, when the texts are the same, when a script has the same structure and none of its renames is a conflict, or when another file has the same structure
@@ -6325,9 +6429,11 @@ export function renameConflicts(input: RenameListFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:mechanical-change
  */
 export function mechanicalChange(input: MechanicalFactsFields): boolean {
-  input = rt.frozen(rt.parseOrFail(MechanicalFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:mechanical-change"));
-  return rt.parseOrFail(rt.boolean(), implementation.mechanicalChange(input), "urn:urn-smith-tools:risk-scan:operation:mechanical-change");
+  input = rt.received(MechanicalFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:mechanical-change", ...mechanicalChange$rules);
+  return rt.returned(rt.boolean(), implementation.mechanicalChange(input), "urn:urn-smith-tools:risk-scan:operation:mechanical-change");
 }
+
+const unreadablePatterns$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["patterns"] }))];
 
 /**
  * The patterns that are not regular expressions, in their order
@@ -6336,9 +6442,11 @@ export function mechanicalChange(input: MechanicalFactsFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:unreadable-patterns
  */
 export function unreadablePatterns(input: PatternListFields): Values {
-  input = rt.frozen(rt.parseOrFail(PatternListSchema, input, "urn:urn-smith-tools:risk-scan:operation:unreadable-patterns"));
-  return rt.parseOrFail(ValuesSchema, implementation.unreadablePatterns(input), "urn:urn-smith-tools:risk-scan:operation:unreadable-patterns");
+  input = rt.received(PatternListSchema, input, "urn:urn-smith-tools:risk-scan:operation:unreadable-patterns", ...unreadablePatterns$rules);
+  return rt.returned(ValuesSchema, implementation.unreadablePatterns(input), "urn:urn-smith-tools:risk-scan:operation:unreadable-patterns");
 }
+
+const reasonWords$rules = [rt.rules(rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["reason"] }))];
 
 /**
  * The reason in plain words, as the end of a sentence that starts with the file
@@ -6347,6 +6455,6 @@ export function unreadablePatterns(input: PatternListFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:reason-words
  */
 export function reasonWords(input: ReasonQueryFields): string {
-  input = rt.frozen(rt.parseOrFail(ReasonQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:reason-words"));
-  return rt.parseOrFail(rt.string(), implementation.reasonWords(input), "urn:urn-smith-tools:risk-scan:operation:reason-words");
+  input = rt.received(ReasonQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:reason-words", ...reasonWords$rules);
+  return rt.returned(rt.string(), implementation.reasonWords(input), "urn:urn-smith-tools:risk-scan:operation:reason-words");
 }

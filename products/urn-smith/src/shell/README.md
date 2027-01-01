@@ -4,6 +4,7 @@ This directory contains all code of URN Smith that has effects, such as the code
 
 ## Contents
 
+- [`full-checks.ts`](full-checks.ts) turns on the full checks for the code of URN Smith itself.
 - [`cli.ts`](cli.ts) is the `urn-smith` command: it reads the words, runs the command that they name, prints what the command gives, and sets the exit code.
 - [`commands.ts`](commands.ts) holds one function for each command, the checks that a command makes before it starts, and `verify`.
 - [`contract-files.ts`](contract-files.ts) reads the contract files of each path that a command gets.

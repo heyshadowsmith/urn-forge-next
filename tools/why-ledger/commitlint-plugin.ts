@@ -1,3 +1,4 @@
+import "../full-checks.ts";
 import type { Plugin } from "@commitlint/types";
 import { checkMessage } from "./check.ts";
 import { ledgerPath, readLedger } from "./ledger.ts";

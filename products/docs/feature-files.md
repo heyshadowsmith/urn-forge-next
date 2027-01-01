@@ -435,6 +435,7 @@ The `test scenarios` command reports these problems:
 - The `Scenario:` line breaks `listed-transition` when the run changes a state in a way that no lifecycle lists, as [The states of an output](domain-typescript.md#the-states-of-an-output) tells.
   The problem gives the two states, the transitions that the lifecycle lists and the function to change.
 - The `Scenario:` line breaks `same-output` when a second call with the same input gives a different output, as [No state between calls](#no-state-between-calls) tells.
+  It also breaks `same-output` when [the call in your app](#the-same-answer-in-your-app) gives a different answer.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output that is different from the output of the Then step.
 - The `Scenario:` line breaks `output-keeps-rules` when the value of the output does not pass the value type of the output.
   A value that contains itself does not pass, as [Parse a value](domain-typescript.md#parse-a-value) tells.
@@ -487,6 +488,7 @@ The pure subset refuses these things:
 - A member access with a computed key, `x[key]` or `x?.[key]`, unless [the key has a number type](#keys-in-brackets), and a key in brackets in a destructuring.
 - A call of `at` whose index is not a number that you write, such as `list.at(index)`.
 - The name `constructor`, `prototype` or `__proto__` as a member, a key or a class constructor, and a string or template that holds one of them.
+- The name `setFullChecks`, because [your app and its tests decide](domain-typescript.md#full-checks) which checks run.
 - The member `stack`, the member `localeCompare` and each member whose name starts with `toLocale`, because their result is not the same on each computer.
 - An ambient `declare`, `new.target` and `import.meta`.
 - A `let`, `var`, `using` or `await using` at the top level of a file, because it keeps a value from one call to the next.
@@ -653,6 +655,32 @@ Each scenario and each generated input loads the implementation again, with each
 Thus, a value that the implementation keeps for one of them is gone for the next one.
 But `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `i-regexp.ts`, `tz-version.ts`, `case-folding.generated.ts`, `time-zone-data.generated.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
 When an implementation uses what the sandbox does not hold, the implementation throws, as [An implementation](#an-implementation) tells.
+
+### The same answer in your app
+
+The commands check each value of a call, and [your app does not](domain-typescript.md#full-checks).
+Thus, `test scenarios` and `test inputs` make each call one more time in the way of your app, and compare the two answers.
+When the input has no value for an optional property, they also make the call with `undefined` for that property.
+In the comparison, a property with the value `undefined` counts as missing.
+
+Your app must also refuse an input that breaks a rule of its own object, with the same rule.
+An input with a wrong value inside runs only with all checks, because your app refuses that value when it comes in.
+
+A different answer breaks `same-output`, and the problem gives the input and the two answers:
+
+```text
+lamps.features/lamp.feature:3 error: breaks urn:urn-smith:scenario-checking:rule:same-output
+  Must give the same answer in the finished app, which gives your code the input as it is, with no copy and with undefined for a missing value
+  input: { hours: 41, note: undefined }
+  gave: { hours: 42, noted: true }
+  at /noted: gave true, expected false
+```
+
+The first answer is the one of your app, and `expected` gives the one with all checks.
+This often finds code that asks if a property is there, such as `"note" in input`.
+Ask for the value instead, such as `input.note !== undefined`.
+
+An implementation that changes its input also breaks `same-output`, and a line that starts with `  changed to:` gives the changed input.
 
 ### Values and refused inputs
 
