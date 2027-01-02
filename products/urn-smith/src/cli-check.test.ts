@@ -177,7 +177,7 @@ test("every command refuses a folder that holds no contract", () => {
   const root = folder({ "notes/readme.yaml": "contract: none\n" });
   try {
     const place = `${root}# error: breaks ${RULE}:contract-in-folder\n  Must be a folder that holds a contract file\n`;
-    for (const name of ["check contract", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios", "verify", `generate code --out ${join(root, "out")}`]) {
+    for (const name of ["check contract", "check changes", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios", "verify", `generate code --out ${join(root, "out")}`]) {
       const result = spawnSync(process.execPath, [cli, ...name.split(" "), root], { encoding: "utf8" });
       assert.deepEqual([result.status, result.stdout], [1, `${place}${name === "verify" ? "stopped at urn-smith check contract\n" : ""}`], name);
     }

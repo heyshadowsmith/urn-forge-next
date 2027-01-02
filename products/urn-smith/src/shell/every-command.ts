@@ -8,13 +8,13 @@ import { runCommand } from "./commands.ts";
 const GROUPS: Record<string, string[]> = {
   generate: ["generate implementation-stub", "generate code", "generate scenario-stubs"],
   scenarios: ["check contract", "check scenarios", "check coverage"],
-  every: ["check contract", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios"],
+  every: ["check contract", "check changes", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios"],
 };
 
 const [group = "", base = "HEAD", ...words] = process.argv.slice(2);
 
 const commandFor = (name: string): Command => {
-  const command = commandOf([...name.split(" "), ...(name.startsWith("challenge") ? ["--base", base] : []), ...words]);
+  const command = commandOf([...name.split(" "), ...(["check changes", "challenge scenarios"].includes(name) ? ["--base", base] : []), ...words]);
   assert.ok(command !== undefined, `urn-smith ${name} does not take ${words.join(" ")}`);
   return command;
 };

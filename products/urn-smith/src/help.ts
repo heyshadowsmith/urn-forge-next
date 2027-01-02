@@ -150,6 +150,16 @@ The lines above the first scenario are notes, such as inputs that your code pick
 How to write a scenario: urn-smith --help`,
   },
   {
+    words: "check changes",
+    does: "Finds what the contract and its scenarios refused or showed at a Git ref, and do not now.",
+    body: `Example: urn-smith check changes --base origin/main shop
+Needs:   a contract that passes check contract.
+Next:    urn-smith check scenarios shop
+--base <ref> compares with the commit where your branch left that Git ref. Without it, the ref is HEAD.
+
+When the contract must allow more, the person you work for decides that. Then give the contract a higher version, and this lists the changes and passes.`,
+  },
+  {
     words: "check scenarios",
     does: "Finds what is wrong in how the scenarios are written, and does not run your code.",
     body: `Example: urn-smith check scenarios shop
@@ -229,7 +239,7 @@ What to do with a change that it names: urn-smith --help`,
     does: "Runs check contract, each other check, both tests and the challenge, and stops at the first that fails.",
     body: `Example: urn-smith verify --strict shop
 Needs:   the contract, the files of generate code, the implementation and the scenarios. It changes no file.
---strict also fails for a warning. --base <ref> is for challenge scenarios.
+--strict also fails for a warning. --base <ref> is for check changes and challenge scenarios.
 
 You are done when it prints a line that starts with passed: and exits with 0.
 When it stops, fix what it names and run it again, because a later step can then find more.`,
@@ -260,7 +270,7 @@ STEPS from an empty folder to done, here for the folder shop and the contract ur
    Writes shop/billing.features/. Fill in the scenarios, and add your own. When an input is empty, the first lines of the file show inputs to use, or say why there is none.
 6. urn-smith verify --strict shop
    Runs each check and each test. Fix what it finds, and run it again until it prints passed:
-   Do this before you commit, because it challenges only code that is new since the last commit.
+   Do this before you commit, because it compares and challenges only what is new since the last commit.
 
 THE CONTRACT says what the domain holds and what it promises, in words and in rules
 
@@ -281,10 +291,10 @@ ${listOf(PAGES)}
 
 Options come before the files and folders. These are all of them:
   --strict        also fails for a warning. For check contract, test inputs and verify.
-  --base <ref>    challenges only the code that is new since a Git ref. For challenge scenarios and verify. The default is HEAD, so code that you have committed is not challenged.
+  --base <ref>    compares with a Git ref, and challenges only the code that is new since then. For check changes, challenge scenarios and verify. The default is HEAD, so what you have committed is not compared or challenged.
   --out <folder>  the folder to write to. For the generate commands.
 
-A command prints nothing when all is well. Only verify and challenge scenarios can print a line then, and the generate commands name each file that they write or keep.
+A command prints nothing when all is well. Only verify, check changes and challenge scenarios can print a line then, and the generate commands name each file that they write or keep.
 Each problem says what was seen and where. It has a fix: line only when just one fix is possible. A later problem can show only after an earlier one is gone.
 Exit codes: 0 when it passes, 1 when it finds a problem, 2 when the command is written wrong.
 `;

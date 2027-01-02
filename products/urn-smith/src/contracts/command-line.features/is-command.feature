@@ -150,6 +150,19 @@ Feature: is-command
       true
       """
 
+  Scenario: check changes with what it needs is a command
+    When I run "urn:urn-smith:command-line:operation:is-command" with:
+      """
+      words:
+        - 'check'
+        - 'changes'
+        - 'shop'
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
   Scenario: challenge scenarios with what it needs is a command
     When I run "urn:urn-smith:command-line:operation:is-command" with:
       """
@@ -304,6 +317,20 @@ Feature: is-command
         - '--strict'
         - '--out'
         - 'shop'
+        - 'shop'
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: --strict on check changes is not a command
+    When I run "urn:urn-smith:command-line:operation:is-command" with:
+      """
+      words:
+        - 'check'
+        - 'changes'
+        - '--strict'
         - 'shop'
       """
     Then the output is "result":

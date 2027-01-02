@@ -30,19 +30,20 @@ Run them in this order:
 3. `generate code` writes the files that nobody edits, from the contract.
 4. `generate implementation-stub` writes the file that you complete with your code.
 5. `generate scenario-stubs` writes a first scenario for each part of the contract.
-6. `check scenarios` tells if each scenario is correct.
-7. `check coverage` tells if each part of the contract has a scenario.
-8. `check types` tells if the code fits the types, with no forced type.
-9. `check purity` tells if the code uses only what a pure function can use, so no clock and no network.
-10. `check waivers` tells if each waiver is complete.
-11. `test scenarios` tells if the code gives the answer of each scenario.
-12. `test inputs` tells if the code gives a correct value for generated inputs.
-13. `challenge scenarios` changes the code on purpose, and tells if a scenario notices.
+6. `check changes` tells if the contract and its scenarios got weaker since a Git commit.
+7. `check scenarios` tells if each scenario is correct.
+8. `check coverage` tells if each part of the contract has a scenario.
+9. `check types` tells if the code fits the types, with no forced type.
+10. `check purity` tells if the code uses only what a pure function can use, so no clock and no network.
+11. `check waivers` tells if each waiver is complete.
+12. `test scenarios` tells if the code gives the answer of each scenario.
+13. `test inputs` tells if the code gives a correct value for generated inputs.
+14. `challenge scenarios` changes the code on purpose, and tells if a scenario notices.
 
 The four `generate` commands write files.
 The other commands only read, and the `check` commands never run your code.
 
-The `verify` command runs commands 2 and 6 to 13 in this order, and stops at the first command that fails.
+The `verify` command runs commands 2 and 6 to 14 in this order, and stops at the first command that fails.
 When it passes, URN Smith has no error to report.
 To start, run this command:
 

@@ -302,7 +302,7 @@ That `fix:` line repeats the files and folders that you gave to the command.
 | `check scenarios` | a valid contract, a features folder and current generated files |
 | `check coverage` | a valid contract and a features folder |
 | `check types`, `check purity`, `test inputs` | a valid contract, current generated files and an implementation |
-| `check waivers` | a valid contract |
+| `check changes`, `check waivers` | a valid contract |
 | `test scenarios`, `challenge scenarios` | a valid contract, a features folder, current generated files and an implementation |
 
 A contract whose operations give no value needs no implementation.
@@ -1066,6 +1066,60 @@ A file that is not empty and not a YAML list breaks `well-formed-waiver` too.
 Each of these problems is at the line of the waivers file.
 While the file has such a problem, `challenge scenarios` changes no code of that domain, and names `check waivers`.
 
+## A weaker contract
+
+A test can pass because someone took away what it protects.
+The `check changes` command compares each contract and its scenarios with an older commit, and stops when a protection is gone:
+
+```sh
+npx urn-smith check changes --base origin/main shop
+```
+
+```text
+shop/bill.contract.yaml:12#/definitions/tax-rate error: breaks urn:urn-smith:scenario-checking:rule:kept-promise
+  Must refuse each value that it refused at the base, or have a version higher than 1.0.0
+  found: no rule at-most-bound 100
+```
+
+Each of these changes breaks `kept-promise`:
+
+- A rule is gone, or it allows more.
+  A different pattern or format also counts, because nothing can tell which one allows more.
+- A property, an item, a value, an input or an output points to a type with fewer or looser rules.
+- A rule is a warning, and was an error.
+- An operation, an output or a lifecycle is gone.
+- A lifecycle allows a new move or a new start between the states that it had before.
+- A scenario is gone.
+  A scenario with the same title or the same steps still counts as there.
+
+New parts, tighter rules, new wording and a new state with its moves all pass.
+So does a new name for a type with the same rules.
+A scenario that stays and expects a different answer also passes, so look for that in the diff.
+The command also does not find a contract that you deleted or gave a new name.
+
+### A change on purpose
+
+When the contract must allow more, give it a higher version in its [header](domain-contracts.md#header).
+Any higher version is enough.
+Then the command lists each change and passes, also with `verify --strict`:
+
+```text
+shop/bill.contract.yaml:12#/definitions/tax-rate allowed, because the version went from 1.0.0 to 1.1.0: no rule at-most-bound 100
+```
+
+An agent can also write a higher version.
+Thus, a person decides on such a change, and a higher version is the sign to look at it.
+
+### The base of a comparison
+
+Without `--base`, the command compares with `HEAD`, so it finds only the changes that are not committed.
+With `--base <ref>`, it compares with the commit where your branch left that ref.
+A rule that is new on that ref thus does not count as gone.
+
+A ref that Git cannot find is an error.
+On a server, get the full Git history before you run the command.
+When the files are not in Git, or the contract is new since the base, the command has nothing to compare and passes.
+
 ## The commands of a domain
 
 Each command does one job, and reports only the problems of that job:
@@ -1073,6 +1127,7 @@ Each command does one job, and reports only the problems of that job:
 | Command | Question that it answers |
 | --- | --- |
 | [`check contract`](domain-contracts.md#the-check-contract-command) | Is the contract correct? |
+| `check changes` | Does the contract [keep each promise](#a-weaker-contract) that it made before? |
 | `check scenarios` | Is each scenario [correct](#the-problems-of-a-feature-file), and do its [values](#the-values-of-a-scenario) fit the contract? |
 | `check coverage` | Does each part of the contract have a [scenario](#coverage)? |
 | `check types` | Does the code [fit the types](#types-that-fit), with no forced type? |
@@ -1082,7 +1137,7 @@ Each command does one job, and reports only the problems of that job:
 | `test inputs` | Does the code give a correct value for [generated inputs](#the-property-run)? |
 | `challenge scenarios` | Does a scenario notice when the [code changes](#the-mutation-gate)? |
 
-These nine commands never write a file.
+These ten commands never write a file.
 Each command gets files and folders as [`check contract`](domain-contracts.md#the-check-contract-command) does:
 
 ```sh
@@ -1090,11 +1145,11 @@ npx urn-smith test scenarios shop
 ```
 
 The `test inputs` command can get `--strict` before its files and folders, and then exits with 1 for a warning.
-The `challenge scenarios` command can get [`--base <ref>`](#changed-operations).
+The `check changes` and `challenge scenarios` commands can get `--base <ref>`.
 
 ### The verify command
 
-The `verify` command runs the nine commands in the order of the table, and stops at the first command that fails:
+The `verify` command runs the ten commands in the order of the table, and stops at the first command that fails:
 
 ```sh
 npx urn-smith verify --strict --base origin/main shop
@@ -1108,7 +1163,7 @@ shop/bill.implementation.ts:2 error: breaks urn:urn-smith:scenario-checking:rule
 stopped at urn-smith check types
 ```
 
-When `verify` exits with 0, each of the nine commands passes.
+When `verify` exits with 0, each of the ten commands passes.
 It then prints one line, with the number of contracts, operations, scenarios and changes that `challenge scenarios` tried:
 
 ```text
@@ -1123,7 +1178,7 @@ passed: 1 contract, 17 operations, 55 scenarios, 0 changes, because the code is 
 
 It has no checks of its own.
 With `--strict`, it also stops at a warning.
-With `--base`, `challenge scenarios` uses that base.
+With `--base`, [`check changes`](#a-weaker-contract) and [`challenge scenarios`](#changed-operations) use that base.
 When you give the two options, `--strict` comes first.
 
 ### The printed problems

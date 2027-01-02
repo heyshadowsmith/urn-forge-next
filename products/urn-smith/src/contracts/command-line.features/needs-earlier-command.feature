@@ -37,6 +37,24 @@ Feature: needs-earlier-command
       false
       """
 
+  Scenario: check changes needs only a correct contract
+    When I run "urn:urn-smith:command-line:operation:needs-earlier-command" with:
+      """
+      command: check-changes
+      contract-broken: false
+      generated-files-old: true
+      implementation-missing: true
+      scenarios-missing: true
+      waivers-wrong: true
+      scenarios-invalid: true
+      scenario-fails: true
+      part-not-covered: true
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
   Scenario: generate code writes over old generated files
     When I run "urn:urn-smith:command-line:operation:needs-earlier-command" with:
       """

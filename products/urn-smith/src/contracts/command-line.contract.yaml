@@ -1,7 +1,7 @@
 contract:
   namespace: urn-smith
   domain: command-line
-  version: 0.1.0
+  version: 0.2.0
   description: What each command takes, how it ends, and how a problem looks when it is printed
   intent: Promises the people and the agents who run urn-smith that the commands stay the same
 uses:
@@ -124,13 +124,14 @@ definitions:
             - base
             - paths
   command:
-    description: One of the thirteen commands that each do one job, or verify, with its options and its paths
+    description: One of the fourteen commands that each do one job, or verify, with its options and its paths
     intent: Tells the program what to do
     type: union
     type-parameters: none
     variants:
       generate-contract-stub: urn:urn-smith:command-line:definition:stub-command
       check-contract: urn:urn-smith:command-line:definition:strict-command
+      check-changes: urn:urn-smith:command-line:definition:base-command
       generate-code: urn:urn-smith:command-line:definition:out-command
       generate-implementation-stub: urn:urn-smith:command-line:definition:out-command
       generate-scenario-stubs: urn:urn-smith:command-line:definition:out-command
@@ -200,7 +201,7 @@ definitions:
     items: string
     rules: none
   command-name:
-    description: The name of one of the thirteen commands that each do one job, with a hyphen between its words
+    description: The name of one of the fourteen commands that each do one job, with a hyphen between its words
     intent: Names a command in what URN Smith knows about a project
     type: string
     type-parameters: none
@@ -209,6 +210,7 @@ definitions:
           choices:
             - generate-contract-stub
             - check-contract
+            - check-changes
             - generate-code
             - generate-implementation-stub
             - generate-scenario-stubs

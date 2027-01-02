@@ -256,6 +256,18 @@ export const killedMutantRule: rt.Rule = {
 };
 
 /**
+ * A contract refuses each value and each move that it refused at the base commit, and has each operation, output and scenario that it had there, unless its version is higher
+ *
+ * @intent Refuses a contract that gets weaker with nobody noticing
+ * @see urn:urn-smith:scenario-checking:rule:kept-promise
+ */
+export const keptPromiseRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:kept-promise",
+  severity: "error",
+  message: ["Must refuse what it refused at the base and keep each scenario, or have a higher version"],
+};
+
+/**
  * Each entry of a waivers file names one change and gives a reason
  *
  * @intent Refuses a waiver that a reviewer cannot judge

@@ -396,8 +396,8 @@ The rules of this contract are of four sorts:
   The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output`, `covered-transition`, `covered-state`, `covered-bound` and `covered-rule`.
   The input of its check has the lines of each feature file, and what the scenarios need from the contract, such as its operations and rules.
 - The waiver rule `well-formed-waiver` checks the text of the [waivers](feature-files.md#waivers) file.
-- A folder rule, such as `generated-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, needs the files of a domain folder or a run of the implementation.
-  Each has `applies-to: none` and `check: none`, because no operation can run an implementation.
+- A folder rule, such as `generated-files-load`, `enough-generated-inputs`, `inputs-in-time`, `killed-mutant` or `kept-promise`, needs the files of a domain folder or a run of the implementation.
+  Each has `applies-to: none` and `check: none`, because no operation can run an implementation or read Git.
   [The commands of a domain](feature-files.md#the-commands-of-a-domain) find these problems.
 
 Three more operations give what these checks read:
@@ -412,7 +412,7 @@ Like the contract-checking contract, a set does not hold this contract.
 
 ## The command-line contract
 
-The commands have their own domain contract, `urn:urn-smith:command-line`, at version 0.1.0.
+The commands have their own domain contract, `urn:urn-smith:command-line`, at version 0.2.0.
 It promises five things to each person, script and agent that runs the commands:
 
 - `read-command` tells which words, options and paths each command takes, which commands the help tells about, and what is wrong in a command line.

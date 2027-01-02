@@ -29,6 +29,7 @@ const FOLDER_RULES = [
   "unforced-types",
   "step-value-fits-type",
   "passing-scenario",
+  "kept-promise",
   "killed-mutant",
   "needed-waiver",
 ];

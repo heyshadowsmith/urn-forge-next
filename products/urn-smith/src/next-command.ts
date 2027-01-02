@@ -13,7 +13,7 @@ interface Answer {
 
 const RUNS_CODE: readonly JobCommand[] = ["test-scenarios", "test-inputs", "challenge-scenarios"];
 const READS_CODE: readonly JobCommand[] = ["generate-scenario-stubs", "check-types", "check-purity", ...RUNS_CODE];
-const AFTER_CONTRACT: readonly JobCommand[] = ["generate-code", "generate-implementation-stub", "check-scenarios", "check-coverage", "check-waivers", ...READS_CODE];
+const AFTER_CONTRACT: readonly JobCommand[] = ["generate-code", "generate-implementation-stub", "check-changes", "check-scenarios", "check-coverage", "check-waivers", ...READS_CODE];
 
 const ANSWERS: readonly Answer[] = [
   { isTrue: (facts) => facts["contract-broken"], first: "check-contract", before: AFTER_CONTRACT },

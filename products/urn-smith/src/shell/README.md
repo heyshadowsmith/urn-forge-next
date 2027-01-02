@@ -18,7 +18,7 @@ This directory contains all code of URN Smith that has effects, such as the code
 - [`run.ts`](run.ts) loads and reads what the commands judge for one domain, and runs its mutation gate with a pool of workers for the mutants.
 - [`mutant-worker.ts`](mutant-worker.ts) is the worker thread that runs each mutant, so that `run.ts` can stop a mutant at its time limit.
 - [`sandbox.ts`](sandbox.ts) runs each implementation with its runtime and generated files in a `node:vm` sandbox of pure globals, and loads it again for each scenario and each generated input.
-- [`git-base.ts`](git-base.ts) reads the files of a domain at a Git base, for the mutation gate.
+- [`git-base.ts`](git-base.ts) reads the files of a domain at a Git base, for `check changes` and the mutation gate.
 - [`clock.ts`](clock.ts) gives a time limit that counts processor time, and holds the budget of 10 seconds for the inputs of each operation.
 - [`own-contracts.ts`](own-contracts.ts) reads the own contracts of URN Smith, and gives the text of each file that the emitter writes from them.
 - [`check-build.ts`](check-build.ts) runs the checks of `gate.ts` for the `build` script, or type-checks and lints a given folder.

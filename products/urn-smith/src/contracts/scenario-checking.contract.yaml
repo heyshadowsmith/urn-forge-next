@@ -675,6 +675,13 @@ rules:
     check: none
     failure-message: Must make a scenario fail when this line of the implementation changes
     severity: error
+  kept-promise:
+    description: A contract refuses each value and each move that it refused at the base commit, and has each operation, output and scenario that it had there, unless its version is higher
+    intent: Refuses a contract that gets weaker with nobody noticing
+    applies-to: none
+    check: none
+    failure-message: Must refuse what it refused at the base and keep each scenario, or have a higher version
+    severity: error
   well-formed-waiver:
     description: Each entry of a waivers file names one change and gives a reason
     intent: Refuses a waiver that a reviewer cannot judge

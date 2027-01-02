@@ -1,24 +1,27 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { cachedIn } from "../cached.ts";
 import { type Command, nameOf } from "../command.ts";
 import { checkContractFiles, type ContractFile, type Problem } from "../contract/check-set.ts";
 import { contractStubText } from "../contract/contract-stub.ts";
 import { blocksIn, problemLines, problemPlace, ruleLines } from "../contract/problem-lines.ts";
-import { earlierCommandPassesRule, generatedFilesCurrentRule, generatedFilesPresentRule, implementationPresentRule, implementationReturnsRule, scenariosPresentRule } from "../contracts/scenario-checking.generated.ts";
+import { earlierCommandPassesRule, generatedFilesCurrentRule, generatedFilesPresentRule, implementationPresentRule, implementationReturnsRule, keptPromiseRule, scenariosPresentRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, implementationFileName, partName } from "../emit/typescript/names.ts";
 import { type JobCommand, nextCommandOf, type ProjectFact } from "../next-command.ts";
 import { operationGaps } from "../scenarios/coverage.ts";
 import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines, waiverProblemLines } from "../scenarios/domains.ts";
 import { callsIn, helpersFirst } from "../scenarios/blame.ts";
 import { type Outcome, propertyLines, type Run, runOf, scenarioOutcome } from "../scenarios/judge.ts";
+import { featuresFolder } from "../scenarios/facts.ts";
 import { missingStubs } from "../scenarios/stubs.ts";
 import type { Told } from "../scenarios/told.ts";
+import { type SideTexts, weakerThan } from "../scenarios/weaker.ts";
 import { generateCode, generateImplementationStubs } from "./build.ts";
 import { INPUT_BUDGET, timeLimit } from "./clock.ts";
 import { contractsIn } from "./contract-files.ts";
 import { domainsIn } from "./feature-files.ts";
 import { generatedFilesIn } from "./generated-files.ts";
+import { type FolderAtBase, folderAtBase } from "./git-base.ts";
 import { readWaivers, textAt } from "./implementation-files.ts";
 import { challengeOf, generatedLoadProblem, implementationLoadProblem, implementationPathOf, implementationRead, type ImplementationRead, needsImplementation, purityProblems, standInEngine, typeProblems, usedBy, waiversPathOf } from "./run.ts";
 import { engineFor } from "./sandbox.ts";
@@ -145,7 +148,9 @@ const unwrittenLines = (domain: ContractWithFeatures, { unwritten }: Run): strin
   });
 };
 
-const judgingOf = () => {
+const judgingOf = (base: string) => {
+  const folders = new Map<string, FolderAtBase>();
+  const atBase = (folder: string): FolderAtBase => cachedIn(folders, folder, () => folderAtBase(folder, base));
   const valid = kept((domain: ContractWithFeatures) => scenarioOutcome(runOf(standInEngine(folderOf(domain), usedBy(domain)), domain), domain, { callImplementation: false }));
   const engine = kept((domain: ContractWithFeatures) => engineFor(folderOf(domain)));
   const ran = kept(async (domain: ContractWithFeatures) => {
@@ -153,7 +158,7 @@ const judgingOf = () => {
     const { refused } = await valid(domain);
     return { ...(await scenarioOutcome(run, domain, { callImplementation: true, skipped: refused })), run };
   });
-  return { valid, engine, ran, implementation: kept(implementationRead), unloaded: kept(unloaded) };
+  return { atBase, valid, engine, ran, implementation: kept(implementationRead), unloaded: kept(unloaded) };
 };
 
 type Judging = ReturnType<typeof judgingOf>;
@@ -171,6 +176,29 @@ export interface Limits {
 type Job = (work: Work, judging: Judging, limits: Required<Limits>) => Promise<Found> | Found;
 
 const inRun = (work: Work, judging: Judging): (() => string[])[] => [() => outdated(work), () => unimplemented(work), () => judging.unloaded(work.domain)];
+
+const textOf = (path: string): string => readFileSync(path, "utf8");
+
+const contractsAmong = ({ texts }: FolderAtBase): string[] => [...texts].flatMap(([name, text]) => (name.endsWith(".contract.yaml") ? [text] : []));
+
+const changesJob: Job = ({ set, domain }, { atBase }, { base }) => {
+  const { contract, features } = domain;
+  const { found, texts } = atBase(folderOf(domain));
+  if (!found) return failed(ruleLines(contract, keptPromiseRule, { message: "Must have a base that Git can find", found: base }));
+  const then = texts.get(basename(contract));
+  if (then === undefined) return NOTHING;
+  const folders = [...new Set(set.domains.map(folderOf))];
+  const before: SideTexts = {
+    contract: then,
+    others: folders.flatMap((folder) => contractsAmong(atBase(folder))),
+    features: [...texts].flatMap(([name, text]) => (name.startsWith(`${basename(featuresFolder(contract))}/`) ? [text] : [])),
+  };
+  const after: SideTexts = { contract: textOf(contract), others: set.domains.map((each) => textOf(each.contract)), features: features.map(({ path }) => textOf(path)) };
+  const { raised, changes, ...version } = weakerThan(before, after);
+  const placeAt = ({ path, line }: (typeof changes)[number]): string => (line === undefined ? contract : problemPlace(contract, { path, line }));
+  if (raised) return { ...NOTHING, notes: changes.map((change) => `${placeAt(change)} allowed, because the version went from ${version.before} to ${version.after}: ${change.found}`) };
+  return failed(changes.flatMap((change) => ruleLines(placeAt(change), keptPromiseRule, { message: `${change.message}, or have a version higher than ${version.before}`, found: change.found })));
+};
 
 const scenariosJob: Job = async (work, { valid }) => {
   const { domain } = work;
@@ -231,6 +259,7 @@ const challengeJob: Job = (work, judging, { base }) => {
 };
 
 const JOBS = {
+  "check-changes": changesJob,
   "check-scenarios": scenariosJob,
   "check-coverage": coverageJob,
   "check-types": codeJob(typeProblems),
@@ -335,7 +364,7 @@ const passedLine = (set: ContractSet, found: Found, base: string): string => {
 };
 
 const verified = async (set: ContractSet, { strict, base }: Extract<Command, { kind: "verify" }>, print: Print): Promise<Found> => {
-  const judging = judgingOf();
+  const judging = judgingOf(base);
   const steps: [string, () => Promise<Found> | Found][] = [["check contract", () => contractFound(set)], ...JUDGES.map((kind): [string, () => Promise<Found>] => [nameOf({ kind }), () => eachDomain(set, judging, kind, { base })])];
   let all = NOTHING;
   for (const [name, run] of steps) {
@@ -369,12 +398,13 @@ export const runCommand = async (command: Command, print: Print, budget = INPUT_
   const stopped = stoppedAtContract(set, command.kind);
   if (stopped.length > 0) return shown(failed(stopped), print);
   if ("out" in command) return shown(await generated(set, command, budget), print);
-  return shown(await eachDomain(set, judgingOf(), command.kind, { budget, ...("base" in command ? { base: command.base } : {}) }), print);
+  const base = "base" in command ? command.base : "HEAD";
+  return shown(await eachDomain(set, judgingOf(base), command.kind, { base, budget }), print);
 };
 
 export const judgeDomains = async (domains: ContractWithFeatures[], limits: Limits = {}, kinds: readonly JudgeKind[] = JUDGES): Promise<Found> => {
   const set: ContractSet = { paths: domains.map(({ contract }) => contract), files: [], unread: { errors: [], warnings: [] }, problems: {}, domains, graded: gradedIn(domains) };
-  const judging = judgingOf();
+  const judging = judgingOf(limits.base ?? "HEAD");
   const parts: Found[] = [];
   for (const kind of kinds) parts.push(await eachDomain(set, judging, kind, limits));
   return joined(parts);

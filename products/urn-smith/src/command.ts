@@ -43,6 +43,12 @@ const pathsForm = (kind: PathsKind): CommandForm => ({
   read: ({ strict, out, base, paths }) => (strict || out !== undefined || base !== undefined ? undefined : { kind, paths }),
 });
 
+const baseForm = (kind: "check-changes" | "challenge-scenarios"): CommandForm => ({
+  kind,
+  options: BASE,
+  read: ({ strict, out, base, paths }) => (strict || out !== undefined ? undefined : { kind, base: base ?? "HEAD", paths }),
+});
+
 const CONTRACT_URN = /^urn:([^:/\s]+):([^:/\s]+)$/u;
 
 const FORMS: readonly CommandForm[] = [
@@ -59,6 +65,7 @@ const FORMS: readonly CommandForm[] = [
   outForm("generate-code"),
   outForm("generate-implementation-stub"),
   outForm("generate-scenario-stubs"),
+  baseForm("check-changes"),
   pathsForm("check-scenarios"),
   pathsForm("check-coverage"),
   pathsForm("check-types"),
@@ -66,11 +73,7 @@ const FORMS: readonly CommandForm[] = [
   pathsForm("check-waivers"),
   pathsForm("test-scenarios"),
   strictForm("test-inputs"),
-  {
-    kind: "challenge-scenarios",
-    options: BASE,
-    read: ({ strict, out, base, paths }) => (strict || out !== undefined ? undefined : { kind: "challenge-scenarios", base: base ?? "HEAD", paths }),
-  },
+  baseForm("challenge-scenarios"),
   {
     kind: "verify",
     options: `${STRICT}${BASE}`,

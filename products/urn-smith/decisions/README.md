@@ -142,3 +142,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0136-publish-one-npm-package.md`](0136-publish-one-npm-package.md) decides that the first release is one npm package, `urn-smith`, and that TypeScript comes with it.
 - [`0137-check-each-value-only-in-the-commands.md`](0137-check-each-value-only-in-the-commands.md) decides that a generated function checks each value of a call only in the commands and tests, and that the commands compare the two ways.
 - [`0138-check-each-object-inside-an-input-in-the-app.md`](0138-check-each-object-inside-an-input-in-the-app.md) decides that a finished app checks the rules of each object in an input, at each depth.
+- [`0139-stop-a-change-that-makes-a-contract-weaker.md`](0139-stop-a-change-that-makes-a-contract-weaker.md) decides that `check changes` stops when a contract or its scenarios lose a protection, until the contract has a higher version.
