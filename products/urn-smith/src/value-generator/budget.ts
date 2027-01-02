@@ -1,9 +1,4 @@
-export class OutOfTime extends Error {
-  constructor() {
-    super("The time budget is spent");
-    this.name = "OutOfTime";
-  }
-}
+export class OutOfTime extends Error {}
 
 export interface TimeLimit {
   (): boolean;
