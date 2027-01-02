@@ -37,14 +37,9 @@ const steppedBy = (text: string, by: bigint): string => {
 
 const shifted = (text: string, by: bigint): string => steppedBy(text, by * 10n ** BigInt((text.split(".")[1] ?? "").length));
 
-const fixed = (node: ts.Node): boolean => {
-  const { parent } = node;
-  if ("name" in parent && parent.name === node) return true;
-  for (let at: ts.Node | undefined = parent; at !== undefined; at = at.parent) {
-    if (ts.isTypeNode(at) || ts.isImportDeclaration(at) || ts.isExportDeclaration(at)) return true;
-  }
-  return false;
-};
+const fixed = (node: ts.Node): boolean =>
+  ("name" in node.parent && node.parent.name === node) ||
+  ts.findAncestor(node.parent, (at) => ts.isTypeNode(at) || ts.isImportDeclaration(at) || ts.isExportDeclaration(at)) !== undefined;
 
 export const implementationProperties = (file: ts.SourceFile): Map<string, ts.ObjectLiteralElementLike> => {
   const properties = new Map<string, ts.ObjectLiteralElementLike>();

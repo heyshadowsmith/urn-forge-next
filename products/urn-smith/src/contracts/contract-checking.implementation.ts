@@ -1,8 +1,8 @@
 import { checkContractFiles, type Problem } from "../contract/check-set.ts";
+import { checkingRule } from "../contract/problem.ts";
+import { CORE_RULE } from "../model/parts.ts";
 import type { ContractCheckingImplementation, Definition, OutputEntry, RuleUse, RuleUses, SetCheckInputFields } from "./contract-checking.generated.ts";
 import { Decimal, valueOf } from "./runtime.ts";
-
-const RULE = "urn:urn-smith:contract-checking:rule:";
 
 const problemsOf = ({ value }: SetCheckInputFields): Record<string, Problem[]> => checkContractFiles(Object.entries(value).map(([name, text]) => ({ name, text })));
 
@@ -11,15 +11,13 @@ const holds =
   (input: SetCheckInputFields): boolean =>
     !Object.values(problemsOf(input))
       .flat()
-      .some((problem) => problem.rule === `${RULE}${rule}`);
+      .some((problem) => problem.rule === checkingRule(rule));
 
 const RESERVED = /^(?:boolean|decimal|string|object|array|map|union|none|always|otherwise|any)$/;
 
 const isKind = ({ type }: Definition, kind: string): boolean => valueOf(type, "name") === kind;
 
 const guardsOf = (outputs: OutputEntry[]): string[] => outputs.flatMap((output) => Object.values(output).map(({ when }) => when));
-
-const CORE_RULE = "urn:urn-smith:core:rule:";
 
 const MEASURES = [
   { lower: ["at-least-bound", "more-than-bound"], upper: ["at-most-bound", "less-than-bound"], parameter: "bound" },
