@@ -6,7 +6,6 @@ import { camel, fieldsName, functionName, pascal, ruleName, schemaName, unchecke
 export interface Context {
   model: DomainModel;
   byUrn: Map<string, DomainModel>;
-  aliases: Map<string, string>;
   used: Set<string>;
   pending: Set<string>;
   declared: Set<string>;
@@ -14,7 +13,7 @@ export interface Context {
 
 export const localName = (context: Context, name: string): string => {
   const text = camel(name);
-  return context.declared.has(text) || [...context.aliases.values()].includes(text) ? `${text}_` : text;
+  return context.declared.has(text) ? `${text}_` : text;
 };
 
 export const quote = (text: string): string => JSON.stringify(text);
@@ -32,7 +31,7 @@ const prefix = (context: Context, urn: string): string => {
   const { contract, domain } = partName(urn);
   if (contract === context.model.contract.urn) return "";
   context.used.add(contract);
-  return `${context.aliases.get(contract) ?? camel(domain)}.`;
+  return `${camel(domain)}.`;
 };
 
 const ordered = (context: Context, urn: string, values: Record<string, TypeModel>): TypeModel[] =>

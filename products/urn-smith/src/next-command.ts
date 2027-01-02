@@ -3,9 +3,10 @@ import type { UncheckedProjectFacts } from "./contracts/command-line.generated.t
 
 export type JobCommand = Exclude<Command["kind"], "verify">;
 export type ProjectFact = Exclude<keyof UncheckedProjectFacts, "command">;
+type Facts = Partial<UncheckedProjectFacts>;
 
 interface Answer {
-  isTrue: (facts: UncheckedProjectFacts) => boolean;
+  isTrue: (facts: Facts) => boolean | undefined;
   first: JobCommand;
   before: readonly JobCommand[];
 }
@@ -26,4 +27,4 @@ const ANSWERS: readonly Answer[] = [
   { isTrue: (facts) => facts["part-not-covered"], first: "check-coverage", before: ["challenge-scenarios"] },
 ];
 
-export const nextCommandOf = (facts: UncheckedProjectFacts): JobCommand | undefined => ANSWERS.find(({ isTrue, before }) => before.some((command) => command === facts.command) && isTrue(facts))?.first;
+export const nextCommandOf = (facts: Facts): JobCommand | undefined => ANSWERS.find(({ isTrue, before }) => before.some((command) => command === facts.command) && isTrue(facts))?.first;

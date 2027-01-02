@@ -9,8 +9,6 @@ import { stateTags } from "./state-tags.ts";
 import { byUrnOf } from "../../model/find.ts";
 import { emitOperation, implementationMembers, valuedOutputs } from "./operations.ts";
 
-const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
-
 export const fileName = (model: DomainModel): string => `${model.contract.domain}.generated.ts`;
 
 export const namedParts = (model: DomainModel): NamedParts => ({
@@ -32,7 +30,9 @@ const IMPLEMENTATION_NOTES = [
 
 export const emitContract = (model: DomainModel, set: DomainModel[]): string => {
   const byUrn = byUrnOf(set);
-  const context: Context = { model, byUrn, aliases: aliasesOf(model), used: new Set(), pending: new Set(), declared: new Set(generatedNames(namedParts(model)).flatMap(({ text, space }) => (space === "value" ? [text] : []))) };
+  const aliases = Object.keys(model.uses).map((urn) => camel(partName(urn).domain));
+  const declared = generatedNames(namedParts(model)).flatMap(({ text, space }) => (space === "value" ? [text] : []));
+  const context: Context = { model, byUrn, used: new Set(), pending: new Set(), declared: new Set([...aliases, ...declared]) };
   const definitions = inOrder(model);
   for (const [, definition] of definitions) context.pending.add(definition.urn);
   const rules = Object.entries(model.rules).flatMap(([name, rule]) => ["", ...emitRule(name, rule)]);
@@ -43,14 +43,14 @@ export const emitContract = (model: DomainModel, set: DomainModel[]): string => 
   });
   const operations = Object.entries(model.operations);
   const members = implementationMembers(context, operations);
-  const declared = members.length === 0 ? [] : ["", ...(model.contract.urn === coreModel().contract.urn ? [] : IMPLEMENTATION_NOTES), `export interface ${implementationInterface(model.contract.domain)} {`, ...members, "}"];
+  const implemented = members.length === 0 ? [] : ["", ...(model.contract.urn === coreModel().contract.urn ? [] : IMPLEMENTATION_NOTES), `export interface ${implementationInterface(model.contract.domain)} {`, ...members, "}"];
   const functions = operations.flatMap(([name, operation]) => ["", ...emitOperation(context, name, operation)]);
   const imports = [...context.used]
-    .map((urn) => [context.aliases.get(urn) ?? camel(partName(urn).domain), byUrn.get(urn)] as const)
+    .map((urn) => [camel(partName(urn).domain), byUrn.get(urn)] as const)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([alias, other]) => `import * as ${alias} from ${quote(other === undefined ? "" : `./${fileName(other)}`)};`);
   const implementationImport = members.length === 0 ? [] : [`import { implementation } from ${quote(`./${implementationFileName(model.contract.domain)}`)};`];
-  return [`import * as v from "valibot";`, `import * as rt from "./runtime.ts";`, ...imports, ...implementationImport, ...rules, ...parts, ...declared, ...functions, ""].join("\n");
+  return [`import * as v from "valibot";`, `import * as rt from "./runtime.ts";`, ...imports, ...implementationImport, ...rules, ...parts, ...implemented, ...functions, ""].join("\n");
 };
 
 export const implementationStubText = (model: DomainModel, set: DomainModel[] = [model]): string | undefined => {

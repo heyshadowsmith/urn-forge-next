@@ -16,16 +16,12 @@ const importsIn = (path: string, text: string): string[] =>
 
 export const sourcesFrom = (start: string): Sources => {
   const sources = new Map<string, string>();
-  const queue = [resolve(start)];
-  const seen = new Set(queue);
-  for (const path of queue) {
+  const seen = new Set([resolve(start)]);
+  for (const path of seen) {
     if (statSync(path, { throwIfNoEntry: false })?.isFile() !== true) continue;
     const text = readFileSync(path, "utf8");
     sources.set(path, text);
-    for (const next of importsIn(path, text)) {
-      if (!seen.has(next)) queue.push(next);
-      seen.add(next);
-    }
+    for (const next of importsIn(path, text)) seen.add(next);
   }
   return sources;
 };

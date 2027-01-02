@@ -1,11 +1,11 @@
-import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import ts from "typescript";
 import { changedSnapshotSections } from "../model/compare-snapshots.ts";
 import { buildContractSet } from "./build.ts";
-import { contractsBeside, filesIn } from "./contract-files.ts";
+import { contractsBeside, filesEnding, filesIn } from "./contract-files.ts";
 import { textAt } from "./implementation-files.ts";
 import { OWN_CONTRACT_FILES, RUNTIME_DIRECTORY } from "./own-contracts.ts";
 import { snapshotModels } from "./snapshots.ts";
@@ -14,12 +14,6 @@ const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const TEST_CONTRACT_SET = fileURLToPath(new URL("../../fixtures/test-contract-set/", import.meta.url));
 
 export const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
-
-const typeScriptFiles = (directory: string): string[] =>
-  readdirSync(directory)
-    .filter((file) => file.endsWith(".ts"))
-    .sort()
-    .map((file) => join(directory, file));
 
 export const differenceErrors = (directory: string = RUNTIME_DIRECTORY): string[] =>
   Object.entries(OWN_CONTRACT_FILES).flatMap(([name, text]) => {
@@ -55,7 +49,7 @@ const diagnosticsOf = (files: string[], options: ts.CompilerOptions): string[] =
     return `${diagnostic.file.fileName}(${String(line + 1)},${String(character + 1)}): ${message}`;
   });
 
-export const typeErrors = (directory: string): string[] => diagnosticsOf(typeScriptFiles(directory), OPTIONS);
+export const typeErrors = (directory: string): string[] => diagnosticsOf(filesEnding(directory, ".ts"), OPTIONS);
 
 export const sourceTypeErrors = (directory: string = SOURCE): string[] =>
   diagnosticsOf(filesIn(directory, /\.ts$/u), { ...OPTIONS, erasableSyntaxOnly: true, verbatimModuleSyntax: true });
@@ -63,7 +57,7 @@ export const sourceTypeErrors = (directory: string = SOURCE): string[] =>
 export const lintErrors = async (directory: string): Promise<string[]> => {
   const eslint = new ESLint({ cwd: ROOT });
   const linted = await Promise.all(
-    typeScriptFiles(directory).map(async (file) => {
+    filesEnding(directory, ".ts").map(async (file) => {
       const [result] = await eslint.lintText(readFileSync(file, "utf8"), { filePath: relative(ROOT, file) });
       return (result?.messages ?? []).map((message) => `${file}:${String(message.line)}:${String(message.column)} ${message.message}`);
     }),

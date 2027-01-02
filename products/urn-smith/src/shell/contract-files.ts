@@ -10,11 +10,13 @@ export const filesIn = (folder: string, pattern: RegExp): string[] =>
     .sort((a, b) => a.name.localeCompare(b.name))
     .flatMap((entry) => (entry.isDirectory() ? filesIn(join(folder, entry.name), pattern) : pattern.test(entry.name) ? [join(folder, entry.name)] : []));
 
-export const contractsBeside = (folder: string): ContractFile[] =>
+export const filesEnding = (folder: string, ending: string): string[] =>
   readdirSync(folder)
-    .filter((file) => file.endsWith(".contract.yaml"))
+    .filter((file) => file.endsWith(ending))
     .sort()
-    .map((file) => readFile(join(folder, file)));
+    .map((file) => join(folder, file));
+
+export const contractsBeside = (folder: string): ContractFile[] => filesEnding(folder, ".contract.yaml").map(readFile);
 
 const readPath = (path: string): PathRead => {
   try {

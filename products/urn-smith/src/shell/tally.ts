@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { blocksIn } from "../contract/problem-lines.ts";
 
 export const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 export const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
@@ -12,14 +13,8 @@ export const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...a
 const EVERY = fileURLToPath(new URL("every-command.ts", import.meta.url));
 const ALSO = "  also: ";
 
-export const atEachPlace = (stdout: string): string => {
-  const blocks: string[][] = [];
-  for (const line of stdout.split("\n")) {
-    const block = blocks.at(-1);
-    if (block !== undefined && line.startsWith("  ")) block.push(line);
-    else blocks.push([line]);
-  }
-  return blocks
+export const atEachPlace = (stdout: string): string =>
+  blocksIn(stdout.split("\n"))
     .flatMap(([first = "", ...rest]) => {
       const told = rest.filter((line) => !line.startsWith(ALSO));
       const places = rest.filter((line) => line.startsWith(ALSO)).map((line) => line.slice(ALSO.length));
@@ -27,7 +22,6 @@ export const atEachPlace = (stdout: string): string => {
     })
     .flat()
     .join("\n");
-};
 
 const runGroup = (group: string, base: string, words: string[]) => {
   const result = spawnSync(process.execPath, [EVERY, group, base, ...words], { encoding: "utf8", timeout: 1_800_000 });

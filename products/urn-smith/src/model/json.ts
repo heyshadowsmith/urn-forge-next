@@ -1,12 +1,9 @@
 const pad = (depth: number): string => "  ".repeat(depth);
 
 const write = (value: unknown, depth: number): string => {
-  if (value === null || typeof value === "boolean" || typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "number" && !Number.isFinite(value)) throw new TypeError(`JSON cannot hold ${String(value)}`);
+  if (value === null || ["boolean", "string", "number"].includes(typeof value)) return JSON.stringify(value);
   if (typeof value === "bigint") return value.toString();
-  if (typeof value === "number") {
-    if (!Number.isFinite(value)) throw new TypeError(`JSON cannot hold ${String(value)}`);
-    return JSON.stringify(value);
-  }
   if (Array.isArray(value)) {
     if (value.length === 0) return "[]";
     return `[\n${value.map((item) => `${pad(depth + 1)}${write(item, depth + 1)}`).join(",\n")}\n${pad(depth)}]`;

@@ -1,7 +1,6 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { ContractFile } from "../contract/check-set.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import { byUrnOf } from "../model/find.ts";
@@ -11,14 +10,12 @@ import type { GeneratedModule } from "../scenarios/judge.ts";
 import type { Ask, Evaluated } from "../value-generator/reference-evaluator.ts";
 import { type Checker, plainOf } from "../value-generator/value-generator.ts";
 import { buildContractSet } from "./build.ts";
+import { contractsBeside, filesEnding } from "./contract-files.ts";
 
 export const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 
-export const contractsIn = (folder: string): string[] =>
-  readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? [] : entry.name.endsWith(".contract.yaml") ? [join(folder, entry.name)] : []));
-
-const textsIn = (folder: string): ContractFile[] => contractsIn(folder).map((name) => ({ name, text: readFileSync(name, "utf8") }));
+export const contractsIn = (folder: string): string[] => filesEnding(folder, ".contract.yaml");
 
 const foldersIn = (folder: string): string[] => readdirSync(join(ROOT, folder)).filter((name) => statSync(join(ROOT, folder, name)).isDirectory());
 
@@ -48,13 +45,13 @@ export const built = (contracts: string[]): string => {
   folders.push(out);
   for (const contract of contracts) cpSync(contract, join(out, contract.split("/").at(-1) ?? ""));
   for (const implementation of implementationsOf(contracts)) cpSync(implementation, join(out, implementation.split("/").at(-1) ?? ""));
-  const result = buildContractSet(textsIn(out), out, false);
+  const result = buildContractSet(contractsBeside(out), out, false);
   if (result.failed) throw new Error(result.lines.join("\n"));
   return out;
 };
 
 export const modelsOf = (out: string): { byUrn: Map<string, DomainModel>; models: DomainModel[] } => {
-  const own = Object.values(buildModels(textsIn(out)).models ?? {});
+  const own = Object.values(buildModels(contractsBeside(out)).models ?? {});
   return { byUrn: byUrnOf([coreModel(), ...own]), models: own };
 };
 
