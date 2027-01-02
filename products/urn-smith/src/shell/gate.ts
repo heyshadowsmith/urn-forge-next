@@ -49,7 +49,7 @@ const diagnosticsOf = (files: string[], options: ts.CompilerOptions): string[] =
     return `${diagnostic.file.fileName}(${String(line + 1)},${String(character + 1)}): ${message}`;
   });
 
-export const typeErrors = (directory: string): string[] => diagnosticsOf(filesEnding(directory, ".ts"), OPTIONS);
+export const typeErrors = (directory: string): string[] => diagnosticsOf(filesEnding(directory, ".ts"), { ...OPTIONS, exactOptionalPropertyTypes: true, noUncheckedIndexedAccess: true });
 
 export const sourceTypeErrors = (directory: string = SOURCE): string[] =>
   diagnosticsOf(filesIn(directory, /\.ts$/u), { ...OPTIONS, erasableSyntaxOnly: true, verbatimModuleSyntax: true });

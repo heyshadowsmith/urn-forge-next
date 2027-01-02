@@ -53,6 +53,7 @@ The `generate code` command writes these files into the out folder:
 
 - the `<domain>.generated.ts` file of each contract of the set.
 - a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts`, `i-regexp.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
+  They also pass with the options `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`.
 - `time-zone-data.generated.ts`, with [the data of the time zones](#pinned-data) or with only UTC.
 
 The `generate implementation-stub` command writes a stub `<domain>.implementation.ts` file for each contract with an operation that gives a value.

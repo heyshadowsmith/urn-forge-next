@@ -56,7 +56,7 @@ export const implementation: WhyLedgerImplementation = {
   title: {
     titled: ({ command }) => {
       const [, double, single, bare] = TITLE.exec(command)!;
-      return (double ?? single ?? bare).replace(/\\"/g, '"');
+      return (double ?? single ?? bare)!.replace(/\\"/g, '"');
     },
   },
   messageProblems: ({ header, body, decisions, answers }) => {
