@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { commandOf, exitCodeOf, helpAsked, topicsOf, wrongUsageOf } from "./command.ts";
 import { helpText } from "./help.ts";
 
-const NAMES = ["generate contract-stub", "check contract", "generate code", "generate implementation-stub", "generate scenario-stubs", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios", "verify"];
+const NAMES = ["generate contract-stub", "check contract", "generate code", "generate implementation-stub", "generate scenario-stubs", "check changes", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios", "verify"];
 const TAKES: Record<string, string[]> = {
   "check contract": ["--strict"],
   "generate contract-stub": ["--out"],
@@ -11,6 +11,7 @@ const TAKES: Record<string, string[]> = {
   "generate implementation-stub": ["--out"],
   "generate scenario-stubs": ["--out"],
   "test inputs": ["--strict"],
+  "check changes": ["--base"],
   "challenge scenarios": ["--base"],
   verify: ["--strict", "--base"],
 };

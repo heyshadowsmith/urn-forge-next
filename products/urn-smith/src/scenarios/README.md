@@ -25,6 +25,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`stubs.ts`](stubs.ts) gives the text of a missing scenario stub for each operation and each rule, with inputs that lead to its outputs, and with one scenario for each `from` state of a transition.
 - [`types.ts`](types.ts) gives each line of an implementation whose type does not fit the generated types, and each line that forces a type, with its message.
 - [`waivers.ts`](waivers.ts) reads the waivers of the mutation gate from the text of `<domain>.waivers.yaml`.
+- [`weaker.ts`](weaker.ts) compares a contract and its scenarios with an older copy, and gives each change that lets more through.
 - [`domains.ts`](domains.ts) reads the features of each contract of a set with no errors, makes the facts of its domain, and gives the problem lines of each feature file at `<file>:<line>`.
 - [`judge.ts`](judge.ts) checks the values of each scenario against the contract, and judges what the implementation gives in the scenarios and the property run, through the functions that the shell gives it.
 - [`mutant-jobs.ts`](mutant-jobs.ts) picks the mutants that the mutation gate runs, matches each waiver with its mutant, and gives the lines of each mutant that no scenario catches.

@@ -229,6 +229,40 @@ Feature: read-command
         - people
       """
 
+  Scenario: check changes has HEAD as its base
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'check'
+        - 'changes'
+        - 'shop'
+      """
+    Then the output is "command":
+      """
+      kind: check-changes
+      base: HEAD
+      paths:
+        - shop
+      """
+
+  Scenario: check changes reads --base and its ref
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'check'
+        - 'changes'
+        - '--base'
+        - 'origin/main'
+        - 'shop'
+      """
+    Then the output is "command":
+      """
+      kind: check-changes
+      base: origin/main
+      paths:
+        - shop
+      """
+
   Scenario: challenge scenarios has HEAD as its base
     When I run "urn:urn-smith:command-line:operation:read-command" with:
       """
@@ -311,6 +345,7 @@ Feature: read-command
       - generate code
       - generate implementation-stub
       - generate scenario-stubs
+      - check changes
       - check scenarios
       - check coverage
       - check types
@@ -322,7 +357,7 @@ Feature: read-command
       - verify
       """
 
-  Scenario: check --help gives the usage of the six checks
+  Scenario: check --help gives the usage of the seven checks
     When I run "urn:urn-smith:command-line:operation:read-command" with:
       """
       words:
@@ -332,6 +367,7 @@ Feature: read-command
     Then the output is "help":
       """
       - check contract
+      - check changes
       - check scenarios
       - check coverage
       - check types
@@ -554,7 +590,7 @@ Feature: read-command
       """
       |
         urn-smith check contrct shop
-          Must say what to check: contract, scenarios, coverage, types, purity or waivers
+          Must say what to check: contract, changes, scenarios, coverage, types, purity or waivers
           nearest: contract
           help: urn-smith check --help
       """
@@ -569,7 +605,7 @@ Feature: read-command
       """
       |
         urn-smith check
-          Must say what to check: contract, scenarios, coverage, types, purity or waivers
+          Must say what to check: contract, changes, scenarios, coverage, types, purity or waivers
           help: urn-smith check --help
       """
 

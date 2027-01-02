@@ -5,7 +5,7 @@
     "intent": "Promises the people and the agents who run urn-smith that the commands stay the same",
     "namespace": "urn-smith",
     "urn": "urn:urn-smith:command-line",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "definitions": {
     "base-command": {
@@ -50,7 +50,7 @@
     },
     "command": {
       "deprecated": false,
-      "description": "One of the thirteen commands that each do one job, or verify, with its options and its paths",
+      "description": "One of the fourteen commands that each do one job, or verify, with its options and its paths",
       "intent": "Tells the program what to do",
       "kind": "union",
       "rules": [],
@@ -59,6 +59,12 @@
       "urn": "urn:urn-smith:command-line:definition:command",
       "variants": {
         "challenge-scenarios": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:base-command"
+          }
+        },
+        "check-changes": {
           "type": {
             "arguments": {},
             "ref": "urn:urn-smith:command-line:definition:base-command"
@@ -146,7 +152,7 @@
     },
     "command-name": {
       "deprecated": false,
-      "description": "The name of one of the thirteen commands that each do one job, with a hyphen between its words",
+      "description": "The name of one of the fourteen commands that each do one job, with a hyphen between its words",
       "intent": "Names a command in what URN Smith knows about a project",
       "kind": "string",
       "rules": [
@@ -159,6 +165,9 @@
                 },
                 {
                   "string": "check-contract"
+                },
+                {
+                  "string": "check-changes"
                 },
                 {
                   "string": "generate-code"

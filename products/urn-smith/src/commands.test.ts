@@ -9,7 +9,7 @@ import { atEachPlace, generateAll, withoutKept, GENERATED, run } from "./shell/t
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const CORE = "urn:urn-smith:core";
-const CHECKS = ["check contract", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios"] as const;
+const CHECKS = ["check contract", "check changes", "check scenarios", "check coverage", "check types", "check purity", "check waivers", "test scenarios", "test inputs", "challenge scenarios"] as const;
 type Name = (typeof CHECKS)[number];
 const RUNNING: Name[] = ["test scenarios", "test inputs", "challenge scenarios"];
 const READS_GENERATED: Name[] = ["check scenarios", "check types", "check purity", ...RUNNING];
@@ -122,6 +122,7 @@ test("each command reports only its own rules in a folder that breaks many", () 
     const rules = CHECKS.map((name) => [name, rulesIn(found.get(name)!.stdout)]);
     assert.deepEqual(rules, [
       ["check contract", []],
+      ["check changes", []],
       ["check scenarios", ["step-value-fits-type"]],
       ["check coverage", ["covered-rule"]],
       ["check types", ["unforced-types"]],
@@ -336,6 +337,26 @@ test("verify names the code with no change when only some of the code has one", 
     const { status, stdout } = command("verify", folder);
     assert.equal(status, 0, stdout);
     assert.match(stdout, /^\S+coins\.implementation\.ts has no change since HEAD, so challenge scenarios changed no code in it\npassed: 2 contracts, \d+ operations, \d+ scenarios, [1-9]\d* changes?\n$/u);
+  });
+});
+
+test("verify --strict passes after a higher version, and lists what it allows", () => {
+  withPurse((folder) => {
+    const git = gitIn(folder);
+    const [contract, feature] = [join(folder, "purse.contract.yaml"), join(folder, "purse.features/count.feature")];
+    const gone = scenario("four", "purse:operation:count", "coins: 4", "4");
+    appendFileSync(feature, gone);
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-q", "-m", "base");
+    edit(feature, gone, "");
+    const stopped = command("verify --strict", folder);
+    assert.deepEqual([stopped.status, placesIn(stopped.stdout)], [1, [`${contract} kept-promise`]]);
+    edit(contract, "version: 1.0.0", "version: 1.0.1");
+    const { status, stdout } = command("verify --strict", folder);
+    assert.equal(status, 0, stdout);
+    assert.match(stdout, /^\S+purse\.contract\.yaml allowed, because the version went from 1\.0\.0 to 1\.0\.1: no scenario "four"\n/u);
+    assert.match(stdout, /\npassed: 2 contracts, [^\n]*\n$/u);
   });
 });
 

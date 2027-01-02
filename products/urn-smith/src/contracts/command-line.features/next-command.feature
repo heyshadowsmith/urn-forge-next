@@ -19,6 +19,24 @@ Feature: next-command
       check-contract
       """
 
+  Scenario: A broken contract comes before its changes
+    When I run "urn:urn-smith:command-line:operation:next-command" with:
+      """
+      command: check-changes
+      contract-broken: true
+      generated-files-old: true
+      implementation-missing: true
+      scenarios-missing: true
+      waivers-wrong: true
+      scenarios-invalid: true
+      scenario-fails: true
+      part-not-covered: true
+      """
+    Then the output is "run-first":
+      """
+      check-contract
+      """
+
   Scenario: Old generated files come before a missing implementation
     When I run "urn:urn-smith:command-line:operation:next-command" with:
       """

@@ -2164,6 +2164,19 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:inputs-in-time"
     },
+    "kept-promise": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "A contract refuses each value and each move that it refused at the base commit, and has each operation, output and scenario that it had there, unless its version is higher",
+      "failureMessage": [
+        "Must refuse what it refused at the base and keep each scenario, or have a higher version"
+      ],
+      "intent": "Refuses a contract that gets weaker with nobody noticing",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:kept-promise"
+    },
     "killed-mutant": {
       "appliesTo": [],
       "check": "none",
