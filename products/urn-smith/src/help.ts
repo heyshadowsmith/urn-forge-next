@@ -3,7 +3,7 @@ import { headOf, keys, textsOf, usesIn } from "./contract/types.ts";
 import { CORE_CONTRACT } from "./contracts/core-contract.generated.ts";
 import { valueOf } from "./contracts/runtime.ts";
 import { CHOICES, nameOf } from "./model/parts.ts";
-import { CODE_NOTES, PURE_NOTES, TYPE_NOTES } from "./emit/typescript/help.ts";
+import { APP_NOTES, CODE_NOTES, PURE_NOTES, TYPE_NOTES } from "./emit/typescript/help.ts";
 
 const partIn = (section: "rules" | "operations" | "definitions", urn: unknown): unknown => valueOf(valueOf(CORE_CONTRACT, section), nameOf(String(urn)));
 
@@ -284,6 +284,10 @@ ${CODE_NOTES}
 THE SCENARIOS each give an input and the answer that the contract gives
 
 ${SCENARIOS}
+
+THE APP calls the functions of <domain>.generated.ts, and not the implementation
+
+${APP_NOTES}
 
 COMMANDS
 
