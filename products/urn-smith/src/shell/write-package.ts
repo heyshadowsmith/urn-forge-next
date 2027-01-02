@@ -40,16 +40,10 @@ npx urn-smith --help
 The [docs](https://urnsmith.dev) tell more.
 `;
 
-interface Manifest {
-  scripts?: unknown;
-  private?: unknown;
-  [key: string]: unknown;
-}
-
-const manifest = (): Manifest => {
-  const shipped = JSON.parse(readFileSync(join(PRODUCT, "package.json"), "utf8")) as Manifest;
-  delete shipped.scripts;
-  delete shipped.private;
+const manifest = (): Record<string, unknown> => {
+  const shipped = JSON.parse(readFileSync(join(PRODUCT, "package.json"), "utf8")) as Record<string, unknown>;
+  delete shipped["scripts"];
+  delete shipped["private"];
   return { ...shipped, bin: { "urn-smith": `dist/${COMMAND}` }, files: ["dist"] };
 };
 

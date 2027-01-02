@@ -1,4 +1,4 @@
-import { NONE, isRecord, type ProblemWithoutSeverity } from "./problem.ts";
+import { NONE, isRecord, type PlacedMessage, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { KINDS } from "../model/model.ts";
 import { REQUIRED } from "../model/parts.ts";
@@ -11,11 +11,6 @@ export interface InferredType {
   kinds: string[];
   name: string;
   args: Scope;
-}
-
-export interface Mismatch {
-  at: string;
-  message: string;
 }
 
 export type FindPart = (urn: string) => unknown;
@@ -83,20 +78,20 @@ export const createTypes = (find: FindPart) => {
 
   const members = (type: InferredType, field: string): Scope => new Map(entries(valueOf(find(type.name), field)).map(([name, member]) => [name, typeOf(member, type.args)]));
 
-  const mismatches = (wanted: InferredType, value: unknown, at: string, bound: Scope): Mismatch[] => {
+  const mismatches = (wanted: InferredType, value: unknown, at: string, bound: Scope): PlacedMessage[] => {
     const type = bound.get(wanted.name) ?? wanted;
     const needs = NEEDS.get(type.kind);
     if (needs === undefined) return [];
     const [message, fits] = needs;
-    if (!fits(value)) return [{ at, message }];
+    if (!fits(value)) return [{ path: at, message }];
     if (type.kind === "array" || type.kind === "map") return [...list(value).entries(), ...entries(value)].flatMap(([key, item]) => mismatches(type.args.get("items")!, item, `${at}/${key}`, bound));
     const properties = members(type, "properties");
     const found = entries(value).flatMap(([key, item]) => {
       const property = properties.get(key);
-      return property === undefined ? [{ at: `${at}/${key}`, message: `Must be one of the properties ${[...properties.keys()].join(", ")}` }] : mismatches(property, item, `${at}/${key}`, bound);
+      return property === undefined ? [{ path: `${at}/${key}`, message: `Must be one of the properties ${[...properties.keys()].join(", ")}` }] : mismatches(property, item, `${at}/${key}`, bound);
     });
     const missing = requiredOf(find(type.name)).filter((name) => !keys(value).includes(name));
-    return missing.length === 0 ? found : [...found, { at, message: `Must have ${missing.join(", ")}` }];
+    return missing.length === 0 ? found : [...found, { path: at, message: `Must have ${missing.join(", ")}` }];
   };
 
   return { typeOf, definition, members, mismatches };

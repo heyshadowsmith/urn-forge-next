@@ -1,16 +1,10 @@
 import { OperationNameSchema } from "../contracts/contract-checking.generated.ts";
-import { parse, valueOf } from "../contracts/runtime.ts";
+import { parse, type RuleIssue, valueOf } from "../contracts/runtime.ts";
 import { FITS_TYPE, nameOf } from "../model/parts.ts";
 import { NONE, type ProblemWithoutSeverity } from "./problem.ts";
 import type { TaggedContract } from "./tagged.ts";
 import { headOf } from "./types.ts";
 import { STRUCTURES } from "./vocabulary.ts";
-
-interface Issue {
-  path: readonly PropertyKey[];
-  rule: string;
-  message: string;
-}
 
 export const FORBIDDEN_KEY = "Must not use the key ";
 const NAME_PATTERN = "Must match [a-z][a-z0-9]*(-[a-z][a-z0-9]*)*";
@@ -50,7 +44,7 @@ const toldOf = (path: string[], file: unknown, rule: string, message: string): s
   return EMPTY.get(value)?.get(String(field));
 };
 
-export const explained = ({ path, rule, message }: Issue, file: unknown, tagged: TaggedContract): ProblemWithoutSeverity => {
+export const explained = ({ path, rule, message }: RuleIssue, file: unknown, tagged: TaggedContract): ProblemWithoutSeverity => {
   const place = tagged.written(path);
   const at = place.map((each) => String(each));
   return { path: at.map((key) => `/${key}`).join(""), rule, message: toldOf(at, file, rule, message) ?? message, ...(rule === FITS_TYPE && !message.startsWith(FORBIDDEN_KEY) ? tagged.toldAt(place) : undefined) };

@@ -1,13 +1,8 @@
 import { fill, valueOf } from "../contracts/runtime.ts";
 import { CORE_RULE } from "../model/parts.ts";
 import { chainOf, closed, keeps, type Use } from "./chain.ts";
-import { NONE } from "./problem.ts";
+import { NONE, type PlacedMessage } from "./problem.ts";
 import { entries, type FindPart, list } from "./types.ts";
-
-interface BrokenRule {
-  path: string;
-  message: string;
-}
 
 const PARAMETER = /\{([^{}]*)\}/gu;
 
@@ -16,9 +11,9 @@ export const parametersIn = (text: unknown): string[] => [...String(text).matchA
 const told = (find: FindPart, { rule, given }: Use): string =>
   String(valueOf(find(`${CORE_RULE}${rule}`), "failure-message")).replace(PARAMETER, (_match, parameter: string) => fill([{ parameter }], Object(given)));
 
-export const brokenRules = (find: FindPart, type: unknown, given: unknown, path: string): BrokenRule[] => {
+export const brokenRules = (find: FindPart, type: unknown, given: unknown, path: string): PlacedMessage[] => {
   const { uses, part, scope, kind } = chainOf(find, type);
-  const inside = (field: unknown, value: unknown, key: string): BrokenRule[] => brokenRules(find, closed(field, scope), value, `${path}/${key}`);
+  const inside = (field: unknown, value: unknown, key: string): PlacedMessage[] => brokenRules(find, closed(field, scope), value, `${path}/${key}`);
   const empty = kind === "array" ? [] : kind === "map" ? {} : given;
   const value = given === NONE ? empty : given;
   return [

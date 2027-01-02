@@ -1,15 +1,13 @@
 import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ContractFile } from "../contract/check-set.ts";
-import { buildPlan, COPIED_FILES } from "../emit/typescript/plan.ts";
+import { type BuildPlan, buildPlan, COPIED_FILES } from "../emit/typescript/plan.ts";
 import { NO_TIME_ZONE_DATA, TIME_ZONE_FILE } from "../emit/typescript/time-zone-use.ts";
 import { RUNTIME_DIRECTORY } from "./own-contracts.ts";
 import { folderUsesTimeZones } from "./time-zone-files.ts";
 import { writeGenerated, writeImplementationStub } from "./write.ts";
 
-export interface BuildResult {
-  lines: string[];
-  failed: boolean;
+export interface BuildResult extends Pick<BuildPlan, "lines" | "failed"> {
   written: string[];
 }
 

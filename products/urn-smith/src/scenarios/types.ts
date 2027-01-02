@@ -1,8 +1,7 @@
 import ts from "typescript";
 import { implementationInterface, pascal, uncheckedName } from "../emit/typescript/names.ts";
-import { type DomainModel } from "../model/model.ts";
-import type { Models } from "../model/find.ts";
 import { partName } from "../model/parts.ts";
+import type { ContractWithFeatures } from "./domains.ts";
 import { implementationsIn, lineAt, sourceFile } from "./source-file.ts";
 import type { Told } from "./told.ts";
 
@@ -12,9 +11,7 @@ export interface TypePlace extends Told {
   cause?: string;
 }
 
-export interface TypedDomain {
-  model: DomainModel;
-  byUrn: Models;
+export interface TypedDomain extends Pick<ContractWithFeatures, "model" | "byUrn"> {
   start: string;
   generated: string;
 }

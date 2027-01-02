@@ -1,13 +1,9 @@
 import ts from "typescript";
 import { implementationsIn, lineAt, nodesIn, sourceFile } from "./source-file.ts";
+import type { Waiver } from "./waivers.ts";
 
-export interface Mutant {
-  line: number;
-  function: string;
+export interface Mutant extends Omit<Waiver, "file" | "reason"> {
   operation: boolean;
-  from: string;
-  to: string;
-  occurrence: number;
   source: string;
 }
 

@@ -9,6 +9,8 @@ export interface ProblemWithoutSeverity {
   allowed?: string;
 }
 
+export type PlacedMessage = Pick<ProblemWithoutSeverity, "path" | "message">;
+
 export const NONE = "none";
 export const CONTRACT_CHECKING_URN = "urn:urn-smith:contract-checking";
 

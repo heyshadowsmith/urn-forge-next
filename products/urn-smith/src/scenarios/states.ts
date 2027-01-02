@@ -21,11 +21,6 @@ const unlistedIn = (operation: OperationFact, fact: StateFact, input: unknown, e
   return from === undefined ? undefined : nextStateIssue(expected, before, { ...rule, transitions })?.message;
 };
 
-interface Expected {
-  output: string;
-  value: unknown;
-}
-
 const inputOf = (when: UncheckedWhenStep): { operation: string; value: unknown } | undefined => {
   switch (when.kind) {
     case "run":
@@ -35,7 +30,7 @@ const inputOf = (when: UncheckedWhenStep): { operation: string; value: unknown }
   }
 };
 
-const expectedOf = (then: UncheckedThenStep): Expected | undefined => {
+const expectedOf = (then: UncheckedThenStep): { output: string; value: unknown } | undefined => {
   switch (then.kind) {
     case "output":
       return { output: then.output, value: readYaml(then.expected!).value };
