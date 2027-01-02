@@ -1,5 +1,6 @@
 import { basename } from "node:path";
 import { type Document, parseDocument, visit } from "yaml";
+import { cachedIn } from "../cached.ts";
 import { slowTold } from "./slow.ts";
 import type { Told } from "./told.ts";
 import { ruleLines } from "../contract/problem-lines.ts";
@@ -80,13 +81,7 @@ const yamlOf = (run: Run, text: string): YamlRead => {
   return endless === undefined ? plainJs(document) : misfit(`The alias *${endless} is inside the value that it names`);
 };
 
-export const moduleOf = async (run: Run, domain: string): Promise<GeneratedModule> => {
-  const known = run.modules.get(domain);
-  if (known !== undefined) return known;
-  const loaded = run.engine.load(domain);
-  run.modules.set(domain, loaded);
-  return loaded;
-};
+export const moduleOf = async (run: Run, domain: string): Promise<GeneratedModule> => cachedIn(run.modules, domain, () => run.engine.load(domain));
 
 class OutputChanged extends Error {
   readonly difference: Difference;

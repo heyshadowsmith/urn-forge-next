@@ -1,3 +1,4 @@
+import { cachedIn } from "../cached.ts";
 import { definitionOf, type Models } from "../model/find.ts";
 import { CORE, CORE_RULE as RULE } from "../model/parts.ts";
 import { tick, timed } from "./budget.ts";
@@ -55,10 +56,7 @@ interface Ctx {
 
 const remembered = <T>(ctx: Ctx, key: string, make: () => T): T => {
   tick();
-  if (ctx.memo.has(key)) return ctx.memo.get(key) as T;
-  const made = make();
-  ctx.memo.set(key, made);
-  return made;
+  return cachedIn(ctx.memo, key, make) as T;
 };
 
 const inType = <T>({ type }: Typed, make: () => T): T => ("ref" in type && !type.ref.startsWith(`${CORE}:`) ? timed(type.ref, make) : make());
@@ -97,6 +95,10 @@ const compare = (left: Dec, right: Dec): number => {
   const [a, b] = same(left, right);
   return a < b ? -1 : a > b ? 1 : 0;
 };
+
+const largest = (values: Dec[]): Dec | undefined => values.toSorted((left, right) => compare(right, left))[0];
+
+const least = (values: Dec[]): Dec | undefined => values.toSorted(compare)[0];
 
 const unit = (scale: number): Dec => ({ units: 1n, scale });
 
@@ -157,16 +159,11 @@ const shapeOf = (definition: DefinitionModel, env: Record<string, Typed>): Shape
   return definition.kind === "boolean" || definition.kind === "decimal" || definition.kind === "string" ? { kind: definition.kind } : undefined;
 };
 
-const resolve = (ctx: Ctx, typed: Typed): Node | undefined => remembered(ctx, `resolve ${JSON.stringify(typed)}`, () => resolveFresh(ctx, typed));
+const resolve = (ctx: Ctx, typed: Typed): Node | undefined => remembered(ctx, `resolve ${JSON.stringify(typed)}`, () => resolveShape(ctx, typed));
 
-const resolveFresh = (ctx: Ctx, typed: Typed): Node | undefined => {
-  const found = resolveShape(ctx, typed);
-  return found === undefined ? undefined : { ...found, source: "parameter" in typed.type ? found.source : typed };
-};
-
-const resolveShape = (ctx: Ctx, { type, env }: Typed): Node | undefined => {
-  const here = { type, env };
-  if ("kind" in type) return { shape: { kind: type.kind }, rules: [], source: here };
+const resolveShape = (ctx: Ctx, source: Typed): Node | undefined => {
+  const { type, env } = source;
+  if ("kind" in type) return { shape: { kind: type.kind }, rules: [], source };
   if ("parameter" in type) {
     const given = env[type.parameter];
     return given === undefined ? undefined : resolve(ctx, given);
@@ -177,10 +174,10 @@ const resolveShape = (ctx: Ctx, { type, env }: Typed): Node | undefined => {
   const inner = Object.fromEntries(Object.entries(type.arguments).map(([name, argument]) => [name, { type: argument, env }]));
   if (definition.narrows !== undefined) {
     const narrowed = resolve(ctx, { type: definition.narrows, env: inner });
-    return narrowed === undefined ? undefined : { shape: narrowed.shape, rules: [...narrowed.rules, ...definition.rules], source: here };
+    return narrowed === undefined ? undefined : { shape: narrowed.shape, rules: [...narrowed.rules, ...definition.rules], source };
   }
   const shape = shapeOf(definition, inner);
-  return shape === undefined ? undefined : { shape, rules: definition.rules, source: here };
+  return shape === undefined ? undefined : { shape, rules: definition.rules, source };
 };
 
 const uses = (node: Node, name: string): RuleUseModel[] => node.rules.filter((use) => use.rule === `${RULE}${name}`);
@@ -276,15 +273,11 @@ const unique = (values: ValueModel[]): ValueModel[] => {
   });
 };
 
-interface Bound {
-  rule: string;
-  bound: Dec;
-}
+const boundsOf = (node: Node, ...names: string[]): Dec[] => names.flatMap((name) => uses(node, name)).flatMap((use) => decimalOf(use.arguments["bound"]) ?? []);
 
-const boundsOf = (node: Node, name: string): Bound[] => uses(node, name).flatMap((use) => {
-  const bound = decimalOf(use.arguments["bound"]);
-  return bound === undefined ? [] : [{ rule: use.rule, bound }];
-});
+const lowsOf = (node: Node): Dec[] => boundsOf(node, "at-least-bound", "more-than-bound");
+
+const highsOf = (node: Node): Dec[] => boundsOf(node, "at-most-bound", "less-than-bound");
 
 const stepOf = (node: Node): Dec => {
   const factors = uses(node, "multiple-of-factor").flatMap((use) => decimalOf(use.arguments["factor"]) ?? []);
@@ -292,24 +285,26 @@ const stepOf = (node: Node): Dec => {
   const scale = scales.length === 0 ? undefined : unit(Math.min(...scales));
   if (factors.length > 0) return [...factors, ...(scale === undefined ? [] : [scale])].reduce(lcm);
   if (scale !== undefined) return scale;
-  const bounds = ["at-least-bound", "more-than-bound", "at-most-bound", "less-than-bound"].flatMap((name) => boundsOf(node, name).map(({ bound }) => bound));
   const choices = choicesOf(node).flat().flatMap((choice) => decimalOf(choice) ?? []);
-  return unit(Math.max(0, ...[...bounds, ...choices].map(digitsOf)));
+  return unit(Math.max(0, ...[...lowsOf(node), ...highsOf(node), ...choices].map(digitsOf)));
 };
+
+const hasStep = (node: Node): boolean => node.rules.some(({ rule }) => rule === `${RULE}multiple-of-factor` || rule === `${RULE}at-most-fraction-digits`);
+
+const ORDERS = new Map<string, (order: number) => boolean>([
+  [`${RULE}at-least-bound`, (order) => order >= 0],
+  [`${RULE}more-than-bound`, (order) => order > 0],
+  [`${RULE}at-most-bound`, (order) => order <= 0],
+  [`${RULE}less-than-bound`, (order) => order < 0],
+]);
 
 const decimalHolds = (node: Node, value: Dec, except?: string): boolean =>
   node.rules.every((use) => {
     if (use.rule === except) return true;
+    const keeps = ORDERS.get(use.rule);
     const bound = decimalOf(use.arguments["bound"]);
+    if (keeps !== undefined) return bound !== undefined && keeps(compare(value, bound));
     switch (use.rule) {
-      case `${RULE}at-least-bound`:
-        return bound !== undefined && compare(value, bound) >= 0;
-      case `${RULE}more-than-bound`:
-        return bound !== undefined && compare(value, bound) > 0;
-      case `${RULE}at-most-bound`:
-        return bound !== undefined && compare(value, bound) <= 0;
-      case `${RULE}less-than-bound`:
-        return bound !== undefined && compare(value, bound) < 0;
       case `${RULE}at-most-fraction-digits`:
         return digitsOf(value) <= (countOf(use.arguments["digits"]) ?? 0);
       case `${RULE}multiple-of-factor`: {
@@ -326,8 +321,8 @@ const decimalHolds = (node: Node, value: Dec, except?: string): boolean =>
 const decimalSample = (node: Node): Dec | undefined => {
   const step = stepOf(node);
   const choices = choicesOf(node).flat().flatMap((choice) => decimalOf(choice) ?? []);
-  const lows = [...boundsOf(node, "at-least-bound"), ...boundsOf(node, "more-than-bound")].map(({ bound }) => ceilTo(bound, step));
-  const highs = [...boundsOf(node, "at-most-bound"), ...boundsOf(node, "less-than-bound")].map(({ bound }) => floorTo(bound, step));
+  const lows = lowsOf(node).map((bound) => ceilTo(bound, step));
+  const highs = highsOf(node).map((bound) => floorTo(bound, step));
   const candidates = [...choices, { units: 0n, scale: 0 }, ...lows, ...lows.map((low) => add(low, step)), ...highs, ...highs.map((high) => minus(high, step))];
   return candidates.find((candidate) => decimalHolds(node, candidate));
 };
@@ -344,8 +339,16 @@ const decimalValues = (node: Node, count: number): Dec[] | undefined => {
   return found.length >= count ? found.slice(0, count) : undefined;
 };
 
+const edgeOf = (rule: string, path: Path, accepted: ValueModel | undefined, refused: ValueModel | undefined): Edge[] => (accepted === undefined ? [] : [{ rule, path, accepted, ...(refused === undefined ? {} : { refused }) }]);
+
+const numberOf = (value: Dec | undefined): ValueModel | undefined => (value === undefined ? undefined : { decimal: text(value) });
+
+const textOf = (value: string | undefined): ValueModel | undefined => (value === undefined ? undefined : { string: value });
+
+const flagOf = (value: boolean | undefined): ValueModel | undefined => (value === undefined ? undefined : { boolean: value });
+
 const decimalEdge = (node: Node, use: RuleUseModel, accepted: Dec | undefined, refused: Dec | undefined): Edge[] =>
-  accepted === undefined || !decimalHolds(node, accepted) ? [] : [{ rule: use.rule, path: [], accepted: { decimal: text(accepted) }, ...(refused === undefined ? {} : { refused: { decimal: text(refused) } }) }];
+  accepted === undefined || !decimalHolds(node, accepted) ? [] : edgeOf(use.rule, [], numberOf(accepted), numberOf(refused));
 
 const decimalEdges = (node: Node): Edge[] => {
   const sample = decimalSample(node);
@@ -392,6 +395,8 @@ const codePoints = (value: string): number => [...value].length;
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
+const lettersOf = (length: number): string[] => [...LETTERS].map((letter) => `${letter}${"a".repeat(length - 1)}`);
+
 const MISSES = ["!", " ", "A", "a", "0", "-"];
 
 const stringsOf = (node: Node, name: string, argument: string): string[] =>
@@ -402,10 +407,7 @@ const stringsOf = (node: Node, name: string, argument: string): string[] =>
 
 const compiled = new Map<string, RegExp | undefined>();
 
-const regexFor = (source: string): RegExp | undefined => {
-  if (!compiled.has(source)) compiled.set(source, regexOf(source));
-  return compiled.get(source);
-};
+const regexFor = (source: string): RegExp | undefined => cachedIn(compiled, source, () => regexOf(source));
 
 interface StringTest {
   key: string;
@@ -415,21 +417,18 @@ interface StringTest {
 
 const tests = new WeakMap<RuleUseModel[], StringTest>();
 
-const testOf = (node: Node): StringTest => {
-  const known = tests.get(node.rules);
-  if (known !== undefined) return known;
-  const [low, high] = [fewest(node, "at-least-characters"), most(node, "at-most-characters")];
-  const choices = choicesOf(node);
-  const regexes = stringsOf(node, "matches-pattern", "pattern").map(regexFor);
-  const formats = stringsOf(node, "standard-format", "format");
-  const made: StringTest = {
-    key: JSON.stringify(node.rules),
-    length: (value) => (low === 0 || codePoints(value) >= low) && (high === Number.POSITIVE_INFINITY || codePoints(value) <= high),
-    shape: (value) => (choices.length === 0 || inChoices(node, { string: value })) && regexes.every((regex) => regex?.test(value) ?? false) && formats.every((format) => hasFormat(format, value)),
-  };
-  tests.set(node.rules, made);
-  return made;
-};
+const testOf = (node: Node): StringTest =>
+  cachedIn(tests, node.rules, () => {
+    const [low, high] = [fewest(node, "at-least-characters"), most(node, "at-most-characters")];
+    const choices = choicesOf(node);
+    const regexes = stringsOf(node, "matches-pattern", "pattern").map(regexFor);
+    const formats = stringsOf(node, "standard-format", "format");
+    return {
+      key: JSON.stringify(node.rules),
+      length: (value) => (low === 0 || codePoints(value) >= low) && (high === Number.POSITIVE_INFINITY || codePoints(value) <= high),
+      shape: (value) => (choices.length === 0 || inChoices(node, { string: value })) && regexes.every((regex) => regex?.test(value) ?? false) && formats.every((format) => hasFormat(format, value)),
+    };
+  });
 
 const lengthHolds = (node: Node, value: string): boolean => testOf(node).length(value);
 
@@ -450,19 +449,14 @@ const stringCandidates = (node: Node, length: number): string[] => {
     return few.length > 0 ? few : manyOfFormat(format).filter((value) => stringHolds(node, value));
   }
   if (sources.length > 0) return matched;
-  return length === 0 ? [""] : [...LETTERS].map((letter) => `${letter}${"a".repeat(length - 1)}`);
+  return length === 0 ? [""] : lettersOf(length);
 };
 
 const good = new Map<string, string[]>();
 
 const goodStrings = (node: Node, length: number): string[] => {
   const size = stringsOf(node, "standard-format", "format").length > 0 ? lengthOf(node) : length;
-  const key = `${String(size)} ${testOf(node).key}`;
-  const known = good.get(key);
-  if (known !== undefined) return known;
-  const made = [...new Set(stringCandidates(node, size).filter((value) => stringHolds(node, value)))];
-  good.set(key, made);
-  return made;
+  return cachedIn(good, `${String(size)} ${testOf(node).key}`, () => [...new Set(stringCandidates(node, size).filter((value) => stringHolds(node, value)))]);
 };
 
 const stringValues = (node: Node, count: number): string[] | undefined => {
@@ -497,7 +491,7 @@ const stringEdges = (node: Node): Edge[] => {
   return node.rules.flatMap((use): Edge[] => {
     const count = countOf(use.arguments["count"]) ?? 0;
     const pair = (accepted: string | undefined, refused: string | undefined): Edge[] =>
-      accepted !== undefined && stringHolds(node, accepted) ? [{ rule: use.rule, path: [], accepted: { string: accepted }, ...(refused === undefined ? {} : { refused: { string: refused } }) }] : [];
+      accepted !== undefined && stringHolds(node, accepted) ? edgeOf(use.rule, [], textOf(accepted), textOf(refused)) : [];
     switch (use.rule) {
       case `${RULE}at-least-characters`:
         return pair(
@@ -511,8 +505,7 @@ const stringEdges = (node: Node): Edge[] => {
         );
       case `${RULE}one-of-choices`: {
         const choices = listOf(use.arguments["choices"]);
-        const length = lengthOf(node);
-        const outside = [...LETTERS].map((letter) => `${letter}${"a".repeat(length - 1)}`).find((value) => !choices.some((choice) => sameValue(choice, { string: value })));
+        const outside = lettersOf(lengthOf(node)).find((value) => !choices.some((choice) => sameValue(choice, { string: value })));
         return pair(sample, outside);
       }
       case `${RULE}matches-pattern`: {
@@ -533,10 +526,9 @@ const booleanValues = (node: Node): boolean[] => [true, false].filter((value) =>
 
 const booleanEdges = (node: Node): Edge[] => {
   const [sample] = booleanValues(node);
-  if (sample === undefined) return [];
-  return uses(node, "one-of-choices").map((use) => {
+  return uses(node, "one-of-choices").flatMap((use) => {
     const outside = [true, false].find((value) => !listOf(use.arguments["choices"]).some((choice) => sameValue(choice, { boolean: value })));
-    return { rule: use.rule, path: [], accepted: { boolean: sample }, ...(outside === undefined ? {} : { refused: { boolean: outside } }) };
+    return edgeOf(use.rule, [], flagOf(sample), flagOf(outside));
   });
 };
 
@@ -605,29 +597,27 @@ const shapesFresh = (ctx: Ctx, node: Node, depth: number): ValueModel[] => {
   return chosen.flatMap((patch) => missing.map((names) => patched(raw, [...patch, ...names.map((name): Patch[number] => [name, undefined])])).find((value) => accepts(ctx, node, value)) ?? []);
 };
 
+const mapWith = (keys: ValueModel[] | undefined, value: ValueModel): ValueModel | undefined => (keys === undefined ? undefined : { map: Object.fromEntries(keys.flatMap((key) => ("string" in key ? [[key.string, value]] : []))) });
+
+const objectOf = (properties: [string, Typed, boolean][], make: (child: Typed, required: boolean) => ValueModel | undefined): ValueModel | undefined => {
+  const entries: [string, ValueModel][] = [];
+  for (const [name, child, required] of properties) {
+    const value = make(child, required);
+    if (value !== undefined) entries.push([name, value]);
+    else if (required) return undefined;
+  }
+  return { map: Object.fromEntries(entries) };
+};
+
+const variantOf = (tag: string, name: string, value: ValueModel | undefined): ValueModel | undefined => (value !== undefined && "map" in value ? { map: { [tag]: { string: name }, ...value.map } } : undefined);
+
 const rawSample = (ctx: Ctx, node: Node, depth: number): ValueModel | undefined => {
   const { shape } = node;
   if ("kind" in shape) {
-    if (shape.kind === "decimal") {
-      const sample = decimalSample(node);
-      return sample === undefined ? undefined : { decimal: text(sample) };
-    }
-    if (shape.kind === "string") {
-      const sample = stringValues(node, 1)?.[0];
-      return sample === undefined ? undefined : { string: sample };
-    }
-    const [sample] = booleanValues(node);
-    return sample === undefined ? undefined : { boolean: sample };
+    if (shape.kind === "decimal") return numberOf(decimalSample(node));
+    return shape.kind === "string" ? textOf(stringValues(node, 1)?.[0]) : flagOf(booleanValues(node)[0]);
   }
-  if ("properties" in shape) {
-    const entries: [string, ValueModel][] = [];
-    for (const [name, child, required] of shape.properties) {
-      const value = sampleOf(ctx, child.type, child.env, depth + 1);
-      if (value !== undefined) entries.push([name, value]);
-      else if (required) return undefined;
-    }
-    return { map: Object.fromEntries(entries) };
-  }
+  if ("properties" in shape) return objectOf(shape.properties, (child) => sampleOf(ctx, child, depth + 1));
   if ("items" in shape) {
     const items = valuesOf(ctx, shape.items, fewest(node, "at-least-items"), uses(node, "distinct-items").length > 0, depth + 1);
     return items === undefined || items.length > most(node, "at-most-items") ? undefined : { list: items };
@@ -636,90 +626,66 @@ const rawSample = (ctx: Ctx, node: Node, depth: number): ValueModel | undefined 
     const count = fewest(node, "at-least-entries");
     if (count > most(node, "at-most-entries")) return undefined;
     const keys = valuesOf(ctx, shape.keys, count, true, depth + 1);
-    const value = count === 0 ? undefined : sampleOf(ctx, shape.values.type, shape.values.env, depth + 1);
-    if (keys === undefined || (count > 0 && value === undefined)) return undefined;
-    return { map: Object.fromEntries(keys.flatMap((key) => ("string" in key && value !== undefined ? [[key.string, value]] : []))) };
+    if (count === 0) return { map: {} };
+    const value = sampleOf(ctx, shape.values, depth + 1);
+    return value === undefined ? undefined : mapWith(keys, value);
   }
   for (const [name, variant] of shape.variants) {
-    const value = sampleOf(ctx, variant.type, variant.env, depth + 1);
-    if (value === undefined) continue;
-    return "map" in value ? { map: { [shape.tag]: { string: name }, ...value.map } } : undefined;
+    const value = sampleOf(ctx, variant, depth + 1);
+    if (value !== undefined) return variantOf(shape.tag, name, value);
   }
   return undefined;
 };
 
-function sampleOf(ctx: Ctx, type: TypeModel, env: Record<string, Typed>, depth: number): ValueModel | undefined {
-  const node = resolve(ctx, { type, env });
+function sampleOf(ctx: Ctx, typed: Typed, depth: number): ValueModel | undefined {
+  const node = resolve(ctx, typed);
   return node === undefined ? undefined : sampleNode(ctx, node, depth);
 }
 
 const wrap = (edges: Edge[], into: (value: ValueModel) => ValueModel, path: (edge: Edge) => Path): Edge[] =>
-  edges.map((edge) => ({ rule: edge.rule, path: path(edge), accepted: into(edge.accepted), ...(edge.refused === undefined ? {} : { refused: into(edge.refused) }) }));
-
-const sized = (rule: string, path: Path, accepted: ValueModel | undefined, refused: ValueModel | undefined): Edge[] => (accepted === undefined ? [] : [{ rule, path, accepted, ...(refused === undefined ? {} : { refused }) }]);
+  edges.flatMap((edge) => edgeOf(edge.rule, path(edge), into(edge.accepted), edge.refused === undefined ? undefined : into(edge.refused)));
 
 const MOST_TRIED = 1000;
 
 const mostSized = (rule: string, count: number, low: number, make: (count: number) => ValueModel | undefined): Edge[] =>
-  count > Math.max(low, MOST_TRIED) ? sized(rule, [], make(Math.max(low, MOST_TRIED)), undefined) : sized(rule, [], make(count), make(count + 1));
+  count > Math.max(low, MOST_TRIED) ? edgeOf(rule, [], make(Math.max(low, MOST_TRIED)), undefined) : edgeOf(rule, [], make(count), make(count + 1));
+
+const sizeEdges = (node: Node, unit: "items" | "entries", make: (count: number) => ValueModel | undefined, other: (use: RuleUseModel) => Edge[] = () => []): Edge[] => {
+  const [low, high] = [fewest(node, `at-least-${unit}`), most(node, `at-most-${unit}`)];
+  return node.rules.flatMap((use) => {
+    const count = countOf(use.arguments["count"]) ?? 0;
+    if (use.rule === `${RULE}at-least-${unit}`) return count <= high ? edgeOf(use.rule, [], make(count), count === 0 ? undefined : make(count - 1)) : [];
+    if (use.rule === `${RULE}at-most-${unit}`) return count >= low ? mostSized(use.rule, count, low, make) : [];
+    return other(use);
+  });
+};
 
 const listEdges = (ctx: Ctx, node: Node, items: Typed, sample: ValueModel[], depth: number): Edge[] => {
-  const unique = uses(node, "distinct-items").length > 0;
+  const listsOf = (count: number, distinct: boolean): ValueModel[] | undefined => valuesOf(ctx, items, count, distinct, depth + 1);
   const list = (count: number): ValueModel | undefined => {
-    const values = count < 0 ? undefined : valuesOf(ctx, items, count, unique, depth + 1);
+    const values = listsOf(count, uses(node, "distinct-items").length > 0);
     return values === undefined ? undefined : { list: values };
   };
-  const own = node.rules.flatMap((use): Edge[] => {
-    const count = countOf(use.arguments["count"]) ?? 0;
-    switch (use.rule) {
-      case `${RULE}at-least-items`:
-        return count <= most(node, "at-most-items") ? sized(use.rule, [], list(count), list(count - 1)) : [];
-      case `${RULE}at-most-items`:
-        return count >= fewest(node, "at-least-items") ? mostSized(use.rule, count, fewest(node, "at-least-items"), list) : [];
-      case `${RULE}distinct-items`: {
-        const size = Math.max(2, fewest(node, "at-least-items"));
-        if (size > most(node, "at-most-items")) return [];
-        const values = valuesOf(ctx, items, size, true, depth + 1);
-        const [first] = values ?? [];
-        return values === undefined || first === undefined ? [] : sized(use.rule, [1], { list: values }, { list: [first, ...values.slice(0, -1)] });
-      }
-      default:
-        return [];
-    }
+  const own = sizeEdges(node, "items", list, ({ rule }) => {
+    const size = Math.max(2, fewest(node, "at-least-items"));
+    const values = rule !== `${RULE}distinct-items` || size > most(node, "at-most-items") ? undefined : listsOf(size, true);
+    return values === undefined ? [] : edgeOf(rule, [1], { list: values }, { list: [values[0]!, ...values.slice(0, -1)] });
   });
-  const base = sample.length > 0 ? sample : most(node, "at-most-items") >= 1 ? (valuesOf(ctx, items, 1, false, depth + 1) ?? []) : [];
+  const base = sample.length > 0 ? sample : most(node, "at-most-items") >= 1 ? (listsOf(1, false) ?? []) : [];
   if (base.length === 0) return own;
   return [...own, ...wrap(edgesAt(ctx, items, depth + 1), (value) => ({ list: [value, ...base.slice(1)] }), (edge) => [0, ...edge.path])];
 };
 
 const mapEdges = (ctx: Ctx, node: Node, keys: Typed, values: Typed, sample: Record<string, ValueModel>, depth: number): Edge[] => {
-  const value = sampleOf(ctx, values.type, values.env, depth + 1);
+  const value = sampleOf(ctx, values, depth + 1);
   if (value === undefined) return [];
-  const map = (count: number): ValueModel | undefined => {
-    const found = count < 0 ? undefined : valuesOf(ctx, keys, count, true, depth + 1);
-    return found === undefined ? undefined : { map: Object.fromEntries(found.flatMap((key) => ("string" in key ? [[key.string, value]] : []))) };
-  };
-  const own = node.rules.flatMap((use): Edge[] => {
-    const count = countOf(use.arguments["count"]) ?? 0;
-    switch (use.rule) {
-      case `${RULE}at-least-entries`:
-        return count <= most(node, "at-most-entries") ? sized(use.rule, [], map(count), map(count - 1)) : [];
-      case `${RULE}at-most-entries`:
-        return count >= fewest(node, "at-least-entries") ? mostSized(use.rule, count, fewest(node, "at-least-entries"), map) : [];
-      default:
-        return [];
-    }
-  });
+  const own = sizeEdges(node, "entries", (count) => mapWith(valuesOf(ctx, keys, count, true, depth + 1), value));
   const first = Object.keys(sample)[0] ?? (most(node, "at-most-entries") >= 1 ? (valuesOf(ctx, keys, 1, false, depth + 1)?.[0] as { string: string } | undefined)?.string : undefined);
   if (first === undefined) return own;
   const rest = Object.fromEntries(Object.entries(sample).filter(([key]) => key !== first));
   const keyOf = (key: ValueModel): string => ("string" in key ? key.string : "");
-  const keyEdges = edgesAt(ctx, keys, depth + 1).map((edge) => ({
-    rule: edge.rule,
-    path: [keyOf(edge.refused ?? edge.accepted), ...edge.path],
-    accepted: { map: { ...rest, [keyOf(edge.accepted)]: sample[first] ?? value } },
-    ...(edge.refused === undefined ? {} : { refused: { map: { ...rest, [keyOf(edge.refused)]: sample[first] ?? value } } }),
-  }));
+  const under = (key: ValueModel): ValueModel => ({ map: { ...rest, [keyOf(key)]: sample[first] ?? value } });
+  const keyEdges = wrap(edgesAt(ctx, keys, depth + 1), under, (edge) => [keyOf(edge.refused ?? edge.accepted), ...edge.path]);
   return [...own, ...keyEdges, ...wrap(edgesAt(ctx, values, depth + 1), (inner) => ({ map: { ...rest, [first]: inner } }), (edge) => [first, ...edge.path])];
 };
 
@@ -742,7 +708,7 @@ const shapeEdges = (ctx: Ctx, node: Node, sample: ValueModel, depth: number): Ed
   if ("properties" in shape) return "map" in sample ? objectEdges(ctx, node, shape.properties, sample.map, depth) : [];
   const { tag } = shape;
   return shape.variants.flatMap(([name, variant]) =>
-    wrap(edgesAt(ctx, variant, depth + 1), (value) => ("map" in value ? { map: { [tag]: { string: name }, ...value.map } } : value), (edge) => edge.path),
+    wrap(edgesAt(ctx, variant, depth + 1), (value) => variantOf(tag, name, value) ?? value, (edge) => edge.path),
   );
 };
 
@@ -763,9 +729,9 @@ const repaired = (ctx: Ctx, node: Node, edge: Edge, depth: number): Edge | undef
 
 const ownRuleEdges = (ctx: Ctx, node: Node, sample: ValueModel, depth: number): Edge[] => {
   const candidates = candidatesOf(ctx, node, sample, depth);
-  return ownRules(node).map((use) => {
+  return ownRules(node).flatMap((use) => {
     const refused = candidates.find((value) => refusesAt(ctx, node, value, use.rule, []) === "only") ?? candidates.find((value) => refusesAt(ctx, node, value, use.rule, []) !== undefined);
-    return { rule: use.rule, path: [], accepted: sample, ...(refused === undefined ? {} : { refused }) };
+    return edgeOf(use.rule, [], sample, refused);
   });
 };
 
@@ -838,22 +804,16 @@ const patchesOf = (ctx: Ctx, node: Node, map: Record<string, ValueModel>, depth:
     const pool = poolOf(ctx, child, depth + 1).filter((value) => current === undefined || !sameValue(value, current));
     return [name, [...pool, ...(required || current === undefined ? [] : [undefined])]];
   });
-  const singlesOf = (part: [string, (ValueModel | undefined)[]][]): Patch[] => part.flatMap(([name, values]) => values.map((value): Patch => [[name, value]]));
-  const pairsOf = (part: [string, (ValueModel | undefined)[]][]): Patch[] => {
-    const pairs: Patch[] = [];
-    for (let left = 0; left < part.length && pairs.length < SEARCH; left += 1) {
-      for (let right = left + 1; right < part.length && pairs.length < SEARCH; right += 1) {
-        const [leftName, leftValues] = part[left] as [string, (ValueModel | undefined)[]];
-        const [rightName, rightValues] = part[right] as [string, (ValueModel | undefined)[]];
-        for (const leftValue of leftValues) for (const rightValue of rightValues) pairs.push([[leftName, leftValue], [rightName, rightValue]]);
-      }
+  const pairs: Patch[] = [];
+  for (const [index, [left, leftValues]] of choices.entries()) {
+    for (const [right, rightValues] of choices.slice(index + 1)) {
+      if (pairs.length < SEARCH) for (const leftValue of leftValues) for (const rightValue of rightValues) pairs.push([[left, leftValue], [right, rightValue]]);
     }
-    return pairs.slice(0, SEARCH);
-  };
-  return [...singlesOf(choices), ...pairsOf(choices)];
+  }
+  return [...choices.flatMap(([name, values]) => values.map((value): Patch => [[name, value]])), ...pairs.slice(0, SEARCH)];
 };
 
-const publicSample = (models: Models, type: TypeModel, checker?: Checker): ValueModel | undefined => sampleOf({ models, checker, memo: new Map() }, type, {}, 0);
+const publicSample = (models: Models, type: TypeModel, checker?: Checker): ValueModel | undefined => sampleOf({ models, checker, memo: new Map() }, { type, env: {} }, 0);
 
 export { publicSample as sampleOf };
 
@@ -882,7 +842,7 @@ export const inputsOf = (models: Models, type: TypeModel, checker?: Checker): Va
   if (node === undefined || sample === undefined) return [];
   const tried = "map" in sample ? patchesOf(ctx, node, sample.map, 0).map((patch) => patched(sample, patch)) : candidatesOf(ctx, node, sample, 0);
   const shapes = shapesOf(ctx, node, 0);
-  return unique([sample, ...shapes, ...tried, ...shapes.flatMap((each) => ("map" in each ? patchesOf(ctx, node, each.map, 0).map((patch) => patched(each, patch)) : []))]);
+  return unique([sample, ...shapes, ...tried, ...shapes.flatMap((each) => candidatesOf(ctx, node, each, 0))]);
 };
 
 const SPREAD = 1000n;
@@ -895,15 +855,12 @@ const randomDecimal = (node: Node, random: Random): ValueModel | undefined => {
   if (sample === undefined) return undefined;
   const special = random() < 0.2 ? pick(random, [...AWKWARD, ...FAR.map((units) => ({ units, scale: 0 }))].filter((value) => decimalHolds(node, value))) : undefined;
   if (special !== undefined) return { decimal: text(special) };
-  const stepped = uses(node, "multiple-of-factor").length + uses(node, "at-most-fraction-digits").length > 0;
-  const step = stepped ? stepOf(node) : unit(stepOf(node).scale + (pick(random, [0, 0, 1, 2, 3]) ?? 0));
-  const lows = [...boundsOf(node, "at-least-bound"), ...boundsOf(node, "more-than-bound")].map(({ bound }) => ceilTo(bound, step));
-  const highs = [...boundsOf(node, "at-most-bound"), ...boundsOf(node, "less-than-bound")].map(({ bound }) => floorTo(bound, step));
+  const step = hasStep(node) ? stepOf(node) : unit(stepOf(node).scale + (pick(random, [0, 0, 1, 2, 3]) ?? 0));
   const near = { units: step.units * SPREAD, scale: step.scale };
   const whole = { units: SPREAD, scale: 0 };
   const spread = compare(near, whole) < 0 ? whole : near;
-  const low = lows.reduce((most, bound) => (compare(bound, most) > 0 ? bound : most), minus(sample, spread));
-  const high = highs.reduce((least, bound) => (compare(bound, least) < 0 ? bound : least), add(sample, spread));
+  const low = largest([minus(sample, spread), ...lowsOf(node).map((bound) => ceilTo(bound, step))])!;
+  const high = least([add(sample, spread), ...highsOf(node).map((bound) => floorTo(bound, step))])!;
   const [from, to, scale] = same(low, high);
   const [unitStep] = same(step, { units: 0n, scale });
   if (to < from || unitStep === 0n) return { decimal: text(sample) };
@@ -934,8 +891,7 @@ const randomString = (ctx: Ctx, node: Node, random: Random): ValueModel | undefi
       if (value !== undefined && stringHolds(node, value)) return { string: value };
     }
   }
-  const found = pick(random, goodStrings(node, length)) ?? stringValues(node, 1)?.[0];
-  return found === undefined ? undefined : { string: found };
+  return textOf(pick(random, goodStrings(node, length)) ?? stringValues(node, 1)?.[0]);
 };
 
 const LONG_LIST = 12;
@@ -951,25 +907,14 @@ const randomFresh = (ctx: Ctx, typed: Typed, random: Random, depth: number): Val
   if ("kind" in shape) {
     if (shape.kind === "decimal") return randomDecimal(node, random);
     if (shape.kind === "string") return randomString(ctx, node, random);
-    const found = pick(random, booleanValues(node));
-    return found === undefined ? undefined : { boolean: found };
+    return flagOf(pick(random, booleanValues(node)));
   }
-  if ("properties" in shape) {
-    const entries: [string, ValueModel][] = [];
-    for (const [name, child, required] of shape.properties) {
-      if (!required && random() < 0.5) continue;
-      const value = randomNode(ctx, child, random, depth + 1) ?? sampleOf(ctx, child.type, child.env, depth + 1);
-      if (value !== undefined) entries.push([name, value]);
-      else if (required) return undefined;
-    }
-    return { map: Object.fromEntries(entries) };
-  }
+  if ("properties" in shape) return objectOf(shape.properties, (child, required) => (!required && random() < 0.5 ? undefined : (randomNode(ctx, child, random, depth + 1) ?? sampleOf(ctx, child, depth + 1))));
   if ("items" in shape) {
     const low = fewest(node, "at-least-items");
     const count = randomSize(random, low, most(node, "at-most-items"), depth);
     const items = Array.from({ length: count }, () => randomNode(ctx, shape.items, random, depth + 1));
-    if (items.some((item) => item === undefined)) return undefined;
-    return { list: items as ValueModel[] };
+    return items.includes(undefined) ? undefined : { list: items as ValueModel[] };
   }
   if ("keys" in shape) {
     const low = fewest(node, "at-least-entries");
@@ -984,18 +929,12 @@ const randomFresh = (ctx: Ctx, typed: Typed, random: Random, depth: number): Val
     return { map };
   }
   const variant = pick(random, shape.variants);
-  if (variant === undefined) return undefined;
-  const value = randomNode(ctx, variant[1], random, depth + 1);
-  return value !== undefined && "map" in value ? { map: { [shape.tag]: { string: variant[0] }, ...value.map } } : undefined;
+  return variant === undefined ? undefined : variantOf(shape.tag, variant[0], randomNode(ctx, variant[1], random, depth + 1));
 };
 
 type Leaf = "decimal" | "string";
 
-const leavesOf = (value: ValueModel): ValueModel[] => {
-  if ("list" in value) return value.list.flatMap(leavesOf);
-  if ("map" in value) return Object.values(value.map).flatMap(leavesOf);
-  return "boolean" in value ? [] : [value];
-};
+const leavesOf = (value: ValueModel): ValueModel[] => ("decimal" in value || "string" in value ? [value] : partsOf(value).flatMap(leavesOf));
 
 interface Seeds {
   inputs: ValueModel[];
@@ -1099,12 +1038,8 @@ const FEW = 100;
 
 const fewDecimals = (node: Node): ValueModel[] | undefined => {
   if (choicesOf(node).length > 0) return unique(choicesOf(node)[0] ?? []).filter((value) => "decimal" in value && decimalHolds(node, dec(value.decimal)));
-  const lows = [...boundsOf(node, "at-least-bound"), ...boundsOf(node, "more-than-bound")].map(({ bound }) => bound);
-  const highs = [...boundsOf(node, "at-most-bound"), ...boundsOf(node, "less-than-bound")].map(({ bound }) => bound);
-  const hasStep = uses(node, "at-most-fraction-digits").length > 0 || uses(node, "multiple-of-factor").length > 0;
-  const [low] = lows.toSorted((one, other) => compare(other, one));
-  const [high] = highs.toSorted(compare);
-  if (!hasStep || low === undefined || high === undefined) return undefined;
+  const [low, high] = [largest(lowsOf(node)), least(highsOf(node))];
+  if (!hasStep(node) || low === undefined || high === undefined) return undefined;
   const step = stepOf(node);
   const found: Dec[] = [];
   for (let next = ceilTo(low, step); compare(next, high) <= 0; next = add(next, step)) if (found.push(next) > FEW) return undefined;

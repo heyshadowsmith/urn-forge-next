@@ -1,3 +1,4 @@
+import { cachedIn } from "../cached.ts";
 import type { Pattern } from "../contracts/i-regexp.ts";
 import { tick } from "./budget.ts";
 import { between, pick, type Random } from "./random.ts";
@@ -17,16 +18,13 @@ interface Characters {
 
 const known = new WeakMap<Pattern, Characters>();
 
-const charactersOf = (pattern: Pattern & { holds: (point: number) => boolean }): Characters => {
-  const found = known.get(pattern);
-  if (found !== undefined) return found;
-  const held = (characters: string[]): string[] => characters.filter((character) => pattern.holds(character.codePointAt(0) ?? 0));
-  const near = held(PRINTED);
-  const far = held(FAR);
-  const made = { ends: held(ENDS), near: near.length + far.length === 0 ? picks(pattern.holds) : near, far };
-  known.set(pattern, made);
-  return made;
-};
+const charactersOf = (pattern: Pattern & { holds: (point: number) => boolean }): Characters =>
+  cachedIn(known, pattern, () => {
+    const held = (characters: string[]): string[] => characters.filter((character) => pattern.holds(character.codePointAt(0) ?? 0));
+    const near = held(PRINTED);
+    const far = held(FAR);
+    return { ends: held(ENDS), near: near.length + far.length === 0 ? picks(pattern.holds) : near, far };
+  });
 
 const characterOf = ({ ends, near, far }: Characters, random: Random): string => {
   const part = random();

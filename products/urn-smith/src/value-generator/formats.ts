@@ -1,3 +1,4 @@
+import { cachedIn } from "../cached.ts";
 import { between, pick, type Random } from "./random.ts";
 import { lastDay } from "./second-formats.ts";
 
@@ -85,13 +86,7 @@ export const fewOfFormat = (format: string): string[] => {
 
 const many = new Map<string, string[]>();
 
-export const manyOfFormat = (format: string): string[] => {
-  const known = many.get(format);
-  if (known !== undefined) return known;
-  const made = [...fewOfFormat(format), ...(FORMATS[format]?.many() ?? [])];
-  many.set(format, made);
-  return made;
-};
+export const manyOfFormat = (format: string): string[] => cachedIn(many, format, () => [...fewOfFormat(format), ...(FORMATS[format]?.many() ?? [])]);
 
 export const randomOfFormat = (format: string, random: Random): string | undefined => FORMATS[format]?.random(random);
 
