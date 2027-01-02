@@ -993,6 +993,9 @@ products/urn-smith/fixtures/scenarios/grading.implementation.ts:23 error: breaks
   input: { n: 100 }
 ```
 
+For the check of a rule on an object, a refusal is an answer too.
+Thus, a limit in that code, such as `root <= 11`, needs a scenario on each side, here with 11 and with 12.
+
 The problem does not show the answer of the code, because the code can be wrong.
 To catch the change, write a scenario with this input and the answer that the contract gives.
 

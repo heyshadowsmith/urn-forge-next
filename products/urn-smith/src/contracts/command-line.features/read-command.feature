@@ -887,3 +887,95 @@ Feature: read-command
           Must say what to challenge: scenarios
           help: urn-smith challenge --help
       """
+
+  Scenario: A first word without its last two letters gives the whole word
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'che'
+        - 'types'
+        - 'shop'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        urn-smith che types shop
+          Must start with generate, check, test, challenge or verify
+          nearest: check
+          help: urn-smith --help
+      """
+
+  Scenario: A first word of one letter gives no nearest command
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'g'
+        - 'shop'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        urn-smith g shop
+          Must start with generate, check, test, challenge or verify
+          help: urn-smith --help
+      """
+
+  Scenario: Two words with a hyphen between them give no nearest command
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'check-types'
+        - 'shop'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        urn-smith check-types shop
+          Must start with generate, check, test, challenge or verify
+          help: urn-smith --help
+      """
+
+  Scenario: A first word without its first two letters gives no nearest command
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'eck'
+        - 'shop'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        urn-smith eck shop
+          Must start with generate, check, test, challenge or verify
+          help: urn-smith --help
+      """
+
+  Scenario: generate alone gives no nearest word
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'generate'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        urn-smith generate
+          Must say what to generate: contract-stub, code, implementation-stub or scenario-stubs
+          help: urn-smith generate --help
+      """
+
+  Scenario: A second word that shares only its first part with a command gives no nearest word
+    When I run "urn:urn-smith:command-line:operation:read-command" with:
+      """
+      words:
+        - 'generate'
+        - 'contract-code'
+        - 'shop'
+      """
+    Then the output is "wrong-usage":
+      """
+      |
+        urn-smith generate contract-code shop
+          Must say what to generate: contract-stub, code, implementation-stub or scenario-stubs
+          help: urn-smith generate --help
+      """

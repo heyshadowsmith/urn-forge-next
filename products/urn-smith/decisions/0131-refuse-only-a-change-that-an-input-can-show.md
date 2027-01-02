@@ -1,6 +1,6 @@
 # 0131: Refuse only a change that an input can show
 
-Status: amended by 0140
+Status: amended by 0143
 
 Date: 2026-12-30
 

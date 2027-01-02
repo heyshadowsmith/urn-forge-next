@@ -155,6 +155,114 @@ test("a check scenario of a definition kills a change to the check of its rule i
   }
 });
 
+const OCTAVE = `contract:
+  namespace: acme
+  domain: octave
+  version: 1.0.0
+  description: The root of a key
+  intent: Gives the tests of the mutation gate a rule whose check gets only values that the rule accepts
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  key:
+    description: A key with its root
+    intent: Gives the rule an object
+    type: object
+    type-parameters: none
+    properties:
+      root: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - root
+      - urn:acme:octave:rule:in-the-octave: none
+  key-to-check:
+    description: A key to check
+    intent: Types the input of the check
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:octave:definition:key
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - value
+rules:
+  in-the-octave:
+    description: The root is at most 11
+    intent: Refuses a root above the octave
+    applies-to:
+      - object
+    check: urn:acme:octave:operation:in-the-octave-check
+    failure-message: Must be at most 11
+    severity: error
+operations:
+  in-the-octave-check:
+    description: True when the root is at most 11
+    intent: Checks the rule in the implementation
+    type-parameters: none
+    input: urn:acme:octave:definition:key-to-check
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+`;
+
+const keyChecked = (root: string): string => `
+  Scenario: The root ${root}
+    When I check a "urn:acme:octave:definition:key" with:
+      """
+      root: ${root}
+      """
+    Then the value is refused by "urn:acme:octave:rule:in-the-octave"
+`;
+
+const keyRun = (root: string): string => `
+  Scenario: The root ${root}
+    When I run "urn:acme:octave:operation:in-the-octave-check" with:
+      """
+      value:
+        root: ${root}
+      """
+    Then the output is "result":
+      """
+      true
+      """
+`;
+
+const withOctave = (scenarios: string, check: (folder: string) => void): void => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "octave-"));
+  try {
+    mkdirSync(join(folder, "octave.features"));
+    writeFileSync(join(folder, "octave.contract.yaml"), OCTAVE);
+    writeFileSync(join(folder, "octave.implementation.ts"), 'import type { OctaveImplementation } from "./octave.generated.ts";\nimport { Decimal } from "./runtime.ts";\n\nexport const implementation: OctaveImplementation = {\n  inTheOctaveCheck: ({ value }) => value.root.compare(Decimal.of("11")) <= 0,\n};\n');
+    writeFileSync(join(folder, "octave.features", "key.feature"), `Feature: key\n${scenarios}`);
+    const built = generateAll(folder, folder);
+    assert.equal(built.status, 0, built.stdout);
+    check(folder);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+};
+
+test("a limit in the check of a rule is a problem until scenarios reach both of its sides", () => {
+  withOctave(keyRun("3") + keyChecked("90"), (folder) => {
+    const result = challenge(folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /change: `"11"` to `"12"`\n {2}input: \{ value: \{ root: 12 \} \}/u);
+    assert.match(result.stdout, /change: `<=` to `<`\n {2}input: \{ value: \{ root: 11 \} \}/u);
+    assert.doesNotMatch(result.stdout, /gave the same answers/u);
+  });
+  withOctave(keyRun("11") + keyChecked("12"), (folder) => {
+    const result = challenge(folder);
+    assert.equal(result.stdout, "");
+    assert.equal(result.status, 0);
+  });
+});
+
 test("the time limit of the inputs of a change is three times what the unchanged code takes for them, and at least 5 seconds", async () => {
   const { probeLimit } = await import("../shell/run.ts");
   assert.deepEqual([probeLimit(0), probeLimit(1000), probeLimit(3000)], [5000, 5000, 9000]);
