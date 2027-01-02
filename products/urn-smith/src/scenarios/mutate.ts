@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { implementationsIn, lineAt, nodesIn, sourceFile } from "./source-file.ts";
 
 export interface Mutant {
   line: number;
@@ -51,16 +52,13 @@ const fixed = (node: ts.Node): boolean => {
 
 export const implementationProperties = (file: ts.SourceFile): Map<string, ts.ObjectLiteralElementLike> => {
   const properties = new Map<string, ts.ObjectLiteralElementLike>();
-  for (const statement of file.statements) {
-    if (!ts.isVariableStatement(statement)) continue;
-    for (const declaration of statement.declarationList.declarations) {
-      let value = declaration.initializer;
-      while (value !== undefined && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value) || ts.isParenthesizedExpression(value))) value = value.expression;
-      if (!ts.isIdentifier(declaration.name) || declaration.name.text !== "implementation" || value === undefined || !ts.isObjectLiteralExpression(value)) continue;
-      for (const property of value.properties) {
-        const { name } = property;
-        if (name !== undefined && (ts.isIdentifier(name) || ts.isStringLiteral(name))) properties.set(name.text, property);
-      }
+  for (const { initializer } of implementationsIn(file)) {
+    let value = initializer;
+    while (value !== undefined && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value) || ts.isParenthesizedExpression(value))) value = value.expression;
+    if (value === undefined || !ts.isObjectLiteralExpression(value)) continue;
+    for (const property of value.properties) {
+      const { name } = property;
+      if (name !== undefined && (ts.isIdentifier(name) || ts.isStringLiteral(name))) properties.set(name.text, property);
     }
   }
   return properties;
@@ -131,15 +129,9 @@ const numbered = (mutants: Mutant[]): Mutant[] => {
 
 export const changeOf = ({ from, to }: Mutant): string => `\`${from}\` to \`${to}\``;
 
-export const numbersIn = (source: string): string[] => {
-  const found = new Set<string>();
-  const visit = (node: ts.Node): void => {
-    if ((ts.isNumericLiteral(node) || ts.isStringLiteral(node)) && !fixed(node) && DECIMAL.test(node.text)) for (const by of [0n, 1n, -1n]) found.add(steppedBy(node.text, by));
-    ts.forEachChild(node, visit);
-  };
-  visit(ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true));
-  return [...found];
-};
+export const numbersIn = (source: string): string[] => [
+  ...new Set(nodesIn(sourceFile(source)).flatMap((node) => ((ts.isNumericLiteral(node) || ts.isStringLiteral(node)) && !fixed(node) && DECIMAL.test(node.text) ? [0n, 1n, -1n].map((by) => steppedBy(node.text, by)) : []))),
+];
 
 const yearOf = (node: ts.Node): string | undefined => {
   if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.name.text !== "slice") return undefined;
@@ -147,8 +139,36 @@ const yearOf = (node: ts.Node): string | undefined => {
   return node.arguments.length === 2 && start?.getText() === "0" && end?.getText() === "4" ? `${node.expression.getText()}(0, 7)` : undefined;
 };
 
+const changesAt = (node: ts.Node): [ts.Node, string][] => {
+  if (ts.isBinaryExpression(node)) {
+    const { left, right, operatorToken } = node;
+    const logical = LOGICAL[operatorToken.kind];
+    const first: [ts.Node, string] = [node, left.getText()];
+    if (logical !== undefined) return [[operatorToken, logical], first, [node, right.getText()]];
+    return operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ? [first] : (OPPOSITES[operatorToken.kind] ?? []).map((text) => [operatorToken, text]);
+  }
+  if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) return [[node, node.operand.getText()]];
+  if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+    const { name, expression } = node.expression;
+    const pair = PAIRS.get(name.text);
+    if (pair !== undefined) return [[name, pair]];
+    if (ARITHMETIC.has(name.text)) return [[node, expression.getText()]];
+    return name.text === "compare" && !comparedWithZero(node) ? [[node, `-${node.getText()}`]] : [];
+  }
+  if (ts.isConditionalExpression(node)) return [[node, node.whenTrue.getText()], [node, node.whenFalse.getText()]];
+  if (ts.isIfStatement(node)) return [[node.expression, "true"], [node.expression, "false"]];
+  if (![ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NumericLiteral, ts.SyntaxKind.StringLiteral].includes(node.kind) || fixed(node)) return [];
+  if (node.kind === ts.SyntaxKind.TrueKeyword) return [[node, "false"]];
+  if (node.kind === ts.SyntaxKind.FalseKeyword) return [[node, "true"]];
+  if (!ts.isNumericLiteral(node) && !ts.isStringLiteral(node)) return [];
+  const quote = ts.isStringLiteral(node) ? node.getText().charAt(0) : "";
+  const mode = quote === "" ? undefined : MODES.get(node.text);
+  const texts = [...(mode === undefined ? [] : [mode]), ...(DECIMAL.test(node.text) ? [1n, -1n].map((by) => shifted(node.text, by)) : [])];
+  return texts.map((text) => [node, `${quote}${text}${quote}`]);
+};
+
 export const mutantsOf = (source: string): Mutant[] => {
-  const file = ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true);
+  const file = sourceFile(source);
   const mutants: Mutant[] = [];
   const operations = new Map([...implementationProperties(file)].map(([name, property]): [ts.Node, string] => [property, name]));
   const names = namesIn(file);
@@ -166,7 +186,7 @@ export const mutantsOf = (source: string): Mutant[] => {
     if (even.get(from) === text) return;
     const start = from.getStart(file);
     mutants.push({
-      line: file.getLineAndCharacterOfPosition(start).line + 1,
+      line: lineAt(file, start),
       ...placeOf(from),
       from: from.getText(file),
       to: text,
@@ -189,37 +209,7 @@ export const mutantsOf = (source: string): Mutant[] => {
     }
     for (const [place, text] of evenIn(node)) even.set(place, text);
     ts.forEachChild(node, visit);
-    if (ts.isBinaryExpression(node)) {
-      const { kind } = node.operatorToken;
-      for (const text of OPPOSITES[kind] ?? []) replace(node.operatorToken, text);
-      const other = LOGICAL[kind];
-      if (other !== undefined) replace(node.operatorToken, other);
-      if (other !== undefined || kind === ts.SyntaxKind.QuestionQuestionToken) replace(node, node.left.getText(file));
-      if (other !== undefined) replace(node, node.right.getText(file));
-    } else if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
-      replace(node, node.operand.getText(file));
-    } else if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
-      const { name, expression } = node.expression;
-      const pair = PAIRS.get(name.text);
-      if (ARITHMETIC.has(name.text)) replace(node, expression.getText(file));
-      if (pair !== undefined) replace(name, pair);
-      if (name.text === "compare" && !comparedWithZero(node)) replace(node, `-${node.getText(file)}`);
-    } else if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) {
-      if (!fixed(node)) replace(node, node.kind === ts.SyntaxKind.TrueKeyword ? "false" : "true");
-    } else if (ts.isNumericLiteral(node) || ts.isStringLiteral(node)) {
-      const quote = ts.isStringLiteral(node) ? node.getText(file).charAt(0) : "";
-      const mode = quote === "" ? undefined : MODES.get(node.text);
-      if (!fixed(node) && mode !== undefined) replace(node, `${quote}${mode}${quote}`);
-      if (!fixed(node) && DECIMAL.test(node.text)) {
-        for (const by of [1n, -1n]) replace(node, `${quote}${shifted(node.text, by)}${quote}`);
-      }
-    } else if (ts.isConditionalExpression(node)) {
-      replace(node, node.whenTrue.getText(file));
-      replace(node, node.whenFalse.getText(file));
-    } else if (ts.isIfStatement(node)) {
-      replace(node.expression, "true");
-      replace(node.expression, "false");
-    }
+    for (const [from, text] of changesAt(node)) replace(from, text);
   };
   visit(file);
   return numbered(mutants);

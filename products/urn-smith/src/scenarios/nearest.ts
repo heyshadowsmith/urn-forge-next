@@ -1,6 +1,7 @@
 import ts from "typescript";
 import type { ContractWithFeatures } from "./domains.ts";
 import { implementationProperties } from "./mutate.ts";
+import { lineAt, nodesIn, sourceFile } from "./source-file.ts";
 
 interface Helper {
   declared: string[];
@@ -9,28 +10,19 @@ interface Helper {
   to: number;
 }
 
-export const namesIn = (node: ts.Node): Set<string> => {
-  const names = new Set<string>();
-  const visit = (at: ts.Node): void => {
-    if (ts.isIdentifier(at)) names.add(at.text);
-    ts.forEachChild(at, visit);
-  };
-  visit(node);
-  return names;
-};
+export const namesIn = (node: ts.Node): Set<string> => new Set(nodesIn(node).filter(ts.isIdentifier).map(({ text }) => text));
 
-export const declaredBy = (statement: ts.Statement): string[] => {
-  if (ts.isVariableStatement(statement)) return statement.declarationList.declarations.flatMap(({ name }) => [...namesIn(name)]);
+export const declaredBy = (statement: ts.Statement, namesOf: (name: ts.BindingName) => Iterable<string> = namesIn): string[] => {
+  if (ts.isVariableStatement(statement)) return statement.declarationList.declarations.flatMap(({ name }) => [...namesOf(name)]);
   return (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name !== undefined ? [statement.name.text] : [];
 };
 
 export const nearestTo = (source: string): ((line: number) => string[]) => {
-  const file = ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true);
-  const lineAt = (position: number): number => file.getLineAndCharacterOfPosition(position).line + 1;
+  const file = sourceFile(source);
   const operations = [...implementationProperties(file)].map(([name, property]) => ({ name, used: namesIn(property) }));
   const helpers = file.statements.flatMap((statement): Helper[] => {
     const declared = declaredBy(statement);
-    return declared.length === 0 || declared.includes("implementation") ? [] : [{ declared, used: namesIn(statement), from: lineAt(statement.getStart(file)), to: lineAt(statement.getEnd()) }];
+    return declared.length === 0 || declared.includes("implementation") ? [] : [{ declared, used: namesIn(statement), from: lineAt(file, statement.getStart(file)), to: lineAt(file, statement.getEnd()) }];
   });
   return (line) => {
     const nearest = new Set<string>();
