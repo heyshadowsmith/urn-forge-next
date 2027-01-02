@@ -1,3 +1,4 @@
+import { cachedIn } from "../cached.ts";
 import { type Pattern, readPattern } from "../contracts/i-regexp.ts";
 import { tick } from "./budget.ts";
 
@@ -66,11 +67,8 @@ const found = new Map<string, string[]>();
 
 export const matchesOf = (source: string, length: number): string[] => {
   const extra = Math.min(LONG, Math.max(3, length));
-  const key = `${String(extra)} ${source}`;
-  const known = found.get(key);
-  if (known !== undefined) return known;
-  const pattern = readPattern(source);
-  const made = pattern === undefined ? [] : matches(pattern, extra);
-  found.set(key, made);
-  return made;
+  return cachedIn(found, `${String(extra)} ${source}`, () => {
+    const pattern = readPattern(source);
+    return pattern === undefined ? [] : matches(pattern, extra);
+  });
 };

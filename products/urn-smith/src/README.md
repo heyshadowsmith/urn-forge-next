@@ -17,4 +17,5 @@ This directory contains the source code of the URN Smith product.
 - [`help.ts`](help.ts) holds the text of `--help`, with one page to start from and a short page for each command.
 - [`wrong-usage.ts`](wrong-usage.ts) finds what is wrong in the words of a command line, and gives the command to write.
 - [`next-command.ts`](next-command.ts) finds the command that must run before another one, from what is wrong in the files.
+- [`cached.ts`](cached.ts) keeps a made value in a map, and makes it only once.
 - [`paths.ts`](paths.ts) joins a folder with a path, and leaves an absolute path as it is.

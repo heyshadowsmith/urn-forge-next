@@ -1,3 +1,5 @@
+import { cachedIn } from "../cached.ts";
+
 interface Rule {
   from: number;
   to: number;
@@ -146,20 +148,19 @@ export class TzSource {
   }
 
   private spansOf(zone: string): (Span & { end: number })[] {
-    const known = this.spans.get(zone);
-    if (known !== undefined) return known;
-    const eras = this.zones.get(this.links.get(zone) ?? zone);
-    if (eras === undefined) throw new Error(`${zone} is not in the tz database`);
-    const spans: (Span & { end: number })[] = [];
-    let [start, before] = [Number.NEGATIVE_INFINITY, { wall: 0, standard: 0, universal: 0 }];
-    for (const era of eras) {
-      const span = { era, start, before };
-      const end = this.endOf(span);
-      spans.push({ ...span, end });
-      [start, before] = [end, { wall: era.standard + this.saveAt(span, end - 1), standard: era.standard, universal: 0 }];
-    }
-    this.spans.set(zone, spans);
-    return spans;
+    return cachedIn(this.spans, zone, () => {
+      const eras = this.zones.get(this.links.get(zone) ?? zone);
+      if (eras === undefined) throw new Error(`${zone} is not in the tz database`);
+      const spans: (Span & { end: number })[] = [];
+      let [start, before] = [Number.NEGATIVE_INFINITY, { wall: 0, standard: 0, universal: 0 }];
+      for (const era of eras) {
+        const span = { era, start, before };
+        const end = this.endOf(span);
+        spans.push({ ...span, end });
+        [start, before] = [end, { wall: era.standard + this.saveAt(span, end - 1), standard: era.standard, universal: 0 }];
+      }
+      return spans;
+    });
   }
 
   offsetAt(zone: string, seconds: number): number {

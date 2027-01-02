@@ -1,10 +1,11 @@
+import { cachedIn } from "../cached.ts";
 import type { implementation } from "../contracts/core.implementation.ts";
 import type { Decimal } from "../contracts/runtime.ts";
 import { hasFormat, lastDay } from "./second-formats.ts";
 import { regexOf } from "./second-pattern.ts";
 import * as time from "./second-time.ts";
 import { civilOf, type TzSource } from "./tz-source.ts";
-import { type Random, seeded } from "./value-generator.ts";
+import { between, type Random, seeded } from "./random.ts";
 
 type Core = typeof implementation;
 type AskCore = (core: Core, decimal: (text: string) => Decimal) => unknown;
@@ -19,7 +20,6 @@ const DAY = 86400;
 const HOUR = 3600;
 
 const pick = <T>(random: Random, items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
-const between = (random: Random, low: number, high: number): number => low + Math.floor(random() * (high - low + 1));
 const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
 
 const TEXTS: Record<string, { seeds: string[]; alphabet: string[] }> = {
@@ -65,11 +65,7 @@ const patternQuestion = (random: Random): Question => {
 
 const ZONES = new WeakMap<TzSource, string[]>();
 
-const zonesOf = (tz: TzSource): string[] => {
-  const zones = ZONES.get(tz) ?? tz.names().filter((name) => name !== "Factory");
-  ZONES.set(tz, zones);
-  return zones;
-};
+const zonesOf = (tz: TzSource): string[] => cachedIn(ZONES, tz, () => tz.names().filter((name) => name !== "Factory"));
 
 const placeOf = (tz: TzSource, random: Random): { zone: string; at: number } => {
   if (random() < 0.1) return { zone: pick(random, ["+00:00", "-05:30", "+23:59", "+24:00", "02:00", "Mars/Base", "utc", ""]), at: between(random, -62135596800, 253402300799) };

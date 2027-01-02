@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import { cachedIn } from "../cached.ts";
 import { type Command, nameOf } from "../command.ts";
 import { checkContractFiles, type ContractFile, type Problem } from "../contract/check-set.ts";
 import { contractStubText } from "../contract/contract-stub.ts";
@@ -47,12 +48,8 @@ const joined = (parts: Found[]): Found => ({
 });
 
 const kept = <T extends object, V>(make: (key: T) => V): ((key: T) => V) => {
-  const known = new WeakMap<T, { value: V }>();
-  return (key) => {
-    const found = known.get(key) ?? { value: make(key) };
-    known.set(key, found);
-    return found.value;
-  };
+  const known = new WeakMap<T, V>();
+  return (key) => cachedIn(known, key, () => make(key));
 };
 
 interface ContractSet {

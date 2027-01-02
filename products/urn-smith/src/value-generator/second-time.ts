@@ -1,3 +1,4 @@
+import { cachedIn } from "../cached.ts";
 import { hasFormat, lastDay } from "./second-formats.ts";
 import { civilOf, daysOf, type TzSource, weekdayOf } from "./tz-source.ts";
 
@@ -32,6 +33,12 @@ const textOf = (nanos: bigint): string => {
   return `${nanos < 0n ? "-" : ""}${String(size / NANOS)}${fraction === "" ? "" : `.${fraction}`}`;
 };
 
+const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
+
+const dateOf = (year: number, month: number, day: number): string => `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
+
+const dayIn = (text: string): number | undefined => (hasFormat("date", text) ? daysOf(Number(text.slice(0, 4)), Number(text.slice(5, 7)), Number(text.slice(8))) : undefined);
+
 const instant = (nanos: bigint): string | undefined => (nanos < FIRST || nanos > LAST ? undefined : textOf(nanos));
 
 const fixed = (zone: string): number | undefined => {
@@ -42,11 +49,7 @@ const fixed = (zone: string): number | undefined => {
 
 const NAMES = new WeakMap<TzSource, Map<string, string>>();
 
-const nameIn = (tz: TzSource, zone: string): string | undefined => {
-  const names = NAMES.get(tz) ?? new Map(tz.names().map((name) => [name.toLowerCase(), name]));
-  NAMES.set(tz, names);
-  return names.get(zone.toLowerCase());
-};
+const nameIn = (tz: TzSource, zone: string): string | undefined => cachedIn(NAMES, tz, () => new Map(tz.names().map((name) => [name.toLowerCase(), name]))).get(zone.toLowerCase());
 
 const offsetIn = (tz: TzSource, zone: string): ((seconds: number) => number) | undefined => {
   const offset = fixed(zone);
@@ -101,8 +104,9 @@ export const durationOf = (text: string): string | undefined => {
 
 export const dateStart = (tz: TzSource, text: string, zone: string): string | undefined => {
   const offsetAt = offsetIn(tz, zone);
-  if (offsetAt === undefined || !hasFormat("date", text)) return undefined;
-  const midnight = daysOf(Number(text.slice(0, 4)), Number(text.slice(5, 7)), Number(text.slice(8))) * DAY;
+  const day = dayIn(text);
+  if (offsetAt === undefined || day === undefined) return undefined;
+  const midnight = day * DAY;
   const changes = changesIn(offsetAt, midnight - 2 * DAY, midnight + 2 * DAY, STEP);
   const starts = [midnight - 2 * DAY, ...changes].flatMap((start) => [start, midnight - offsetAt(start)]);
   const first = Math.min(...starts.filter((start) => start + offsetAt(start) >= midnight));
@@ -168,14 +172,11 @@ export const formatTime = (tz: TzSource, at: string, zone: string): string | und
   const parts = partsOf(tz, at, zone);
   const offset = localOf(tz, at, zone)?.offset ?? 0;
   if (parts === undefined || offset % 60 !== 0) return undefined;
-  const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
   const [whole = "", fraction] = parts.second.split(".");
   const size = Math.abs(offset) / 60;
   const shown = offset === 0 ? "Z" : `${offset < 0 ? "-" : "+"}${pad(Math.floor(size / 60))}:${pad(size % 60)}`;
-  return `${pad(parts.year, 4)}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}:${whole.padStart(2, "0")}${fraction === undefined ? "" : `.${fraction}`}${shown}`;
+  return `${dateOf(parts.year, parts.month, parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}:${whole.padStart(2, "0")}${fraction === undefined ? "" : `.${fraction}`}${shown}`;
 };
-
-const dayIn = (text: string): number | undefined => (hasFormat("date", text) ? daysOf(Number(text.slice(0, 4)), Number(text.slice(5, 7)), Number(text.slice(8))) : undefined);
 
 export const daysBetween = (first: string, second: string): string | undefined => {
   const [start, end] = [dayIn(first), dayIn(second)];
@@ -187,7 +188,7 @@ export const addDays = (text: string, days: string): string | undefined => {
   if (start === undefined || days.includes(".") || Math.abs(Number(days)) > 4_000_000) return undefined;
   const { year, month, day } = civilOf(start + Number(days));
   if (year < 1 || year > 9999) return undefined;
-  return [String(year).padStart(4, "0"), String(month).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
+  return dateOf(year, month, day);
 };
 
 export const addMonths = (text: string, months: string, choice: string): string | undefined => {
@@ -196,7 +197,7 @@ export const addMonths = (text: string, months: string, choice: string): string 
   const count = year * 12 + month - 1 + Number(months);
   const shown = (total: number, date: number): string | undefined => {
     const wanted = Math.floor(total / 12);
-    return wanted < 1 || wanted > 9999 ? undefined : [String(wanted).padStart(4, "0"), String(total - wanted * 12 + 1).padStart(2, "0"), String(date).padStart(2, "0")].join("-");
+    return wanted < 1 || wanted > 9999 ? undefined : dateOf(wanted, total - wanted * 12 + 1, date);
   };
   const same = shown(count, day);
   if (same === undefined || hasFormat("date", same)) return same;
