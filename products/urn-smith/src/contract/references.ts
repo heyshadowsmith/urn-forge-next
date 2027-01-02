@@ -10,7 +10,7 @@ import { checkLifecycles } from "./lifecycles.ts";
 import { checkMessageParameters, checkRuleArguments } from "./rule-arguments.ts";
 import { checkSatisfiable } from "./satisfiable.ts";
 import { checkTypeLoops } from "./type-loops.ts";
-import { createTypes, entries, type FindPart, keys, outputsOf, type Resolve, type Scope, scopeOf, usesIn } from "./types.ts";
+import { createTypes, entries, type FindPart, keys, outputsOf, partIn, type Resolve, type Scope, scopeOf, usesIn } from "./types.ts";
 import { DEFINED_KINDS } from "./vocabulary.ts";
 
 const TYPE_FIELDS = ["type", "items", "keys", "values"];
@@ -87,10 +87,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
   const identified = entries(valueOf(file, "definitions")).map(([, definition]) => valueOf(definition, "identifies"));
   const named = new Set([...urnsIn(["definitions", "rules", "operations", "lifecycles"].map((section) => valueOf(file, section))).map((urn) => partName(urn).contract), ...identified]);
   const contractOf = (urn: string): Record<string, unknown> | undefined => (urn === own ? file : findContract(urn));
-  const find = (urn: string): unknown => {
-    const found = partName(urn);
-    return valueOf(valueOf(contractOf(found.contract), `${found.section}s`), found.name);
-  };
+  const find = (urn: string): unknown => partIn(contractOf, urn);
   const contract: Contract = { own, uses: keys(valueOf(file, "uses")), contractOf, find };
   const resolve: Resolve = (urn, section, path) => resolvePart(contract, urn, section, path);
   return [

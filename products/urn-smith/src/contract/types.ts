@@ -1,7 +1,7 @@
 import { NONE, isRecord, type PlacedMessage, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { KINDS } from "../model/model.ts";
-import { REQUIRED } from "../model/parts.ts";
+import { partName, REQUIRED } from "../model/parts.ts";
 import { PLAIN_KINDS } from "./vocabulary.ts";
 
 export type Scope = Map<string, InferredType>;
@@ -28,6 +28,7 @@ const NEEDS = new Map<string, [message: string, fits: (value: unknown) => boolea
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
 export const keys = (value: unknown): string[] => entries(value).map(([key]) => key);
 export const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+export const textsOf = (value: unknown): string[] => list(value).map((each) => String(each));
 
 const typed = (kind: string, name = "", args: Scope = new Map()): InferredType => ({ kind, kinds: [kind], name, args });
 
@@ -39,6 +40,11 @@ export const scopeOf = (part: unknown, kind: "parameter" | "variable"): Scope =>
 export const at = (file: unknown, path: readonly string[]): unknown => path.reduce((holder, key) => (Array.isArray(holder) ? list(holder)[Number(key)] : valueOf(holder, key)), file);
 export const headOf = (type: unknown): string => String(isRecord(type) ? keys(type)[0] : type);
 
+export const partIn = (contractOf: (urn: string) => unknown, urn: string): unknown => {
+  const { contract, section, name } = partName(urn);
+  return valueOf(valueOf(contractOf(contract), `${section}s`), name);
+};
+
 export const outputsOf = (operation: unknown): { name: string; fields: unknown; path: string }[] =>
   list(valueOf(operation, "outputs")).flatMap((output, index) => entries(output).map(([name, fields]) => ({ name, fields, path: `outputs/${String(index)}/${name}` })));
 
@@ -46,7 +52,7 @@ export const usesIn = (part: unknown): { urn: string; given: unknown; path: stri
   list(valueOf(part, "rules")).flatMap((use, index) => entries(use).map(([urn, given]) => ({ urn, given, path: `rules/${String(index)}/${urn}` })));
 
 export const requiredOf = (part: unknown): string[] =>
-  list(valueOf(part, "rules")).flatMap((use) => list(valueOf(valueOf(use, REQUIRED), "properties")).map((each) => String(each)));
+  list(valueOf(part, "rules")).flatMap((use) => textsOf(valueOf(valueOf(use, REQUIRED), "properties")));
 
 export const matches = (pattern: InferredType, type: InferredType, bound: Scope): boolean => {
   if (pattern.kind === "unknown" || type.kind === "unknown") return true;

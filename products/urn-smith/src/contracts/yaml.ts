@@ -52,9 +52,6 @@ export const readYaml = (text: string, schema: "core" | "failsafe" = "core"): Ya
   const flows: string[] = [];
   const keys: string[] = [];
   const numbers: string[] = [];
-  const flow = (path: readonly unknown[], node: { flow?: boolean }): void => {
-    if (node.flow === true) flows.push(pathOf(path, node));
-  };
   let aliased = 1;
   visit(document, {
     Alias(_key, node) {
@@ -65,11 +62,8 @@ export const readYaml = (text: string, schema: "core" | "failsafe" = "core"): Ya
       const { key } = node;
       if (isCollection(isAlias(key) ? key.resolve(document) : key)) keys.push(`${pathOf(path, node)}/${String(key)}`);
     },
-    Map(_key, node, path) {
-      flow(path, node);
-    },
-    Seq(_key, node, path) {
-      flow(path, node);
+    Collection(_key, node, path) {
+      if (node.flow === true) flows.push(pathOf(path, node));
     },
     Scalar(_key, node) {
       if (typeof node.value !== "number" && typeof node.value !== "bigint") return;

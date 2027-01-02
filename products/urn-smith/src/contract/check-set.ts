@@ -1,7 +1,7 @@
 import { CORE_CONTRACT } from "../contracts/core-contract.generated.ts";
 import { DomainContractSchema } from "../contracts/contract-checking.generated.ts";
 import { parse, valueOf } from "../contracts/runtime.ts";
-import { nameOf, partName, REQUIRED } from "../model/parts.ts";
+import { nameOf, REQUIRED } from "../model/parts.ts";
 import { reachable } from "../model/reachable.ts";
 import { withFacts, type Known, type Section, withoutFollowOns } from "./facts.ts";
 import { explained } from "./explain.ts";
@@ -10,7 +10,7 @@ import { checkingRule, isRecord, problem, type ProblemWithoutSeverity } from "./
 import { type ContractYaml, readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
 import { taggedContract } from "./tagged.ts";
-import { at, entries, keys, list } from "./types.ts";
+import { at, entries, keys, list, partIn } from "./types.ts";
 
 export type Severity = "error" | "warning";
 
@@ -86,11 +86,7 @@ const knownOf = ({ value: file }: ContractRead, index: Map<string, NamedRead>): 
   const fileOf = (contract: string): unknown => (contract === own ? file : index.get(contract)?.contract);
   const partsOf = (section: Section): string[] =>
     [own, CORE_READ.urn!, ...keys(valueOf(file, "uses"))].filter((contract, place, all) => all.indexOf(contract) === place).flatMap((contract) => keys(valueOf(fileOf(contract), `${section}s`)).map((name) => `${contract}:${section}:${name}`));
-  const partOf = (urn: string): unknown => {
-    const { contract, section, name } = partName(urn);
-    return valueOf(valueOf(fileOf(contract), `${section}s`), name);
-  };
-  return { file, own, contracts: [...index.keys()], partsOf, partOf, versionOf: (contract) => index.get(contract)?.version };
+  return { file, own, contracts: [...index.keys()], partsOf, partOf: (urn) => partIn(fileOf, urn), versionOf: (contract) => index.get(contract)?.version };
 };
 
 export interface CheckedSet {

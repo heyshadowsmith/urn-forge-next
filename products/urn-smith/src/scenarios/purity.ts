@@ -82,11 +82,8 @@ const needsType = (node: ts.Node): boolean =>
 
 const MUTATORS = new Set(["push", "pop", "shift", "unshift", "splice", "sort", "reverse", "fill", "copyWithin", "set", "add", "delete", "clear"]);
 
-const scopeOf = (node: ts.Node): ts.Node | undefined => {
-  let current = node.parent as ts.Node | undefined;
-  while (current !== undefined && !ts.isFunctionLike(current) && !ts.isClassElement(current) && !ts.isSourceFile(current)) current = current.parent;
-  return current;
-};
+const scopeOf = (node: ts.Node): ts.Node | undefined =>
+  ts.findAncestor(node.parent, (each) => ts.isFunctionLike(each) || ts.isClassElement(each) || ts.isSourceFile(each));
 
 const rootOf = (node: ts.Expression): ts.Expression => {
   let current = node;

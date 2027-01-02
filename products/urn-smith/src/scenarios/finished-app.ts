@@ -3,7 +3,7 @@ import type { OperationModel, TypeModel } from "../model/model.ts";
 import { chainOf, definitionOf, filled, type Models } from "../model/find.ts";
 import { REQUIRED } from "../model/parts.ts";
 import { messageOf } from "./cause.ts";
-import { differenceAt, gaveLines, shown } from "./difference.ts";
+import { differenceAt, gaveLines, isRecord, shown } from "./difference.ts";
 import type { Told } from "./told.ts";
 
 export type Call = (input: unknown) => unknown;
@@ -55,8 +55,6 @@ const refusedAt = (models: Models, type: TypeModel, { rule, path }: Issues[numbe
 };
 
 export const refusedByOwnRules = ({ models }: Pick<Finished, "models">, type: TypeModel, issues: Issues): boolean => issues.length > 0 && issues.every((issue) => refusedAt(models, type, issue));
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 const copied = ({ rt }: Pick<Finished, "rt">, value: unknown): unknown => {
   if (!isRecord(value) || value instanceof rt.Decimal) return value;
@@ -118,12 +116,8 @@ export const finishedDifference = (finished: Finished, operation: OperationModel
   for (const passed of differenceAt(plain, filled) === undefined ? [plain] : [plain, filled]) {
     const entered = enter(passed);
     rt.setFullChecks(false);
-    let gave: Answer;
-    try {
-      gave = answerOf(() => call(entered));
-    } finally {
-      rt.setFullChecks(true);
-    }
+    const gave = answerOf(() => call(entered));
+    rt.setFullChecks(true);
     const inputLine = `  input: ${shown(passed)}`;
     const lines = answerLines(finished, expected, gave);
     if (lines.length > 0) return { told: { message: ANSWERS }, details: [inputLine, ...lines] };

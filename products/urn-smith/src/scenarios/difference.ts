@@ -3,15 +3,15 @@ type Key = string | number;
 const LONGEST = 500;
 
 const isDecimal = (value: unknown): value is { equals: (other: unknown) => boolean } => typeof (value as { equals?: unknown } | null | undefined)?.equals === "function";
-const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
+export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 export const differenceAt = (left: unknown, right: unknown): Key[] | undefined => {
   if (isDecimal(left)) return isDecimal(right) && left.equals(right) ? undefined : [];
-  if (!isObject(left)) return Object.is(left, right) ? undefined : [];
-  if (!isObject(right) || isDecimal(right) || Array.isArray(left) !== Array.isArray(right)) return [];
+  if (!isRecord(left)) return Object.is(left, right) ? undefined : [];
+  if (!isRecord(right) || isDecimal(right) || Array.isArray(left) !== Array.isArray(right)) return [];
   for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
     if (!Object.hasOwn(left, key) || !Object.hasOwn(right, key)) return [key];
-    const inside = differenceAt((left as Record<string, unknown>)[key], (right as Record<string, unknown>)[key]);
+    const inside = differenceAt(left[key], right[key]);
     if (inside !== undefined) return [key, ...inside];
   }
   return undefined;
@@ -21,7 +21,7 @@ export const pathText = (path: readonly Key[]): string => path.map((key) => `/${
 
 export const written = (value: unknown): string => {
   if (typeof value === "string") return JSON.stringify(value);
-  if (!isObject(value) || isDecimal(value)) return String(value);
+  if (!isRecord(value) || isDecimal(value)) return String(value);
   if (Array.isArray(value)) return `[${value.map(written).join(", ")}]`;
   const entries = Object.entries(value).map(([key, item]) => `${/^[A-Za-z][\w-]*$/u.test(key) ? key : JSON.stringify(key)}: ${written(item)}`);
   return entries.length === 0 ? "{}" : `{ ${entries.join(", ")} }`;

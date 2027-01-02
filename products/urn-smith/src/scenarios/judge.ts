@@ -24,8 +24,6 @@ import { causeLine, messageOf } from "./cause.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
 
-const same = (left: unknown, right: unknown): boolean => differenceAt(left, right) === undefined;
-
 export type GeneratedModule = Record<string, unknown>;
 
 export interface Engine {
@@ -52,11 +50,8 @@ type YamlRead = { ok: true; value: unknown } | { ok: false; rule: Rule; cause: s
 const misfit = (cause: string): YamlRead => ({ ok: false, rule: stepValueFitsTypeRule, cause });
 
 const plainJs = (document: Document): YamlRead => {
-  try {
-    return { ok: true, value: document.toJS() as unknown };
-  } catch (error) {
-    return misfit(messageOf(error));
-  }
+  const answer = answerOf(() => document.toJS() as unknown);
+  return "value" in answer ? { ok: true, value: answer.value } : misfit(messageOf(answer.error));
 };
 
 const yamlOf = (run: Run, text: string): YamlRead => {
@@ -94,7 +89,7 @@ class OutputChanged extends Error {
 
 const sameAnswer = (first: Answer, second: Answer): boolean => {
   if ("error" in first) return "error" in second && messageOf(first.error) === messageOf(second.error);
-  return "value" in second && same(first.value, second.value);
+  return "value" in second && differenceAt(first.value, second.value) === undefined;
 };
 
 const finishedCall = (run: Run, operation: OperationModel, type: TypeModel, call: Call, input: unknown, answer: Answer): Difference | undefined => {

@@ -14,12 +14,9 @@ export const checkIdentity = (file: Record<string, unknown>, find: FindPart, fin
     const problems: ProblemWithoutSeverity[] = [];
     const scope = scopeOf(definition, "parameter");
     const identifier = valueOf(definition, "identifier");
-    if (identifier !== undefined) {
-      const { kind } = typeOf(valueOf(valueOf(definition, "properties"), String(identifier)), scope);
-      if (!requiredOf(definition).includes(String(identifier)) || !["string", "decimal"].includes(kind)) {
-        const names = requiredOf(definition).filter((property) => ["string", "decimal"].includes(typeOf(valueOf(valueOf(definition, "properties"), property), scope).kind));
-        problems.push(problem(`${at}/identifier`, "identifier-property", "Must name a required property of the object that is a string or a decimal", names.length === 0 ? {} : { allowed: names.join(", ") }));
-      }
+    const names = requiredOf(definition).filter((property) => ["string", "decimal"].includes(typeOf(valueOf(valueOf(definition, "properties"), property), scope).kind));
+    if (identifier !== undefined && !names.includes(String(identifier))) {
+      problems.push(problem(`${at}/identifier`, "identifier-property", "Must name a required property of the object that is a string or a decimal", names.length === 0 ? {} : { allowed: names.join(", ") }));
     }
     const identifies = valueOf(definition, "identifies");
     if (identifies !== undefined) {

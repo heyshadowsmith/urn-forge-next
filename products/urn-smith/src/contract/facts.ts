@@ -7,7 +7,7 @@ import { formAt } from "./forms.ts";
 import { LIFECYCLE_RULES } from "./lifecycles.ts";
 import { partWithNoForm, passingPattern } from "./patterns.ts";
 import { checkingRule, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
-import { at, headOf, keys as namesIn, list } from "./types.ts";
+import { at, entries, headOf, keys as namesIn, list } from "./types.ts";
 import { DEFINED_KINDS, KEY_WORDS, PLAIN_KINDS, RULE_WORDS, sectionAt, STRUCTURES, TEXT_FORMATS, TYPE_WORDS, VALUE_WORDS, wordFor } from "./vocabulary.ts";
 
 const SECTIONS = ["definition", "rule", "operation"] as const;
@@ -328,10 +328,8 @@ const messageTold = ({ known, keys, value }: Place): Told => {
 };
 
 const boundsTold = ({ value }: Place): Told => {
-  const bounds = list(value).flatMap((use) => namesIn(use).filter((urn) => /-(least|most)-|-than-/u.test(nameOf(urn))).map((urn) => {
-    const given = valueOf(use, urn);
-    return { urn, given: isRecord(given) ? Object.values(given)[0] : given };
-  }));
+  const uses = list(value).flatMap((use) => entries(use)).filter(([urn]) => /-(least|most)-|-than-/u.test(nameOf(urn)));
+  const bounds = uses.map(([urn, given]) => ({ urn, given: isRecord(given) ? Object.values(given)[0] : given }));
   const found = bounds.map(({ urn, given }) => `${nameOf(urn)} ${shown(given)}`).join(", ");
   const wrong = bounds.find(({ given }) => !(given instanceof Decimal));
   return wrong === undefined ? { found } : { message: `Must give a number to ${nameOf(wrong.urn)}`, found };

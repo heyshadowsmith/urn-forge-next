@@ -7,15 +7,13 @@ import { closest, nearestTold } from "./closest.ts";
 import { chosen } from "./conditions.ts";
 import { listed } from "./explain.ts";
 import { NONE, problem, type ProblemWithoutSeverity } from "./problem.ts";
-import { createTypes, entries, type FindPart, type InferredType, list, matches, outputsOf, requiredOf, type Resolve, scopeOf } from "./types.ts";
+import { createTypes, entries, type FindPart, type InferredType, list, matches, outputsOf, requiredOf, type Resolve, scopeOf, textsOf } from "./types.ts";
 
 export const LIFECYCLE_RULES = ["state-property-with-choices", "known-state", "reachable-state", "no-transition-from-final", "path-to-final-state", "subject-in-and-out", "one-entry-per-from-state", "operation-in-transitions"];
 
 interface Step extends TransitionModel {
   path: string;
 }
-
-const textsOf = (value: unknown): string[] => list(value).map((each) => String(each));
 
 const argumentsOf = (uses: Use[], wanted: string, name: string): string[][] => uses.flatMap(({ rule, given }) => (rule === wanted ? [textsOf(valueOf(given, name))] : []));
 
