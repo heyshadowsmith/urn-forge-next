@@ -150,7 +150,7 @@ export const CheckResultSchema: v.GenericSchema<unknown, CheckResult> = rt.defin
  * @intent Holds what decides if the doctor fails
  * @see urn:urn-smith-tools:doctor:definition:check-results
  */
-export type CheckResults = CheckResult[] & v.Brand<"urn:urn-smith-tools:doctor:definition:check-results">;
+export type CheckResults = CheckResult[] & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:check-results">>;
 
 /** The results of all checks, in the order of the checks, before URN Smith checks it */
 export type UncheckedCheckResults = UncheckedCheckResult[] & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:check-results">>;
@@ -221,7 +221,7 @@ export const FileStateSchema: v.GenericSchema<unknown, FileState> = rt.define<Fi
  * @intent Lets a check find the settings that are not there
  * @see urn:urn-smith-tools:doctor:definition:setting-names
  */
-export type SettingNames = string[] & v.Brand<"urn:urn-smith-tools:doctor:definition:setting-names">;
+export type SettingNames = string[] & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:setting-names">>;
 
 /** The names of the settings of a file whose value is a text, before URN Smith checks it */
 export type UncheckedSettingNames = string[] & Partial<v.Brand<"urn:urn-smith-tools:doctor:definition:setting-names">>;

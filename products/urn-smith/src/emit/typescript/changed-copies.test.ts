@@ -39,6 +39,27 @@ ${object("card", { status: "string", balance: "decimal" }, "      - urn:acme:pur
     type-parameters: none
     items: ${own("card")}
     rules: none
+  hand:
+    description: A part of the test
+    intent: Gives the test a list with a rule
+    type: array
+    type-parameters: none
+    items: ${own("card")}
+    rules:
+      - urn:urn-smith:core:rule:at-most-items:
+          count: 5
+  held-hand:
+    description: A part of the test
+    intent: Gives the test a list that narrows one with a rule
+    type: ${own("hand")}
+    type-parameters: none
+    rules: none
+  more-cards:
+    description: A part of the test
+    intent: Gives the test a list that narrows one with no rule
+    type: ${own("cards")}
+    type-parameters: none
+    rules: none
   code:
     description: A part of the test
     intent: Gives the test a key with a rule
@@ -163,7 +184,7 @@ export const implementation: PurseImplementation = {
 };
 `;
 
-const COPIES = `import type { Card, Cards, Entry, Purse, Shelf } from "./purse.generated.ts";
+const COPIES = `import type { Card, Cards, Entry, Hand, HeldHand, MoreCards, Purse, Shelf } from "./purse.generated.ts";
 import { Decimal } from "./runtime.ts";
 
 const zero = Decimal.of("0");
@@ -176,16 +197,20 @@ export const emptiedIn = (purse: Purse): Purse["card"] => ({ ...purse.card, bala
 export const shelved = (shelf: Shelf, card: Card): Shelf => ({ ...shelf, "BAD KEY": card });
 // @ts-expect-error a changed copy of a union
 export const entered = (entry: Entry): Entry => ({ ...entry });
-// @ts-expect-error a changed copy of a list
-export const longer = (cards: Cards, card: Card): Cards => [...cards, card];
-// @ts-expect-error a list of changed copies
-export const emptiedEach = (cards: Cards): Card[] => cards.map((card) => ({ ...card, balance: zero }));
+// @ts-expect-error a changed copy of a list with a rule
+export const longer = (hand: Hand, card: Card): Hand => [...hand, card];
+// @ts-expect-error a changed copy of a list that narrows one with a rule
+export const longerHeld = (hand: HeldHand, card: Card): HeldHand => [...hand, card];
+// @ts-expect-error a list of changed copies, also when the list has no rule
+export const emptiedEach = (cards: Cards): Cards => cards.map((card) => ({ ...card, balance: zero }));
 export const inPlace = (card: Card, shelf: Shelf): void => {
   // @ts-expect-error a change of an object in place
   card.balance = zero;
   // @ts-expect-error a change of a map in place
   shelf["BAD KEY"] = card;
 };
+export const free = (cards: Cards, card: Card): Cards => [...cards.filter((each) => each !== card), card];
+export const freeToo = (cards: Cards): MoreCards => cards.toReversed();
 export const unchanged = (purse: Purse): Card[] => [purse.card, ...purse.cards, ...Object.values(purse.shelf), purse.boxed.held];
 `;
 
@@ -203,6 +228,6 @@ after(() => {
   rmSync(out, { recursive: true, force: true });
 });
 
-test("TypeScript refuses a changed copy of a checked object, map, union or list, and a change in place", () => {
+test("TypeScript refuses a changed copy of a checked object, map, union or list with a rule, and a change in place, and takes a list with no rule that the app makes", () => {
   assert.deepEqual(typeErrors(out), []);
 });

@@ -236,7 +236,7 @@ export const knownKeyRule: rt.Rule = {
  * @intent Types every list that a core operation takes or gives
  * @see urn:urn-smith:core:definition:list-of
  */
-export interface ListOf<T> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:list-of"> {}
+export interface ListOf<T> extends Array<T>, Partial<v.Brand<"urn:urn-smith:core:definition:list-of">> {}
 
 /** A list whose items are values of t, before URN Smith checks it */
 export interface UncheckedListOf<T> extends Array<T>, Partial<v.Brand<"urn:urn-smith:core:definition:list-of">> {}

@@ -1198,7 +1198,7 @@ export const FlagArgumentSchema: v.GenericSchema<unknown, FlagArgument> = rt.def
  * @intent Holds a list such as the choices of one-of-choices
  * @see urn:urn-smith:contract-checking:definition:argument-list
  */
-export type ArgumentList = Argument[] & v.Brand<"urn:urn-smith:contract-checking:definition:argument-list">;
+export type ArgumentList = Argument[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:argument-list">>;
 
 /** An argument as a list, before URN Smith checks it */
 export type UncheckedArgumentList = UncheckedArgument[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:argument-list">>;
@@ -2255,7 +2255,7 @@ export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.def
  * @intent Types the output of problems-of-set
  * @see urn:urn-smith:contract-checking:definition:found-problems
  */
-export type FoundProblems = FoundProblem[] & v.Brand<"urn:urn-smith:contract-checking:definition:found-problems">;
+export type FoundProblems = FoundProblem[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:found-problems">>;
 
 /** Each problem that check finds in a set of contract files, in order, before URN Smith checks it */
 export type UncheckedFoundProblems = UncheckedFoundProblem[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:found-problems">>;

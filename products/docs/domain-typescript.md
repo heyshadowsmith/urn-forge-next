@@ -123,6 +123,8 @@ The brand of the type is the URN of the definition.
 Thus, a value of one definition never passes as a value of a different definition.
 An object, a map and a union have the brand `rt.Checked`, which a changed copy such as `{ ...card, balance: zero }` loses.
 Their properties are `readonly`, so TypeScript also refuses a change in place.
+A list with no rule of its own, and that narrows no list with a rule, has an optional brand.
+Thus, your app can make such a list from checked items, such as `[...cards, card]`, and a list of a different definition still does not fit.
 To change a checked object, call an operation that gives the new one.
 
 ```ts
@@ -145,7 +147,7 @@ The type of a generic list, map or object is an `interface`, so a different defi
 For example, a `tree` object can have a `list-of` its own values as a property:
 
 ```ts
-export interface ListOf<T> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:list-of"> {}
+export interface ListOf<T> extends Array<T>, Partial<v.Brand<"urn:urn-smith:core:definition:list-of">> {}
 export type TreeFields = {
   readonly children: core.ListOf<Tree>;
 };
@@ -283,8 +285,8 @@ A function throws a `Failure` with the URN of its operation when one of these ch
 
 The function does not check the values inside the input again, because TypeScript refuses a value that is not checked, and a changed copy of a checked one.
 Thus, a value from plain JavaScript, a value with an `as` cast, a value of `JSON.parse` and the result of `Object.assign` are not safe as an input.
-A list that you change in place is not safe either.
-To change a list, call an operation that gives the new one.
+A list with a rule that you change in place is not safe either.
+To change a list with a rule, call an operation that gives the new one.
 
 The implementation gets the object that the caller gave, and not a copy.
 To change a list or an object of the input, make a copy of it first, such as `[...input.lines]`.

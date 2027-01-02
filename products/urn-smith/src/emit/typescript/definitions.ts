@@ -6,7 +6,13 @@ import { angled, type Context, doc, key, listOf, localName, pairs, quote, ruleCh
 import { fieldsName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
-const sealed = (definition: DefinitionModel): string => (["object", "map", "union"].includes(definition.kind) ? `rt.Checked<${quote(definition.urn)}>` : brand(definition.urn));
+const label = (urn: string): string => `Partial<${brand(urn)}>`;
+
+const ownBrand = (context: Context, { urn, kind, narrows, rules }: DefinitionModel): string => {
+  if (kind !== "array") return ["object", "map", "union"].includes(kind) ? `rt.Checked<${quote(urn)}>` : brand(urn);
+  const wider = narrows === undefined ? [] : chainOf(context.byUrn, narrows);
+  return [{ rules }, ...wider].every((each) => each.rules.length === 0) ? label(urn) : brand(urn);
+};
 
 type Text = (context: Context, type: TypeModel) => string;
 
@@ -41,13 +47,12 @@ const shapeSchema = (context: Context, definition: DefinitionModel): string => {
 const uncheckedType = (context: Context, name: string, definition: DefinitionModel): string => {
   const declared = `${uncheckedName(name)}${typeParameters(definition.typeParameters)}`;
   const type = shapeText(context, definition, uncheckedText);
-  const label = `Partial<${brand(definition.urn)}>`;
   const generic = Object.keys(definition.typeParameters).length > 0;
   const { narrows, properties, items, values, variants } = definition;
   if (narrows !== undefined || variants !== undefined) return `export type ${declared} = ${type};`;
   if (properties !== undefined || values !== undefined) return generic ? `export interface ${declared} ${type}` : `export type ${declared} = ${type};`;
-  if (generic && items !== undefined) return `export interface ${declared} extends Array<${uncheckedText(context, items)}>, ${label} {}`;
-  return `export type ${declared} = ${type} & ${label};`;
+  if (generic && items !== undefined) return `export interface ${declared} extends Array<${uncheckedText(context, items)}>, ${label(definition.urn)} {}`;
+  return `export type ${declared} = ${type} & ${label(definition.urn)};`;
 };
 
 const genericType = (context: Context, definition: DefinitionModel, declared: string, own: string, fields: string, type: string): string => {
@@ -72,7 +77,7 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
       ? `export const ${schemaName(name, false)}: v.GenericSchema<unknown, ${Name}> = ${body};`
       : `export const ${schemaName(name, true)} = ${declared}(${parameters.map((parameter) => localName(context, parameter)).map((argument, index) => `${new RegExp(`\\b${argument}\\b`).test(schema) ? "" : "_"}${argument}: v.GenericSchema<unknown, ${pascal(parameters[index] ?? "")}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
   const branded = `${Name}${declared}`;
-  const own = sealed(definition);
+  const own = ownBrand(context, definition);
   const fields = `${fieldsName(name)}${generics}`;
   const types = [
     ...(definition.properties === undefined ? [] : [`export type ${fieldsName(name)}${declared} = ${type};`, "", ...doc(definition)]),
