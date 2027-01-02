@@ -45,6 +45,8 @@ const isqrt = (value: bigint): bigint => {
   }
 };
 
+const absolute = (units: bigint): bigint => (units < 0n ? -units : units);
+
 const roundUnits = (floor: bigint, divisor: bigint, rest: boolean, negative: boolean, mode: Mode): bigint => {
   const whole = floor / divisor;
   const left = floor % divisor;
@@ -72,20 +74,17 @@ export class Decimal {
     return scale >= 0 ? new Decimal(units, scale) : new Decimal(units * 10n ** BigInt(-scale), 0);
   }
 
-  
   static of(text: string): Decimal {
     if (!PLAIN.test(text)) throw new Failure(FITS, `"${text}" is not a plain decimal`);
     return Decimal.number(text);
   }
 
-  
   private static number(text: string): Decimal {
     const [, sign = "", whole = "", fraction = "", power = "0"] = NUMBER.exec(text) ?? [];
     if (Math.abs(Number(power)) > MOST_EXPONENT) throw new Failure(FITS, `${text} has an exponent beyond ${String(MOST_EXPONENT)}`);
     return Decimal.make(BigInt(`${sign}${whole}${fraction}`), fraction.length - Number(power));
   }
 
-  
   static read(value: unknown): Decimal | undefined {
     if (value instanceof Decimal) return value;
     if (typeof value === "number") return Number.isFinite(value) ? Decimal.number(String(value)) : undefined;
@@ -93,7 +92,6 @@ export class Decimal {
     return undefined;
   }
 
-  
   static json(text: string): unknown {
     const reviver = (_key: string, value: unknown, context?: { source?: string }): unknown =>
       typeof value === "number" && context?.source !== undefined ? Decimal.number(context.source) : value;
@@ -124,26 +122,22 @@ export class Decimal {
     return new Decimal(this.units * other.units, this.scale + other.scale);
   }
 
-  
   divide(divisor: Decimal, scale: number, mode: Mode): Decimal {
     if (divisor.units === 0n) throw new Failure(RETURNS, "Decimal.divide: the divisor is 0");
     const numerator = this.units * 10n ** BigInt(scale + divisor.scale);
     const denominator = divisor.units * 10n ** BigInt(this.scale);
     const negative = numerator < 0n !== denominator < 0n && numerator !== 0n;
-    const [n, d] = [numerator < 0n ? -numerator : numerator, denominator < 0n ? -denominator : denominator];
-    return new Decimal(roundUnits(n, d, false, negative, mode), scale);
+    return new Decimal(roundUnits(absolute(numerator), absolute(denominator), false, negative, mode), scale);
   }
 
-  
   pow(exponent: number): Decimal {
-    const size = this.units < 0n ? -this.units : this.units;
+    const size = absolute(this.units);
     const least = (size.toString(2).length - 1) * exponent * Math.log10(2);
     const units = Math.max(least, this.scale * exponent) > MOST_DIGITS ? undefined : size ** BigInt(exponent);
     if (units === undefined || units >= 10n ** BigInt(MOST_DIGITS)) throw new Failure(RETURNS, `Decimal.pow: the power has more than ${String(MOST_DIGITS)} digits`);
     return new Decimal(this.units < 0n && exponent % 2 === 1 ? -units : units, this.scale * exponent);
   }
 
-  
   sqrt(scale: number, mode: Mode): Decimal {
     if (this.units < 0n) throw new Failure(RETURNS, "Decimal.sqrt: the value is negative");
     const work = Math.max(scale + 1, Math.ceil(this.scale / 2));
@@ -152,7 +146,6 @@ export class Decimal {
     return new Decimal(roundUnits(root, 10n ** BigInt(work - scale), root * root !== square, false, mode), scale);
   }
 
-  
   scaleOf(): number {
     return this.scale;
   }
@@ -166,13 +159,11 @@ export class Decimal {
     return this.compare(other) === 0;
   }
 
-  
   toString(): string {
-    const negative = this.units < 0n;
-    const digits = (negative ? -this.units : this.units).toString().padStart(this.scale + 1, "0");
+    const digits = absolute(this.units).toString().padStart(this.scale + 1, "0");
     const point = digits.length - this.scale;
     const text = this.scale === 0 ? digits : `${digits.slice(0, point)}.${digits.slice(point)}`;
-    return negative ? `-${text}` : text;
+    return this.units < 0n ? `-${text}` : text;
   }
 
   toFixed(digits: number, mode: Mode): string {
@@ -245,9 +236,7 @@ const SHAPE = "urn-smith:shape:";
 const NAMED = "urn-smith:named-shape:";
 const RULE = "urn-smith:rule:";
 
-interface Reported {
-  urn: string;
-  severity: "error" | "warning";
+interface Reported extends Omit<Rule, "message"> {
   message: string;
   unwritten?: string;
 }
@@ -256,11 +245,14 @@ const reported = new Map<string, Reported>();
 
 const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
 
-const tokenOf = (report: Reported): string => {
-  const token = `${RULE}${JSON.stringify([report.urn, report.severity, report.message])}`;
-  reported.set(token, report);
+const tokenOf = ({ urn, severity, message: parts }: Rule, values: Record<string, unknown>): string => {
+  const message = fill(parts, values);
+  const token = `${RULE}${JSON.stringify([urn, severity, message])}`;
+  reported.set(token, { urn, severity, message });
   return token;
 };
+
+const issueFor = (token: string): { expected: string; message: string } => ({ expected: token, message: reported.get(token)?.message ?? "" });
 
 const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 const DISTINCT = "urn:urn-smith:core:rule:distinct-items";
@@ -281,7 +273,7 @@ const refusalOf = (check: (input: never) => boolean, input: Record<string, unkno
     const rule = reported.get(token);
     if (unwritten === undefined || rule === undefined) return token;
     const own = `${token}:${unwritten}`;
-    reported.set(own, { urn: rule.urn, severity: rule.severity, message: `Cannot be checked, because ${unwritten} ${NOT_WRITTEN}`, unwritten });
+    reported.set(own, { ...rule, message: `Cannot be checked, because ${unwritten} ${NOT_WRITTEN}`, unwritten });
     return own;
   }
 };
@@ -292,7 +284,7 @@ const directCheck = <T>(refused: (value: unknown) => string | undefined): v.RawC
     const refusal = refused(dataset.value);
     if (refusal === undefined) return dataset;
     return v.rawCheck<T>(({ addIssue }) => {
-      addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "" });
+      addIssue(issueFor(refusal));
     })["~run"](dataset, config);
   },
 });
@@ -300,7 +292,7 @@ const directCheck = <T>(refused: (value: unknown) => string | undefined): v.RawC
 const PARTS = new WeakSet<object>();
 
 const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean, properties: string[]): v.RawCheckAction<T> => {
-  const tokens = properties.map((name) => [name, tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }) })] as const);
+  const tokens = properties.map((name) => [name, tokenOf(rule, { properties: [name] })] as const);
   const holdsAll = (value: unknown): boolean => {
     try {
       return check({ properties, value } as never);
@@ -310,11 +302,11 @@ const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean
   };
   const each = v.rawCheck<T>(({ dataset, addIssue }) => {
     const value = dataset.value;
-    if (jsonType(value) !== "object") return;
+    if (!isRecord(value)) return;
     for (const [name, token] of tokens) {
       const refusal = refusalOf(check, { properties: [name], value }, token);
       if (refusal === undefined) continue;
-      addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "", path: [{ type: "object", origin: "value", input: value as Record<string, unknown>, key: name, value: undefined }] });
+      addIssue({ ...issueFor(refusal), path: [{ type: "object", origin: "value", input: value, key: name, value: undefined }] });
     }
   });
   const action: v.RawCheckAction<T> = { ...each, "~run": (dataset, config) => (isPlain(dataset.value) && holdsAll(dataset.value) ? dataset : each["~run"](dataset, config)) };
@@ -341,7 +333,7 @@ const distinctItemsCheck = <T>(token: string, check: (input: never) => boolean):
     const first = leastOf(0, end, (start) => distinct(items.slice(start, end))) - 1;
     addIssue({
       expected: token,
-      message: `${reported.get(token)?.message ?? ""}: this item is also at index ${String(first)}`,
+      message: `${issueFor(token).message}: this item is also at index ${String(first)}`,
       path: [{ type: "array", origin: "value", input: items, key: end - 1, value: items[end - 1] }],
     });
   });
@@ -349,7 +341,7 @@ const distinctItemsCheck = <T>(token: string, check: (input: never) => boolean):
 
 export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>, place: "value" | "input" | "output" = "value"): v.RawCheckAction<T> => {
   if (rule.urn === REQUIRED && place === "value" && Array.isArray(values["properties"])) return requiredPropertiesCheck(rule, check, values["properties"].map(String));
-  const token = tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, values) });
+  const token = tokenOf(rule, values);
   if (rule.urn === DISTINCT && place === "value") return distinctItemsCheck(token, check);
   const inputOf = { value: (value: unknown) => ({ ...values, value }), input: (input: unknown) => ({ ...values, input }), output: (output: unknown) => ({ ...values, output }) }[place];
   return directCheck<T>((value) => refusalOf(check, inputOf(value), token));
@@ -371,7 +363,7 @@ interface Dataset {
   issues?: readonly v.BaseIssue<unknown>[] | undefined;
 }
 
-const errorsIn = ({ issues }: Dataset): number => (issues === undefined ? 0 : issues.filter((issue) => !isWarning(issue)).length);
+const errorsIn = ({ issues }: Dataset): v.BaseIssue<unknown>[] => issues?.filter((issue) => !isWarning(issue)) ?? [];
 
 type Run = v.GenericSchema["~run"];
 
@@ -382,17 +374,17 @@ const direct = <S extends v.GenericSchema>(schema: S, run: Run): S => ({
 });
 
 const runChecks = <T>(dataset: Dataset, config: unknown, checks: readonly Listed<T>[]): void => {
-  let whole = errorsIn(dataset) === 0;
+  let whole = errorsIn(dataset).length === 0;
   let refused = false;
   for (const { check, ofParts } of checks) {
     if (!whole && !ofParts) continue;
-    const before = errorsIn(dataset);
+    const before = errorsIn(dataset).length;
     try {
       check["~run"](dataset as never, config as never);
     } catch (error) {
       if (!refused) throw error;
     }
-    if (errorsIn(dataset) === before) continue;
+    if (errorsIn(dataset).length === before) continue;
     if (ofParts) whole = false;
     else refused = true;
   }
@@ -461,8 +453,10 @@ const present = (record: Record<string, unknown>): Record<string, unknown> => {
   return record;
 };
 
+export const isRecord = (value: unknown): value is Record<string, unknown> => jsonType(value) === "object";
+
 const record = (token: string) => {
-  const plain = v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", token);
+  const plain = v.custom<Record<string, unknown>>(isRecord, token);
   return direct(v.pipe(plain, v.transform(present)), (dataset, config) => {
     const result = plain["~run"](dataset, config);
     if (result.typed) result.value = present(result.value);
@@ -505,7 +499,7 @@ const freeKeys = (key: v.GenericSchema<unknown, string>) =>
   v.rawCheck<Record<string, unknown>>(({ dataset, addIssue }) => {
     if (!dataset.typed) return;
     for (const name of Object.keys(Object(dataset.value)).filter((each) => OBJECT_KEYS.includes(each))) {
-      const refused = (v.safeParse(key, name).issues ?? []).filter((issue) => !isWarning(issue));
+      const refused = errorsIn(v.safeParse(key, name));
       for (const { expected, message } of refused.length > 0 ? refused : [{ expected: "", message: shape("key") }]) addIssue({ expected: expected ?? "", message, path: [{ type: "object", origin: refused.length > 0 ? "key" : "value", input: dataset.value, key: name, value: dataset.value[name] }] });
     }
   });
@@ -575,7 +569,7 @@ export const unionByTag = <T extends string, V extends Record<string, v.GenericS
     ...base,
     "~run"(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) {
       const input = dataset.value;
-      const record = jsonType(input) === "object" ? (input as Record<string, unknown>) : undefined;
+      const record = isRecord(input) ? input : undefined;
       const name = record?.[tag];
       const variant = variantOf(name);
       if (record === undefined || variant === undefined) {
@@ -594,7 +588,7 @@ export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.Gener
   const schema = checked(base, ...(checks as unknown as Check<unknown>[]));
   const run: Run = (dataset, config) => {
     const result = schema["~run"](dataset, config);
-    return result.issues === undefined || errorsIn(result) === 0 ? result : { ...result, typed: false };
+    return result.issues === undefined || errorsIn(result).length === 0 ? result : { ...result, typed: false };
   };
   return structured(direct(v.pipe(schema, v.brand(urn)), run), () => ({ ...structureOf(schema), urn })) as unknown as v.GenericSchema<unknown, T>;
 };
@@ -609,14 +603,13 @@ const partIssueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
   if (rule !== undefined) return { rule: rule.urn, path, message: issue.message, ...(rule.unwritten === undefined ? {} : { unwritten: rule.unwritten }) };
-  return { rule: issue.expected === "never" ? "urn:urn-smith:core:rule:known-key" : "urn:urn-smith:core:rule:value-fits-type", path, message: shapeTold(issue.message) };
+  return { rule: issue.expected === "never" ? "urn:urn-smith:core:rule:known-key" : FITS, path, message: shapeTold(issue.message) };
 };
 
 const parsed = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {
   const dataset = schema["~run"]({ value: input }, v.getGlobalConfig({ abortEarly: false, abortPipeEarly: false }));
-  const all = dataset.issues ?? [];
-  const warnings = all.filter(isWarning).map(issueOf);
-  const issues = all.filter((issue) => !isWarning(issue)).map(issueOf);
+  const warnings = (dataset.issues ?? []).filter(isWarning).map(issueOf);
+  const issues = errorsIn(dataset).map(issueOf);
   return issues.length === 0 ? { ok: true, value: dataset.value as v.InferOutput<S>, warnings } : { ok: false, issues, warnings };
 };
 
@@ -652,9 +645,7 @@ const isDeep = (value: unknown, left = MOST_LEVELS): boolean => {
   return false;
 };
 
-const refusedAt = (path: (string | number)[], shape: Shape): { ok: false; issues: RuleIssue[]; warnings: RuleIssue[] } => {
-  return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path, message: SHAPES[shape] }], warnings: [] };
-};
+const refusedAt = (path: (string | number)[], shape: Shape): { ok: false; issues: RuleIssue[]; warnings: RuleIssue[] } => ({ ok: false, issues: [{ rule: FITS, path, message: SHAPES[shape] }], warnings: [] });
 
 const cycleOf = (value: unknown): (string | number)[] | undefined => {
   try {
@@ -705,7 +696,8 @@ const refusedBy = (groups: readonly Rules[], value: unknown): readonly RuleIssue
   const dataset: Dataset & { typed: true; value: unknown } = { typed: true, value };
   for (const group of groups) {
     runChecks(dataset, v.getGlobalConfig(), group);
-    if (errorsIn(dataset) > 0) return (dataset.issues ?? []).filter((issue) => !isWarning(issue)).map(issueOf);
+    const errors = errorsIn(dataset);
+    if (errors.length > 0) return errors.map(issueOf);
   }
   return NONE;
 };
@@ -777,7 +769,7 @@ const partRefusals = ({ keys, items, properties, pick }: Kept, value: object): r
   for (const [name, property] of properties) add(refusalsAt(name, property, (value as Record<string, unknown>)[name]));
   if (items !== undefined && Array.isArray(value)) for (let index = 0; index < value.length; index += 1) add(refusalsAt(index, items, value[index]));
   else if (items !== undefined) for (const [name, item] of Object.entries(value)) add(refusalsAt(name, items, item));
-  if (keys !== undefined) add((keys["~run"]({ value }, v.getGlobalConfig()).issues ?? []).filter((issue) => !isWarning(issue)).map(issueOf));
+  if (keys !== undefined) add(errorsIn(keys["~run"]({ value }, v.getGlobalConfig())).map(issueOf));
   const picked = pick?.(value as Record<string, unknown>);
   if (picked !== undefined) add(refusalsIn(...picked));
   return found;
@@ -812,16 +804,14 @@ const lastName = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
 
 const unlisted = ({ property }: StateRule, message: string): RuleIssue => ({ rule: LISTED_TRANSITION, path: [property], message });
 
-const refuseUnlisted = <T>(value: T, { operation }: StateRule, issue: RuleIssue | undefined): T => {
-  if (issue !== undefined) throw new Failure(operation, issue.message, [issue]);
-  return value;
-};
+const refuseUnlisted = <T>(value: T, { operation }: StateRule, issue: RuleIssue | undefined): T => keepOrFail(value, operation, issue === undefined ? NONE : [issue]);
+
+const startTold = (state: string, { lifecycle, initial }: StateRule & { initial: readonly string[] }): string =>
+  `Must not start in ${state}, because the lifecycle ${lastName(lifecycle)} starts in ${listed(initial, "or")}`;
 
 export const firstStateIssue = (value: unknown, rule: StateRule & { initial: readonly string[] }): RuleIssue | undefined => {
   const state = String(valueOf(value, rule.property));
-  if (rule.initial.includes(state)) return undefined;
-  const states = listed(rule.initial, "or");
-  return unlisted(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}`);
+  return rule.initial.includes(state) ? undefined : unlisted(rule, startTold(state, rule));
 };
 
 export const nextStateIssue = (value: unknown, before: unknown, rule: StateRule & { transitions: readonly { from: readonly string[]; to: readonly string[] }[] }): RuleIssue | undefined => {
@@ -839,17 +829,16 @@ export const nextStateIssue = (value: unknown, before: unknown, rule: StateRule 
 
 const statesIn = (value: unknown, property: string): string[] => {
   if (Array.isArray(value)) return value.flatMap((item) => statesIn(item, property));
-  if (jsonType(value) !== "object") return [];
+  if (!isRecord(value)) return [];
   const own = valueOf(value, property);
-  return [...(typeof own === "string" ? [own] : []), ...Object.values(value as object).flatMap((item) => statesIn(item, property))];
+  return [...(typeof own === "string" ? [own] : []), ...Object.values(value).flatMap((item) => statesIn(item, property))];
 };
 
 export const someStateIssue = (value: unknown, input: unknown, rule: StateRule & { initial: readonly string[]; transitions: readonly { from: readonly string[]; to: readonly string[] }[] }): RuleIssue | undefined => {
   const state = String(valueOf(value, rule.property));
   const held = statesIn(input, rule.property);
   if (rule.initial.includes(state) || held.includes(state) || rule.transitions.some(({ from, to }) => to.includes(state) && from.some((each) => held.includes(each)))) return undefined;
-  const states = listed(rule.initial, "or");
-  return unlisted(rule, `Must not start in ${state}, because the lifecycle ${lastName(rule.lifecycle)} starts in ${states}, and no value in the input leads to ${state}`);
+  return unlisted(rule, `${startTold(state, rule)}, and no value in the input leads to ${state}`);
 };
 
 export const someStateOrFail = <T>(value: T, input: unknown, rule: Parameters<typeof someStateIssue>[2]): T => refuseUnlisted(value, rule, someStateIssue(value, input, rule));
@@ -858,6 +847,4 @@ export const firstStateOrFail = <T>(value: T, rule: Parameters<typeof firstState
 
 export const nextStateOrFail = <T>(value: T, before: unknown, rule: Parameters<typeof nextStateIssue>[2]): T => refuseUnlisted(value, rule, nextStateIssue(value, before, rule));
 
-export const isRecord = (value: unknown): value is Record<string, unknown> => jsonType(value) === "object";
-
-export const valueOf = (record: unknown, key: string): unknown => (jsonType(record) === "object" && Object.hasOwn(record as object, key) ? (record as Record<string, unknown>)[key] : undefined);
+export const valueOf = (record: unknown, key: string): unknown => (isRecord(record) && Object.hasOwn(record, key) ? record[key] : undefined);

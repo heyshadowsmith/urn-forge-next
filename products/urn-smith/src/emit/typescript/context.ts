@@ -43,16 +43,16 @@ const ruleOf = (context: Context, urn: string): RuleModel | undefined => {
 const ordered = (context: Context, urn: string, values: Record<string, TypeModel>): TypeModel[] =>
   Object.keys(definitionAt(context.byUrn, urn)?.typeParameters ?? {}).map((parameter) => values[parameter] ?? { parameter });
 
-const generic = (context: Context, urn: string): boolean => Object.keys(definitionAt(context.byUrn, urn)?.typeParameters ?? {}).length > 0;
+export const angled = (texts: string[]): string => (texts.length === 0 ? "" : `<${texts.join(", ")}>`);
 
-const schemaOf = (context: Context, urn: string): string => `${prefix(context, urn)}${schemaName(partName(urn).name, generic(context, urn))}`;
+export const pairs = <T>(values: Record<string, T>, textOf: (value: T) => string): string => Object.entries(values).map(([name, value]) => `${key(name)}: ${textOf(value)}`).join(", ");
+
+const braced = (text: string): string => (text === "" ? "{}" : `{ ${text} }`);
 
 export const listOf = (text: string): string => (/^[\w.]+$/.test(text) ? `${text}[]` : `(${text})[]`);
 
-const named = (context: Context, type: { ref: string; arguments: Record<string, TypeModel> }, name: (part: string) => string, text = typeText): string => {
-  const values = ordered(context, type.ref, type.arguments);
-  return `${prefix(context, type.ref)}${name(partName(type.ref).name)}${values.length === 0 ? "" : `<${values.map((value) => text(context, value)).join(", ")}>`}`;
-};
+const named = (context: Context, type: { ref: string; arguments: Record<string, TypeModel> }, name: (part: string) => string, text = typeText): string =>
+  `${prefix(context, type.ref)}${name(partName(type.ref).name)}${angled(ordered(context, type.ref, type.arguments).map((value) => text(context, value)))}`;
 
 export const typeText = (context: Context, type: TypeModel): string => {
   if ("kind" in type) return type.kind === "decimal" ? "rt.Decimal" : type.kind;
@@ -67,11 +67,10 @@ export const fieldsText = (context: Context, type: TypeModel): string =>
 
 const KIND_TYPES: Record<TypeKind, string> = { boolean: "boolean", decimal: "rt.Decimal", string: "string", object: "object", array: "unknown[]", map: "{ [key: string]: unknown }", union: "unknown" };
 
-export const typeParameters = (parameters: Record<string, TypeKind[] | "any">): string => {
-  const entries = Object.entries(parameters);
-  if (entries.length === 0) return "";
-  return `<${entries.map(([name, kinds]) => (kinds === "any" ? pascal(name) : `${pascal(name)} extends ${kinds.map((kind) => KIND_TYPES[kind]).join(" | ")}`)).join(", ")}>`;
-};
+const kindsText = (kinds: TypeKind[]): string => kinds.map((kind) => KIND_TYPES[kind]).join(" | ");
+
+export const typeParameters = (parameters: Record<string, TypeKind[] | "any">): string =>
+  angled(Object.entries(parameters).map(([name, kinds]) => (kinds === "any" ? pascal(name) : `${pascal(name)} extends ${kindsText(kinds)}`)));
 
 const PRIMITIVE_SCHEMAS = { boolean: "rt.boolean()", decimal: "rt.decimal()", string: "rt.string()" };
 
@@ -79,7 +78,7 @@ export const schemaText = (context: Context, type: TypeModel, parameterText = (n
   if ("kind" in type) return PRIMITIVE_SCHEMAS[type.kind];
   if ("ref" in type) {
     const values = ordered(context, type.ref, type.arguments);
-    const text = `${schemaOf(context, type.ref)}${values.length === 0 ? "" : `(${values.map((value) => schemaText(context, value, parameterText)).join(", ")})`}`;
+    const text = `${prefix(context, type.ref)}${schemaName(partName(type.ref).name, values.length > 0)}${values.length === 0 ? "" : `(${values.map((value) => schemaText(context, value, parameterText)).join(", ")})`}`;
     return context.pending.has(type.ref) ? `v.lazy(() => ${text})` : text;
   }
   return parameterText(type.parameter);
@@ -88,7 +87,7 @@ export const schemaText = (context: Context, type: TypeModel, parameterText = (n
 export const jsonText = (kinds: TypeKind[] | "any" | undefined): string => {
   if (kinds === undefined || kinds === "any" || kinds.includes("union")) return "rt.json()";
   const names = [...new Set(kinds.map((kind) => (kind === "map" ? "object" : kind)))];
-  return `(rt.json(${names.map(quote).join(", ")}) as v.GenericSchema<unknown, ${kinds.map((kind) => KIND_TYPES[kind]).join(" | ")}>)`;
+  return `(rt.json(${names.map(quote).join(", ")}) as v.GenericSchema<unknown, ${kindsText(kinds)}>)`;
 };
 
 export const valueText = (value: ValueModel): string => {
@@ -96,15 +95,13 @@ export const valueText = (value: ValueModel): string => {
   if ("string" in value) return quote(value.string);
   if ("boolean" in value) return String(value.boolean);
   if ("list" in value) return `[${value.list.map(valueText).join(", ")}]`;
-  const entries = Object.entries(value.map).map(([name, item]) => `${key(name)}: ${valueText(item)}`);
-  return entries.length === 0 ? "{}" : `{ ${entries.join(", ")} }`;
+  return braced(pairs(value.map, valueText));
 };
 
 export const operationName = (context: Context, urn: string): string => `${prefix(context, urn)}${functionName(partName(urn).name)}`;
 
 export const hasParsedForm = (context: Context, urn: string): boolean => {
-  const { contract } = partName(urn);
-  const model = contract === context.model.contract.urn ? context.model : context.byUrn.get(contract);
+  const model = context.byUrn.get(partName(urn).contract);
   if (model === undefined) return false;
   return Object.values(model.rules).some((rule) => rule.check === urn) || Object.values(model.operations).some((operation) => conditionsOf(operation).includes(urn));
 };
@@ -114,8 +111,7 @@ export const parsedName = (context: Context, urn: string): string => `${operatio
 export const ruleCheckText = (context: Context, use: RuleUseModel, place: "value" | "input" | "output" = "value"): string => {
   const rule = ruleOf(context, use.rule);
   const check = rule === undefined ? "undefined" : parsedName(context, rule.check);
-  const entries = Object.entries(use.arguments).map(([name, item]) => `${key(name)}: ${valueText(item)}`);
-  const values = place === "output" ? [...entries, "input"] : entries;
+  const values = [pairs(use.arguments, valueText), place === "output" ? "input" : ""].filter((text) => text !== "");
   const name = `${prefix(context, use.rule)}${ruleName(partName(use.rule).name)}`;
-  return `rt.ruleCheck(${[name, check, values.length === 0 ? "{}" : `{ ${values.join(", ")} }`, ...(place === "value" ? [] : [quote(place)])].join(", ")})`;
+  return `rt.ruleCheck(${[name, check, braced(values.join(", ")), ...(place === "value" ? [] : [quote(place)])].join(", ")})`;
 };

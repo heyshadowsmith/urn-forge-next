@@ -2,17 +2,16 @@ import type { DomainModel } from "../../model/model.ts";
 import { coreModel } from "../../model/normalize.ts";
 import { type Context, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
-import { camel, escaped, functionName, generatedNames, implementationInterface, type NamedParts, partName } from "./names.ts";
+import { camel, escaped, functionName, generatedNames, implementationFileName, implementationInterface, type NamedParts, partName } from "./names.ts";
 import { readYaml } from "../../contract/read.ts";
 import { Decimal } from "../../contracts/runtime.ts";
 import { stateTags } from "./state-tags.ts";
-import { emitOperation, implementationMembers } from "./operations.ts";
+import { byUrnOf } from "../../model/find.ts";
+import { emitOperation, implementationMembers, valuedOutputs } from "./operations.ts";
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
 
 export const fileName = (model: DomainModel): string => `${model.contract.domain}.generated.ts`;
-
-export const implementationFileName = (domain: string): string => `${domain}.implementation.ts`;
 
 export const namedParts = (model: DomainModel): NamedParts => ({
   domain: model.contract.domain,
@@ -32,7 +31,7 @@ const IMPLEMENTATION_NOTES = [
 ];
 
 export const emitContract = (model: DomainModel, set: DomainModel[]): string => {
-  const byUrn = new Map(set.map((other) => [other.contract.urn, other]));
+  const byUrn = byUrnOf(set);
   const context: Context = { model, byUrn, aliases: aliasesOf(model), used: new Set(), pending: new Set(), declared: new Set(generatedNames(namedParts(model)).flatMap(({ text, space }) => (space === "value" ? [text] : []))) };
   const definitions = inOrder(model);
   for (const [, definition] of definitions) context.pending.add(definition.urn);
@@ -46,23 +45,22 @@ export const emitContract = (model: DomainModel, set: DomainModel[]): string => 
   const members = implementationMembers(context, operations);
   const declared = members.length === 0 ? [] : ["", ...(model.contract.urn === coreModel().contract.urn ? [] : IMPLEMENTATION_NOTES), `export interface ${implementationInterface(model.contract.domain)} {`, ...members, "}"];
   const functions = operations.flatMap(([name, operation]) => ["", ...emitOperation(context, name, operation)]);
-  const path = (other: DomainModel): string => `./${fileName(other)}`;
   const imports = [...context.used]
     .map((urn) => [context.aliases.get(urn) ?? camel(partName(urn).domain), byUrn.get(urn)] as const)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([alias, other]) => `import * as ${alias} from ${quote(other === undefined ? "" : path(other))};`);
+    .map(([alias, other]) => `import * as ${alias} from ${quote(other === undefined ? "" : `./${fileName(other)}`)};`);
   const implementationImport = members.length === 0 ? [] : [`import { implementation } from ${quote(`./${implementationFileName(model.contract.domain)}`)};`];
   return [`import * as v from "valibot";`, `import * as rt from "./runtime.ts";`, ...imports, ...implementationImport, ...rules, ...parts, ...declared, ...functions, ""].join("\n");
 };
 
 export const implementationStubText = (model: DomainModel, set: DomainModel[] = [model]): string | undefined => {
-  const byUrn = new Map(set.map((other) => [other.contract.urn, other]));
+  const byUrn = byUrnOf(set);
   const members = Object.entries(model.operations).flatMap(([name, operation]) => {
     const tags = stateTags(byUrn, model, operation);
     const missing = (indent: string): string => (tags.length === 0 ? `missing(${quote(operation.urn)})` : ["missing(", ...[operation.urn, ...tags].map((text) => `${indent}  ${quote(text)},`), `${indent})`].join("\n"));
-    const valued = operation.outputs.filter((output) => output.value !== undefined);
-    if (operation.outputs.length === 1 && valued.length === 1) return [`  ${functionName(name)}: ${missing("  ")},`];
+    const valued = valuedOutputs(operation);
     if (valued.length === 0) return [];
+    if (operation.outputs.length === 1) return [`  ${functionName(name)}: ${missing("  ")},`];
     return [`  ${functionName(name)}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing("    ")},`), "  },"];
   });
   if (members.length === 0) return undefined;
@@ -83,11 +81,6 @@ export const implementationStubText = (model: DomainModel, set: DomainModel[] = 
   ].join("\n");
 };
 
-export const coreText = (): string => {
-  const model = coreModel();
-  return emitContract(model, [model]);
-};
-
 const literal = (value: unknown, indent: string): string => {
   if (value instanceof Decimal) return `Decimal.of(${JSON.stringify(value.toString())})`;
   const inner = `${indent}  `;
@@ -105,3 +98,5 @@ export const coreContractText = (contract: string): string => {
 };
 
 export const ownContractText = (model: DomainModel): string => emitContract(model, [model, coreModel()]);
+
+export const coreText = (): string => ownContractText(coreModel());

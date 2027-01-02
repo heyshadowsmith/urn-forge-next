@@ -45,6 +45,8 @@ export const resultName = (operation: string): string => `${pascal(operation)}Re
 
 export const outputNameFunction = (operation: string): string => `${camel(operation)}OutputName`;
 
+export const implementationFileName = (domain: string): string => `${domain}.implementation.ts`;
+
 export const implementationInterface = (domain: string): string => `${pascal(domain)}Implementation`;
 
 export interface NamedParts {

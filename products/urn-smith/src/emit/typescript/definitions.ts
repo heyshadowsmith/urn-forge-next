@@ -2,7 +2,7 @@ import type { DefinitionModel, DomainModel, RuleModel, RuleUseModel, TypeModel }
 import { chainOf, refsIn, typesIn } from "../../model/find.ts";
 import { partName } from "../../model/parts.ts";
 import { requiredNames } from "../../model/required.ts";
-import { type Context, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedDoc, uncheckedText } from "./context.ts";
+import { angled, type Context, doc, key, listOf, localName, pairs, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedDoc, uncheckedText } from "./context.ts";
 import { fieldsName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
@@ -28,11 +28,12 @@ const shapeText = (context: Context, definition: DefinitionModel, textOf: Text):
 
 const shapeSchema = (context: Context, definition: DefinitionModel): string => {
   const { narrows, properties, items, values, variants, tag } = definition;
+  const schemasOf = (parts: Record<string, { type: TypeModel }>): string => `{ ${pairs(parts, ({ type }) => schemaText(context, type))} }`;
   if (narrows !== undefined) return schemaText(context, narrows);
-  if (properties !== undefined) return `rt.object({ ${Object.entries(properties).map(([name, property]) => `${key(name)}: ${schemaText(context, property.type)}`).join(", ")} })`;
+  if (properties !== undefined) return `rt.object(${schemasOf(properties)})`;
   if (items !== undefined) return `rt.list(${schemaText(context, items)})`;
   if (values !== undefined) return `rt.map(${schemaText(context, definition.keys ?? { kind: "string" })}, ${schemaText(context, values)})`;
-  if (variants !== undefined && tag !== undefined) return `rt.unionByTag(${quote(tag)}, { ${Object.entries(variants).map(([name, variant]) => `${key(name)}: ${schemaText(context, variant.type)}`).join(", ")} })`;
+  if (variants !== undefined && tag !== undefined) return `rt.unionByTag(${quote(tag)}, ${schemasOf(variants)})`;
   return schemaText(context, { kind: definition.kind as "decimal" });
 };
 
@@ -62,7 +63,7 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
   const checks = definition.rules.map((use) => ruleCheckText(context, use));
   const Name = pascal(name);
   const declared = typeParameters(definition.typeParameters);
-  const generics = parameters.length === 0 ? "" : `<${parameters.map(pascal).join(", ")}>`;
+  const generics = angled(parameters.map(pascal));
   const result = `${Name}${generics}`;
   const body = `rt.define<${result}>(${[quote(definition.urn), schema, ...checks].join(", ")})`;
   const value =

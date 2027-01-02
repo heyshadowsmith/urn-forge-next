@@ -1,7 +1,7 @@
 import { type CoreImplementation, DurationSchema, ResolvedTimeSchema, type TimeParts, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
 import { CASE_FOLDS } from "./case-folding.generated.ts";
 import { matchesPattern } from "./i-regexp.ts";
-import { parseOrFail, Decimal, Failure, jsonType, valueOf } from "./runtime.ts";
+import { parseOrFail, Decimal, Failure, isRecord, valueOf } from "./runtime.ts";
 import { TIME_ZONES, UNKNOWN_ZONE } from "./time-zone-data.generated.ts";
 
 export { TZ_VERSION } from "./tz-version.ts";
@@ -11,8 +11,6 @@ const OPERATION = "urn:urn-smith:core:operation:";
 const fail = (name: string, reason: string): never => {
   throw new Failure(`${OPERATION}${name}`, reason);
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> => jsonType(value) === "object";
 
 const keyOf = (value: unknown): string => {
   if (value instanceof Decimal) return value.toString();
@@ -25,6 +23,8 @@ const keyOf = (value: unknown): string => {
 const characterCount = (text: string): number => Array.from(text).length;
 
 const whole = (value: Decimal): number => Number(value.units);
+
+const decimalOf = (value: number): Decimal => Decimal.of(String(value));
 
 const entryCount = (map: object): number => Object.values(map).filter((value) => value !== undefined).length;
 
@@ -56,10 +56,9 @@ const dateOf = (text: string): [number, number, number] | undefined => {
   return validDate(year, month, day) ? [year, month, day] : undefined;
 };
 
-const dayOf = (name: string, text: string): number => {
-  const date = dateOf(text);
-  return date === undefined ? fail(name, `${text} is not a date from 0001-01-01 to 9999-12-31`) : daysFromCivil(...date);
-};
+const dateOrFail = (name: string, text: string): [number, number, number] => dateOf(text) ?? fail(name, `${text} is not a date from 0001-01-01 to 9999-12-31`);
+
+const dayOf = (name: string, text: string): number => daysFromCivil(...dateOrFail(name, text));
 
 const datePart = (text: string): boolean => dateOf(text) !== undefined;
 
@@ -93,8 +92,7 @@ const URI = `[A-Za-z][A-Za-z0-9+\\-.]*:${HIER}(?:\\?(?:${PCHAR}|[/?])*)?(?:#(?:$
 const ATOM = "[A-Za-z0-9!#$%&'*+\\-/=?^_`{|}~]+";
 const QUOTED = '"(?:[\\x20\\x21\\x23-\\x5B\\x5D-\\x7E]|\\\\[\\x20-\\x7E])*"';
 const LDH = "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?";
-const SNUM = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
-const LITERAL = `\\[(?:${SNUM}(?:\\.${SNUM}){3}|IPv6:${IPV6}|${LDH}:[\\x21-\\x5A\\x5E-\\x7E]+)\\]`;
+const LITERAL = `\\[(?:${IPV4}|IPv6:${IPV6}|${LDH}:[\\x21-\\x5A\\x5E-\\x7E]+)\\]`;
 const EMAIL = `(?:${ATOM}(?:\\.${ATOM})*|${QUOTED})@(?:${LDH}(?:\\.${LDH})*|${LITERAL})`;
 
 const FORMATS: Record<string, (text: string) => boolean> = {
@@ -128,6 +126,8 @@ const dateText = (days: number): string => {
   const [year, month, day] = civilFromDays(days);
   return `${String(year).padStart(4, "0")}-${two(month)}-${two(day)}`;
 };
+
+const dateInRange = (name: string, day: number, given: string): string => (day >= FIRST_DAY && day <= LAST_DAY ? dateText(day) : fail(name, `${given} give a date outside the years 0001 to 9999`));
 
 const FIXED_ZONE = /^([+-])([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -211,14 +211,14 @@ const localOf = (name: string, at: Timestamp, zone: string) => {
   return { year, month, day, weekday, hour: Math.floor(clock / HOUR), minute: Math.floor((clock % HOUR) / MINUTE), second: clock % MINUTE, fraction, days, offset };
 };
 
-const nearOffsets = (offsetAt: (seconds: number) => number, local: number): number[] => [...new Set([offsetAt(local - DAY), offsetAt(local), offsetAt(local + DAY)])];
+const nearOffsets = (offsetAt: OffsetAt, local: number): number[] => [...new Set([offsetAt(local - DAY), offsetAt(local), offsetAt(local + DAY)])];
 
-const instantsAt = (offsetAt: (seconds: number) => number, local: number): number[] =>
+const instantsAt = (offsetAt: OffsetAt, local: number): number[] =>
   nearOffsets(offsetAt, local)
     .map((offset) => local - offset)
     .filter((instant) => instant + offsetAt(instant) === local);
 
-const firstAtOrAfter = (offsetAt: (seconds: number) => number, local: number): number => {
+const firstAtOrAfter = (offsetAt: OffsetAt, local: number): number => {
   const offsets = nearOffsets(offsetAt, local);
   let [low, high] = [local - Math.max(...offsets), local - Math.min(...offsets)];
   const early = (instant: number): boolean => instant + offsetAt(instant) < local;
@@ -295,9 +295,9 @@ export const implementation: CoreImplementation = {
     const date = dateOf(input.text.slice(0, 10));
     if (found === null || date === undefined) return fail("timestamp-of", `${input.text} is not an RFC 3339 date-time in the years 0001 to 9999`);
     if (found[6] === "60") return fail("timestamp-of", "a leap second has no timestamp");
-    const shift = /^[Zz]$/.test(found[8]!) ? 0 : fixedOffset(found[8]!)!;
+    const shift = fixedOffset(found[8]!) ?? 0;
     const seconds = daysFromCivil(...date) * DAY + Number(found[4]) * HOUR + Number(found[5]) * MINUTE + Number(found[6]) - shift;
-    return parseOrFail(TimestampSchema, { seconds: Decimal.of(String(seconds)).add(Decimal.of(`0${found[7] ?? ""}`)) }, `${OPERATION}timestamp-of`);
+    return parseOrFail(TimestampSchema, { seconds: decimalOf(seconds).add(Decimal.of(`0${found[7] ?? ""}`)) }, `${OPERATION}timestamp-of`);
   },
   durationOf: (input) => {
     const found = /^([+-]?)((?:\d+(?:\.\d+)?(?:h|ms|us|ns|m|s))+)$/.exec(input.text);
@@ -308,39 +308,35 @@ export const implementation: CoreImplementation = {
   date: (input) => {
     const offsetAt = offsetsOf("date", input.zone);
     const start = firstAtOrAfter(offsetAt, dayOf("date", input.text) * DAY);
-    return parseOrFail(TimestampSchema, { seconds: Decimal.of(String(start)) }, `${OPERATION}date`);
+    return parseOrFail(TimestampSchema, { seconds: decimalOf(start) }, `${OPERATION}date`);
   },
-  daysBetween: (input) => Decimal.of(String(dayOf("days-between", input.end) - dayOf("days-between", input.start))),
+  daysBetween: (input) => decimalOf(dayOf("days-between", input.end) - dayOf("days-between", input.start)),
   addDays: (input) => {
     const start = dayOf("add-days", input.date);
     if (input.days.scaleOf() > 0) return fail("add-days", `${input.days.toString()} is not a whole number of days`);
-    const day = start + whole(input.days);
-    if (day < FIRST_DAY || day > LAST_DAY) return fail("add-days", `${input.date} and ${input.days.toString()} days give a date outside the years 0001 to 9999`);
-    return dateText(day);
+    return dateInRange("add-days", start + whole(input.days), `${input.date} and ${input.days.toString()} days`);
   },
   addMonths: ({ date, months, "missing-day": missing }) => {
-    const [year, month, day] = dateOf(date) ?? fail("add-months", `${date} is not a date from 0001-01-01 to 9999-12-31`);
+    const [year, month, day] = dateOrFail("add-months", date);
     if (months.scaleOf() > 0) return fail("add-months", `${months.toString()} is not a whole number of months`);
     if (!MISSING_DAY.includes(missing)) return fail("add-months", `${missing} is not last-day, first-of-next-month or reject`);
     const index = month + whole(months);
     const next = daysFromCivil(year, index + 1, 1);
     const wanted = daysFromCivil(year, index, 1) + day - 1;
     if (wanted >= next && missing === "reject") return fail("add-months", `${date} and ${months.toString()} months give a day that the month does not have`);
-    const found = wanted < next ? wanted : missing === "last-day" ? next - 1 : next;
-    if (Number.isNaN(found) || found < FIRST_DAY || found > LAST_DAY) return fail("add-months", `${date} and ${months.toString()} months give a date outside the years 0001 to 9999`);
-    return dateText(found);
+    return dateInRange("add-months", wanted < next ? wanted : missing === "last-day" ? next - 1 : next, `${date} and ${months.toString()} months`);
   },
   parts: (input) => {
     const time = localOf("parts", input.at, input.zone);
     const dayOfYear = time.days - daysFromCivil(time.year, 1, 1) + 1;
     const numbers = { year: time.year, month: time.month, day: time.day, hour: time.hour, minute: time.minute, weekday: time.weekday, "day-of-year": dayOfYear };
-    const parts = Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, Decimal.of(String(value))]));
-    return parseOrFail(TimePartsSchema, { ...parts, second: Decimal.of(String(time.second)).add(time.fraction) }, `${OPERATION}parts`);
+    const parts = Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, decimalOf(value)]));
+    return parseOrFail(TimePartsSchema, { ...parts, second: decimalOf(time.second).add(time.fraction) }, `${OPERATION}parts`);
   },
   fromParts: (input) => {
     const { instants, fraction } = localTimeOf("from-parts", input);
     if (instants.length !== 1) return fail("from-parts", `the time does not happen exactly once in ${input.zone}`);
-    return parseOrFail(TimestampSchema, { seconds: Decimal.of(String(instants[0])).add(fraction) }, `${OPERATION}from-parts`);
+    return parseOrFail(TimestampSchema, { seconds: decimalOf(instants[0]).add(fraction) }, `${OPERATION}from-parts`);
   },
   resolveTime: (input) => {
     const { offsetAt, local, fraction, instants } = localTimeOf("resolve-time", input);
@@ -349,11 +345,11 @@ export const implementation: CoreImplementation = {
     const found = status === "skipped" ? skippedInstants(offsetAt, local) : instants;
     const later = input.disambiguation === "later" || (input.disambiguation === "compatible" && status === "skipped");
     const seconds = later ? Math.max(...found) : Math.min(...found);
-    return parseOrFail(ResolvedTimeSchema, { at: { seconds: Decimal.of(String(seconds)).add(fraction) }, status }, `${OPERATION}resolve-time`);
+    return parseOrFail(ResolvedTimeSchema, { at: { seconds: decimalOf(seconds).add(fraction) }, status }, `${OPERATION}resolve-time`);
   },
   offsetAt: (input) => {
     const offsetAt = offsetsOf("offset-at", input.zone);
-    return parseOrFail(DurationSchema, { seconds: Decimal.of(String(offsetAt(split(input.at.seconds)[0]))) }, `${OPERATION}offset-at`);
+    return parseOrFail(DurationSchema, { seconds: decimalOf(offsetAt(split(input.at.seconds)[0])) }, `${OPERATION}offset-at`);
   },
   formatTime: (input) => {
     const time = localOf("format-time", input.at, input.zone);
@@ -361,7 +357,7 @@ export const implementation: CoreImplementation = {
     const size = Math.abs(time.offset) / MINUTE;
     const offset = time.offset === 0 ? "Z" : `${String(time.offset).startsWith("-") ? "-" : "+"}${two(Math.floor(size / MINUTE))}:${two(size % MINUTE)}`;
     const fraction = time.fraction.toString().replace(/^0/, "");
-    return `${String(time.year).padStart(4, "0")}-${two(time.month)}-${two(time.day)}T${two(time.hour)}:${two(time.minute)}:${two(time.second)}${fraction}${offset}`;
+    return `${dateText(time.days)}T${two(time.hour)}:${two(time.minute)}:${two(time.second)}${fraction}${offset}`;
   },
   oneOfChoicesCheck: (input) => input.choices.some((choice) => keyOf(choice) === keyOf(input.value)),
   atLeastBoundCheck: (input) => input.value.compare(input.bound) >= 0,

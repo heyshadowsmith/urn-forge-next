@@ -1,11 +1,12 @@
 import { readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { implementationFileName } from "../emit/typescript/names.ts";
 import { codeUsesTimeZones, NO_TIME_ZONE_DATA, TIME_ZONE_FILE } from "../emit/typescript/time-zone-use.ts";
 import { SHIPPED } from "../scenarios/purity.ts";
 import { sourcesFrom, textAt } from "./implementation-files.ts";
 
 export const usesTimeZones = (folder: string, domain: string): boolean => {
-  const implementation = resolve(folder, `${domain}.implementation.ts`);
+  const implementation = resolve(folder, implementationFileName(domain));
   return codeUsesTimeZones({ generated: textAt(join(folder, `${domain}.generated.ts`)), implementation, sources: sourcesFrom(implementation) });
 };
 
