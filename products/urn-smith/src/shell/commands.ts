@@ -75,19 +75,8 @@ const readSet = (paths: string[]): ContractSet => {
 
 const errorsIn = (problems: Problem[]): Problem[] => problems.filter(({ severity }) => severity === "error");
 
-const NO_FACTS: Record<ProjectFact, boolean> = {
-  "contract-broken": false,
-  "generated-files-old": false,
-  "implementation-missing": false,
-  "scenarios-missing": false,
-  "waivers-wrong": false,
-  "scenarios-invalid": false,
-  "scenario-fails": false,
-  "part-not-covered": false,
-};
-
 const stopsAt = (kind: JobCommand, fact: ProjectFact, lines: (before: string) => string[]): string[] => {
-  const before = nextCommandOf({ ...NO_FACTS, command: kind, [fact]: true });
+  const before = nextCommandOf({ command: kind, [fact]: true });
   return before === undefined ? [] : lines(nameOf({ kind: before }));
 };
 

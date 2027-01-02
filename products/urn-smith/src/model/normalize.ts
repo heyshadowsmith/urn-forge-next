@@ -74,18 +74,13 @@ const createRuleUses = (find: FindPart, kindOf: (type: TypeModel) => TypeKind | 
 };
 
 const createKinds = (find: FindPart) => {
-  const kindOfPart = (urn: string, seen: Set<string>): TypeKind | undefined => {
-    if (seen.has(urn)) return undefined;
-    seen.add(urn);
-    const type = find(urn)?.["type"];
-    if (typeof type === "string" && (KINDS as string[]).includes(type)) return type as TypeKind;
-    const narrowed = typeModel(type);
-    return "ref" in narrowed ? kindOfPart(narrowed.ref, seen) : undefined;
-  };
-  return (type: TypeModel): TypeKind | undefined => {
+  const kindOf = (type: TypeModel, seen: string[] = []): TypeKind | undefined => {
     if ("kind" in type) return type.kind;
-    return "ref" in type ? kindOfPart(type.ref, new Set()) : undefined;
+    if (!("ref" in type) || seen.includes(type.ref)) return undefined;
+    const own = find(type.ref)?.["type"];
+    return KINDS.find((kind) => kind === own) ?? kindOf(typeModel(own), [...seen, type.ref]);
   };
+  return kindOf;
 };
 
 const described = (urn: string, part: Part) => ({ urn, description: text(part["description"]), intent: text(part["intent"]) });

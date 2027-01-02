@@ -33,8 +33,6 @@ interface Helpers {
   importer: (lookup: Lookup) => (specifier: string) => GeneratedModule;
   star: (target: GeneratedModule) => (source: GeneratedModule) => void;
   module: (exports: GeneratedModule) => { exports: GeneratedModule };
-  process: () => GeneratedModule;
-  empty: () => GeneratedModule;
 }
 
 const PACKAGES = ["valibot", "yaml"];
@@ -161,8 +159,6 @@ const SETUP = `(() => {
       for (const key of keys(source)) if (key !== "default" && !hasOwn(target, key)) defineProperty(target, key, { enumerable: true, get: () => source[key] });
     },
     module: (exports) => ({ exports }),
-    process: () => kept.process,
-    empty: () => harden(Object.create(null)),
   };
 })()`;
 
@@ -256,8 +252,8 @@ const loadPackage = (state: Realm, path: string): GeneratedModule => {
   const module = helpers.module(helpers.exports());
   state.packages.set(path, module.exports);
   const lookup = withMessage((specifier) => {
-    if (specifier === "process") return helpers.process();
-    if (specifier === "buffer") return helpers.empty();
+    if (specifier === "process") return helpers.kept["process"] as GeneratedModule;
+    if (specifier === "buffer") return helpers.harden(helpers.exports()) as GeneratedModule;
     const target = createRequire(path).resolve(specifier);
     return inPackage(target) ? loadPackage(state, target) : `${path} cannot import ${specifier}`;
   });
