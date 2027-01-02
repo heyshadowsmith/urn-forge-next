@@ -29,7 +29,7 @@ export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("ur
  * @see urn:urn-smith-tools:docs-check:definition:markdown-text
  */
 export type MarkdownTextFields = {
-  text: string;
+  readonly text: string;
 };
 
 /**
@@ -38,7 +38,7 @@ export type MarkdownTextFields = {
  * @intent Holds the text that docs-check reads
  * @see urn:urn-smith-tools:docs-check:definition:markdown-text
  */
-export type MarkdownText = MarkdownTextFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:markdown-text">;
+export type MarkdownText = MarkdownTextFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:markdown-text">;
 
 /** The text of one Markdown file, before URN Smith checks it */
 export type UncheckedMarkdownText = {
@@ -60,8 +60,8 @@ export const MarkdownTextSchema: v.GenericSchema<unknown, MarkdownText> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:doc-line
  */
 export type DocLineFields = {
-  number: Count;
-  text: string;
+  readonly number: Count;
+  readonly text: string;
 };
 
 /**
@@ -70,7 +70,7 @@ export type DocLineFields = {
  * @intent Lets docs-check point at the line of a problem
  * @see urn:urn-smith-tools:docs-check:definition:doc-line
  */
-export type DocLine = DocLineFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-line">;
+export type DocLine = DocLineFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:doc-line">;
 
 /** One line of a Markdown file and its number, counted from 1, before URN Smith checks it */
 export type UncheckedDocLine = {
@@ -112,8 +112,8 @@ export const DocLinesSchema: v.GenericSchema<unknown, DocLines> = rt.define<DocL
  * @see urn:urn-smith-tools:docs-check:definition:reference
  */
 export type ReferenceFields = {
-  target: string;
-  line: Count;
+  readonly target: string;
+  readonly line: Count;
 };
 
 /**
@@ -122,7 +122,7 @@ export type ReferenceFields = {
  * @intent Lets docs-check check that a path or a link resolves
  * @see urn:urn-smith-tools:docs-check:definition:reference
  */
-export type Reference = ReferenceFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:reference">;
+export type Reference = ReferenceFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:reference">;
 
 /** A link target or a code span and the number of the line it is on, before URN Smith checks it */
 export type UncheckedReference = {
@@ -164,11 +164,11 @@ export const ReferencesSchema: v.GenericSchema<unknown, References> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:doc
  */
 export type DocFields = {
-  frontmatter: boolean;
-  prose: DocLines;
-  fenced: DocLines;
-  links: References;
-  code: References;
+  readonly frontmatter: boolean;
+  readonly prose: DocLines;
+  readonly fenced: DocLines;
+  readonly links: References;
+  readonly code: References;
 };
 
 /**
@@ -177,7 +177,7 @@ export type DocFields = {
  * @intent Gives the docs rules the parts of a file they read
  * @see urn:urn-smith-tools:docs-check:definition:doc
  */
-export type Doc = DocFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc">;
+export type Doc = DocFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:doc">;
 
 /** A Markdown file split into its prose and its fenced lines, with its links, its code spans and whether it has frontmatter, before URN Smith checks it */
 export type UncheckedDoc = {
@@ -222,10 +222,10 @@ export const BlockKindSchema: v.GenericSchema<unknown, BlockKind> = rt.define<Bl
  * @see urn:urn-smith-tools:docs-check:definition:block
  */
 export type BlockFields = {
-  kind: BlockKind;
-  level?: Count;
-  title?: string;
-  lines: DocLines;
+  readonly kind: BlockKind;
+  readonly level?: Count;
+  readonly title?: string;
+  readonly lines: DocLines;
 };
 
 /**
@@ -234,7 +234,7 @@ export type BlockFields = {
  * @intent Gives the shape rules one block of a file
  * @see urn:urn-smith-tools:docs-check:definition:block
  */
-export type Block = BlockFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:block">;
+export type Block = BlockFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:block">;
 
 /** A heading, list, paragraph, table or other block of prose, with its lines, and the level and title of a heading, before URN Smith checks it */
 export type UncheckedBlock = {
@@ -316,10 +316,10 @@ export const ModeSchema: v.GenericSchema<unknown, Mode> = rt.define<Mode>("urn:u
  * @see urn:urn-smith-tools:docs-check:definition:failure
  */
 export type FailureFields = {
-  rule: Rule;
-  path: string;
-  line?: Count;
-  message: string;
+  readonly rule: Rule;
+  readonly path: string;
+  readonly line?: Count;
+  readonly message: string;
 };
 
 /**
@@ -328,7 +328,7 @@ export type FailureFields = {
  * @intent Tells the author what to fix and where
  * @see urn:urn-smith-tools:docs-check:definition:failure
  */
-export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:failure">;
+export type Failure = FailureFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:failure">;
 
 /** A problem that a rule found, with its path, its line when it has one, and a message, before URN Smith checks it */
 export type UncheckedFailure = {
@@ -372,8 +372,8 @@ export const FailuresSchema: v.GenericSchema<unknown, Failures> = rt.define<Fail
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
  */
 export type CommentFactsFields = {
-  mode: Mode;
-  failures: Failures;
+  readonly mode: Mode;
+  readonly failures: Failures;
 };
 
 /**
@@ -382,7 +382,7 @@ export type CommentFactsFields = {
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
  */
-export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:comment-facts">;
+export type CommentFacts = CommentFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:comment-facts">;
 
 /** The mode of docs-check and the problems it found, before URN Smith checks it */
 export type UncheckedCommentFacts = {
@@ -424,7 +424,7 @@ export const ValuesSchema: v.GenericSchema<unknown, Values> = rt.define<Values>(
  * @see urn:urn-smith-tools:docs-check:definition:failure-set
  */
 export type FailureSetFields = {
-  failures: Failures;
+  readonly failures: Failures;
 };
 
 /**
@@ -433,7 +433,7 @@ export type FailureSetFields = {
  * @intent Gives sort-failures what it orders
  * @see urn:urn-smith-tools:docs-check:definition:failure-set
  */
-export type FailureSet = FailureSetFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:failure-set">;
+export type FailureSet = FailureSetFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:failure-set">;
 
 /** The problems that docs-check found, in any order, before URN Smith checks it */
 export type UncheckedFailureSet = {
@@ -474,9 +474,9 @@ export const LayerSchema: v.GenericSchema<unknown, Layer> = rt.define<Layer>("ur
  * @see urn:urn-smith-tools:docs-check:definition:shape-facts
  */
 export type ShapeFactsFields = {
-  path: string;
-  layer: Layer;
-  blocks: Blocks;
+  readonly path: string;
+  readonly layer: Layer;
+  readonly blocks: Blocks;
 };
 
 /**
@@ -485,7 +485,7 @@ export type ShapeFactsFields = {
  * @intent Gives doc-shape the file it checks
  * @see urn:urn-smith-tools:docs-check:definition:shape-facts
  */
-export type ShapeFacts = ShapeFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:shape-facts">;
+export type ShapeFacts = ShapeFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:shape-facts">;
 
 /** The path, the layer and the blocks of a README, an index or a page, before URN Smith checks it */
 export type UncheckedShapeFacts = {
@@ -509,12 +509,12 @@ export const ShapeFactsSchema: v.GenericSchema<unknown, ShapeFacts> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:code-link
  */
 export type CodeLinkFields = {
-  target: string;
-  line: Count;
-  resolved?: string;
-  exists: boolean;
-  "on-github": boolean;
-  "same-site": boolean;
+  readonly target: string;
+  readonly line: Count;
+  readonly resolved?: string;
+  readonly exists: boolean;
+  readonly "on-github": boolean;
+  readonly "same-site": boolean;
 };
 
 /**
@@ -523,7 +523,7 @@ export type CodeLinkFields = {
  * @intent Gives decision-shape what it knows about one link
  * @see urn:urn-smith-tools:docs-check:definition:code-link
  */
-export type CodeLink = CodeLinkFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:code-link">;
+export type CodeLink = CodeLinkFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:code-link">;
 
 /** A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record, before URN Smith checks it */
 export type UncheckedCodeLink = {
@@ -569,13 +569,13 @@ export const CodeLinksSchema: v.GenericSchema<unknown, CodeLinks> = rt.define<Co
  * @see urn:urn-smith-tools:docs-check:definition:decision-facts
  */
 export type DecisionFactsFields = {
-  path: string;
-  prose: DocLines;
-  blocks: Blocks;
-  links: CodeLinks;
-  numbers: Values;
-  "repo-url"?: string;
-  "in-site": boolean;
+  readonly path: string;
+  readonly prose: DocLines;
+  readonly blocks: Blocks;
+  readonly links: CodeLinks;
+  readonly numbers: Values;
+  readonly "repo-url"?: string;
+  readonly "in-site": boolean;
 };
 
 /**
@@ -584,7 +584,7 @@ export type DecisionFactsFields = {
  * @intent Gives decision-shape the record it checks
  * @see urn:urn-smith-tools:docs-check:definition:decision-facts
  */
-export type DecisionFacts = DecisionFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:decision-facts">;
+export type DecisionFacts = DecisionFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:decision-facts">;
 
 /** A decision record with its prose, blocks and links, the numbers of the records in its folder, the URL of the repository, and whether it is in a docs site, before URN Smith checks it */
 export type UncheckedDecisionFacts = {
@@ -612,9 +612,9 @@ export const DecisionFactsSchema: v.GenericSchema<unknown, DecisionFacts> = rt.d
  * @see urn:urn-smith-tools:docs-check:definition:import-facts
  */
 export type ImportFactsFields = {
-  path: string;
-  text: string;
-  files: Values;
+  readonly path: string;
+  readonly text: string;
+  readonly files: Values;
 };
 
 /**
@@ -623,7 +623,7 @@ export type ImportFactsFields = {
  * @intent Gives agents-imports the file it checks
  * @see urn:urn-smith-tools:docs-check:definition:import-facts
  */
-export type ImportFacts = ImportFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:import-facts">;
+export type ImportFacts = ImportFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:import-facts">;
 
 /** The path and the text of a top file such as AGENTS.md, and every file of the repository, before URN Smith checks it */
 export type UncheckedImportFacts = {
@@ -647,8 +647,8 @@ export const ImportFactsSchema: v.GenericSchema<unknown, ImportFacts> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-doc
  */
 export type DuplicateDocFields = {
-  path: string;
-  lines: DocLines;
+  readonly path: string;
+  readonly lines: DocLines;
 };
 
 /**
@@ -657,7 +657,7 @@ export type DuplicateDocFields = {
  * @intent Gives duplicates the lines of one file
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-doc
  */
-export type DuplicateDoc = DuplicateDocFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-doc">;
+export type DuplicateDoc = DuplicateDocFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:duplicate-doc">;
 
 /** A Markdown file that docs-check compares with the others, and the lines of its prose, before URN Smith checks it */
 export type UncheckedDuplicateDoc = {
@@ -699,8 +699,8 @@ export const DuplicateDocsSchema: v.GenericSchema<unknown, DuplicateDocs> = rt.d
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-facts
  */
 export type DuplicateFactsFields = {
-  docs: DuplicateDocs;
-  "min-words": Count;
+  readonly docs: DuplicateDocs;
+  readonly "min-words": Count;
 };
 
 /**
@@ -709,7 +709,7 @@ export type DuplicateFactsFields = {
  * @intent Gives duplicates what it compares
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-facts
  */
-export type DuplicateFacts = DuplicateFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-facts">;
+export type DuplicateFacts = DuplicateFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:duplicate-facts">;
 
 /** The files to compare and the fewest words that a line needs to count as a sentence, before URN Smith checks it */
 export type UncheckedDuplicateFacts = {
@@ -732,9 +732,9 @@ export const DuplicateFactsSchema: v.GenericSchema<unknown, DuplicateFacts> = rt
  * @see urn:urn-smith-tools:docs-check:definition:script-facts
  */
 export type ScriptFactsFields = {
-  path: string;
-  lines: DocLines;
-  scripts: Values;
+  readonly path: string;
+  readonly lines: DocLines;
+  readonly scripts: Values;
 };
 
 /**
@@ -743,7 +743,7 @@ export type ScriptFactsFields = {
  * @intent Gives scripts-exist what it checks
  * @see urn:urn-smith-tools:docs-check:definition:script-facts
  */
-export type ScriptFacts = ScriptFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:script-facts">;
+export type ScriptFacts = ScriptFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:script-facts">;
 
 /** The path and the lines of a Markdown file, and the npm scripts that the package.json files define, before URN Smith checks it */
 export type UncheckedScriptFacts = {
@@ -767,10 +767,10 @@ export const ScriptFactsSchema: v.GenericSchema<unknown, ScriptFacts> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:pr-commit
  */
 export type PrCommitFields = {
-  sha: string;
-  effect?: string;
-  "docs-unchanged": boolean;
-  decisions: Values;
+  readonly sha: string;
+  readonly effect?: string;
+  readonly "docs-unchanged": boolean;
+  readonly decisions: Values;
 };
 
 /**
@@ -779,7 +779,7 @@ export type PrCommitFields = {
  * @intent Gives pr-problems what the trailers of one commit say
  * @see urn:urn-smith-tools:docs-check:definition:pr-commit
  */
-export type PrCommit = PrCommitFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commit">;
+export type PrCommit = PrCommitFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:pr-commit">;
 
 /** A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows, before URN Smith checks it */
 export type UncheckedPrCommit = {
@@ -823,8 +823,8 @@ export const PrCommitsSchema: v.GenericSchema<unknown, PrCommits> = rt.define<Pr
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths
  */
 export type CommitPathsFields = {
-  sha: string;
-  paths: Values;
+  readonly sha: string;
+  readonly paths: Values;
 };
 
 /**
@@ -833,7 +833,7 @@ export type CommitPathsFields = {
  * @intent Gives pr-problems the matching paths of one commit
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths
  */
-export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths">;
+export type CommitPaths = CommitPathsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:commit-paths">;
 
 /** The paths that one commit changes and that a rule of the docs map matches, before URN Smith checks it */
 export type UncheckedCommitPaths = {
@@ -875,9 +875,9 @@ export const CommitPathsListSchema: v.GenericSchema<unknown, CommitPathsList> = 
  * @see urn:urn-smith-tools:docs-check:definition:drift-rule
  */
 export type DriftRuleFields = {
-  docs?: Values;
-  "docs-changed": boolean;
-  matches: CommitPathsList;
+  readonly docs?: Values;
+  readonly "docs-changed": boolean;
+  readonly matches: CommitPathsList;
 };
 
 /**
@@ -886,7 +886,7 @@ export type DriftRuleFields = {
  * @intent Gives pr-problems one rule that ties code to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-rule
  */
-export type DriftRule = DriftRuleFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rule">;
+export type DriftRule = DriftRuleFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:drift-rule">;
 
 /** A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit, before URN Smith checks it */
 export type UncheckedDriftRule = {
@@ -929,13 +929,13 @@ export const DriftRulesSchema: v.GenericSchema<unknown, DriftRules> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:pr-facts
  */
 export type PrFactsFields = {
-  commits: PrCommits;
-  drift: DriftRules;
-  linked: Values;
-  records: Values;
-  "decisions-dir": string;
-  triggered: CommitPathsList;
-  recorded: boolean;
+  readonly commits: PrCommits;
+  readonly drift: DriftRules;
+  readonly linked: Values;
+  readonly records: Values;
+  readonly "decisions-dir": string;
+  readonly triggered: CommitPathsList;
+  readonly recorded: boolean;
 };
 
 /**
@@ -944,7 +944,7 @@ export type PrFactsFields = {
  * @intent Gives pr-problems what it checks
  * @see urn:urn-smith-tools:docs-check:definition:pr-facts
  */
-export type PrFacts = PrFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-facts">;
+export type PrFacts = PrFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:pr-facts">;
 
 /** The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record, before URN Smith checks it */
 export type UncheckedPrFacts = {
@@ -972,8 +972,8 @@ export const PrFactsSchema: v.GenericSchema<unknown, PrFacts> = rt.define<PrFact
  * @see urn:urn-smith-tools:docs-check:definition:dropped-facts
  */
 export type DroppedFactsFields = {
-  dropped: Values;
-  files: Values;
+  readonly dropped: Values;
+  readonly files: Values;
 };
 
 /**
@@ -982,7 +982,7 @@ export type DroppedFactsFields = {
  * @intent Gives dropped-files what it checks
  * @see urn:urn-smith-tools:docs-check:definition:dropped-facts
  */
-export type DroppedFacts = DroppedFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-facts">;
+export type DroppedFacts = DroppedFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:dropped-facts">;
 
 /** The files that the docs map drops from copies from other projects, and every file in the repository, before URN Smith checks it */
 export type UncheckedDroppedFacts = {
@@ -1005,9 +1005,9 @@ export const DroppedFactsSchema: v.GenericSchema<unknown, DroppedFacts> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:readme-folder
  */
 export type ReadmeFolderFields = {
-  dir: string;
-  "other-files": boolean;
-  readme: boolean;
+  readonly dir: string;
+  readonly "other-files": boolean;
+  readonly readme: boolean;
 };
 
 /**
@@ -1016,7 +1016,7 @@ export type ReadmeFolderFields = {
  * @intent Gives readme-required one folder
  * @see urn:urn-smith-tools:docs-check:definition:readme-folder
  */
-export type ReadmeFolder = ReadmeFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folder">;
+export type ReadmeFolder = ReadmeFolderFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:readme-folder">;
 
 /** A folder that needs no exemption, with whether it holds files other than Markdown and whether it has a README, before URN Smith checks it */
 export type UncheckedReadmeFolder = {
@@ -1059,7 +1059,7 @@ export const ReadmeFoldersSchema: v.GenericSchema<unknown, ReadmeFolders> = rt.d
  * @see urn:urn-smith-tools:docs-check:definition:folder-facts
  */
 export type FolderFactsFields = {
-  folders: ReadmeFolders;
+  readonly folders: ReadmeFolders;
 };
 
 /**
@@ -1068,7 +1068,7 @@ export type FolderFactsFields = {
  * @intent Gives readme-required what it checks
  * @see urn:urn-smith-tools:docs-check:definition:folder-facts
  */
-export type FolderFacts = FolderFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:folder-facts">;
+export type FolderFacts = FolderFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:folder-facts">;
 
 /** The folders that readme-required checks, before URN Smith checks it */
 export type UncheckedFolderFacts = {
@@ -1090,8 +1090,8 @@ export const FolderFactsSchema: v.GenericSchema<unknown, FolderFacts> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:doc-targets
  */
 export type DocTargetsFields = {
-  doc: string;
-  targets: Values;
+  readonly doc: string;
+  readonly targets: Values;
 };
 
 /**
@@ -1100,7 +1100,7 @@ export type DocTargetsFields = {
  * @intent Gives a check what one doc links
  * @see urn:urn-smith-tools:docs-check:definition:doc-targets
  */
-export type DocTargets = DocTargetsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets">;
+export type DocTargets = DocTargetsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:doc-targets">;
 
 /** A doc and the paths that its links resolve to, before URN Smith checks it */
 export type UncheckedDocTargets = {
@@ -1142,8 +1142,8 @@ export const DocTargetsListSchema: v.GenericSchema<unknown, DocTargetsList> = rt
  * @see urn:urn-smith-tools:docs-check:definition:listed-file
  */
 export type ListedFileFields = {
-  path: string;
-  root?: string;
+  readonly path: string;
+  readonly root?: string;
 };
 
 /**
@@ -1152,7 +1152,7 @@ export type ListedFileFields = {
  * @intent Gives readme-children one file to find in a README
  * @see urn:urn-smith-tools:docs-check:definition:listed-file
  */
-export type ListedFile = ListedFileFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-file">;
+export type ListedFile = ListedFileFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:listed-file">;
 
 /** A file that a README must list, with the root of the copy from another project that holds it, when one does, before URN Smith checks it */
 export type UncheckedListedFile = {
@@ -1194,11 +1194,11 @@ export const ListedFilesSchema: v.GenericSchema<unknown, ListedFiles> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:children-facts
  */
 export type ChildrenFactsFields = {
-  files: Values;
-  entries: ListedFiles;
-  folders: Values;
-  sites: Values;
-  links: DocTargetsList;
+  readonly files: Values;
+  readonly entries: ListedFiles;
+  readonly folders: Values;
+  readonly sites: Values;
+  readonly links: DocTargetsList;
 };
 
 /**
@@ -1207,7 +1207,7 @@ export type ChildrenFactsFields = {
  * @intent Gives readme-children what it checks
  * @see urn:urn-smith-tools:docs-check:definition:children-facts
  */
-export type ChildrenFacts = ChildrenFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:children-facts">;
+export type ChildrenFacts = ChildrenFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:children-facts">;
 
 /** Every file, the files and the folders with a README that a README must list, the docs sites, and what each README links, before URN Smith checks it */
 export type UncheckedChildrenFacts = {
@@ -1233,12 +1233,12 @@ export const ChildrenFactsSchema: v.GenericSchema<unknown, ChildrenFacts> = rt.d
  * @see urn:urn-smith-tools:docs-check:definition:site-folder
  */
 export type SiteFolderFields = {
-  dir: string;
-  site: string;
-  pages: Values;
-  children: Values;
-  "has-index": boolean;
-  targets: Values;
+  readonly dir: string;
+  readonly site: string;
+  readonly pages: Values;
+  readonly children: Values;
+  readonly "has-index": boolean;
+  readonly targets: Values;
 };
 
 /**
@@ -1247,7 +1247,7 @@ export type SiteFolderFields = {
  * @intent Gives index-pages one folder of a site
  * @see urn:urn-smith-tools:docs-check:definition:site-folder
  */
-export type SiteFolder = SiteFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folder">;
+export type SiteFolder = SiteFolderFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:site-folder">;
 
 /** A folder of a docs site, with its site, its pages, its child folders with an index, whether it has an index, and what that index links, before URN Smith checks it */
 export type UncheckedSiteFolder = {
@@ -1293,7 +1293,7 @@ export const SiteFoldersSchema: v.GenericSchema<unknown, SiteFolders> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:index-facts
  */
 export type IndexFactsFields = {
-  folders: SiteFolders;
+  readonly folders: SiteFolders;
 };
 
 /**
@@ -1302,7 +1302,7 @@ export type IndexFactsFields = {
  * @intent Gives index-pages what it checks
  * @see urn:urn-smith-tools:docs-check:definition:index-facts
  */
-export type IndexFacts = IndexFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:index-facts">;
+export type IndexFacts = IndexFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:index-facts">;
 
 /** The folders of the docs sites, before URN Smith checks it */
 export type UncheckedIndexFacts = {
@@ -1324,8 +1324,8 @@ export const IndexFactsSchema: v.GenericSchema<unknown, IndexFacts> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:record-folder
  */
 export type RecordFolderFields = {
-  dir: string;
-  names: Values;
+  readonly dir: string;
+  readonly names: Values;
 };
 
 /**
@@ -1334,7 +1334,7 @@ export type RecordFolderFields = {
  * @intent Gives record-numbers one folder of records
  * @see urn:urn-smith-tools:docs-check:definition:record-folder
  */
-export type RecordFolder = RecordFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folder">;
+export type RecordFolder = RecordFolderFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:record-folder">;
 
 /** A folder of decision records, with the names of its Markdown files, sorted, before URN Smith checks it */
 export type UncheckedRecordFolder = {
@@ -1376,7 +1376,7 @@ export const RecordFoldersSchema: v.GenericSchema<unknown, RecordFolders> = rt.d
  * @see urn:urn-smith-tools:docs-check:definition:record-facts
  */
 export type RecordFactsFields = {
-  folders: RecordFolders;
+  readonly folders: RecordFolders;
 };
 
 /**
@@ -1385,7 +1385,7 @@ export type RecordFactsFields = {
  * @intent Gives record-numbers what it checks
  * @see urn:urn-smith-tools:docs-check:definition:record-facts
  */
-export type RecordFacts = RecordFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:record-facts">;
+export type RecordFacts = RecordFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:record-facts">;
 
 /** The folders of decision records, before URN Smith checks it */
 export type UncheckedRecordFacts = {
@@ -1407,8 +1407,8 @@ export const RecordFactsSchema: v.GenericSchema<unknown, RecordFacts> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:doc-ref
  */
 export type DocRefFields = {
-  doc: string;
-  target: string;
+  readonly doc: string;
+  readonly target: string;
 };
 
 /**
@@ -1417,7 +1417,7 @@ export type DocRefFields = {
  * @intent Names one reference that resolve-refs resolves
  * @see urn:urn-smith-tools:docs-check:definition:doc-ref
  */
-export type DocRef = DocRefFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-ref">;
+export type DocRef = DocRefFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:doc-ref">;
 
 /** A link target or a code span of a doc, before URN Smith checks it */
 export type UncheckedDocRef = {
@@ -1459,7 +1459,7 @@ export const DocRefsSchema: v.GenericSchema<unknown, DocRefs> = rt.define<DocRef
  * @see urn:urn-smith-tools:docs-check:definition:ref-list
  */
 export type RefListFields = {
-  refs: DocRefs;
+  readonly refs: DocRefs;
 };
 
 /**
@@ -1468,7 +1468,7 @@ export type RefListFields = {
  * @intent Gives path-patterns what it reads
  * @see urn:urn-smith-tools:docs-check:definition:ref-list
  */
-export type RefList = RefListFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:ref-list">;
+export type RefList = RefListFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:ref-list">;
 
 /** The code spans of the docs, before URN Smith checks it */
 export type UncheckedRefList = {
@@ -1490,10 +1490,10 @@ export const RefListSchema: v.GenericSchema<unknown, RefList> = rt.define<RefLis
  * @see urn:urn-smith-tools:docs-check:definition:path-pattern
  */
 export type PathPatternFields = {
-  doc: string;
-  target: string;
-  trimmed: string;
-  globs: Values;
+  readonly doc: string;
+  readonly target: string;
+  readonly trimmed: string;
+  readonly globs: Values;
 };
 
 /**
@@ -1502,7 +1502,7 @@ export type PathPatternFields = {
  * @intent Tells the shell what to match for one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-pattern
  */
-export type PathPattern = PathPatternFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-pattern">;
+export type PathPattern = PathPatternFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:path-pattern">;
 
 /** A code span that may name a path, with the path it names and the globs to match it against when it is a glob, before URN Smith checks it */
 export type UncheckedPathPattern = {
@@ -1546,10 +1546,10 @@ export const PathPatternsSchema: v.GenericSchema<unknown, PathPatterns> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:path-fact
  */
 export type PathFactFields = {
-  doc: string;
-  target: string;
-  output: boolean;
-  "glob-found": boolean;
+  readonly doc: string;
+  readonly target: string;
+  readonly output: boolean;
+  readonly "glob-found": boolean;
 };
 
 /**
@@ -1558,7 +1558,7 @@ export type PathFactFields = {
  * @intent Gives resolve-refs what the shell matched for one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-fact
  */
-export type PathFact = PathFactFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-fact">;
+export type PathFact = PathFactFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:path-fact">;
 
 /** A code span of a doc, whether it names a file that a tool writes, and whether its glob matches a file or a folder, before URN Smith checks it */
 export type UncheckedPathFact = {
@@ -1602,12 +1602,12 @@ export const PathFactsSchema: v.GenericSchema<unknown, PathFacts> = rt.define<Pa
  * @see urn:urn-smith-tools:docs-check:definition:resolve-facts
  */
 export type ResolveFactsFields = {
-  files: Values;
-  dirs: Values;
-  sites: Values;
-  "repo-url"?: string;
-  links: DocRefs;
-  paths: PathFacts;
+  readonly files: Values;
+  readonly dirs: Values;
+  readonly sites: Values;
+  readonly "repo-url"?: string;
+  readonly links: DocRefs;
+  readonly paths: PathFacts;
 };
 
 /**
@@ -1616,7 +1616,7 @@ export type ResolveFactsFields = {
  * @intent Gives resolve-refs what it reads
  * @see urn:urn-smith-tools:docs-check:definition:resolve-facts
  */
-export type ResolveFacts = ResolveFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolve-facts">;
+export type ResolveFacts = ResolveFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:resolve-facts">;
 
 /** Every file and folder, the docs sites, the URL of the repository, and the links and code spans to resolve, before URN Smith checks it */
 export type UncheckedResolveFacts = {
@@ -1643,10 +1643,10 @@ export const ResolveFactsSchema: v.GenericSchema<unknown, ResolveFacts> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:resolved-link
  */
 export type ResolvedLinkFields = {
-  doc: string;
-  target: string;
-  resolved?: string;
-  "on-github": boolean;
+  readonly doc: string;
+  readonly target: string;
+  readonly resolved?: string;
+  readonly "on-github": boolean;
 };
 
 /**
@@ -1655,7 +1655,7 @@ export type ResolvedLinkFields = {
  * @intent Tells a check where one link leads
  * @see urn:urn-smith-tools:docs-check:definition:resolved-link
  */
-export type ResolvedLink = ResolvedLinkFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-link">;
+export type ResolvedLink = ResolvedLinkFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:resolved-link">;
 
 /** A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub, before URN Smith checks it */
 export type UncheckedResolvedLink = {
@@ -1699,11 +1699,11 @@ export const ResolvedLinksSchema: v.GenericSchema<unknown, ResolvedLinks> = rt.d
  * @see urn:urn-smith-tools:docs-check:definition:resolved-path
  */
 export type ResolvedPathFields = {
-  doc: string;
-  target: string;
-  checked: boolean;
-  found: boolean;
-  resolved?: string;
+  readonly doc: string;
+  readonly target: string;
+  readonly checked: boolean;
+  readonly found: boolean;
+  readonly resolved?: string;
 };
 
 /**
@@ -1712,7 +1712,7 @@ export type ResolvedPathFields = {
  * @intent Tells a check what one code span names
  * @see urn:urn-smith-tools:docs-check:definition:resolved-path
  */
-export type ResolvedPath = ResolvedPathFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-path">;
+export type ResolvedPath = ResolvedPathFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:resolved-path">;
 
 /** A code span of a doc, whether it names a path, whether that path exists, and the path it resolves to, before URN Smith checks it */
 export type UncheckedResolvedPath = {
@@ -1757,8 +1757,8 @@ export const ResolvedPathsSchema: v.GenericSchema<unknown, ResolvedPaths> = rt.d
  * @see urn:urn-smith-tools:docs-check:definition:resolved-refs
  */
 export type ResolvedRefsFields = {
-  links: ResolvedLinks;
-  paths: ResolvedPaths;
+  readonly links: ResolvedLinks;
+  readonly paths: ResolvedPaths;
 };
 
 /**
@@ -1767,7 +1767,7 @@ export type ResolvedRefsFields = {
  * @intent Holds the result of resolve-refs
  * @see urn:urn-smith-tools:docs-check:definition:resolved-refs
  */
-export type ResolvedRefs = ResolvedRefsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-refs">;
+export type ResolvedRefs = ResolvedRefsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:resolved-refs">;
 
 /** Where each link leads and what each code span names, before URN Smith checks it */
 export type UncheckedResolvedRefs = {
@@ -1790,10 +1790,10 @@ export const ResolvedRefsSchema: v.GenericSchema<unknown, ResolvedRefs> = rt.def
  * @see urn:urn-smith-tools:docs-check:definition:path-check
  */
 export type PathCheckFields = {
-  target: string;
-  line: Count;
-  checked: boolean;
-  found: boolean;
+  readonly target: string;
+  readonly line: Count;
+  readonly checked: boolean;
+  readonly found: boolean;
 };
 
 /**
@@ -1802,7 +1802,7 @@ export type PathCheckFields = {
  * @intent Gives link-problems one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-check
  */
-export type PathCheck = PathCheckFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-check">;
+export type PathCheck = PathCheckFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:path-check">;
 
 /** A code span of a doc, its line, whether it names a path, and whether that path exists, before URN Smith checks it */
 export type UncheckedPathCheck = {
@@ -1846,12 +1846,12 @@ export const PathChecksSchema: v.GenericSchema<unknown, PathChecks> = rt.define<
  * @see urn:urn-smith-tools:docs-check:definition:link-problem-facts
  */
 export type LinkProblemFactsFields = {
-  path: string;
-  "in-site": boolean;
-  readme: boolean;
-  "repo-url"?: string;
-  links: CodeLinks;
-  paths: PathChecks;
+  readonly path: string;
+  readonly "in-site": boolean;
+  readonly readme: boolean;
+  readonly "repo-url"?: string;
+  readonly links: CodeLinks;
+  readonly paths: PathChecks;
 };
 
 /**
@@ -1860,7 +1860,7 @@ export type LinkProblemFactsFields = {
  * @intent Gives link-problems what it checks
  * @see urn:urn-smith-tools:docs-check:definition:link-problem-facts
  */
-export type LinkProblemFacts = LinkProblemFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:link-problem-facts">;
+export type LinkProblemFacts = LinkProblemFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:link-problem-facts">;
 
 /** A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository, before URN Smith checks it */
 export type UncheckedLinkProblemFacts = {
@@ -1982,9 +1982,9 @@ export const WordCountSchema: v.GenericSchema<unknown, WordCount> = rt.define<Wo
  * @see urn:urn-smith-tools:docs-check:definition:decision-settings
  */
 export type DecisionSettingsFields = {
-  dir: string;
-  dirs?: Values;
-  triggers: Values;
+  readonly dir: string;
+  readonly dirs?: Values;
+  readonly triggers: Values;
 };
 
 /**
@@ -1993,7 +1993,7 @@ export type DecisionSettingsFields = {
  * @intent Tells docs-check where records live and when to ask for one
  * @see urn:urn-smith-tools:docs-check:definition:decision-settings
  */
-export type DecisionSettings = DecisionSettingsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:decision-settings">;
+export type DecisionSettings = DecisionSettingsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:decision-settings">;
 
 /** The folder of the decision records of the repository, the folders of the records of its products, and the patterns of the files whose change needs a record, before URN Smith checks it */
 export type UncheckedDecisionSettings = {
@@ -2017,8 +2017,8 @@ export const DecisionSettingsSchema: v.GenericSchema<unknown, DecisionSettings> 
  * @see urn:urn-smith-tools:docs-check:definition:drift-setting
  */
 export type DriftSettingFields = {
-  paths: Values;
-  docs?: Values;
+  readonly paths: Values;
+  readonly docs?: Values;
 };
 
 /**
@@ -2027,7 +2027,7 @@ export type DriftSettingFields = {
  * @intent Ties a set of files to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-setting
  */
-export type DriftSetting = DriftSettingFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-setting">;
+export type DriftSetting = DriftSettingFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:drift-setting">;
 
 /** The patterns of the files of one drift rule, and the patterns of the docs that must change with them when any doc that links them is not enough, before URN Smith checks it */
 export type UncheckedDriftSetting = {
@@ -2069,8 +2069,8 @@ export const DriftSettingsSchema: v.GenericSchema<unknown, DriftSettings> = rt.d
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-settings
  */
 export type DuplicateSettingsFields = {
-  "min-words": WordCount;
-  exempt: Values;
+  readonly "min-words": WordCount;
+  readonly exempt: Values;
 };
 
 /**
@@ -2079,7 +2079,7 @@ export type DuplicateSettingsFields = {
  * @intent Sets when a repeated sentence is a problem
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-settings
  */
-export type DuplicateSettings = DuplicateSettingsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-settings">;
+export type DuplicateSettings = DuplicateSettingsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:duplicate-settings">;
 
 /** The fewest words of a sentence that docs-check compares, and the patterns of the docs that it leaves out, before URN Smith checks it */
 export type UncheckedDuplicateSettings = {
@@ -2102,17 +2102,17 @@ export const DuplicateSettingsSchema: v.GenericSchema<unknown, DuplicateSettings
  * @see urn:urn-smith-tools:docs-check:definition:docs-map
  */
 export type DocsMapFields = {
-  version: MapVersion;
-  mode: Mode;
-  "repo-url"?: RepoUrl;
-  sites: Values;
-  decisions: DecisionSettings;
-  "readme-optional": Values;
-  unlisted: Values;
-  vendored?: Values;
-  "vendored-dropped"?: DroppedPaths;
-  drift: DriftSettings;
-  duplicates: DuplicateSettings;
+  readonly version: MapVersion;
+  readonly mode: Mode;
+  readonly "repo-url"?: RepoUrl;
+  readonly sites: Values;
+  readonly decisions: DecisionSettings;
+  readonly "readme-optional": Values;
+  readonly unlisted: Values;
+  readonly vendored?: Values;
+  readonly "vendored-dropped"?: DroppedPaths;
+  readonly drift: DriftSettings;
+  readonly duplicates: DuplicateSettings;
 };
 
 /**
@@ -2121,7 +2121,7 @@ export type DocsMapFields = {
  * @intent Refuses a file that docs-check cannot read, and names each problem in it
  * @see urn:urn-smith-tools:docs-check:definition:docs-map
  */
-export type DocsMap = DocsMapFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:docs-map">;
+export type DocsMap = DocsMapFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:docs-map">;
 
 /** The settings of docs-map.yml, with a hyphen for each underscore in a name, before URN Smith checks it */
 export type UncheckedDocsMap = {
@@ -2147,17 +2147,50 @@ export type UncheckedDocsMap = {
 export const DocsMapSchema: v.GenericSchema<unknown, DocsMap> = rt.define<DocsMap>("urn:urn-smith-tools:docs-check:definition:docs-map", rt.object({ version: MapVersionSchema, mode: ModeSchema, "repo-url": RepoUrlSchema, sites: ValuesSchema, decisions: DecisionSettingsSchema, "readme-optional": ValuesSchema, unlisted: ValuesSchema, vendored: ValuesSchema, "vendored-dropped": DroppedPathsSchema, drift: DriftSettingsSchema, duplicates: DuplicateSettingsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["version", "mode", "sites", "decisions", "readme-optional", "unlisted", "drift", "duplicates"] }));
 
 /**
+ * The settings at the base and at the head of a pull request
+ *
+ * @intent Lets docs-check choose which settings a pull request can change
+ * @see urn:urn-smith-tools:docs-check:definition:settings-pair
+ */
+export type SettingsPairFields = {
+  readonly base: DocsMap;
+  readonly head: DocsMap;
+};
+
+/**
+ * The settings at the base and at the head of a pull request
+ *
+ * @intent Lets docs-check choose which settings a pull request can change
+ * @see urn:urn-smith-tools:docs-check:definition:settings-pair
+ */
+export type SettingsPair = SettingsPairFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:settings-pair">;
+
+/** The settings at the base and at the head of a pull request, before URN Smith checks it */
+export type UncheckedSettingsPair = {
+  base: UncheckedDocsMap;
+  head: UncheckedDocsMap;
+};
+
+/**
+ * The settings at the base and at the head of a pull request
+ *
+ * @intent Lets docs-check choose which settings a pull request can change
+ * @see urn:urn-smith-tools:docs-check:definition:settings-pair
+ */
+export const SettingsPairSchema: v.GenericSchema<unknown, SettingsPair> = rt.define<SettingsPair>("urn:urn-smith-tools:docs-check:definition:settings-pair", rt.object({ base: DocsMapSchema, head: DocsMapSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["base", "head"] }));
+
+/**
  * The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name
  *
  * @intent Lets the next step read only a report that docs-check wrote
  * @see urn:urn-smith-tools:docs-check:definition:report
  */
 export type ReportFields = {
-  "schema-version": MapVersion;
-  mode: Mode;
-  base?: string;
-  head: string;
-  failures: Failures;
+  readonly "schema-version": MapVersion;
+  readonly mode: Mode;
+  readonly base?: string;
+  readonly head: string;
+  readonly failures: Failures;
 };
 
 /**
@@ -2166,7 +2199,7 @@ export type ReportFields = {
  * @intent Lets the next step read only a report that docs-check wrote
  * @see urn:urn-smith-tools:docs-check:definition:report
  */
-export type Report = ReportFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:report">;
+export type Report = ReportFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:report">;
 
 /** The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name, before URN Smith checks it */
 export type UncheckedReport = {
@@ -2192,9 +2225,9 @@ export const ReportSchema: v.GenericSchema<unknown, Report> = rt.define<Report>(
  * @see urn:urn-smith-tools:docs-check:definition:status-facts
  */
 export type StatusFactsFields = {
-  mode: Mode;
-  problems: Count;
-  labels: Values;
+  readonly mode: Mode;
+  readonly problems: Count;
+  readonly labels: Values;
 };
 
 /**
@@ -2203,7 +2236,7 @@ export type StatusFactsFields = {
  * @intent Gives pr-status what it decides
  * @see urn:urn-smith-tools:docs-check:definition:status-facts
  */
-export type StatusFacts = StatusFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:status-facts">;
+export type StatusFacts = StatusFactsFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:status-facts">;
 
 /** The mode of docs-check, how many problems it found, and the labels of the pull request, before URN Smith checks it */
 export type UncheckedStatusFacts = {
@@ -2246,11 +2279,11 @@ export const StatusStateSchema: v.GenericSchema<unknown, StatusState> = rt.defin
  * @see urn:urn-smith-tools:docs-check:definition:pr-status
  */
 export type PrStatusFields = {
-  label: string;
-  color: string;
-  stale: Values;
-  state: StatusState;
-  description: string;
+  readonly label: string;
+  readonly color: string;
+  readonly stale: Values;
+  readonly state: StatusState;
+  readonly description: string;
 };
 
 /**
@@ -2259,7 +2292,7 @@ export type PrStatusFields = {
  * @intent Tells the shell what to change on the pull request
  * @see urn:urn-smith-tools:docs-check:definition:pr-status
  */
-export type PrStatus = PrStatusFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-status">;
+export type PrStatus = PrStatusFields & rt.Checked<"urn:urn-smith-tools:docs-check:definition:pr-status">;
 
 /** The docs label of a pull request with its color, its stale docs labels, and the state and description of its commit status, before URN Smith checks it */
 export type UncheckedPrStatus = {
@@ -2286,6 +2319,13 @@ export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrSt
  * An implementation keeps no state, reads no clock and imports only the files beside it.
  */
 export interface DocsCheckImplementation {
+  /**
+   * The settings at the base, with the address of the repository at the head when the head has one
+   *
+   * @intent Lets a pull request change the address of the repository, and no other setting
+   * @see urn:urn-smith-tools:docs-check:operation:settings-in-use
+   */
+  settingsInUse(input: SettingsPairFields): UncheckedDocsMap;
   /**
    * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
    *
@@ -2426,6 +2466,17 @@ export interface DocsCheckImplementation {
    * @see urn:urn-smith-tools:docs-check:operation:pr-status
    */
   prStatus(input: StatusFactsFields): UncheckedPrStatus;
+}
+
+/**
+ * The settings at the base, with the address of the repository at the head when the head has one
+ *
+ * @intent Lets a pull request change the address of the repository, and no other setting
+ * @see urn:urn-smith-tools:docs-check:operation:settings-in-use
+ */
+export function settingsInUse(input: SettingsPairFields): DocsMap {
+  input = rt.received(SettingsPairSchema, input, "urn:urn-smith-tools:docs-check:operation:settings-in-use");
+  return rt.returned(DocsMapSchema, implementation.settingsInUse(input), "urn:urn-smith-tools:docs-check:operation:settings-in-use");
 }
 
 /**

@@ -6,6 +6,7 @@ import { angled, type Context, doc, key, listOf, localName, pairs, quote, ruleCh
 import { fieldsName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
+const sealed = (definition: DefinitionModel): string => (["object", "map", "union"].includes(definition.kind) ? `rt.Checked<${quote(definition.urn)}>` : brand(definition.urn));
 
 type Text = (context: Context, type: TypeModel) => string;
 
@@ -19,9 +20,9 @@ const narrowedText = (context: Context, narrows: TypeModel, rules: RuleUseModel[
 const shapeText = (context: Context, definition: DefinitionModel, textOf: Text): string => {
   const { narrows, properties, items, values, variants, tag } = definition;
   if (narrows !== undefined) return narrowedText(context, narrows, definition.rules, textOf);
-  if (properties !== undefined) return ["{", ...Object.entries(properties).map(([name, property]) => `  ${key(name)}${property.required ? "" : "?"}: ${textOf(context, property.type)};`), "}"].join("\n");
+  if (properties !== undefined) return ["{", ...Object.entries(properties).map(([name, property]) => `  ${textOf === typeText ? "readonly " : ""}${key(name)}${property.required ? "" : "?"}: ${textOf(context, property.type)};`), "}"].join("\n");
   if (items !== undefined) return listOf(textOf(context, items));
-  if (values !== undefined) return `{ [key: string]: ${textOf(context, values)} }`;
+  if (values !== undefined) return `{ ${textOf === typeText ? "readonly " : ""}[key: string]: ${textOf(context, values)} }`;
   if (variants !== undefined && tag !== undefined) return `(${Object.entries(variants).map(([name, variant]) => `({ ${key(tag)}: ${quote(name)} } & ${textOf(context, variant.type)})`).join(" | ")})`;
   return textOf(context, { kind: definition.kind as "decimal" });
 };
@@ -71,7 +72,7 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
       ? `export const ${schemaName(name, false)}: v.GenericSchema<unknown, ${Name}> = ${body};`
       : `export const ${schemaName(name, true)} = ${declared}(${parameters.map((parameter) => localName(context, parameter)).map((argument, index) => `${new RegExp(`\\b${argument}\\b`).test(schema) ? "" : "_"}${argument}: v.GenericSchema<unknown, ${pascal(parameters[index] ?? "")}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
   const branded = `${Name}${declared}`;
-  const own = brand(definition.urn);
+  const own = sealed(definition);
   const fields = `${fieldsName(name)}${generics}`;
   const types = [
     ...(definition.properties === undefined ? [] : [`export type ${fieldsName(name)}${declared} = ${type};`, "", ...doc(definition)]),

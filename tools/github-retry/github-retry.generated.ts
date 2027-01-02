@@ -98,7 +98,7 @@ export const DelayMsSchema: v.GenericSchema<unknown, DelayMs> = rt.define<DelayM
  * @see urn:urn-smith-tools:github-retry:definition:error-output
  */
 export type ErrorOutputFields = {
-  stderr: Stderr;
+  readonly stderr: Stderr;
 };
 
 /**
@@ -107,7 +107,7 @@ export type ErrorOutputFields = {
  * @intent Gives is-transient its one input
  * @see urn:urn-smith-tools:github-retry:definition:error-output
  */
-export type ErrorOutput = ErrorOutputFields & v.Brand<"urn:urn-smith-tools:github-retry:definition:error-output">;
+export type ErrorOutput = ErrorOutputFields & rt.Checked<"urn:urn-smith-tools:github-retry:definition:error-output">;
 
 /** The error output of a failed call, before URN Smith checks it */
 export type UncheckedErrorOutput = {
@@ -129,9 +129,9 @@ export const ErrorOutputSchema: v.GenericSchema<unknown, ErrorOutput> = rt.defin
  * @see urn:urn-smith-tools:github-retry:definition:failure
  */
 export type FailureFields = {
-  stderr: Stderr;
-  attempt: Attempt;
-  attempts: Attempts;
+  readonly stderr: Stderr;
+  readonly attempt: Attempt;
+  readonly attempts: Attempts;
 };
 
 /**
@@ -140,7 +140,7 @@ export type FailureFields = {
  * @intent Holds what a decision about a failed call reads
  * @see urn:urn-smith-tools:github-retry:definition:failure
  */
-export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:github-retry:definition:failure">;
+export type Failure = FailureFields & rt.Checked<"urn:urn-smith-tools:github-retry:definition:failure">;
 
 /** A failed call, its number and the limit, before URN Smith checks it */
 export type UncheckedFailure = {
@@ -164,8 +164,8 @@ export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failur
  * @see urn:urn-smith-tools:github-retry:definition:wait
  */
 export type WaitFields = {
-  "delay-ms": DelayMs;
-  attempt: Attempt;
+  readonly "delay-ms": DelayMs;
+  readonly attempt: Attempt;
 };
 
 /**
@@ -174,7 +174,7 @@ export type WaitFields = {
  * @intent Gives backoff-ms its inputs
  * @see urn:urn-smith-tools:github-retry:definition:wait
  */
-export type Wait = WaitFields & v.Brand<"urn:urn-smith-tools:github-retry:definition:wait">;
+export type Wait = WaitFields & rt.Checked<"urn:urn-smith-tools:github-retry:definition:wait">;
 
 /** The base wait and the number of the call that failed, before URN Smith checks it */
 export type UncheckedWait = {
@@ -197,7 +197,7 @@ export const WaitSchema: v.GenericSchema<unknown, Wait> = rt.define<Wait>("urn:u
  * @see urn:urn-smith-tools:github-retry:definition:within-limit-input
  */
 export type WithinLimitInputFields = {
-  value: Failure;
+  readonly value: Failure;
 };
 
 /**
@@ -206,7 +206,7 @@ export type WithinLimitInputFields = {
  * @intent Types the input of the within-limit check
  * @see urn:urn-smith-tools:github-retry:definition:within-limit-input
  */
-export type WithinLimitInput = WithinLimitInputFields & v.Brand<"urn:urn-smith-tools:github-retry:definition:within-limit-input">;
+export type WithinLimitInput = WithinLimitInputFields & rt.Checked<"urn:urn-smith-tools:github-retry:definition:within-limit-input">;
 
 /** A failed call to check against the limit, before URN Smith checks it */
 export type UncheckedWithinLimitInput = {

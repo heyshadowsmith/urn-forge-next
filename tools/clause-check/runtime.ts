@@ -387,44 +387,22 @@ const runChecks = <T>(dataset: Dataset, config: unknown, checks: readonly Listed
   }
 };
 
-interface Structure {
-  kind: "value" | "list" | "object" | "union";
-  urn?: string;
-  groups?: readonly Rules[];
-  keys?: v.GenericSchema;
-  items?: v.GenericSchema;
-  properties?: readonly (readonly [string, v.GenericSchema])[];
-  variants?: readonly v.GenericSchema[];
-  pick?: (value: Record<string, unknown>) => readonly [v.GenericSchema, unknown] | undefined;
-}
+const GROUPS = new WeakMap<object, readonly Rules[]>();
 
-const STRUCTURES = new WeakMap<object, Structure | (() => Structure)>();
-
-const structured = <S extends object>(schema: S, structure: Structure | (() => Structure)): S => {
-  STRUCTURES.set(schema, structure);
+const grouped = <S extends object>(schema: S, groups: readonly Rules[] | undefined = []): S => {
+  GROUPS.set(schema, groups);
   return schema;
-};
-
-const structureOf = (schema: v.GenericSchema): Structure => {
-  const known = STRUCTURES.get(schema);
-  if (typeof known === "object") return known;
-  const { getter } = schema as { getter?: (input: unknown) => v.GenericSchema };
-  const structure = known?.() ?? (getter === undefined ? { kind: "value" as const } : structureOf(getter(undefined)));
-  STRUCTURES.set(schema, structure);
-  return structure;
 };
 
 export const checked = <S extends v.GenericSchema>(schema: S, ...listed: Check<v.InferOutput<S>>[]) => {
   const checks = partsFirst(listed);
-  const structure = (): Structure => {
-    const base = structureOf(schema);
-    return checks.length === 0 ? base : { ...base, groups: [...(base.groups ?? []), checks as unknown as Rules] };
-  };
-  return structured(direct(v.pipe(schema, v.rawCheck<v.InferOutput<S>>(() => undefined)), (dataset, config) => {
+  const own = GROUPS.get(schema);
+  const whole = direct(v.pipe(schema, v.rawCheck<v.InferOutput<S>>(() => undefined)), (dataset, config) => {
     const result = schema["~run"](dataset, config);
     if (checks.length > 0 && (result.issues === undefined || !(config.abortEarly || config.abortPipeEarly))) runChecks(result, config, checks);
     return result;
-  }), structure);
+  });
+  return own === undefined ? whole : grouped(whole, checks.length === 0 ? own : [...own, checks as unknown as Rules]);
 };
 
 const shape = (name: Shape): string => `${SHAPE}${name}`;
@@ -488,7 +466,7 @@ export const string = (...checks: Check<string>[]) => (checks.length === 0 ? any
 
 export const boolean = (...checks: Check<boolean>[]) => (checks.length === 0 ? anyBoolean : checked(anyBoolean, ...checks));
 
-export const list = <S extends v.GenericSchema>(item: S, ...checks: Check<v.InferOutput<S>[]>[]) => checked(structured(v.array(item, shape("list")), { kind: "list", items: item }), ...checks);
+export const list = <S extends v.GenericSchema>(item: S, ...checks: Check<v.InferOutput<S>[]>[]) => checked(v.array(item, shape("list")), ...checks);
 
 const OBJECT_KEYS = ["constructor", "prototype", "__proto__"];
 
@@ -503,7 +481,7 @@ const freeKeys = (key: v.GenericSchema<unknown, string>) =>
 
 export const map = <K extends v.GenericSchema<unknown, string>, S extends v.GenericSchema>(key: K, value: S, ...checks: Check<Record<v.InferOutput<K>, v.InferOutput<S>>>[]) => {
   const base = v.pipe(record(shape("map")), freeKeys(key), v.record(key as unknown as v.GenericSchema<string, v.InferOutput<K>>, value, shape("map")));
-  structured(base, { kind: "object", keys: key, items: value });
+  grouped(base);
   return checked(base, ...(checks as unknown as Check<v.InferOutput<typeof base>>[]));
 };
 
@@ -520,18 +498,14 @@ export const object = <E extends v.ObjectEntries>(entries: E) => {
     const result = plain["~run"](dataset, config);
     return result.typed ? strict["~run"](result as never, config) : result;
   });
-  return structured(schema, { kind: "object", properties: Object.entries(entries) as unknown as [string, v.GenericSchema][] });
+  return grouped(schema);
 };
 
 const noVariant = (name: NamedShape, names: string[]) => v.custom<never>(() => false, namedShape(name, names));
 
 export const unionByJsonType = <V extends Partial<Record<JsonType, v.GenericSchema>>>(variants: V) => {
   const schema = v.lazy((input: unknown) => variants[jsonType(input) as JsonType] ?? noVariant("jsonOf", Object.keys(variants).map((type) => `${/^[aeiou]/u.test(type) ? "an" : "a"} ${type}`)));
-  const pick = (value: unknown): [v.GenericSchema, unknown] | undefined => {
-    const variant = variants[jsonType(value) as JsonType];
-    return variant === undefined ? undefined : [variant, value];
-  };
-  return structured(schema, { kind: "union", variants: Object.values(variants), pick }) as v.GenericSchema<unknown, v.InferOutput<Extract<V[keyof V], v.GenericSchema>>>;
+  return schema as v.GenericSchema<unknown, v.InferOutput<Extract<V[keyof V], v.GenericSchema>>>;
 };
 
 type Json = "boolean" | "decimal" | "string" | "object" | "array";
@@ -558,10 +532,6 @@ export const unionByTag = <T extends string, V extends Record<string, v.GenericS
   const names = [tag, ...Object.keys(variants)];
   const variantOf = (name: unknown): v.GenericSchema | undefined => (typeof name === "string" && Object.hasOwn(variants, name) ? variants[name] : undefined);
   const restOf = (record: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(record).filter(([key]) => key !== tag));
-  const pick = (value: Record<string, unknown>): [v.GenericSchema, unknown] | undefined => {
-    const variant = variantOf(value[tag]);
-    return variant === undefined ? undefined : [variant, restOf(value)];
-  };
   const schema = {
     ...base,
     "~run"(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) {
@@ -578,7 +548,7 @@ export const unionByTag = <T extends string, V extends Record<string, v.GenericS
       return { ...inner, value: { [tag]: name, ...(inner.value as object) } };
     },
   } as unknown as v.GenericSchema<unknown, Tagged<T, V>>;
-  return structured(schema, { kind: "union", variants: Object.values(variants), pick });
+  return grouped(schema);
 };
 
 export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.GenericValidation[]): v.GenericSchema<unknown, T> => {
@@ -587,7 +557,7 @@ export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.Gener
     const result = schema["~run"](dataset, config);
     return result.issues === undefined || errorsIn(result).length === 0 ? result : { ...result, typed: false };
   };
-  return structured(direct(v.pipe(schema, v.brand(urn)), run), () => ({ ...structureOf(schema), urn })) as unknown as v.GenericSchema<unknown, T>;
+  return grouped(direct(v.pipe(schema, v.brand(urn)), run), GROUPS.get(schema)) as unknown as v.GenericSchema<unknown, T>;
 };
 
 const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
@@ -706,79 +676,6 @@ const keepOrFail = <T>(value: T, operation: string, issues: readonly RuleIssue[]
 
 export const checkOrFail = <T>(value: T, operation: string, ...checks: v.GenericValidation[]): T => keepOrFail(value, operation, refusedBy([rules(...(checks as unknown as Check<never>[]))], value));
 
-const withoutParts = (groups: readonly Rules[]): readonly Rules[] => groups.map((group) => group.filter(({ ofParts }) => !ofParts)).filter((group) => group.length > 0);
-
-const keysOf = ({ keys }: Structure): v.GenericSchema | undefined => (keys === undefined || structureOf(keys).groups === undefined ? undefined : keys);
-
-const partsOf = ({ items, properties = [], variants = [] }: Structure): v.GenericSchema[] => [...(items === undefined ? [] : [items]), ...properties.map(([, schema]) => schema), ...variants];
-
-const holdsRules = (schema: v.GenericSchema, seen = new Map<unknown, Structure>()): boolean => {
-  const structure = structureOf(schema);
-  const { kind, urn, groups = [] } = structure;
-  const before = seen.get(urn ?? structure);
-  if (before !== undefined) return before !== structure;
-  seen.set(urn ?? structure, structure);
-  if (kind === "value") return false;
-  if (kind !== "list" && withoutParts(groups).length > 0) return true;
-  return keysOf(structure) !== undefined || partsOf(structure).some((part) => holdsRules(part, seen));
-};
-
-interface Kept {
-  groups: readonly Rules[];
-  ownGroups: readonly Rules[];
-  keys: v.GenericSchema | undefined;
-  items: v.GenericSchema | undefined;
-  pick: Structure["pick"] | undefined;
-  properties: readonly (readonly [string, v.GenericSchema])[];
-}
-
-const KEPT = new WeakMap<object, Kept>();
-
-const keptOf = (schema: v.GenericSchema): Kept => {
-  const known = KEPT.get(schema);
-  if (known !== undefined) return known;
-  const structure = structureOf(schema);
-  const { kind, groups = [], items, properties = [], variants = [], pick } = structure;
-  const own = kind === "object" || kind === "union" ? groups : [];
-  const keys = keysOf(structure);
-  const kept: Kept = {
-    groups: own,
-    ownGroups: withoutParts(own),
-    keys: keys === undefined ? undefined : v.record(keys as v.GenericSchema<string, string>, v.unknown()),
-    items: items !== undefined && holdsRules(items) ? items : undefined,
-    properties: properties.filter(([, property]) => holdsRules(property)),
-    pick: variants.some((variant) => holdsRules(variant)) ? pick : undefined,
-  };
-  KEPT.set(schema, kept);
-  return kept;
-};
-
-const refusalsAt = (key: string | number, schema: v.GenericSchema, value: unknown): readonly RuleIssue[] => {
-  const issues = refusalsIn(schema, value);
-  return issues.length === 0 ? NONE : issues.map((issue) => ({ ...issue, path: [key, ...issue.path] }));
-};
-
-const partRefusals = ({ keys, items, properties, pick }: Kept, value: object): readonly RuleIssue[] => {
-  let found = NONE;
-  const add = (issues: readonly RuleIssue[]): void => {
-    if (issues.length > 0) found = [...found, ...issues];
-  };
-  for (const [name, property] of properties) add(refusalsAt(name, property, (value as Record<string, unknown>)[name]));
-  if (items !== undefined && Array.isArray(value)) for (let index = 0; index < value.length; index += 1) add(refusalsAt(index, items, value[index]));
-  else if (items !== undefined) for (const [name, item] of Object.entries(value)) add(refusalsAt(name, items, item));
-  if (keys !== undefined) add(errorsIn(keys["~run"]({ value }, v.getGlobalConfig())).map(issueOf));
-  const picked = pick?.(value as Record<string, unknown>);
-  if (picked !== undefined) add(refusalsIn(...picked));
-  return found;
-};
-
-const refusalsIn = (schema: v.GenericSchema, value: unknown, whole = false): readonly RuleIssue[] => {
-  if (typeof value !== "object" || value === null) return NONE;
-  const kept = keptOf(schema);
-  const found = partRefusals(kept, value);
-  return found.length > 0 ? found : refusedBy(whole ? kept.groups : kept.ownGroups, value);
-};
-
 let fullChecks = false;
 
 export const setFullChecks = (on: boolean): void => {
@@ -786,7 +683,7 @@ export const setFullChecks = (on: boolean): void => {
 };
 
 export const received = <T>(schema: v.GenericSchema<unknown, T>, value: unknown, operation: string): T =>
-  fullChecks ? frozen(parseOrFail(schema, value, operation)) : keepOrFail(value as T, operation, refusalsIn(schema, value, true));
+  fullChecks ? frozen(parseOrFail(schema, value, operation)) : keepOrFail(value as T, operation, typeof value === "object" && value !== null ? refusedBy(GROUPS.get(schema) ?? [], value) : NONE);
 
 export const returned = <T>(schema: v.GenericSchema<unknown, T>, value: unknown, operation: string, checks: () => v.GenericValidation[] = () => []): T =>
   fullChecks ? checkOrFail(parseOrFail(schema, value, operation), operation, ...checks()) : (value as T);
@@ -845,3 +742,9 @@ export const firstStateOrFail = <T>(value: T, rule: Parameters<typeof firstState
 export const nextStateOrFail = <T>(value: T, before: unknown, rule: Parameters<typeof nextStateIssue>[2]): T => refuseUnlisted(value, rule, nextStateIssue(value, before, rule));
 
 export const valueOf = (record: unknown, key: string): unknown => (isRecord(record) && Object.hasOwn(record, key) ? record[key] : undefined);
+
+declare const CHECKED: unique symbol;
+
+export declare class Checked<Name extends string> {
+  private readonly [CHECKED]: { readonly [Each in Name]: Each };
+}

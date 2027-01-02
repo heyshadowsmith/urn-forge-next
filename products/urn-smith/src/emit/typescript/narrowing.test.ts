@@ -68,7 +68,7 @@ test("a property that no narrowing requires can still be missing", () => {
 
 test("a narrowing names only the properties that the definition it narrows does not require", () => {
   const text = readFileSync(join(out, "club.generated.ts"), "utf8");
-  assert.match(text, /^export type Adult = Person & Required<Pick<Person, "age">> & v\.Brand/mu);
-  assert.match(text, /^export type Neighbor = Adult & Required<Pick<Adult, "home-town">> & v\.Brand/mu);
-  assert.match(text, /^export type Twin = Adult & v\.Brand/mu);
+  assert.match(text, /^export type Adult = Person & Required<Pick<Person, "age">> & rt\.Checked/mu);
+  assert.match(text, /^export type Neighbor = Adult & Required<Pick<Adult, "home-town">> & rt\.Checked/mu);
+  assert.match(text, /^export type Twin = Adult & rt\.Checked/mu);
 });

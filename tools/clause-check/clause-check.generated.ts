@@ -48,10 +48,10 @@ export const NamesSchema: v.GenericSchema<unknown, Names> = rt.define<Names>("ur
  * @see urn:urn-smith-tools:clause-check:definition:site
  */
 export type SiteFields = {
-  path: string;
-  line: Line;
-  code: string;
-  names: Names;
+  readonly path: string;
+  readonly line: Line;
+  readonly code: string;
+  readonly names: Names;
 };
 
 /**
@@ -60,7 +60,7 @@ export type SiteFields = {
  * @intent Gives the check one place that needs a clause
  * @see urn:urn-smith-tools:clause-check:definition:site
  */
-export type Site = SiteFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:site">;
+export type Site = SiteFields & rt.Checked<"urn:urn-smith-tools:clause-check:definition:site">;
 
 /** A place in the code that refuses something or reports a problem, with its code and the clauses it names, before URN Smith checks it */
 export type UncheckedSite = {
@@ -104,8 +104,8 @@ export const SitesSchema: v.GenericSchema<unknown, Sites> = rt.define<Sites>("ur
  * @see urn:urn-smith-tools:clause-check:definition:short-names
  */
 export type ShortNamesFields = {
-  folder: string;
-  names: Names;
+  readonly folder: string;
+  readonly names: Names;
 };
 
 /**
@@ -114,7 +114,7 @@ export type ShortNamesFields = {
  * @intent Lets the code of a tool name a problem by the short name that its own contract gives it
  * @see urn:urn-smith-tools:clause-check:definition:short-names
  */
-export type ShortNames = ShortNamesFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:short-names">;
+export type ShortNames = ShortNamesFields & rt.Checked<"urn:urn-smith-tools:clause-check:definition:short-names">;
 
 /** A folder, and the names that the contracts in it list for a problem, before URN Smith checks it */
 export type UncheckedShortNames = {
@@ -156,8 +156,8 @@ export const ShortNamesOfFoldersSchema: v.GenericSchema<unknown, ShortNamesOfFol
  * @see urn:urn-smith-tools:clause-check:definition:listed-place
  */
 export type ListedPlaceFields = {
-  path: string;
-  code: string;
+  readonly path: string;
+  readonly code: string;
 };
 
 /**
@@ -166,7 +166,7 @@ export type ListedPlaceFields = {
  * @intent Holds one place that names no clause of a contract yet
  * @see urn:urn-smith-tools:clause-check:definition:listed-place
  */
-export type ListedPlace = ListedPlaceFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:listed-place">;
+export type ListedPlace = ListedPlaceFields & rt.Checked<"urn:urn-smith-tools:clause-check:definition:listed-place">;
 
 /** A place of the list, as the path of its file and its code, before URN Smith checks it */
 export type UncheckedListedPlace = {
@@ -208,11 +208,11 @@ export const ListedPlacesSchema: v.GenericSchema<unknown, ListedPlaces> = rt.def
  * @see urn:urn-smith-tools:clause-check:definition:clause-facts
  */
 export type ClauseFactsFields = {
-  sites: Sites;
-  clauses: Names;
-  "short-names": ShortNamesOfFolders;
-  listed: ListedPlaces;
-  "listed-before"?: ListedPlaces;
+  readonly sites: Sites;
+  readonly clauses: Names;
+  readonly "short-names": ShortNamesOfFolders;
+  readonly listed: ListedPlaces;
+  readonly "listed-before"?: ListedPlaces;
 };
 
 /**
@@ -221,7 +221,7 @@ export type ClauseFactsFields = {
  * @intent Gives clause-problems all that it compares
  * @see urn:urn-smith-tools:clause-check:definition:clause-facts
  */
-export type ClauseFacts = ClauseFactsFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:clause-facts">;
+export type ClauseFacts = ClauseFactsFields & rt.Checked<"urn:urn-smith-tools:clause-check:definition:clause-facts">;
 
 /** The places in the code, the URN of each rule and operation of the contracts, the short names of each folder, the list, and the list at the base when the base has one, before URN Smith checks it */
 export type UncheckedClauseFacts = {
@@ -266,10 +266,10 @@ export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:u
  * @see urn:urn-smith-tools:clause-check:definition:problem
  */
 export type ProblemFields = {
-  rule: Rule;
-  path: string;
-  line?: Line;
-  message: string;
+  readonly rule: Rule;
+  readonly path: string;
+  readonly line?: Line;
+  readonly message: string;
 };
 
 /**
@@ -278,7 +278,7 @@ export type ProblemFields = {
  * @intent Tells the author which place to change, and how
  * @see urn:urn-smith-tools:clause-check:definition:problem
  */
-export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:clause-check:definition:problem">;
+export type Problem = ProblemFields & rt.Checked<"urn:urn-smith-tools:clause-check:definition:problem">;
 
 /** A rule that a place breaks, the path and the line of the place, and a message with the one change that fixes it, before URN Smith checks it */
 export type UncheckedProblem = {

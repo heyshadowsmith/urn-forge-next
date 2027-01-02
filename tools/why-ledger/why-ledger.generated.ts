@@ -48,7 +48,7 @@ export const LedgerFileSchema: v.GenericSchema<unknown, LedgerFile> = rt.define<
  * @see urn:urn-smith-tools:why-ledger:definition:command-text
  */
 export type CommandTextFields = {
-  command: Command;
+  readonly command: Command;
 };
 
 /**
@@ -57,7 +57,7 @@ export type CommandTextFields = {
  * @intent Gives each operation of the guard its one input
  * @see urn:urn-smith-tools:why-ledger:definition:command-text
  */
-export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:command-text">;
+export type CommandText = CommandTextFields & rt.Checked<"urn:urn-smith-tools:why-ledger:definition:command-text">;
 
 /** One command to read, before URN Smith checks it */
 export type UncheckedCommandText = {
@@ -79,8 +79,8 @@ export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.defin
  * @see urn:urn-smith-tools:why-ledger:definition:command-check
  */
 export type CommandCheckFields = {
-  command: Command;
-  "ledger-file": LedgerFile;
+  readonly command: Command;
+  readonly "ledger-file": LedgerFile;
 };
 
 /**
@@ -89,7 +89,7 @@ export type CommandCheckFields = {
  * @intent Gives tampering-reason the name to look for, so the contract holds no copy of it
  * @see urn:urn-smith-tools:why-ledger:definition:command-check
  */
-export type CommandCheck = CommandCheckFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:command-check">;
+export type CommandCheck = CommandCheckFields & rt.Checked<"urn:urn-smith-tools:why-ledger:definition:command-check">;
 
 /** One command to check, and the name of the ledger file, before URN Smith checks it */
 export type UncheckedCommandCheck = {
@@ -131,8 +131,8 @@ export const AnswerKindSchema: v.GenericSchema<unknown, AnswerKind> = rt.define<
  * @see urn:urn-smith-tools:why-ledger:definition:answer
  */
 export type AnswerFields = {
-  kind: AnswerKind;
-  text: string;
+  readonly kind: AnswerKind;
+  readonly text: string;
 };
 
 /**
@@ -141,7 +141,7 @@ export type AnswerFields = {
  * @intent Holds what a check compares with the text of an agent
  * @see urn:urn-smith-tools:why-ledger:definition:answer
  */
-export type Answer = AnswerFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:answer">;
+export type Answer = AnswerFields & rt.Checked<"urn:urn-smith-tools:why-ledger:definition:answer">;
 
 /** One answer of the human, with its kind and its text, before URN Smith checks it */
 export type UncheckedAnswer = {
@@ -202,8 +202,8 @@ export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:u
  * @see urn:urn-smith-tools:why-ledger:definition:problem
  */
 export type ProblemFields = {
-  rule: Rule;
-  message: string;
+  readonly rule: Rule;
+  readonly message: string;
 };
 
 /**
@@ -212,7 +212,7 @@ export type ProblemFields = {
  * @intent Tells the agent which text to ask the human about
  * @see urn:urn-smith-tools:why-ledger:definition:problem
  */
-export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:problem">;
+export type Problem = ProblemFields & rt.Checked<"urn:urn-smith-tools:why-ledger:definition:problem">;
 
 /** One text that the human did not pick, with the rule that it breaks and a message, before URN Smith checks it */
 export type UncheckedProblem = {
@@ -292,10 +292,10 @@ export const DecisionsSchema: v.GenericSchema<unknown, Decisions> = rt.define<De
  * @see urn:urn-smith-tools:why-ledger:definition:message-check
  */
 export type MessageCheckFields = {
-  header: string;
-  body: string;
-  decisions: Decisions;
-  answers: Answers;
+  readonly header: string;
+  readonly body: string;
+  readonly decisions: Decisions;
+  readonly answers: Answers;
 };
 
 /**
@@ -304,7 +304,7 @@ export type MessageCheckFields = {
  * @intent Gives message-problems its input
  * @see urn:urn-smith-tools:why-ledger:definition:message-check
  */
-export type MessageCheck = MessageCheckFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:message-check">;
+export type MessageCheck = MessageCheckFields & rt.Checked<"urn:urn-smith-tools:why-ledger:definition:message-check">;
 
 /** The first line, the body and the decisions of a commit message, and the answers of the human, before URN Smith checks it */
 export type UncheckedMessageCheck = {
@@ -329,8 +329,8 @@ export const MessageCheckSchema: v.GenericSchema<unknown, MessageCheck> = rt.def
  * @see urn:urn-smith-tools:why-ledger:definition:title-check
  */
 export type TitleCheckFields = {
-  title: string;
-  answers: Answers;
+  readonly title: string;
+  readonly answers: Answers;
 };
 
 /**
@@ -339,7 +339,7 @@ export type TitleCheckFields = {
  * @intent Gives title-problems its input
  * @see urn:urn-smith-tools:why-ledger:definition:title-check
  */
-export type TitleCheck = TitleCheckFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:title-check">;
+export type TitleCheck = TitleCheckFields & rt.Checked<"urn:urn-smith-tools:why-ledger:definition:title-check">;
 
 /** The title of a pull request, and the answers of the human, before URN Smith checks it */
 export type UncheckedTitleCheck = {
@@ -362,8 +362,8 @@ export const TitleCheckSchema: v.GenericSchema<unknown, TitleCheck> = rt.define<
  * @see urn:urn-smith-tools:why-ledger:definition:record-line
  */
 export type RecordLineFields = {
-  section: string;
-  text: string;
+  readonly section: string;
+  readonly text: string;
 };
 
 /**
@@ -372,7 +372,7 @@ export type RecordLineFields = {
  * @intent Tells a reason from the other lines of a record
  * @see urn:urn-smith-tools:why-ledger:definition:record-line
  */
-export type RecordLine = RecordLineFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:record-line">;
+export type RecordLine = RecordLineFields & rt.Checked<"urn:urn-smith-tools:why-ledger:definition:record-line">;
 
 /** One new line of a decision record, and the heading of its section, or an empty text before the first section, before URN Smith checks it */
 export type UncheckedRecordLine = {
@@ -414,9 +414,9 @@ export const RecordLinesSchema: v.GenericSchema<unknown, RecordLines> = rt.defin
  * @see urn:urn-smith-tools:why-ledger:definition:reason-check
  */
 export type ReasonCheckFields = {
-  path: string;
-  lines: RecordLines;
-  answers: Answers;
+  readonly path: string;
+  readonly lines: RecordLines;
+  readonly answers: Answers;
 };
 
 /**
@@ -425,7 +425,7 @@ export type ReasonCheckFields = {
  * @intent Gives reason-problems its input
  * @see urn:urn-smith-tools:why-ledger:definition:reason-check
  */
-export type ReasonCheck = ReasonCheckFields & v.Brand<"urn:urn-smith-tools:why-ledger:definition:reason-check">;
+export type ReasonCheck = ReasonCheckFields & rt.Checked<"urn:urn-smith-tools:why-ledger:definition:reason-check">;
 
 /** The path and the new lines of a decision record, and the answers of the human, before URN Smith checks it */
 export type UncheckedReasonCheck = {

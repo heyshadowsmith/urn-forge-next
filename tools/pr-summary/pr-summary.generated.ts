@@ -124,16 +124,16 @@ export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("ur
  * @see urn:urn-smith-tools:pr-summary:definition:callout-unit
  */
 export type CalloutUnitFields = {
-  path: string;
-  surface: Surface;
-  s: Score;
-  o: Score;
-  d: Score;
-  rpn: Count;
-  reversible: boolean;
-  lockfile: boolean;
-  "chance-of-a-bug": string;
-  "chance-we-miss-it": string;
+  readonly path: string;
+  readonly surface: Surface;
+  readonly s: Score;
+  readonly o: Score;
+  readonly d: Score;
+  readonly rpn: Count;
+  readonly reversible: boolean;
+  readonly lockfile: boolean;
+  readonly "chance-of-a-bug": string;
+  readonly "chance-we-miss-it": string;
 };
 
 /**
@@ -142,7 +142,7 @@ export type CalloutUnitFields = {
  * @intent Gives the callout what it says about one file
  * @see urn:urn-smith-tools:pr-summary:definition:callout-unit
  */
-export type CalloutUnit = CalloutUnitFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:callout-unit">;
+export type CalloutUnit = CalloutUnitFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:callout-unit">;
 
 /** One scored file of the risk report, with its Surface, its scores, whether its change can be undone, whether it is a lockfile that is scored with its manifest, and the plain words that the risk scan gives for its chance of a bug and the chance that we miss it, before URN Smith checks it */
 export type UncheckedCalloutUnit = {
@@ -192,16 +192,16 @@ export const CalloutUnitsSchema: v.GenericSchema<unknown, CalloutUnits> = rt.def
  * @see urn:urn-smith-tools:pr-summary:definition:risk-facts
  */
 export type RiskFactsFields = {
-  verdict: Verdict;
-  risk: Count;
-  band: Band;
-  overrides: Values;
-  shadow: boolean;
-  "failed-rules": Values;
-  homogeneity: Values;
-  "split-groups"?: Count;
-  atomicity: Values;
-  units: CalloutUnits;
+  readonly verdict: Verdict;
+  readonly risk: Count;
+  readonly band: Band;
+  readonly overrides: Values;
+  readonly shadow: boolean;
+  readonly "failed-rules": Values;
+  readonly homogeneity: Values;
+  readonly "split-groups"?: Count;
+  readonly atomicity: Values;
+  readonly units: CalloutUnits;
 };
 
 /**
@@ -210,7 +210,7 @@ export type RiskFactsFields = {
  * @intent Gives the callout what the risk scan found
  * @see urn:urn-smith-tools:pr-summary:definition:risk-facts
  */
-export type RiskFacts = RiskFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:risk-facts">;
+export type RiskFacts = RiskFactsFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:risk-facts">;
 
 /** The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode, before URN Smith checks it */
 export type UncheckedRiskFacts = {
@@ -241,8 +241,8 @@ export const RiskFactsSchema: v.GenericSchema<unknown, RiskFacts> = rt.define<Ri
  * @see urn:urn-smith-tools:pr-summary:definition:file-link
  */
 export type FileLinkFields = {
-  path: string;
-  url: string;
+  readonly path: string;
+  readonly url: string;
 };
 
 /**
@@ -251,7 +251,7 @@ export type FileLinkFields = {
  * @intent Lets the summary link a file to its diff
  * @see urn:urn-smith-tools:pr-summary:definition:file-link
  */
-export type FileLink = FileLinkFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-link">;
+export type FileLink = FileLinkFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:file-link">;
 
 /** A changed path and the link to its diff in the pull request, before URN Smith checks it */
 export type UncheckedFileLink = {
@@ -293,8 +293,8 @@ export const FileLinksSchema: v.GenericSchema<unknown, FileLinks> = rt.define<Fi
  * @see urn:urn-smith-tools:pr-summary:definition:band-range
  */
 export type BandRangeFields = {
-  low: Count;
-  high: Count;
+  readonly low: Count;
+  readonly high: Count;
 };
 
 /**
@@ -303,7 +303,7 @@ export type BandRangeFields = {
  * @intent Holds the edges of one band
  * @see urn:urn-smith-tools:pr-summary:definition:band-range
  */
-export type BandRange = BandRangeFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:band-range">;
+export type BandRange = BandRangeFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:band-range">;
 
 /** The lowest and highest risk of a band, before URN Smith checks it */
 export type UncheckedBandRange = {
@@ -326,10 +326,10 @@ export const BandRangeSchema: v.GenericSchema<unknown, BandRange> = rt.define<Ba
  * @see urn:urn-smith-tools:pr-summary:definition:band-ranges
  */
 export type BandRangesFields = {
-  auto: BandRange;
-  review: BandRange;
-  elevated: BandRange;
-  blocked: BandRange;
+  readonly auto: BandRange;
+  readonly review: BandRange;
+  readonly elevated: BandRange;
+  readonly blocked: BandRange;
 };
 
 /**
@@ -338,7 +338,7 @@ export type BandRangesFields = {
  * @intent Gives the callout the legend of the bands
  * @see urn:urn-smith-tools:pr-summary:definition:band-ranges
  */
-export type BandRanges = BandRangesFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:band-ranges">;
+export type BandRanges = BandRangesFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:band-ranges">;
 
 /** The range of each band of the risk map, before URN Smith checks it */
 export type UncheckedBandRanges = {
@@ -363,10 +363,10 @@ export const BandRangesSchema: v.GenericSchema<unknown, BandRanges> = rt.define<
  * @see urn:urn-smith-tools:pr-summary:definition:callout-facts
  */
 export type CalloutFactsFields = {
-  risk?: RiskFacts;
-  repo: string;
-  links: FileLinks;
-  bands?: BandRanges;
+  readonly risk?: RiskFacts;
+  readonly repo: string;
+  readonly links: FileLinks;
+  readonly bands?: BandRanges;
 };
 
 /**
@@ -375,7 +375,7 @@ export type CalloutFactsFields = {
  * @intent Gives risk-callout what it writes
  * @see urn:urn-smith-tools:pr-summary:definition:callout-facts
  */
-export type CalloutFacts = CalloutFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:callout-facts">;
+export type CalloutFacts = CalloutFactsFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:callout-facts">;
 
 /** The risk report of a pull request when the scan ran, its repository, the links to its files and the bands of the risk map, before URN Smith checks it */
 export type UncheckedCalloutFacts = {
@@ -400,11 +400,11 @@ export const CalloutFactsSchema: v.GenericSchema<unknown, CalloutFacts> = rt.def
  * @see urn:urn-smith-tools:pr-summary:definition:file-change
  */
 export type FileChangeFields = {
-  path: string;
-  added: Count;
-  deleted: Count;
-  surface: Surface;
-  lockfile: boolean;
+  readonly path: string;
+  readonly added: Count;
+  readonly deleted: Count;
+  readonly surface: Surface;
+  readonly lockfile: boolean;
 };
 
 /**
@@ -413,7 +413,7 @@ export type FileChangeFields = {
  * @intent Gives the summary the size and kind of one changed file
  * @see urn:urn-smith-tools:pr-summary:definition:file-change
  */
-export type FileChange = FileChangeFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-change">;
+export type FileChange = FileChangeFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:file-change">;
 
 /** One file that a commit changes, its added and deleted lines, its Surface, and whether it is a lockfile, before URN Smith checks it */
 export type UncheckedFileChange = {
@@ -458,10 +458,10 @@ export const FileChangesSchema: v.GenericSchema<unknown, FileChanges> = rt.defin
  * @see urn:urn-smith-tools:pr-summary:definition:summary-commit
  */
 export type SummaryCommitFields = {
-  subject: string;
-  type: string;
-  reason: string;
-  files: FileChanges;
+  readonly subject: string;
+  readonly type: string;
+  readonly reason: string;
+  readonly files: FileChanges;
 };
 
 /**
@@ -470,7 +470,7 @@ export type SummaryCommitFields = {
  * @intent Gives the summary one item of its list
  * @see urn:urn-smith-tools:pr-summary:definition:summary-commit
  */
-export type SummaryCommit = SummaryCommitFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-commit">;
+export type SummaryCommit = SummaryCommitFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:summary-commit">;
 
 /** One commit of a pull request, its subject, its type, the reason in its body, and the files it changes, before URN Smith checks it */
 export type UncheckedSummaryCommit = {
@@ -514,15 +514,15 @@ export const SummaryCommitsSchema: v.GenericSchema<unknown, SummaryCommits> = rt
  * @see urn:urn-smith-tools:pr-summary:definition:surface-names
  */
 export type SurfaceNamesFields = {
-  schema: string;
-  contract: string;
-  instruction: string;
-  config: string;
-  deps: string;
-  code: string;
-  build: string;
-  test: string;
-  docs: string;
+  readonly schema: string;
+  readonly contract: string;
+  readonly instruction: string;
+  readonly config: string;
+  readonly deps: string;
+  readonly code: string;
+  readonly build: string;
+  readonly test: string;
+  readonly docs: string;
 };
 
 /**
@@ -531,7 +531,7 @@ export type SurfaceNamesFields = {
  * @intent Names each section of the summary
  * @see urn:urn-smith-tools:pr-summary:definition:surface-names
  */
-export type SurfaceNames = SurfaceNamesFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:surface-names">;
+export type SurfaceNames = SurfaceNamesFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:surface-names">;
 
 /** The heading of the section for each Surface, before URN Smith checks it */
 export type UncheckedSurfaceNames = {
@@ -561,10 +561,10 @@ export const SurfaceNamesSchema: v.GenericSchema<unknown, SurfaceNames> = rt.def
  * @see urn:urn-smith-tools:pr-summary:definition:summary-facts
  */
 export type SummaryFactsFields = {
-  callout: string;
-  commits: SummaryCommits;
-  names: SurfaceNames;
-  links: FileLinks;
+  readonly callout: string;
+  readonly commits: SummaryCommits;
+  readonly names: SurfaceNames;
+  readonly links: FileLinks;
 };
 
 /**
@@ -573,7 +573,7 @@ export type SummaryFactsFields = {
  * @intent Gives pr-summary what it writes
  * @see urn:urn-smith-tools:pr-summary:definition:summary-facts
  */
-export type SummaryFacts = SummaryFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-facts">;
+export type SummaryFacts = SummaryFactsFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:summary-facts">;
 
 /** The risk callout, the commits, the section names and the links to the files of a pull request, before URN Smith checks it */
 export type UncheckedSummaryFacts = {
@@ -598,8 +598,8 @@ export const SummaryFactsSchema: v.GenericSchema<unknown, SummaryFacts> = rt.def
  * @see urn:urn-smith-tools:pr-summary:definition:summary
  */
 export type SummaryFields = {
-  markdown: string;
-  labels: Values;
+  readonly markdown: string;
+  readonly labels: Values;
 };
 
 /**
@@ -608,7 +608,7 @@ export type SummaryFields = {
  * @intent Holds what the summary writes on a pull request
  * @see urn:urn-smith-tools:pr-summary:definition:summary
  */
-export type Summary = SummaryFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary">;
+export type Summary = SummaryFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:summary">;
 
 /** The Markdown block of a pull request description, and the labels of its commit types and of a missing reason, before URN Smith checks it */
 export type UncheckedSummary = {
@@ -631,8 +631,8 @@ export const SummarySchema: v.GenericSchema<unknown, Summary> = rt.define<Summar
  * @see urn:urn-smith-tools:pr-summary:definition:label-facts
  */
 export type LabelFactsFields = {
-  current: Values;
-  wanted: Values;
+  readonly current: Values;
+  readonly wanted: Values;
 };
 
 /**
@@ -641,7 +641,7 @@ export type LabelFactsFields = {
  * @intent Gives label-plan what it compares
  * @see urn:urn-smith-tools:pr-summary:definition:label-facts
  */
-export type LabelFacts = LabelFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:label-facts">;
+export type LabelFacts = LabelFactsFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:label-facts">;
 
 /** The labels that a pull request has and the labels that its summary wants, before URN Smith checks it */
 export type UncheckedLabelFacts = {
@@ -664,8 +664,8 @@ export const LabelFactsSchema: v.GenericSchema<unknown, LabelFacts> = rt.define<
  * @see urn:urn-smith-tools:pr-summary:definition:label-plan
  */
 export type LabelPlanFields = {
-  remove: Values;
-  add: Values;
+  readonly remove: Values;
+  readonly add: Values;
 };
 
 /**
@@ -674,7 +674,7 @@ export type LabelPlanFields = {
  * @intent Tells the shell which labels to change
  * @see urn:urn-smith-tools:pr-summary:definition:label-plan
  */
-export type LabelPlan = LabelPlanFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:label-plan">;
+export type LabelPlan = LabelPlanFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:label-plan">;
 
 /** The labels to take off a pull request and the labels to put on it, before URN Smith checks it */
 export type UncheckedLabelPlan = {
@@ -697,7 +697,7 @@ export const LabelPlanSchema: v.GenericSchema<unknown, LabelPlan> = rt.define<La
  * @see urn:urn-smith-tools:pr-summary:definition:numstat-text
  */
 export type NumstatTextFields = {
-  text: string;
+  readonly text: string;
 };
 
 /**
@@ -706,7 +706,7 @@ export type NumstatTextFields = {
  * @intent Holds the text that parse-numstat reads
  * @see urn:urn-smith-tools:pr-summary:definition:numstat-text
  */
-export type NumstatText = NumstatTextFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-text">;
+export type NumstatText = NumstatTextFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:numstat-text">;
 
 /** The output of git show with numstat for one commit, before URN Smith checks it */
 export type UncheckedNumstatText = {
@@ -728,9 +728,9 @@ export const NumstatTextSchema: v.GenericSchema<unknown, NumstatText> = rt.defin
  * @see urn:urn-smith-tools:pr-summary:definition:numstat-entry
  */
 export type NumstatEntryFields = {
-  path: string;
-  added: Count;
-  deleted: Count;
+  readonly path: string;
+  readonly added: Count;
+  readonly deleted: Count;
 };
 
 /**
@@ -739,7 +739,7 @@ export type NumstatEntryFields = {
  * @intent Holds the size of one changed file
  * @see urn:urn-smith-tools:pr-summary:definition:numstat-entry
  */
-export type NumstatEntry = NumstatEntryFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-entry">;
+export type NumstatEntry = NumstatEntryFields & rt.Checked<"urn:urn-smith-tools:pr-summary:definition:numstat-entry">;
 
 /** One line of numstat output, with its path and its added and deleted lines, before URN Smith checks it */
 export type UncheckedNumstatEntry = {

@@ -48,7 +48,7 @@ export const MajorSchema: v.GenericSchema<unknown, Major> = rt.define<Major>("ur
  * @see urn:urn-smith-tools:doctor:definition:version-text
  */
 export type VersionTextFields = {
-  version: Version;
+  readonly version: Version;
 };
 
 /**
@@ -57,7 +57,7 @@ export type VersionTextFields = {
  * @intent Gives has-major and major-of their one input
  * @see urn:urn-smith-tools:doctor:definition:version-text
  */
-export type VersionText = VersionTextFields & v.Brand<"urn:urn-smith-tools:doctor:definition:version-text">;
+export type VersionText = VersionTextFields & rt.Checked<"urn:urn-smith-tools:doctor:definition:version-text">;
 
 /** One version to read, before URN Smith checks it */
 export type UncheckedVersionText = {
@@ -79,8 +79,8 @@ export const VersionTextSchema: v.GenericSchema<unknown, VersionText> = rt.defin
  * @see urn:urn-smith-tools:doctor:definition:node-check
  */
 export type NodeCheckFields = {
-  "node-range": Version;
-  "node-version": Version;
+  readonly "node-range": Version;
+  readonly "node-version": Version;
 };
 
 /**
@@ -89,7 +89,7 @@ export type NodeCheckFields = {
  * @intent Holds what the decision about Node.js reads
  * @see urn:urn-smith-tools:doctor:definition:node-check
  */
-export type NodeCheck = NodeCheckFields & v.Brand<"urn:urn-smith-tools:doctor:definition:node-check">;
+export type NodeCheck = NodeCheckFields & rt.Checked<"urn:urn-smith-tools:doctor:definition:node-check">;
 
 /** The Node.js range that package.json pins and the version that runs, before URN Smith checks it */
 export type UncheckedNodeCheck = {
@@ -112,11 +112,11 @@ export const NodeCheckSchema: v.GenericSchema<unknown, NodeCheck> = rt.define<No
  * @see urn:urn-smith-tools:doctor:definition:check-result
  */
 export type CheckResultFields = {
-  name: string;
-  ok: boolean;
-  required: boolean;
-  detail: string;
-  fix?: string;
+  readonly name: string;
+  readonly ok: boolean;
+  readonly required: boolean;
+  readonly detail: string;
+  readonly fix?: string;
 };
 
 /**
@@ -125,7 +125,7 @@ export type CheckResultFields = {
  * @intent Tells a person or an agent what to install or to correct
  * @see urn:urn-smith-tools:doctor:definition:check-result
  */
-export type CheckResult = CheckResultFields & v.Brand<"urn:urn-smith-tools:doctor:definition:check-result">;
+export type CheckResult = CheckResultFields & rt.Checked<"urn:urn-smith-tools:doctor:definition:check-result">;
 
 /** The result of one check, with the name of the tool or file, whether it passed, whether the repository needs it, what the check found, and the fix when there is one, before URN Smith checks it */
 export type UncheckedCheckResult = {
@@ -170,8 +170,8 @@ export const CheckResultsSchema: v.GenericSchema<unknown, CheckResults> = rt.def
  * @see urn:urn-smith-tools:doctor:definition:github-facts
  */
 export type GithubFactsFields = {
-  "in-ci": boolean;
-  "signed-in": boolean;
+  readonly "in-ci": boolean;
+  readonly "signed-in": boolean;
 };
 
 /**
@@ -180,7 +180,7 @@ export type GithubFactsFields = {
  * @intent Holds what the check of the GitHub CLI reads
  * @see urn:urn-smith-tools:doctor:definition:github-facts
  */
-export type GithubFacts = GithubFactsFields & v.Brand<"urn:urn-smith-tools:doctor:definition:github-facts">;
+export type GithubFacts = GithubFactsFields & rt.Checked<"urn:urn-smith-tools:doctor:definition:github-facts">;
 
 /** Whether the doctor runs in CI, and whether the GitHub CLI is signed in, before URN Smith checks it */
 export type UncheckedGithubFacts = {
@@ -241,9 +241,9 @@ export const SettingNamesSchema: v.GenericSchema<unknown, SettingNames> = rt.def
  * @see urn:urn-smith-tools:doctor:definition:vercel-facts
  */
 export type VercelFactsFields = {
-  site: string;
-  state: FileState;
-  settings: SettingNames;
+  readonly site: string;
+  readonly state: FileState;
+  readonly settings: SettingNames;
 };
 
 /**
@@ -252,7 +252,7 @@ export type VercelFactsFields = {
  * @intent Holds what the check of the Vercel settings reads
  * @see urn:urn-smith-tools:doctor:definition:vercel-facts
  */
-export type VercelFacts = VercelFactsFields & v.Brand<"urn:urn-smith-tools:doctor:definition:vercel-facts">;
+export type VercelFacts = VercelFactsFields & rt.Checked<"urn:urn-smith-tools:doctor:definition:vercel-facts">;
 
 /** The folder of a docs site, the state of its vercel.json file, and the settings that the file sets, before URN Smith checks it */
 export type UncheckedVercelFacts = {
@@ -276,7 +276,7 @@ export const VercelFactsSchema: v.GenericSchema<unknown, VercelFacts> = rt.defin
  * @see urn:urn-smith-tools:doctor:definition:results-text
  */
 export type ResultsTextFields = {
-  results: CheckResults;
+  readonly results: CheckResults;
 };
 
 /**
@@ -285,7 +285,7 @@ export type ResultsTextFields = {
  * @intent Gives fails its one input
  * @see urn:urn-smith-tools:doctor:definition:results-text
  */
-export type ResultsText = ResultsTextFields & v.Brand<"urn:urn-smith-tools:doctor:definition:results-text">;
+export type ResultsText = ResultsTextFields & rt.Checked<"urn:urn-smith-tools:doctor:definition:results-text">;
 
 /** The results of all checks, before URN Smith checks it */
 export type UncheckedResultsText = {

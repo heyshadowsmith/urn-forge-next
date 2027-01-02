@@ -68,7 +68,7 @@ const FORMS: { pattern: RegExp; told: (domain: TypedDomain, found: string[]) => 
     },
   },
   {
-    pattern: /^Property '\[BrandSymbol\]' is missing in type .* but required in type 'Brand<"(urn:[^"]+)">'/u,
+    pattern: /^Property '\[(?:BrandSymbol|CHECKED)\]' is missing in type .* but required in type '(?:Brand|Checked)<"(urn:[^"]+)">'/u,
     told: (_, [urn = ""]) => uncheckedTold(urn),
   },
   { pattern: /^Type '[^']+' is not assignable to type 'Brand<"(urn:[^"]+)">'/u, told: (_, [urn = ""]) => uncheckedTold(urn) },

@@ -143,10 +143,10 @@ export const EndSchema: v.GenericSchema<unknown, End> = rt.define<End>("urn:urn-
  * @see urn:urn-smith-tools:no-comments:definition:problem
  */
 export type ProblemFields = {
-  line: Line;
-  column: Column;
-  start: Start;
-  end: End;
+  readonly line: Line;
+  readonly column: Column;
+  readonly start: Start;
+  readonly end: End;
 };
 
 /**
@@ -155,7 +155,7 @@ export type ProblemFields = {
  * @intent Holds one comment that the agent must remove
  * @see urn:urn-smith-tools:no-comments:definition:problem
  */
-export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:problem">;
+export type Problem = ProblemFields & rt.Checked<"urn:urn-smith-tools:no-comments:definition:problem">;
 
 /** One comment in a file, before URN Smith checks it */
 export type UncheckedProblem = {
@@ -199,7 +199,7 @@ export const ProblemsSchema: v.GenericSchema<unknown, Problems> = rt.define<Prob
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
 export type FileNameTextFields = {
-  "file-name": FileName;
+  readonly "file-name": FileName;
 };
 
 /**
@@ -208,7 +208,7 @@ export type FileNameTextFields = {
  * @intent Gives language-of its input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
-export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:file-name-text">;
+export type FileNameText = FileNameTextFields & rt.Checked<"urn:urn-smith-tools:no-comments:definition:file-name-text">;
 
 /** One file name to read, before URN Smith checks it */
 export type UncheckedFileNameText = {
@@ -230,8 +230,8 @@ export const FileNameTextSchema: v.GenericSchema<unknown, FileNameText> = rt.def
  * @see urn:urn-smith-tools:no-comments:definition:source-text
  */
 export type SourceTextFields = {
-  source: Source;
-  language: Language;
+  readonly source: Source;
+  readonly language: Language;
 };
 
 /**
@@ -240,7 +240,7 @@ export type SourceTextFields = {
  * @intent Gives find-comments the text and the parser to use
  * @see urn:urn-smith-tools:no-comments:definition:source-text
  */
-export type SourceText = SourceTextFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:source-text">;
+export type SourceText = SourceTextFields & rt.Checked<"urn:urn-smith-tools:no-comments:definition:source-text">;
 
 /** The text of a file and its language, before URN Smith checks it */
 export type UncheckedSourceText = {
@@ -263,8 +263,8 @@ export const SourceTextSchema: v.GenericSchema<unknown, SourceText> = rt.define<
  * @see urn:urn-smith-tools:no-comments:definition:file
  */
 export type FileFields = {
-  "file-name": FileName;
-  source: Source;
+  readonly "file-name": FileName;
+  readonly source: Source;
 };
 
 /**
@@ -273,7 +273,7 @@ export type FileFields = {
  * @intent Gives lint and its conditions their input
  * @see urn:urn-smith-tools:no-comments:definition:file
  */
-export type File = FileFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:file">;
+export type File = FileFields & rt.Checked<"urn:urn-smith-tools:no-comments:definition:file">;
 
 /** The name and the text of one file to lint, before URN Smith checks it */
 export type UncheckedFile = {

@@ -21,8 +21,8 @@ test("each definition has the contract's words in its doc", () => {
 test("a generic list, map or object is an interface, so that a type can reach itself through it", () => {
   const text = emitContract(core, SET);
   assert.ok(text.includes('export interface ListOf<T> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:list-of"> {}'));
-  assert.ok(text.includes('export interface MapOf<T> extends v.Brand<"urn:urn-smith:core:definition:map-of"> { [key: string]: T }'));
-  assert.match(emitContract(billing, SET), /export interface (\w+)<T> extends \1Fields<T>, v\.Brand<"urn:acme:billing:definition:/u);
+  assert.ok(text.includes('export interface MapOf<T> extends rt.Checked<"urn:urn-smith:core:definition:map-of"> { readonly [key: string]: T }'));
+  assert.match(emitContract(billing, SET), /export interface (\w+)<T> extends \1Fields<T>, rt\.Checked<"urn:acme:billing:definition:/u);
 });
 
 test("a rule of a contract is exported with its URN, severity and message", () => {

@@ -1,6 +1,6 @@
 import type * as Runtime from "../contracts/runtime.ts";
 import type { OperationModel, TypeModel } from "../model/model.ts";
-import { chainOf, definitionOf, filled, type Models } from "../model/find.ts";
+import { chainOf, definitionOf, type Models } from "../model/find.ts";
 import { REQUIRED } from "../model/parts.ts";
 import { messageOf } from "./cause.ts";
 import { differenceAt, gaveLines, isRecord, shown } from "./difference.ts";
@@ -28,31 +28,8 @@ const TRANSITION = "urn:urn-smith:scenario-checking:rule:listed-transition";
 const ANSWERS = "Must give the same answer in the finished app, which gives your code the input as it is, with no copy and with undefined for a missing value";
 const KEEPS = "Must not change its input, because the finished app gives the input itself and not a copy";
 
-const within = (type: TypeModel, holder: TypeModel): TypeModel => filled(type, "ref" in holder ? holder.arguments : {});
-
-const narrowedOf = (models: Models, type: TypeModel): TypeModel[] => {
-  const narrows = definitionOf(models, type)?.narrows;
-  return narrows === undefined ? [type] : [type, ...narrowedOf(models, within(narrows, type))];
-};
-
-const hasRule = (models: Models, type: TypeModel, rule: string): boolean => chainOf(models, type).some(({ rules }) => rules.some((use) => use.rule === rule));
-
-const KEPT_KINDS = ["object", "map", "union"];
-
-const keepsRule = (models: Models, type: TypeModel, rule: string): boolean => chainOf(models, type).some(({ kind }) => KEPT_KINDS.includes(kind)) && hasRule(models, type, rule);
-
-const refusedAt = (models: Models, type: TypeModel, { rule, path }: Issues[number], whole = true): boolean => {
-  if (rule === REQUIRED && path.length === 1) return whole && keepsRule(models, type, rule);
-  if (path.length === 0 && rule !== REQUIRED && keepsRule(models, type, rule)) return true;
-  const [first, ...rest] = path;
-  return narrowedOf(models, type).some((each) => {
-    const { properties = {}, items, keys, values, variants = {} } = definitionOf(models, each) ?? {};
-    const below = (next: TypeModel | undefined, left: Issues[number]["path"]): boolean => next !== undefined && refusedAt(models, within(next, each), { rule, path: left }, false);
-    const breaks = (next: TypeModel | undefined): boolean => next !== undefined && rest.length === 0 && hasRule(models, within(next, each), rule);
-    if (Object.values(variants).some((variant) => below(variant.type, path))) return true;
-    return first !== undefined && ((breaks(keys) && !breaks(values)) || below(properties[String(first)]?.type ?? items ?? values, rest));
-  });
-};
+const refusedAt = (models: Models, type: TypeModel, { rule, path }: Issues[number]): boolean =>
+  chainOf(models, type).some(({ kind }) => ["object", "map", "union"].includes(kind)) && chainOf(models, type).some(({ rules }) => rules.some((use) => use.rule === rule)) && path.length === (rule === REQUIRED ? 1 : 0);
 
 export const refusedByOwnRules = ({ models }: Pick<Finished, "models">, type: TypeModel, issues: Issues): boolean => issues.length > 0 && issues.every((issue) => refusedAt(models, type, issue));
 

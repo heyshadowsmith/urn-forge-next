@@ -929,6 +929,19 @@ definitions:
             - unlisted
             - drift
             - duplicates
+  settings-pair:
+    description: The settings at the base and at the head of a pull request
+    intent: Lets docs-check choose which settings a pull request can change
+    type: object
+    type-parameters: none
+    properties:
+      base: urn:urn-smith-tools:docs-check:definition:docs-map
+      head: urn:urn-smith-tools:docs-check:definition:docs-map
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - base
+            - head
   report:
     description: The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name
     intent: Lets the next step read only a report that docs-check wrote
@@ -993,6 +1006,17 @@ definitions:
             - description
 rules: none
 operations:
+  settings-in-use:
+    description: The settings at the base, with the address of the repository at the head when the head has one
+    intent: Lets a pull request change the address of the repository, and no other setting
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:settings-pair
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:docs-map
+          rules: none
+          when: always
+    rules: none
   parse-doc:
     description: A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
     intent: Lets each docs rule read only the prose of a file

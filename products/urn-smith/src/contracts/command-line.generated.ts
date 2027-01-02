@@ -48,7 +48,7 @@ export const HelpTopicsSchema: v.GenericSchema<unknown, HelpTopics> = rt.define<
  * @see urn:urn-smith:command-line:definition:words-input
  */
 export type WordsInputFields = {
-  words: Words;
+  readonly words: Words;
 };
 
 /**
@@ -57,7 +57,7 @@ export type WordsInputFields = {
  * @intent Types the input of each operation that reads a command line
  * @see urn:urn-smith:command-line:definition:words-input
  */
-export type WordsInput = WordsInputFields & v.Brand<"urn:urn-smith:command-line:definition:words-input">;
+export type WordsInput = WordsInputFields & rt.Checked<"urn:urn-smith:command-line:definition:words-input">;
 
 /** The words of one command line, before URN Smith checks it */
 export type UncheckedWordsInput = {
@@ -98,8 +98,8 @@ export const PathsSchema: v.GenericSchema<unknown, Paths> = rt.define<Paths>("ur
  * @see urn:urn-smith:command-line:definition:strict-command
  */
 export type StrictCommandFields = {
-  strict: boolean;
-  paths: Paths;
+  readonly strict: boolean;
+  readonly paths: Paths;
 };
 
 /**
@@ -108,7 +108,7 @@ export type StrictCommandFields = {
  * @intent Types the commands that can print a warning
  * @see urn:urn-smith:command-line:definition:strict-command
  */
-export type StrictCommand = StrictCommandFields & v.Brand<"urn:urn-smith:command-line:definition:strict-command">;
+export type StrictCommand = StrictCommandFields & rt.Checked<"urn:urn-smith:command-line:definition:strict-command">;
 
 /** A command that can also fail for a warning, written as its name, then [--strict] <file or folder>..., before URN Smith checks it */
 export type UncheckedStrictCommand = {
@@ -131,9 +131,9 @@ export const StrictCommandSchema: v.GenericSchema<unknown, StrictCommand> = rt.d
  * @see urn:urn-smith:command-line:definition:stub-command
  */
 export type StubCommandFields = {
-  out: string;
-  namespace: string;
-  domain: string;
+  readonly out: string;
+  readonly namespace: string;
+  readonly domain: string;
 };
 
 /**
@@ -142,7 +142,7 @@ export type StubCommandFields = {
  * @intent Types the command that runs before any contract exists
  * @see urn:urn-smith:command-line:definition:stub-command
  */
-export type StubCommand = StubCommandFields & v.Brand<"urn:urn-smith:command-line:definition:stub-command">;
+export type StubCommand = StubCommandFields & rt.Checked<"urn:urn-smith:command-line:definition:stub-command">;
 
 /** The command that starts a contract, written as its name, then --out <contract folder> urn:<namespace>:<domain>, before URN Smith checks it */
 export type UncheckedStubCommand = {
@@ -166,8 +166,8 @@ export const StubCommandSchema: v.GenericSchema<unknown, StubCommand> = rt.defin
  * @see urn:urn-smith:command-line:definition:out-command
  */
 export type OutCommandFields = {
-  out: string;
-  paths: Paths;
+  readonly out: string;
+  readonly paths: Paths;
 };
 
 /**
@@ -176,7 +176,7 @@ export type OutCommandFields = {
  * @intent Types the commands that write the files of a contract into a folder
  * @see urn:urn-smith:command-line:definition:out-command
  */
-export type OutCommand = OutCommandFields & v.Brand<"urn:urn-smith:command-line:definition:out-command">;
+export type OutCommand = OutCommandFields & rt.Checked<"urn:urn-smith:command-line:definition:out-command">;
 
 /** A command that writes files, written as its name, then --out <contract folder> <file or folder>..., before URN Smith checks it */
 export type UncheckedOutCommand = {
@@ -199,7 +199,7 @@ export const OutCommandSchema: v.GenericSchema<unknown, OutCommand> = rt.define<
  * @see urn:urn-smith:command-line:definition:paths-command
  */
 export type PathsCommandFields = {
-  paths: Paths;
+  readonly paths: Paths;
 };
 
 /**
@@ -208,7 +208,7 @@ export type PathsCommandFields = {
  * @intent Types the commands that need only the contracts
  * @see urn:urn-smith:command-line:definition:paths-command
  */
-export type PathsCommand = PathsCommandFields & v.Brand<"urn:urn-smith:command-line:definition:paths-command">;
+export type PathsCommand = PathsCommandFields & rt.Checked<"urn:urn-smith:command-line:definition:paths-command">;
 
 /** A command with no option, written as its name, then <file or folder>..., before URN Smith checks it */
 export type UncheckedPathsCommand = {
@@ -230,8 +230,8 @@ export const PathsCommandSchema: v.GenericSchema<unknown, PathsCommand> = rt.def
  * @see urn:urn-smith:command-line:definition:base-command
  */
 export type BaseCommandFields = {
-  base: string;
-  paths: Paths;
+  readonly base: string;
+  readonly paths: Paths;
 };
 
 /**
@@ -240,7 +240,7 @@ export type BaseCommandFields = {
  * @intent Types the command that changes only the code that is new since a Git ref
  * @see urn:urn-smith:command-line:definition:base-command
  */
-export type BaseCommand = BaseCommandFields & v.Brand<"urn:urn-smith:command-line:definition:base-command">;
+export type BaseCommand = BaseCommandFields & rt.Checked<"urn:urn-smith:command-line:definition:base-command">;
 
 /** A command that looks at what changed, written as its name, then [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD, before URN Smith checks it */
 export type UncheckedBaseCommand = {
@@ -263,9 +263,9 @@ export const BaseCommandSchema: v.GenericSchema<unknown, BaseCommand> = rt.defin
  * @see urn:urn-smith:command-line:definition:verify-command
  */
 export type VerifyCommandFields = {
-  strict: boolean;
-  base: string;
-  paths: Paths;
+  readonly strict: boolean;
+  readonly base: string;
+  readonly paths: Paths;
 };
 
 /**
@@ -274,7 +274,7 @@ export type VerifyCommandFields = {
  * @intent Types the command that runs each check, each test and the challenge in their order
  * @see urn:urn-smith:command-line:definition:verify-command
  */
-export type VerifyCommand = VerifyCommandFields & v.Brand<"urn:urn-smith:command-line:definition:verify-command">;
+export type VerifyCommand = VerifyCommandFields & rt.Checked<"urn:urn-smith:command-line:definition:verify-command">;
 
 /** The verify command, written as verify [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD. When each command passes, it prints one line with the number of contracts, operations, scenarios and changes, before URN Smith checks it */
 export type UncheckedVerifyCommand = {
@@ -297,7 +297,7 @@ export const VerifyCommandSchema: v.GenericSchema<unknown, VerifyCommand> = rt.d
  * @intent Tells the program what to do
  * @see urn:urn-smith:command-line:definition:command
  */
-export type Command = (({ kind: "generate-contract-stub" } & StubCommand) | ({ kind: "check-contract" } & StrictCommand) | ({ kind: "check-changes" } & BaseCommand) | ({ kind: "generate-code" } & OutCommand) | ({ kind: "generate-implementation-stub" } & OutCommand) | ({ kind: "generate-scenario-stubs" } & OutCommand) | ({ kind: "check-scenarios" } & PathsCommand) | ({ kind: "check-coverage" } & PathsCommand) | ({ kind: "check-types" } & PathsCommand) | ({ kind: "check-purity" } & PathsCommand) | ({ kind: "check-waivers" } & PathsCommand) | ({ kind: "test-scenarios" } & PathsCommand) | ({ kind: "test-inputs" } & StrictCommand) | ({ kind: "challenge-scenarios" } & BaseCommand) | ({ kind: "verify" } & VerifyCommand)) & v.Brand<"urn:urn-smith:command-line:definition:command">;
+export type Command = (({ kind: "generate-contract-stub" } & StubCommand) | ({ kind: "check-contract" } & StrictCommand) | ({ kind: "check-changes" } & BaseCommand) | ({ kind: "generate-code" } & OutCommand) | ({ kind: "generate-implementation-stub" } & OutCommand) | ({ kind: "generate-scenario-stubs" } & OutCommand) | ({ kind: "check-scenarios" } & PathsCommand) | ({ kind: "check-coverage" } & PathsCommand) | ({ kind: "check-types" } & PathsCommand) | ({ kind: "check-purity" } & PathsCommand) | ({ kind: "check-waivers" } & PathsCommand) | ({ kind: "test-scenarios" } & PathsCommand) | ({ kind: "test-inputs" } & StrictCommand) | ({ kind: "challenge-scenarios" } & BaseCommand) | ({ kind: "verify" } & VerifyCommand)) & rt.Checked<"urn:urn-smith:command-line:definition:command">;
 
 /** One of the fourteen commands that each do one job, or verify, with its options and its paths, before URN Smith checks it */
 export type UncheckedCommand = (({ kind: "generate-contract-stub" } & UncheckedStubCommand) | ({ kind: "check-contract" } & UncheckedStrictCommand) | ({ kind: "check-changes" } & UncheckedBaseCommand) | ({ kind: "generate-code" } & UncheckedOutCommand) | ({ kind: "generate-implementation-stub" } & UncheckedOutCommand) | ({ kind: "generate-scenario-stubs" } & UncheckedOutCommand) | ({ kind: "check-scenarios" } & UncheckedPathsCommand) | ({ kind: "check-coverage" } & UncheckedPathsCommand) | ({ kind: "check-types" } & UncheckedPathsCommand) | ({ kind: "check-purity" } & UncheckedPathsCommand) | ({ kind: "check-waivers" } & UncheckedPathsCommand) | ({ kind: "test-scenarios" } & UncheckedPathsCommand) | ({ kind: "test-inputs" } & UncheckedStrictCommand) | ({ kind: "challenge-scenarios" } & UncheckedBaseCommand) | ({ kind: "verify" } & UncheckedVerifyCommand));
@@ -317,10 +317,10 @@ export const CommandSchema: v.GenericSchema<unknown, Command> = rt.define<Comman
  * @see urn:urn-smith:command-line:definition:run-result
  */
 export type RunResultFields = {
-  understood: boolean;
-  strict: boolean;
-  errors: boolean;
-  warnings: boolean;
+  readonly understood: boolean;
+  readonly strict: boolean;
+  readonly errors: boolean;
+  readonly warnings: boolean;
 };
 
 /**
@@ -329,7 +329,7 @@ export type RunResultFields = {
  * @intent Gives the exit code all that it depends on
  * @see urn:urn-smith:command-line:definition:run-result
  */
-export type RunResult = RunResultFields & v.Brand<"urn:urn-smith:command-line:definition:run-result">;
+export type RunResult = RunResultFields & rt.Checked<"urn:urn-smith:command-line:definition:run-result">;
 
 /** What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them., before URN Smith checks it */
 export type UncheckedRunResult = {
@@ -373,14 +373,14 @@ export const PrintedSeveritySchema: v.GenericSchema<unknown, PrintedSeverity> = 
  * @see urn:urn-smith:command-line:definition:printed-problem
  */
 export type PrintedProblemFields = {
-  place: string;
-  severity: PrintedSeverity;
-  rule: string;
-  message: string;
-  found?: string;
-  allowed?: string;
-  nearest?: string;
-  fix?: string;
+  readonly place: string;
+  readonly severity: PrintedSeverity;
+  readonly rule: string;
+  readonly message: string;
+  readonly found?: string;
+  readonly allowed?: string;
+  readonly nearest?: string;
+  readonly fix?: string;
 };
 
 /**
@@ -389,7 +389,7 @@ export type PrintedProblemFields = {
  * @intent Holds what an author needs to know about the problem
  * @see urn:urn-smith:command-line:definition:printed-problem
  */
-export type PrintedProblem = PrintedProblemFields & v.Brand<"urn:urn-smith:command-line:definition:printed-problem">;
+export type PrintedProblem = PrintedProblemFields & rt.Checked<"urn:urn-smith:command-line:definition:printed-problem">;
 
 /** A problem to print, with its place, its severity, the URN of the rule that it breaks and its message. It may also have what the author wrote, what the place allows, the name that is nearest to what the author wrote, and the fix when only one is possible, before URN Smith checks it */
 export type UncheckedPrintedProblem = {
@@ -456,15 +456,15 @@ export const CommandNameSchema: v.GenericSchema<unknown, CommandName> = rt.defin
  * @see urn:urn-smith:command-line:definition:project-facts
  */
 export type ProjectFactsFields = {
-  command: CommandName;
-  "contract-broken": boolean;
-  "generated-files-old": boolean;
-  "implementation-missing": boolean;
-  "scenarios-missing": boolean;
-  "waivers-wrong": boolean;
-  "scenarios-invalid": boolean;
-  "scenario-fails": boolean;
-  "part-not-covered": boolean;
+  readonly command: CommandName;
+  readonly "contract-broken": boolean;
+  readonly "generated-files-old": boolean;
+  readonly "implementation-missing": boolean;
+  readonly "scenarios-missing": boolean;
+  readonly "waivers-wrong": boolean;
+  readonly "scenarios-invalid": boolean;
+  readonly "scenario-fails": boolean;
+  readonly "part-not-covered": boolean;
 };
 
 /**
@@ -473,7 +473,7 @@ export type ProjectFactsFields = {
  * @intent Types the input of the operations that find the command to run first
  * @see urn:urn-smith:command-line:definition:project-facts
  */
-export type ProjectFacts = ProjectFactsFields & v.Brand<"urn:urn-smith:command-line:definition:project-facts">;
+export type ProjectFacts = ProjectFactsFields & rt.Checked<"urn:urn-smith:command-line:definition:project-facts">;
 
 /** The command to run, and what is wrong in the files that it reads. generated-files-old also says that a generated file is missing, and part-not-covered that a scenario is missing for a part of an operation, before URN Smith checks it */
 export type UncheckedProjectFacts = {

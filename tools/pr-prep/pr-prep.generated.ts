@@ -105,7 +105,7 @@ export const CommandSchema: v.GenericSchema<unknown, Command> = rt.define<Comman
  * @see urn:urn-smith-tools:pr-prep:definition:subject-text
  */
 export type SubjectTextFields = {
-  subject: Subject;
+  readonly subject: Subject;
 };
 
 /**
@@ -114,7 +114,7 @@ export type SubjectTextFields = {
  * @intent Gives is-typed and commit-type their input
  * @see urn:urn-smith-tools:pr-prep:definition:subject-text
  */
-export type SubjectText = SubjectTextFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:subject-text">;
+export type SubjectText = SubjectTextFields & rt.Checked<"urn:urn-smith-tools:pr-prep:definition:subject-text">;
 
 /** One subject to read, before URN Smith checks it */
 export type UncheckedSubjectText = {
@@ -136,7 +136,7 @@ export const SubjectTextSchema: v.GenericSchema<unknown, SubjectText> = rt.defin
  * @see urn:urn-smith-tools:pr-prep:definition:changed-files
  */
 export type ChangedFilesFields = {
-  paths: Paths;
+  readonly paths: Paths;
 };
 
 /**
@@ -145,7 +145,7 @@ export type ChangedFilesFields = {
  * @intent Gives checks-of-files its input
  * @see urn:urn-smith-tools:pr-prep:definition:changed-files
  */
-export type ChangedFiles = ChangedFilesFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:changed-files">;
+export type ChangedFiles = ChangedFilesFields & rt.Checked<"urn:urn-smith-tools:pr-prep:definition:changed-files">;
 
 /** The paths of the files that a change touches, before URN Smith checks it */
 export type UncheckedChangedFiles = {
@@ -205,8 +205,8 @@ export const ScriptsSchema: v.GenericSchema<unknown, Scripts> = rt.define<Script
  * @see urn:urn-smith-tools:pr-prep:definition:tool-call
  */
 export type ToolCallFields = {
-  "tool-name": ToolName;
-  command: Command;
+  readonly "tool-name": ToolName;
+  readonly command: Command;
 };
 
 /**
@@ -215,7 +215,7 @@ export type ToolCallFields = {
  * @intent Gives creates-pull-request its input
  * @see urn:urn-smith-tools:pr-prep:definition:tool-call
  */
-export type ToolCall = ToolCallFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:tool-call">;
+export type ToolCall = ToolCallFields & rt.Checked<"urn:urn-smith-tools:pr-prep:definition:tool-call">;
 
 /** The name of the tool and the command of one call, before URN Smith checks it */
 export type UncheckedToolCall = {
@@ -238,8 +238,8 @@ export const ToolCallSchema: v.GenericSchema<unknown, ToolCall> = rt.define<Tool
  * @see urn:urn-smith-tools:pr-prep:definition:new-pull-request
  */
 export type NewPullRequestFields = {
-  command: Command;
-  body: string;
+  readonly command: Command;
+  readonly body: string;
 };
 
 /**
@@ -248,7 +248,7 @@ export type NewPullRequestFields = {
  * @intent Gives has-description its input
  * @see urn:urn-smith-tools:pr-prep:definition:new-pull-request
  */
-export type NewPullRequest = NewPullRequestFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:new-pull-request">;
+export type NewPullRequest = NewPullRequestFields & rt.Checked<"urn:urn-smith-tools:pr-prep:definition:new-pull-request">;
 
 /** The command of a call that creates a pull request, and the body that an MCP tool gets, or an empty text for each one that the call lacks, before URN Smith checks it */
 export type UncheckedNewPullRequest = {
@@ -271,7 +271,7 @@ export const NewPullRequestSchema: v.GenericSchema<unknown, NewPullRequest> = rt
  * @see urn:urn-smith-tools:pr-prep:definition:command-text
  */
 export type CommandTextFields = {
-  command: Command;
+  readonly command: Command;
 };
 
 /**
@@ -280,7 +280,7 @@ export type CommandTextFields = {
  * @intent Gives each operation that reads a branch or a repository its input
  * @see urn:urn-smith-tools:pr-prep:definition:command-text
  */
-export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:command-text">;
+export type CommandText = CommandTextFields & rt.Checked<"urn:urn-smith-tools:pr-prep:definition:command-text">;
 
 /** One command to read, before URN Smith checks it */
 export type UncheckedCommandText = {
@@ -321,8 +321,8 @@ export const PullNumberSchema: v.GenericSchema<unknown, PullNumber> = rt.define<
  * @see urn:urn-smith-tools:pr-prep:definition:stack-pull
  */
 export type StackPullFields = {
-  number: PullNumber;
-  state: string;
+  readonly number: PullNumber;
+  readonly state: string;
 };
 
 /**
@@ -331,7 +331,7 @@ export type StackPullFields = {
  * @intent Tells which pull request is the top of a stack, and if it is open
  * @see urn:urn-smith-tools:pr-prep:definition:stack-pull
  */
-export type StackPull = StackPullFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pull">;
+export type StackPull = StackPullFields & rt.Checked<"urn:urn-smith-tools:pr-prep:definition:stack-pull">;
 
 /** One pull request of a stack, with its state, before URN Smith checks it */
 export type UncheckedStackPull = {
@@ -373,9 +373,9 @@ export const StackPullsSchema: v.GenericSchema<unknown, StackPulls> = rt.define<
  * @see urn:urn-smith-tools:pr-prep:definition:stack
  */
 export type StackFields = {
-  number: PullNumber;
-  open: boolean;
-  pulls: StackPulls;
+  readonly number: PullNumber;
+  readonly open: boolean;
+  readonly pulls: StackPulls;
 };
 
 /**
@@ -384,7 +384,7 @@ export type StackFields = {
  * @intent Tells if a new pull request can join the stack
  * @see urn:urn-smith-tools:pr-prep:definition:stack
  */
-export type Stack = StackFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack">;
+export type Stack = StackFields & rt.Checked<"urn:urn-smith-tools:pr-prep:definition:stack">;
 
 /** One GitHub stack, with its pull requests and whether it is open, before URN Smith checks it */
 export type UncheckedStack = {
@@ -427,14 +427,14 @@ export const StacksSchema: v.GenericSchema<unknown, Stacks> = rt.define<Stacks>(
  * @see urn:urn-smith-tools:pr-prep:definition:pull-request-facts
  */
 export type PullRequestFactsFields = {
-  branch: string;
-  "head-commit": string;
-  "prepared-commit"?: string;
-  verdict?: string;
-  base: string;
-  "base-pull"?: PullNumber;
-  stacks: Stacks;
-  "stacks-error"?: string;
+  readonly branch: string;
+  readonly "head-commit": string;
+  readonly "prepared-commit"?: string;
+  readonly verdict?: string;
+  readonly base: string;
+  readonly "base-pull"?: PullNumber;
+  readonly stacks: Stacks;
+  readonly "stacks-error"?: string;
 };
 
 /**
@@ -443,7 +443,7 @@ export type PullRequestFactsFields = {
  * @intent Holds what decides if a pull request can open
  * @see urn:urn-smith-tools:pr-prep:definition:pull-request-facts
  */
-export type PullRequestFacts = PullRequestFactsFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:pull-request-facts">;
+export type PullRequestFacts = PullRequestFactsFields & rt.Checked<"urn:urn-smith-tools:pr-prep:definition:pull-request-facts">;
 
 /** The branch and the head commit of a new pull request, the commit that was prepared and the verdict of the risk report of the head commit when they exist, its base branch, the open pull request with that branch as its head when one exists, the stacks, and the error when GitHub did not give them, before URN Smith checks it */
 export type UncheckedPullRequestFacts = {

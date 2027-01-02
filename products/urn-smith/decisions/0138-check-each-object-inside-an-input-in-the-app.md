@@ -1,6 +1,6 @@
 # 0138: Check each object inside an input in the app
 
-Status: accepted
+Status: superseded by 0141
 
 Date: 2027-01-01
 
