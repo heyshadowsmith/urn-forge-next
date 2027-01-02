@@ -5,11 +5,11 @@ import { nameOf, partName, REQUIRED } from "../model/parts.ts";
 import { withFacts, type Known, type Section, withoutFollowOns } from "./facts.ts";
 import { explained } from "./explain.ts";
 import { checkGeneratedNames } from "./generated-names.ts";
-import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { checkingRule, isRecord, problem, type ProblemWithoutSeverity } from "./problem.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
 import { taggedContract } from "./tagged.ts";
-import { entries, keys, list } from "./types.ts";
+import { at, entries, keys, list } from "./types.ts";
 
 export type Severity = "error" | "warning";
 
@@ -18,7 +18,7 @@ export interface Problem extends ProblemWithoutSeverity {
   line: number;
 }
 
-const WARNINGS = [`${CONTRACT_CHECKING_URN}:rule:deprecated-part`, `${CONTRACT_CHECKING_URN}:rule:stated-required-properties`];
+const WARNINGS = ["deprecated-part", "stated-required-properties"].map(checkingRule);
 
 export const RESERVED_DOMAINS = ["core", "case-folding", "time-zone-data"];
 
@@ -46,8 +46,6 @@ interface NamedRead extends ContractRead {
   name: string;
 }
 
-const problem = (path: string, rule: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message });
-
 const identityOf = (value: unknown): { urn?: string; version: unknown; domain: unknown } => {
   const declared = valueOf(value, "contract");
   const header = isRecord(value) && isRecord(declared) ? declared : {};
@@ -55,10 +53,7 @@ const identityOf = (value: unknown): { urn?: string; version: unknown; domain: u
   return { ...(typeof namespace === "string" && typeof domain === "string" ? { urn: `urn:${namespace}:${domain}` } : {}), version, domain };
 };
 
-const isEmptyAt = (value: unknown, path: string): boolean => {
-  const found = path.split("/").slice(1).reduce((held, name) => (Array.isArray(held) ? held[Number(name)] : valueOf(held, name)), value);
-  return Object.keys(Object(found)).length === 0;
-};
+const isEmptyAt = (value: unknown, path: string): boolean => Object.keys(Object(at(value, path.split("/").slice(1)))).length === 0;
 
 const onePerPlace = (value: unknown, forms: LinedProblem[], others: LinedProblem[]): LinedProblem[] => {
   const kept = others.filter(({ path }) => !forms.some((form) => form.path === path && isEmptyAt(value, path)));
@@ -67,7 +62,7 @@ const onePerPlace = (value: unknown, forms: LinedProblem[], others: LinedProblem
 
 const readContract = ({ name, text }: ContractFile): ContractRead => {
   const stem = name.slice(name.lastIndexOf("/") + 1, -SUFFIX.length);
-  if (!name.endsWith(SUFFIX) || stem === "") return { problems: [{ ...problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`), found: name }] };
+  if (!name.endsWith(SUFFIX) || stem === "") return { problems: [problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`, { found: name })] };
   const { value, problems: unread, readable, lineOf } = readYaml(text);
   if (!readable) return { problems: unread, value, lineOf, unread: stem };
   const tagged = taggedContract(value);
@@ -109,14 +104,11 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
   const given = files.map((file): NamedRead => ({ name: file.name, ...readContract(file) }));
   const reads: NamedRead[] = [{ name: CORE_FILE, ...CORE_READ, problems: [] }, ...given];
   const index = new Map<string, NamedRead>();
-  for (const read of reads) {
-    if (read.urn === undefined) continue;
-    if (index.has(read.urn)) read.problems.push({ ...problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`), found: `${read.name} and ${index.get(read.urn)!.name}` });
-    else index.set(read.urn, read);
-  }
   const domains = new Map<string, string>();
   for (const read of reads) {
     if (read.urn === undefined) continue;
+    if (index.has(read.urn)) read.problems.push(problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`, { found: `${read.name} and ${index.get(read.urn)!.name}` }));
+    else index.set(read.urn, read);
     const domain = nameOf(read.urn);
     const first = domains.get(domain);
     if (first === undefined) domains.set(domain, read.urn);
@@ -136,8 +128,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     const pins = new Map(entries(valueOf(contract, "uses")));
     for (const [other, version] of pins) {
       const found = index.get(other);
-      if (other === urn) continue;
-      if (unread.has(nameOf(other))) continue;
+      if (other === urn || unread.has(nameOf(other))) continue;
       if (found === undefined) read.problems.push(problem(`/uses/${other}`, "loaded-contract", `Must give the file of ${other} with the contract`));
       else if (found.version !== version) read.problems.push(problem(`/uses/${other}`, "pinned-version", `Must pin the version of ${other} that is given, ${String(found.version)}`));
       else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
@@ -149,8 +140,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
       const told = withFacts(found, known);
       return { ...told, line: found.line ?? read.lineOf?.(found.path.split("/").slice(1)) ?? 1 };
     });
-    const errors = located.filter(({ rule }) => !WARNINGS.includes(rule));
-    const warnings = located.filter(({ rule }) => WARNINGS.includes(rule));
+    const [errors = [], warnings = []] = [false, true].map((isWarning) => located.filter(({ rule }) => WARNINGS.includes(rule) === isWarning));
     const graded = [
       ...withoutFollowOns(errors, ({ path }) => `/rules/${nameOf(path)}/check`).map((found): Problem => ({ ...found, severity: "error" })),
       ...warnings.map((found): Problem => ({ ...found, severity: "warning" })),
@@ -162,4 +152,4 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
 
 export const checkContractFiles = (files: ContractFile[]): Record<string, Problem[]> => checkContractSet(files).problems;
 
-export const checkContractFile = (fileName: string, text: string): Problem[] => new Map(Object.entries(checkContractFiles([{ name: fileName, text }]))).get(fileName) ?? [];
+export const checkContractFile = (fileName: string, text: string): Problem[] => Object.values(checkContractFiles([{ name: fileName, text }])).flat();

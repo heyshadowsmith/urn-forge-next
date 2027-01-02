@@ -1,8 +1,8 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { nameOf } from "../model/parts.ts";
 import { closed } from "./chain.ts";
-import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
-import { entries, type FindPart, keys } from "./types.ts";
+import { problem, type ProblemWithoutSeverity } from "./problem.ts";
+import { entries, type FindPart, headOf, keys } from "./types.ts";
 
 const WITH_OWN_TYPE = ["object", "array", "map"];
 
@@ -10,8 +10,6 @@ interface Place {
   path: string;
   type: unknown;
 }
-
-const headOf = (type: unknown): string => (typeof type === "string" ? type : keys(type).join(""));
 
 const placesOf = (part: unknown): Place[] => {
   const type = valueOf(part, "type");
@@ -68,12 +66,7 @@ export const checkTypeLoops = (own: string, file: Record<string, unknown>, find:
         .map(([generic]) => {
           const shape = valueOf(find(generic), "type");
           const why = shape === "union" ? "is a union" : `narrows ${nameOf(headOf(shape))}`;
-          return {
-            path: `/definitions/${name}${path}`,
-            rule: `${CONTRACT_CHECKING_URN}:rule:no-cycle-through-generic`,
-            message: `Must not lead back to ${name} through ${nameOf(generic)}, because ${nameOf(generic)} has a type parameter and ${why}`,
-            found: written(type),
-          };
+          return problem(`/definitions/${name}${path}`, "no-cycle-through-generic", `Must not lead back to ${name} through ${nameOf(generic)}, because ${nameOf(generic)} has a type parameter and ${why}`, { found: written(type) });
         }),
     );
   });

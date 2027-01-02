@@ -1,7 +1,7 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { camel, type GeneratedName, generatedNames, type NamedParts, partName, pascal, takenName } from "../emit/typescript/names.ts";
 import { CONTRACT_CHECKING_URN, NONE, type ProblemWithoutSeverity } from "./problem.ts";
-import { entries, keys, list } from "./types.ts";
+import { entries, keys, outputsOf } from "./types.ts";
 
 export const namedParts = (contract: Record<string, unknown>): NamedParts => ({
   domain: String(valueOf(valueOf(contract, "contract"), "domain")),
@@ -12,8 +12,8 @@ export const namedParts = (contract: Record<string, unknown>): NamedParts => ({
   })),
   rules: keys(valueOf(contract, "rules")),
   operations: entries(valueOf(contract, "operations")).map(([name, operation]) => {
-    const outputs = list(valueOf(operation, "outputs")).flatMap((output) => entries(output).map(([, given]) => given));
-    return { name, outputs: outputs.length, valued: outputs.some((output) => valueOf(output, "value") !== NONE), ruled: Array.isArray(valueOf(operation, "rules")) };
+    const outputs = outputsOf(operation);
+    return { name, outputs: outputs.length, valued: outputs.some(({ fields }) => valueOf(fields, "value") !== NONE), ruled: Array.isArray(valueOf(operation, "rules")) };
   }),
 });
 
