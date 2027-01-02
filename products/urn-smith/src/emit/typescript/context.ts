@@ -1,5 +1,7 @@
-import { conditionsOf, type DefinitionModel, type DomainModel, type TypeKind, type RuleModel, type RuleUseModel, type TypeModel, type ValueModel } from "../../model/model.ts";
-import { camel, fieldsName, functionName, partName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
+import { conditionsOf, type DomainModel, type TypeKind, type RuleModel, type RuleUseModel, type TypeModel, type ValueModel } from "../../model/model.ts";
+import { definitionAt, definitionOf } from "../../model/find.ts";
+import { partName } from "../../model/parts.ts";
+import { camel, fieldsName, functionName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
 
 export interface Context {
   model: DomainModel;
@@ -33,20 +35,15 @@ const prefix = (context: Context, urn: string): string => {
   return `${context.aliases.get(contract) ?? camel(domain)}.`;
 };
 
-export const definitionOf = (context: Context, urn: string): DefinitionModel | undefined => {
-  const { contract, name } = partName(urn);
-  return context.byUrn.get(contract)?.definitions[name];
-};
-
 const ruleOf = (context: Context, urn: string): RuleModel | undefined => {
   const { contract, name } = partName(urn);
   return context.byUrn.get(contract)?.rules[name];
 };
 
 const ordered = (context: Context, urn: string, values: Record<string, TypeModel>): TypeModel[] =>
-  Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).map((parameter) => values[parameter] ?? { parameter });
+  Object.keys(definitionAt(context.byUrn, urn)?.typeParameters ?? {}).map((parameter) => values[parameter] ?? { parameter });
 
-const generic = (context: Context, urn: string): boolean => Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).length > 0;
+const generic = (context: Context, urn: string): boolean => Object.keys(definitionAt(context.byUrn, urn)?.typeParameters ?? {}).length > 0;
 
 const schemaOf = (context: Context, urn: string): string => `${prefix(context, urn)}${schemaName(partName(urn).name, generic(context, urn))}`;
 
@@ -66,7 +63,7 @@ export const typeText = (context: Context, type: TypeModel): string => {
 export const uncheckedText = (context: Context, type: TypeModel): string => ("ref" in type ? named(context, type, uncheckedName, uncheckedText) : typeText(context, type));
 
 export const fieldsText = (context: Context, type: TypeModel): string =>
-  "ref" in type && definitionOf(context, type.ref)?.properties !== undefined ? named(context, type, fieldsName) : typeText(context, type);
+  "ref" in type && definitionOf(context.byUrn, type)?.properties !== undefined ? named(context, type, fieldsName) : typeText(context, type);
 
 const KIND_TYPES: Record<TypeKind, string> = { boolean: "boolean", decimal: "rt.Decimal", string: "string", object: "object", array: "unknown[]", map: "{ [key: string]: unknown }", union: "unknown" };
 

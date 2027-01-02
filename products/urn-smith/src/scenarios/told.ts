@@ -1,5 +1,5 @@
 import { closest, nearestTold } from "../contract/closest.ts";
-import { nameOf } from "./facts.ts";
+import { CORE, nameOf } from "../model/parts.ts";
 
 export interface Told {
   message?: string;
@@ -42,9 +42,7 @@ export const stepTold = (line: string): Told => {
   return { message: `Must be one of the ${alike.length === 0 ? "eight" : `${COUNTS[alike.length]!} ${first!}`} steps`, found: line, allowed: (alike.length === 0 ? STEP_FORMS : alike).join(" | "), ...nearestTold(nearest) };
 };
 
-const CORE = "urn:urn-smith:core:";
-
 export const partTold = (section: string, given: string, urns: readonly string[]): Told => {
-  const own = urns.filter((urn) => !urn.startsWith(CORE));
-  return { message: `Must name ${section === "operations" ? "an operation" : `a ${section.slice(0, -1)}`} that exists`, ...choiceTold(given, given.startsWith(CORE) || own.length === 0 ? urns : own) };
+  const own = urns.filter((urn) => !urn.startsWith(`${CORE}:`));
+  return { message: `Must name ${section === "operations" ? "an operation" : `a ${section.slice(0, -1)}`} that exists`, ...choiceTold(given, given.startsWith(`${CORE}:`) || own.length === 0 ? urns : own) };
 };

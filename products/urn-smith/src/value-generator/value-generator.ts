@@ -1,4 +1,5 @@
-import { partName } from "../emit/typescript/names.ts";
+import { definitionOf, type Models } from "../model/find.ts";
+import { CORE, CORE_RULE as RULE } from "../model/parts.ts";
 import { tick, timed } from "./budget.ts";
 import { LONG, matchesOf } from "./regex.ts";
 import { fewOfFormat, manyOfFormat, missOfFormat, randomOfFormat } from "./formats.ts";
@@ -8,7 +9,7 @@ import { changedText, randomFree, randomMatch } from "./random-text.ts";
 import { hasFormat } from "./second-formats.ts";
 import { regexOf } from "./second-pattern.ts";
 import { readPattern } from "../contracts/i-regexp.ts";
-import type { DefinitionModel, DomainModel, RuleUseModel, TypeKind, TypeModel, ValueModel } from "../model/model.ts";
+import type { DefinitionModel, RuleUseModel, TypeKind, TypeModel, ValueModel } from "../model/model.ts";
 
 export interface Edge {
   rule: string;
@@ -19,10 +20,8 @@ export interface Edge {
 
 export type Checker = (type: TypeModel, value: ValueModel) => { rule: string; path: (string | number)[] }[] | undefined;
 
-type Models = Map<string, DomainModel>;
 type Path = (string | number)[];
 
-const RULE = "urn:urn-smith:core:rule:";
 const KNOWN = new Set(
   ["one-of-choices", "at-least-bound", "more-than-bound", "at-most-bound", "less-than-bound", "at-most-fraction-digits", "multiple-of-factor", "at-least-characters", "at-most-characters", "matches-pattern", "standard-format", "at-least-items", "at-most-items", "distinct-items", "at-least-entries", "at-most-entries", "required-properties"].map(
     (name) => `${RULE}${name}`,
@@ -62,9 +61,7 @@ const remembered = <T>(ctx: Ctx, key: string, make: () => T): T => {
   return made;
 };
 
-const CORE = "urn:urn-smith:core:";
-
-const inType = <T>({ type }: Typed, make: () => T): T => ("ref" in type && !type.ref.startsWith(CORE) ? timed(type.ref, make) : make());
+const inType = <T>({ type }: Typed, make: () => T): T => ("ref" in type && !type.ref.startsWith(`${CORE}:`) ? timed(type.ref, make) : make());
 
 type Patch = [string, ValueModel | undefined][];
 
@@ -151,11 +148,6 @@ const countOf = (value: ValueModel | undefined): number | undefined => {
 
 const listOf = (value: ValueModel | undefined): ValueModel[] => (value !== undefined && "list" in value ? value.list : []);
 
-const lookup = (ctx: Ctx, urn: string): DefinitionModel | undefined => {
-  const part = partName(urn);
-  return ctx.models.get(part.contract)?.definitions[part.name];
-};
-
 const shapeOf = (definition: DefinitionModel, env: Record<string, Typed>): Shape | undefined => {
   const typed = (type: TypeModel): Typed => ({ type, env });
   if (definition.properties !== undefined) return { properties: Object.entries(definition.properties).map(([name, property]) => [name, typed(property.type), property.required]) };
@@ -180,7 +172,7 @@ const resolveShape = (ctx: Ctx, { type, env }: Typed): Node | undefined => {
     return given === undefined ? undefined : resolve(ctx, given);
   }
   if (!("ref" in type)) return undefined;
-  const definition = lookup(ctx, type.ref);
+  const definition = definitionOf(ctx.models, type);
   if (definition === undefined) return undefined;
   const inner = Object.fromEntries(Object.entries(type.arguments).map(([name, argument]) => [name, { type: argument, env }]));
   if (definition.narrows !== undefined) {
@@ -867,15 +859,12 @@ export { publicSample as sampleOf };
 
 export const edgesOf = (models: Models, type: TypeModel, checker?: Checker): Edge[] => edgesAt({ models, checker, memo: new Map() }, { type, env: {} }, 0);
 
-const LIST = "urn:urn-smith:core:definition:list-of";
-const MAP = "urn:urn-smith:core:definition:map-of";
-
 const SAMPLED: Partial<Record<TypeKind, TypeModel>> = {
   decimal: { kind: "decimal" },
   string: { kind: "string" },
   boolean: { kind: "boolean" },
-  array: { ref: LIST, arguments: { t: { kind: "decimal" } } },
-  map: { ref: MAP, arguments: { t: { kind: "decimal" } } },
+  array: { ref: `${CORE}:definition:list-of`, arguments: { t: { kind: "decimal" } } },
+  map: { ref: `${CORE}:definition:map-of`, arguments: { t: { kind: "decimal" } } },
 };
 
 export const filledType = (type: TypeModel, parameters: Record<string, TypeKind[] | "any">): TypeModel => {

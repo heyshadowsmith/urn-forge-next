@@ -1,4 +1,5 @@
 import { valueOf } from "../contracts/runtime.ts";
+import { PART_URN as URN, partName } from "../model/parts.ts";
 import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { checkConditions, checkRuleAnswers } from "./conditions.ts";
 import { checkCycles } from "./cycles.ts";
@@ -20,8 +21,6 @@ const SECTIONS = new Map([
   ["operation", "operations"],
 ]);
 const HOLD_UNCHECKED_RULES = ["urn:urn-smith:core", "urn:urn-smith:scenario-checking"];
-
-const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 
 const problem = (path: string, rule: string, message: string, more: Partial<ProblemWithoutSeverity> = {}): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message, ...more });
 const knownPart = (path: string): ProblemWithoutSeverity => problem(path, "known-part", "Must name a kind, a type parameter of this part, or a part of this contract that exists");
@@ -57,13 +56,8 @@ const partsOf = (file: Record<string, unknown>): Map<string, Record<string, unkn
     }),
   );
 
-const split = (urn: string): { contract: string; section: string; name: string } => {
-  const [, namespace = "", domain = "", section = "", name = ""] = urn.split(":");
-  return { contract: `urn:${namespace}:${domain}`, section, name };
-};
-
 const resolvePart = (contract: Contract, urn: string, section: string, path: string): { problems: ProblemWithoutSeverity[]; part?: unknown } => {
-  const found = split(urn);
+  const found = partName(urn);
   if (found.section !== section) return { problems: [problem(path, "right-section", `Must be the URN of a part under ${section}s`)] };
   let parts = contract.parts;
   if (found.contract !== contract.own) {
@@ -114,10 +108,10 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
   const header = valueOf(file, "contract");
   const own = `urn:${String(valueOf(header, "namespace"))}:${String(valueOf(header, "domain"))}`;
     const identified = entries(valueOf(file, "definitions")).map(([, definition]) => valueOf(definition, "identifies"));
-  const named = new Set([...urnsIn([valueOf(file, "definitions"), valueOf(file, "rules"), valueOf(file, "operations"), valueOf(file, "lifecycles")]).map((urn) => split(urn).contract), ...identified]);
+  const named = new Set([...urnsIn([valueOf(file, "definitions"), valueOf(file, "rules"), valueOf(file, "operations"), valueOf(file, "lifecycles")]).map((urn) => partName(urn).contract), ...identified]);
   const contractOf = (urn: string): Record<string, unknown> | undefined => (urn === own ? file : findContract(urn));
   const find = (urn: string): unknown => {
-    const found = split(urn);
+    const found = partName(urn);
     return valueOf(valueOf(contractOf(found.contract), `${found.section}s`), found.name);
   };
   const contract: Contract = { own, uses: keys(valueOf(file, "uses")), parts: partsOf(file), findContract, find };

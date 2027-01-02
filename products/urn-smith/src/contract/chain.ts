@@ -1,8 +1,7 @@
 import { implementation as core } from "../contracts/core.implementation.ts";
 import { valueOf } from "../contracts/runtime.ts";
+import { CORE_RULE } from "../model/parts.ts";
 import { entries, type FindPart } from "./types.ts";
-
-const CORE_RULE = "urn:urn-smith:core:rule:";
 
 export interface Use {
   rule: string;

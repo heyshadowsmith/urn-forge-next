@@ -1,6 +1,7 @@
 import { Failure } from "../contracts/runtime.ts";
-import { partName } from "../emit/typescript/names.ts";
-import type { DefinitionModel, DomainModel, OperationModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
+import { definitionOf, type Models } from "../model/find.ts";
+import { CORE, CORE_RULE, FITS_TYPE, partName, REQUIRED } from "../model/parts.ts";
+import type { OperationModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 import { regexOf } from "./second-pattern.ts";
 import { hasFormat } from "./second-formats.ts";
 
@@ -8,7 +9,6 @@ export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: strin
 
 export type Ask = (operation: string, input: ValueModel) => boolean | undefined;
 
-type Models = Map<string, DomainModel>;
 type Val = Dec | string | boolean | null | undefined | Val[] | { [key: string]: Val };
 
 interface Evaluator {
@@ -16,12 +16,9 @@ interface Evaluator {
   ask: Ask | undefined;
 }
 
-const CORE = "urn:urn-smith:core";
 const OPERATION = `${CORE}:operation:`;
-const REQUIRED = `${CORE}:rule:required-properties`;
-const DISTINCT = `${CORE}:rule:distinct-items`;
-const TYPE_ISSUE = `${CORE}:rule:value-fits-type`;
-const UNKNOWN_KEY = `${CORE}:rule:known-key`;
+const DISTINCT = `${CORE_RULE}distinct-items`;
+const UNKNOWN_KEY = `${CORE_RULE}known-key`;
 const PLAIN = /^-?\d+(?:\.\d+)?$/;
 const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
 
@@ -187,18 +184,6 @@ const substitute = (type: TypeModel, values: Record<string, TypeModel>): TypeMod
 
 const hasParameter = (type: TypeModel): boolean => JSON.stringify(type).includes('"parameter"');
 
-const lookup = (models: Models, urn: string): { model: DomainModel; name: string } | undefined => {
-  const { contract, name } = partName(urn);
-  const model = models.get(contract);
-  return model === undefined ? undefined : { model, name };
-};
-
-const definitionOf = (models: Models, urn: string): { definition: DefinitionModel; model: DomainModel } | undefined => {
-  const found = lookup(models, urn);
-  const definition = found?.model.definitions[found.name];
-  return found === undefined || definition === undefined ? undefined : { definition, model: found.model };
-};
-
 interface Issue {
   rule: string;
   warning: boolean;
@@ -222,8 +207,8 @@ const answerOf = ({ ask }: Evaluator, urn: string, input: Record<string, Val>): 
 };
 
 const ruleHolds = (evaluator: Evaluator, use: RuleUseModel, values: Record<string, Val>): { rule: string; warning: boolean; holds: boolean } => {
-  const found = lookup(evaluator.models, use.rule);
-  const rule = found?.model.rules[found.name];
+  const { contract, name } = partName(use.rule);
+  const rule = evaluator.models.get(contract)?.rules[name];
   if (rule === undefined) throw new NotEvaluable(use.rule);
   const holds = (): boolean => {
     try {
@@ -264,16 +249,15 @@ const withRules = (evaluator: Evaluator, checked: Checked, listed: RuleUseModel[
 };
 
 const validate = (evaluator: Evaluator, type: TypeModel, value: Val): Checked => {
-  const typeIssue = (path: (string | number)[] = []): Checked => ({ value, issues: [{ rule: TYPE_ISSUE, warning: false, path }] });
+  const typeIssue = (path: (string | number)[] = []): Checked => ({ value, issues: [{ rule: FITS_TYPE, warning: false, path }] });
   if ("kind" in type) {
     if (type.kind === "decimal") return value instanceof Dec ? { value, issues: [] } : typeof value === "string" && PLAIN.test(value) ? { value: Dec.parse(value), issues: [] } : typeIssue();
     if (type.kind === "string" && typeof value === "string" && points(value).some((point) => point >= 0xd800 && point <= 0xdfff)) return typeIssue();
     return typeof value === type.kind ? { value, issues: [] } : typeIssue();
   }
   if (!("ref" in type) || hasParameter(type)) return { value, issues: [] };
-  const found = definitionOf(evaluator.models, type.ref);
-  if (found === undefined) throw new NotEvaluable(type.ref);
-  const { definition } = found;
+  const definition = definitionOf(evaluator.models, type);
+  if (definition === undefined) throw new NotEvaluable(type.ref);
   const at = (inner: TypeModel): TypeModel => substitute(inner, type.arguments);
   let base: Checked;
   if (definition.narrows !== undefined) base = validate(evaluator, at(definition.narrows), value);
@@ -314,12 +298,12 @@ const validate = (evaluator: Evaluator, type: TypeModel, value: Val): Checked =>
 const OBJECT_KEYS = ["constructor", "prototype", "__proto__"];
 
 const mapOf = (evaluator: Evaluator, keys: TypeModel, values: TypeModel, value: Val): Checked => {
-  if (!isRecord(value)) return { value, issues: [{ rule: TYPE_ISSUE, warning: false, path: [] }] };
+  if (!isRecord(value)) return { value, issues: [{ rule: FITS_TYPE, warning: false, path: [] }] };
   const objectKeys = Object.keys(value).filter((key) => OBJECT_KEYS.includes(key));
   if (objectKeys.length > 0) {
     const refused = (key: string): Issue[] => {
       const issues = validate(evaluator, keys, key).issues.filter((issue) => !issue.warning);
-      return issues.length > 0 ? issues : [{ rule: TYPE_ISSUE, warning: false, path: [] }];
+      return issues.length > 0 ? issues : [{ rule: FITS_TYPE, warning: false, path: [] }];
     };
     return { value, issues: objectKeys.flatMap((key) => under(key, refused(key))) };
   }

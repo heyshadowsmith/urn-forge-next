@@ -1,4 +1,5 @@
 import { valueOf } from "../contracts/runtime.ts";
+import { nameOf } from "../model/parts.ts";
 import { closed } from "./chain.ts";
 import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { entries, type FindPart, keys } from "./types.ts";
@@ -9,8 +10,6 @@ interface Place {
   path: string;
   type: unknown;
 }
-
-const nameOf = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
 
 const headOf = (type: unknown): string => (typeof type === "string" ? type : keys(type).join(""));
 

@@ -1,5 +1,6 @@
 import { NONE, isRecord } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
+import { REQUIRED } from "../model/parts.ts";
 
 export type Scope = Map<string, InferredType>;
 
@@ -27,7 +28,6 @@ const NEEDS = new Map([
   ["map", "Must be a map"],
   ["object", "Must be a map with the properties of an object"],
 ]);
-const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
 export const keys = (value: unknown): string[] => (value === NONE ? [] : Object.keys(isRecord(value) ? value : {}));

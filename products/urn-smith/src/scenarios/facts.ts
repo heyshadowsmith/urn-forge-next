@@ -56,8 +56,6 @@ export interface DomainFacts {
   bounds?: readonly BoundFact[];
 }
 
-export const nameOf = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
-
 export const featuresFolder = (contract: string): string => contract.replace(/\.contract\.yaml$/u, ".features");
 
 export const featureName = (path: string): string => path.slice(path.lastIndexOf("/") + 1).replace(/\.feature$/u, "");

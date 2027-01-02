@@ -1,6 +1,7 @@
 import { CORE_CONTRACT } from "../contracts/core-contract.generated.ts";
 import { DomainContractSchema } from "../contracts/contract-checking.generated.ts";
 import { parse, valueOf } from "../contracts/runtime.ts";
+import { nameOf, partName, REQUIRED } from "../model/parts.ts";
 import { withFacts, type Known, type Section, withoutFollowOns } from "./facts.ts";
 import { explained } from "./explain.ts";
 import { checkGeneratedNames } from "./generated-names.ts";
@@ -78,8 +79,6 @@ const readContract = ({ name, text }: ContractFile): ContractRead => {
   return { problems: onePerPlace(value, unread, problems), value, lineOf, ...(shaped ? { contract: Object(value) } : {}), urn, version };
 };
 
-const REQUIRED = "urn:urn-smith:core:rule:required-properties";
-
 const unstatedRequired = (contract: Record<string, unknown>): ProblemWithoutSeverity[] =>
   Object.entries(Object(valueOf(contract, "definitions"))).flatMap(([name, definition]) => {
     const [properties, rules] = [valueOf(definition, "properties"), valueOf(definition, "rules")];
@@ -107,8 +106,8 @@ const knownOf = ({ value: file }: ContractRead, index: Map<string, NamedRead>): 
       return isRecord(parts) ? Object.keys(parts).flatMap((name) => `${contract}:${section}:${name}`) : [];
     });
   const partOf = (urn: string): unknown => {
-    const [, namespace = "", domain = "", section = "", name = ""] = urn.split(":");
-    return valueOf(valueOf(fileOf(`urn:${namespace}:${domain}`), `${section}s`), name);
+    const { contract, section, name } = partName(urn);
+    return valueOf(valueOf(fileOf(contract), `${section}s`), name);
   };
   return { file, own, contracts: [...index.keys()], partsOf, partOf, versionOf: (contract) => index.get(contract)?.version };
 };
@@ -130,7 +129,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
   const domains = new Map<string, string>();
   for (const read of reads) {
     if (read.urn === undefined) continue;
-    const domain = read.urn.slice(read.urn.lastIndexOf(":") + 1);
+    const domain = nameOf(read.urn);
     const first = domains.get(domain);
     if (first === undefined) domains.set(domain, read.urn);
     else if (first !== read.urn) read.problems.push(problem("/contract/domain", "unique-domain", `Must be a domain that no other contract of the set has, because the domain names the generated files, and ${first} has this one`));
@@ -150,7 +149,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     for (const [other, version] of pins) {
       const found = index.get(other);
       if (other === urn) continue;
-      if (unread.has(other.split(":").at(-1))) continue;
+      if (unread.has(nameOf(other))) continue;
       if (found === undefined) read.problems.push(problem(`/uses/${other}`, "loaded-contract", `Must give the file of ${other} with the contract`));
       else if (found.version !== version) read.problems.push(problem(`/uses/${other}`, "pinned-version", `Must pin the version of ${other} that is given, ${String(found.version)}`));
       else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
@@ -165,7 +164,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     const errors = located.filter(({ rule }) => !WARNINGS.includes(rule));
     const warnings = located.filter(({ rule }) => WARNINGS.includes(rule));
     const graded = [
-      ...withoutFollowOns(errors, ({ path }) => `/rules/${path.split(":").at(-1)!}/check`).map((found): Problem => ({ ...found, severity: "error" })),
+      ...withoutFollowOns(errors, ({ path }) => `/rules/${nameOf(path)}/check`).map((found): Problem => ({ ...found, severity: "error" })),
       ...warnings.map((found): Problem => ({ ...found, severity: "warning" })),
     ];
     result.set(read.name, [...(result.get(read.name) ?? []), ...graded]);

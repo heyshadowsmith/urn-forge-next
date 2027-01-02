@@ -1,11 +1,12 @@
 import { USAGES } from "./command.ts";
 import { CORE_CONTRACT } from "./contracts/core-contract.generated.ts";
 import { valueOf } from "./contracts/runtime.ts";
+import { CHOICES, nameOf } from "./model/parts.ts";
 import { CODE_NOTES, PURE_NOTES, TYPE_NOTES } from "./emit/typescript/help.ts";
 
 const namesIn = (value: unknown): string[] => Object.keys(Object(value));
 const listed = (value: unknown): string[] => (Array.isArray(value) ? value.map((each) => String(each)) : []);
-const partIn = (section: "rules" | "operations" | "definitions", urn: unknown): unknown => valueOf(valueOf(CORE_CONTRACT, section), String(urn).split(":").at(-1)!);
+const partIn = (section: "rules" | "operations" | "definitions", urn: unknown): unknown => valueOf(valueOf(CORE_CONTRACT, section), nameOf(String(urn)));
 const inputName = (type: unknown): unknown => (typeof type === "string" ? type : namesIn(type)[0]);
 
 const argumentsOf = (rule: unknown): string[] => {
@@ -23,7 +24,7 @@ export const rulesFor = (kind: string): string[] =>
 
 const choicesOf = (definition: string): string[] => {
   const rules = valueOf(partIn("definitions", definition), "rules");
-  return (Array.isArray(rules) ? rules : []).flatMap((use) => listed(valueOf(valueOf(use, "urn:urn-smith:core:rule:one-of-choices"), "choices")));
+  return (Array.isArray(rules) ? rules : []).flatMap((use) => listed(valueOf(valueOf(use, CHOICES), "choices")));
 };
 
 const KINDS = ["decimal", "string", "array", "map", "object"];
