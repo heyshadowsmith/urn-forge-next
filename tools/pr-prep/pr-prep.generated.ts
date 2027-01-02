@@ -47,7 +47,7 @@ export const PathSchema: v.GenericSchema<unknown, Path> = rt.define<Path>("urn:u
  * @intent Holds the files to check
  * @see urn:urn-smith-tools:pr-prep:definition:paths
  */
-export type Paths = Path[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:paths">;
+export type Paths = Path[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:paths">>;
 
 /** The paths of the files that a change touches, before URN Smith checks it */
 export type UncheckedPaths = UncheckedPath[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:paths">>;
@@ -185,7 +185,7 @@ export const ScriptSchema: v.GenericSchema<unknown, Script> = rt.define<Script>(
  * @intent Holds the checks of one change
  * @see urn:urn-smith-tools:pr-prep:definition:scripts
  */
-export type Scripts = Script[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:scripts">;
+export type Scripts = Script[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:scripts">>;
 
 /** The names of the scripts in package.json that check-commits runs, in their order, before URN Smith checks it */
 export type UncheckedScripts = UncheckedScript[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:scripts">>;
@@ -353,7 +353,7 @@ export const StackPullSchema: v.GenericSchema<unknown, StackPull> = rt.define<St
  * @intent Holds the order in which the stack merges
  * @see urn:urn-smith-tools:pr-prep:definition:stack-pulls
  */
-export type StackPulls = StackPull[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pulls">;
+export type StackPulls = StackPull[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pulls">>;
 
 /** The pull requests of a stack, from the bottom to the top, before URN Smith checks it */
 export type UncheckedStackPulls = UncheckedStackPull[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pulls">>;
@@ -407,7 +407,7 @@ export const StackSchema: v.GenericSchema<unknown, Stack> = rt.define<Stack>("ur
  * @intent Holds the stacks that a new pull request can join
  * @see urn:urn-smith-tools:pr-prep:definition:stacks
  */
-export type Stacks = Stack[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stacks">;
+export type Stacks = Stack[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:stacks">>;
 
 /** The stacks of the repository, before URN Smith checks it */
 export type UncheckedStacks = UncheckedStack[] & Partial<v.Brand<"urn:urn-smith-tools:pr-prep:definition:stacks">>;

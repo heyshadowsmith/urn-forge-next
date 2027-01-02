@@ -1,6 +1,6 @@
 # 0029: Emit each definition as a branded schema and a type
 
-Status: amended by 0106
+Status: amended by 0142
 
 Date: 2026-12-10
 

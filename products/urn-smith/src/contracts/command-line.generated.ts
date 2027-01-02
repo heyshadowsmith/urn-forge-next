@@ -9,7 +9,7 @@ import { implementation } from "./command-line.implementation.ts";
  * @intent Holds what a person or an agent writes
  * @see urn:urn-smith:command-line:definition:words
  */
-export type Words = string[] & v.Brand<"urn:urn-smith:command-line:definition:words">;
+export type Words = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:words">>;
 
 /** The words after urn-smith on the command line, in their order, before URN Smith checks it */
 export type UncheckedWords = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:words">>;
@@ -417,7 +417,7 @@ export const PrintedProblemSchema: v.GenericSchema<unknown, PrintedProblem> = rt
  * @intent Lets a program read each problem the same way
  * @see urn:urn-smith:command-line:definition:printed-lines
  */
-export type PrintedLines = string[] & v.Brand<"urn:urn-smith:command-line:definition:printed-lines">;
+export type PrintedLines = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:printed-lines">>;
 
 /** The lines that a command prints for one problem, without color, before URN Smith checks it */
 export type UncheckedPrintedLines = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:printed-lines">>;
