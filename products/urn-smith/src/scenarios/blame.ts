@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { reachable } from "../model/reachable.ts";
 import { declaredBy, namesIn } from "./nearest.ts";
 import { implementationProperties } from "./mutate.ts";
 import { sourceFile } from "./source-file.ts";
@@ -26,18 +27,11 @@ export const callsIn = (source: string): Calls => {
   const helpers = file.statements.map((statement) => ({ declared: declaredBy(statement), used: namesIn(statement) })).filter(({ declared }) => declared.length > 0 && !declared.includes("implementation"));
   const direct = new Map(
     [...implementationProperties(file)].map(([name, property]) => {
-      const used = namesIn(property);
-      for (const each of used) for (const helper of helpers) if (helper.declared.includes(each)) for (const inner of helper.used) used.add(inner);
+      const used = reachable(namesIn(property), (each) => helpers.flatMap((helper) => (helper.declared.includes(each) ? [...helper.used] : [])));
       return [name, new Set([...used].filter((each) => each !== name && imported.has(each)))] as const;
     }),
   );
-  return new Map(
-    [...direct].map(([name, calls]) => {
-      const all = new Set(calls);
-      for (const each of all) for (const inner of direct.get(each) ?? []) if (inner !== name) all.add(inner);
-      return [name, all];
-    }),
-  );
+  return new Map([...direct].map(([name, calls]) => [name, reachable(calls, (each) => [...(direct.get(each) ?? [])].filter((inner) => inner !== name))]));
 };
 
 export const helpersFirst = (reports: readonly Report[], calls: Calls): string[] => {

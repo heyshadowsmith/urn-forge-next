@@ -1,6 +1,7 @@
 import { valueOf } from "../contracts/runtime.ts";
 import type { TransitionModel } from "../model/model.ts";
 import { nameOf } from "../model/parts.ts";
+import { reachable } from "../model/reachable.ts";
 import { chainOf, closed, type Use } from "./chain.ts";
 import { closest, nearestTold } from "./closest.ts";
 import { chosen } from "./conditions.ts";
@@ -33,12 +34,6 @@ export const statesOf = (find: FindPart, subject: string, property: string): str
 
 export const transitionsOf = (lifecycle: unknown): TransitionModel[] =>
   list(valueOf(lifecycle, "transitions")).flatMap((entry) => entries(entry).map(([operation, given]) => ({ operation, from: textsOf(valueOf(given, "from")), to: textsOf(valueOf(given, "to")) })));
-
-const leadingTo = (goals: string[], steps: { from: string; to: string }[]): Set<string> => {
-  const found = new Set(goals);
-  for (const goal of found) for (const { from, to } of steps) if (to === goal) found.add(from);
-  return found;
-};
 
 export const checkLifecycles = (own: string, file: Record<string, unknown>, find: FindPart, resolve: Resolve): ProblemWithoutSeverity[] => {
   const { typeOf, members } = createTypes(find);
@@ -86,9 +81,9 @@ export const checkLifecycles = (own: string, file: Record<string, unknown>, find
 
   const graphProblems = (path: string, states: string[], initial: string[], final: string[], steps: Step[]): ProblemWithoutSeverity[] => {
     const edges = steps.flatMap(({ from, to }) => from.flatMap((start) => to.map((end) => ({ from: start, to: end }))));
-    const reached = leadingTo(initial, edges.map(({ from, to }) => ({ from: to, to: from })));
+    const reached = reachable(initial, (state) => edges.flatMap(({ from, to }) => (from === state ? [to] : [])));
     const unreached = states.filter((state) => !reached.has(state));
-    const ended = leadingTo(final, edges);
+    const ended = reachable(final, (state) => edges.flatMap(({ from, to }) => (to === state ? [from] : [])));
     const isStuck = (state: string): boolean => (final.length > 0 ? !ended.has(state) : edges.every(({ from, to }) => from !== state || to === state));
     const stuck = states.filter((state) => reached.has(state) && isStuck(state));
     const way = final.length > 0 ? `Must have transitions that lead from ${listed(stuck)} to a final state` : `Must have a transition that leaves ${listed(stuck)}, because final is none`;
