@@ -1,17 +1,13 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
-import { entries, type FindPart, keys, requiredOf } from "./types.ts";
+import { entries, type FindPart, keys, list, requiredOf } from "./types.ts";
 
 const SORTS = ["definition", "rule", "operation"];
 
-const usesIn = (uses: unknown): string[] => (Array.isArray(uses) ? uses.flatMap(keys) : []);
-
-const outputEdges = (outputs: unknown): string[] =>
-  (Array.isArray(outputs) ? outputs : []).flatMap((output) => entries(output).flatMap(([, fields]) => [String(valueOf(fields, "when")), ...usesIn(valueOf(fields, "rules"))]));
-
 const edges = (part: unknown): string[] => {
   const type = valueOf(part, "type");
-  return [String(type), ...keys(type), String(valueOf(part, "check")), ...usesIn(valueOf(part, "rules")), ...outputEdges(valueOf(part, "outputs"))];
+  const outputs = list(valueOf(part, "outputs")).flatMap((output) => entries(output).map(([, fields]) => fields));
+  return [String(type), ...keys(type), String(valueOf(part, "check")), ...[part, ...outputs].flatMap((each) => [String(valueOf(each, "when")), ...list(valueOf(each, "rules")).flatMap(keys)])];
 };
 
 export const checkCycles = (own: string, file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] => {

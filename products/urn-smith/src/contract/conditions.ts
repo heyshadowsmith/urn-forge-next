@@ -1,7 +1,7 @@
 import { nearestTold } from "./closest.ts";
 import { valueOf } from "../contracts/runtime.ts";
 import { CONTRACT_CHECKING_URN, isRecord, type ProblemWithoutSeverity } from "./problem.ts";
-import { createTypes, entries, type FindPart, keys, matches, scopeOf } from "./types.ts";
+import { createTypes, entries, type FindPart, keys, list, matches, scopeOf } from "./types.ts";
 
 const WORDS = ["always", "otherwise"];
 
@@ -9,12 +9,7 @@ type Resolve = (urn: string, sort: string, path: string) => { problems: ProblemW
 
 const definitionIn = (type: unknown): unknown => (isRecord(type) ? keys(type).at(0) : type);
 
-const outputsOf = (operation: unknown): unknown[] => {
-  const outputs = valueOf(operation, "outputs");
-  return Array.isArray(outputs) ? outputs : [];
-};
-
-const outputTypes = (operation: unknown): unknown[] => outputsOf(operation).flatMap((output) => entries(output).map(([, fields]) => valueOf(fields, "value")));
+const outputTypes = (operation: unknown): unknown[] => list(valueOf(operation, "outputs")).flatMap((output) => entries(output).map(([, fields]) => valueOf(fields, "value")));
 
 const chosen = (names: string[], best?: string): Pick<ProblemWithoutSeverity, "allowed" | "nearest"> => {
   const [only, ...others] = names.includes(String(best)) ? [best] : names;
@@ -48,7 +43,7 @@ export const checkConditions = (own: string, operations: unknown, find: FindPart
   };
 
   return entries(operations).flatMap(([name, operation]) =>
-    outputsOf(operation).flatMap((output, index) =>
+    list(valueOf(operation, "outputs")).flatMap((output, index) =>
       entries(output).flatMap(([outputName, fields]) => {
         const when = String(valueOf(fields, "when"));
         if (WORDS.includes(when)) return [];

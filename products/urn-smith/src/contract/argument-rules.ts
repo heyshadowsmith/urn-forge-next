@@ -1,8 +1,8 @@
 import { fill, valueOf } from "../contracts/runtime.ts";
 import { CORE_RULE } from "../model/parts.ts";
-import { chainOf, closed, keeps, list, type Use } from "./chain.ts";
+import { chainOf, closed, keeps, type Use } from "./chain.ts";
 import { NONE } from "./problem.ts";
-import { entries, type FindPart } from "./types.ts";
+import { entries, type FindPart, list } from "./types.ts";
 
 interface BrokenRule {
   path: string;

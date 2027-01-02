@@ -6,7 +6,7 @@ import { brokenRules } from "./argument-rules.ts";
 import { listed } from "./explain.ts";
 import { isAllowedPattern } from "./patterns.ts";
 import { chainOf, closed } from "./chain.ts";
-import { createTypes, entries, type FindPart, keys, matches, requiredOf, type Scope, scopeOf } from "./types.ts";
+import { createTypes, entries, type FindPart, keys, list, matches, requiredOf, type Scope, scopeOf } from "./types.ts";
 
 const MESSAGES = new Map([
   ["listed-place", "Must use the rule only at a place that its applies-to lists and that its check can read"],
@@ -64,10 +64,8 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     ];
   };
 
-  const checkPlace = (place: Place): ProblemWithoutSeverity[] => {
-    const uses = Array.isArray(place.uses) ? place.uses : [];
-    return uses.flatMap((use, index) => entries(use).flatMap(([urn, given]) => checkUse(place, urn, given, `${place.at}/rules/${index}/${urn}`)));
-  };
+  const checkPlace = (place: Place): ProblemWithoutSeverity[] =>
+    list(place.uses).flatMap((use, index) => entries(use).flatMap(([urn, given]) => checkUse(place, urn, given, `${place.at}/rules/${index}/${urn}`)));
 
   return [
     ...entries(valueOf(file, "definitions")).flatMap(([name, part]) => {
@@ -78,10 +76,9 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       const scope = scopeOf(operation, "parameter");
       const input = typeOf(valueOf(operation, "input"), scope);
       const at = `/operations/${name}`;
-      const outputs = Object.values<unknown>(Object(valueOf(operation, "outputs")));
       return [
         ...checkPlace({ at, kinds: ["operation"], reserved: new Map([["input", input]]), uses: valueOf(operation, "rules") }),
-        ...outputs.flatMap((output, index) =>
+        ...list(valueOf(operation, "outputs")).flatMap((output, index) =>
           entries(output).flatMap(([outputName, fields]) =>
             checkPlace({ at: `${at}/outputs/${index}/${outputName}`, kinds: ["output"], reserved: new Map([["input", input], ["output", typeOf(valueOf(fields, "value"), scope)]]), uses: valueOf(fields, "rules") }),
           ),
