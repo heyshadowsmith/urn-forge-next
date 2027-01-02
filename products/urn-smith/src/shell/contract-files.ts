@@ -5,14 +5,20 @@ import { type FoundContracts, foundContracts, type PathRead } from "../contract/
 
 const readFile = (name: string): ContractFile => ({ name, text: readFileSync(name, "utf8") });
 
-const yamlFiles = (folder: string): string[] =>
+export const filesIn = (folder: string, pattern: RegExp): string[] =>
   readdirSync(folder, { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name))
-    .flatMap((entry) => (entry.isDirectory() ? yamlFiles(join(folder, entry.name)) : /\.ya?ml$/u.test(entry.name) ? [join(folder, entry.name)] : []));
+    .flatMap((entry) => (entry.isDirectory() ? filesIn(join(folder, entry.name), pattern) : pattern.test(entry.name) ? [join(folder, entry.name)] : []));
+
+export const contractsBeside = (folder: string): ContractFile[] =>
+  readdirSync(folder)
+    .filter((file) => file.endsWith(".contract.yaml"))
+    .sort()
+    .map((file) => readFile(join(folder, file)));
 
 const readPath = (path: string): PathRead => {
   try {
-    return statSync(path).isDirectory() ? { path, folder: yamlFiles(path).map(readFile) } : { path, file: readFile(path) };
+    return statSync(path).isDirectory() ? { path, folder: filesIn(path, /\.ya?ml$/u).map(readFile) } : { path, file: readFile(path) };
   } catch (error) {
     return { path, error };
   }

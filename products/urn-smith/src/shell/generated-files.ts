@@ -24,11 +24,7 @@ export const generatedFilesIn = (folder: string, models: DomainModel[], set: Dom
     ...COPIED_FILES.map((file): [string, string[]] => [file, [shippedText(file)]]),
     [TIME_ZONE_FILE, zoneTexts],
   ];
-  const found = wanted.map(([file, texts]) => {
-    const path = join(folder, file);
-    const text = textAt(path);
-    return { path, missing: text === undefined, old: text !== undefined && !texts.includes(unixLines(text)) };
-  });
-  const old = found.filter((each) => each.old).map(({ path }) => path);
-  return { missing: found.filter(({ missing }) => missing).map(({ path }) => path), old, lacksTimeZones: lacksTimeZones && old.length === 1 };
+  const found = wanted.map(([file, texts]) => ({ path: join(folder, file), text: textAt(join(folder, file)), texts }));
+  const old = found.filter(({ text, texts }) => text !== undefined && !texts.includes(unixLines(text))).map(({ path }) => path);
+  return { missing: found.filter(({ text }) => text === undefined).map(({ path }) => path), old, lacksTimeZones: lacksTimeZones && old.length === 1 };
 };

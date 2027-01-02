@@ -6,19 +6,17 @@ import type { ContractWithFeatures } from "../scenarios/domains.ts";
 import { featuresFolder } from "../scenarios/facts.ts";
 import type { Sources } from "../scenarios/purity.ts";
 
-const atBase = (base: string, path: string): string | undefined => {
-  const result = spawnSync("git", ["show", `${base}:./${basename(path)}`], { cwd: dirname(path), encoding: "utf8" });
-  return result.status === 0 ? result.stdout : undefined;
+const git = (folder: string, ...words: string[]): string | undefined => {
+  const { status, stdout } = spawnSync("git", words, { cwd: folder, encoding: "utf8" });
+  return status === 0 ? stdout : undefined;
 };
+
+const atBase = (base: string, path: string): string | undefined => git(dirname(path), "show", `${base}:./${basename(path)}`);
 
 const featuresAtBase = (base: string, contract: string): string[] => {
   const folder = featuresFolder(contract);
-  const listed = spawnSync("git", ["ls-tree", "--full-tree", "--name-only", `${base}:./${basename(folder)}`], { cwd: dirname(folder), encoding: "utf8" });
-  if (listed.status !== 0) return [];
-  return listed.stdout
-    .split("\n")
-    .filter((name) => name.endsWith(".feature"))
-    .flatMap((name) => atBase(base, join(folder, name)) ?? []);
+  const listed = git(dirname(folder), "ls-tree", "--full-tree", "--name-only", `${base}:./${basename(folder)}`) ?? "";
+  return listed.split("\n").filter((name) => name.endsWith(".feature")).flatMap((name) => atBase(base, join(folder, name)) ?? []);
 };
 
 export const changedLines = (path: string, text: string, base: string): Set<number> => changedStatementLines(text, atBase(base, path) ?? "");

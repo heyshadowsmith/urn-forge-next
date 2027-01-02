@@ -1,5 +1,5 @@
 import type { ContractFile } from "../contract/check-set.ts";
-import { problemLines } from "../contract/problem-lines.ts";
+import { problemLines, ruleLines } from "../contract/problem-lines.ts";
 import { wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
@@ -9,7 +9,7 @@ import { stateChangesOf, transitionsIn } from "../model/state-changes.ts";
 import { boundFacts } from "./bounds.ts";
 import { coverageGaps, type Gap } from "./coverage.ts";
 import { type DomainFacts, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
-import { problem, type ReadFeature, readFeature } from "./read.ts";
+import { type ReadFeature, readFeature } from "./read.ts";
 
 export interface FeatureFile {
   path: string;
@@ -101,4 +101,4 @@ export const gapLines = (gaps: readonly Gap[]): string[] => gaps.flatMap(({ plac
 
 export const coverageLines = (domains: ContractWithFeatures[]): string[] => domains.flatMap((domain) => gapLines(coverageGaps(factsOf(domain), domain.features)));
 
-export const waiverProblemLines = (path: string, malformed: readonly number[]): string[] => malformed.flatMap((line) => problemLines(`${path}:${String(line)}`, problem(0, wellFormedWaiverRule)));
+export const waiverProblemLines = (path: string, malformed: readonly number[]): string[] => malformed.flatMap((line) => ruleLines(`${path}:${String(line)}`, wellFormedWaiverRule));

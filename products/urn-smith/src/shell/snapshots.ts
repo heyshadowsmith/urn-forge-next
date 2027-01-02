@@ -1,9 +1,10 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { modelSnapshotOf, type Sections } from "../model/compare-snapshots.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
+import { contractsBeside } from "./contract-files.ts";
 import { checkingModel, commandModel, scenarioModel } from "./own-contracts.ts";
 
 const snapshots = new URL("../../snapshots/", import.meta.url);
@@ -11,10 +12,7 @@ const snapshots = new URL("../../snapshots/", import.meta.url);
 export const EXAMPLES = fileURLToPath(new URL("../../../../examples/", import.meta.url));
 
 const exampleModels = (directory: string = EXAMPLES): { name: string; model: DomainModel }[] => {
-  const files = readdirSync(directory)
-    .filter((file) => file.endsWith(".contract.yaml"))
-    .sort()
-    .map((file) => ({ name: join(directory, file), text: readFileSync(join(directory, file), "utf8") }));
+  const files = contractsBeside(directory);
   const { problems, models } = buildModels(files);
   if (models === undefined) throw new Error(`the examples do not build: ${JSON.stringify(problems)}`);
   return files.map(({ name }) => ({ name: `examples/${basename(name, ".contract.yaml")}`, model: models[name] }));

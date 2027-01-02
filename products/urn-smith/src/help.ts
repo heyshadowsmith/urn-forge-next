@@ -1,31 +1,27 @@
 import { USAGES } from "./command.ts";
+import { headOf, keys, list, usesIn } from "./contract/types.ts";
 import { CORE_CONTRACT } from "./contracts/core-contract.generated.ts";
 import { valueOf } from "./contracts/runtime.ts";
 import { CHOICES, nameOf } from "./model/parts.ts";
 import { CODE_NOTES, PURE_NOTES, TYPE_NOTES } from "./emit/typescript/help.ts";
 
-const namesIn = (value: unknown): string[] => Object.keys(Object(value));
-const listed = (value: unknown): string[] => (Array.isArray(value) ? value.map((each) => String(each)) : []);
+const listed = (value: unknown): string[] => list(value).map((each) => String(each));
 const partIn = (section: "rules" | "operations" | "definitions", urn: unknown): unknown => valueOf(valueOf(CORE_CONTRACT, section), nameOf(String(urn)));
-const inputName = (type: unknown): unknown => (typeof type === "string" ? type : namesIn(type)[0]);
 
 const argumentsOf = (rule: unknown): string[] => {
-  const input = partIn("definitions", inputName(valueOf(partIn("operations", valueOf(rule, "check")), "input")));
-  return namesIn(valueOf(input, "properties")).filter((name) => name !== "value");
+  const input = partIn("definitions", headOf(valueOf(partIn("operations", valueOf(rule, "check")), "input")));
+  return keys(valueOf(input, "properties")).filter((name) => name !== "value");
 };
 
 export const rulesFor = (kind: string): string[] =>
-  namesIn(valueOf(CORE_CONTRACT, "rules")).flatMap((name) => {
+  keys(valueOf(CORE_CONTRACT, "rules")).flatMap((name) => {
     const rule = partIn("rules", name);
     if (!listed(valueOf(rule, "applies-to")).includes(kind)) return [];
     const given = argumentsOf(rule);
     return [given.length === 0 ? name : `${name} (${given.join(", ")})`];
   });
 
-const choicesOf = (definition: string): string[] => {
-  const rules = valueOf(partIn("definitions", definition), "rules");
-  return (Array.isArray(rules) ? rules : []).flatMap((use) => listed(valueOf(valueOf(use, CHOICES), "choices")));
-};
+const choicesOf = (definition: string): string[] => usesIn(partIn("definitions", definition)).flatMap(({ urn, given }) => (urn === CHOICES ? listed(valueOf(given, "choices")) : []));
 
 const KINDS = ["decimal", "string", "array", "map", "object"];
 const RULE_LINES = KINDS.map((kind) => `  ${`${kind}:`.padEnd(9)}${rulesFor(kind).join(", ")}`).join("\n");
