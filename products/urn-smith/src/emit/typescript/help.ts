@@ -33,6 +33,12 @@ export const CODE_NOTES = `  import { priceLine } from "./billing.generated.ts";
 - Dates are texts such as "2026-12-31", and a < b is true when a is the earlier one. For that, both need the same definition, or one that narrows the other. Count with the functions of ./core.generated.ts: daysBetween({ start, end }) gives a Decimal, below zero when end is the earlier one. addDays({ date, days }) and addMonths({ date, months, "missing-day": "last-day" }) give a date, and fail when it falls after the year 9999.
 - Time zones, hashes and letter case: see the functions of core.generated.ts.`;
 
+export const APP_NOTES = `- Check a value from outside one time, where it comes in, such as a form or saved data: parse(OrderSchema, data), from ./runtime.ts. After that, the finished app trusts it.
+- Never force a type, such as "total as Money", also when the tests of the app pass. No command reads the app, so that value goes into the functions unchecked.
+- A value that the app works out itself, such as a sum, has no checked type. Make it an operation of the contract. Then verify tests it, and its answer fits the next operation with no cast.
+- In the tests of the app, call setFullChecks(true) first, from ./runtime.ts. Each function then refuses an input or an answer that breaks the contract. Leave it out of the app itself, which stays fast without it.
+- Do not copy a number of the contract into the app. Get it from an operation, so that there is one place to change it.`;
+
 export const TYPE_NOTES = `Give a plain value, and test scenarios and test inputs check it. No cast is allowed, so no "as Money" and no any.
 A checked value of one definition is not a value of another one. To use money as a balance: parseOrFail(BalanceSchema, amount, "<URN of this operation>"), with parseOrFail from ./runtime.ts and BalanceSchema from ./<domain>.generated.ts.
 A helper function that gets an order has the type OrderFields for it, and one that makes an order has the type UncheckedOrder for its result.`;
