@@ -438,6 +438,7 @@ const MOST_NUMBERED = 400;
 export interface Probes {
   probes: Probe[];
   every: boolean;
+  took: number;
 }
 
 const answerTo = async (run: Run, domain: ContractWithFeatures, name: string, input: ValueModel): Promise<Answer | undefined> => {
@@ -457,11 +458,13 @@ export const probesOf = async (run: Run, domain: ContractWithFeatures, name: str
   const first = [...inputsWithNumbers(own, numbers, MOST_NUMBERED), ...statesTried(domain, operation, type, checker, own)];
   const made = within(startLimit(), () => propertyInputsOf(domain.byUrn, type, checker, seeded(`${operation.urn}#probe`), PROBES, given, first, inputs));
   const probes: Probe[] = [];
+  const limit = startLimit();
+  const started = limit.now?.() ?? 0;
   for (const input of inputs) {
     const answer = await answerTo(run, domain, name, input);
     if (answer !== undefined) probes.push({ name, input, shown: shown(plainValue(run, input)), answer });
   }
-  return { probes: probes.toSorted((one, other) => one.shown.length - other.shown.length), every: made?.made.every === true };
+  return { probes: probes.toSorted((one, other) => one.shown.length - other.shown.length), every: made?.made.every === true, took: (limit.now?.() ?? 0) - started };
 };
 
 export const toldApart = async (changed: Run, domain: ContractWithFeatures, probes: readonly Probe[]): Promise<Probe | undefined> => {

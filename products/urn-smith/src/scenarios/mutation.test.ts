@@ -55,6 +55,16 @@ test("a change that no generated input tells from the code is a note with the nu
   });
 });
 
+test("slow code gets the time that its inputs need, so a change that no input can show is still a note", () => {
+  const code = `import { Decimal } from "./runtime.ts";\nconst NONE = Decimal.of("0");\nconst LONG = "${"a".repeat(23)}";\nconst slowly = (n: Decimal): Decimal => (/^(a+)+$/u.test(LONG.concat(n.toString())) ? NONE : n);\n`;
+  withTally(code, "(input) => slowly(input.n).add(input.n).add(NONE)", TWICE_RIGHT, (folder) => {
+    const result = challenge(folder);
+    assert.match(result.stdout, /gave the same answers after a change\n {2}change: `slowly\(input\.n\)\.add\(input\.n\)\.add\(NONE\)` to `slowly\(input\.n\)\.add\(input\.n\)`\n {2}tried: \d{2,} generated inputs/u);
+    assert.doesNotMatch(result.stdout, /killed-mutant/u);
+    assert.equal(result.status, 0);
+  });
+});
+
 test("a number in the code is tried as an input, so the edge that no scenario reaches is still a problem", () => {
   const code = 'import { Decimal } from "./runtime.ts";\nconst MOST = Decimal.of("57");\n';
   withTally(code, "(input) => (input.n.compare(MOST) > 0 ? MOST : input.n.add(input.n))", TWICE_RIGHT + scenario("double", "90", "result", "57"), (folder) => {
@@ -143,6 +153,11 @@ test("a check scenario of a definition kills a change to the check of its rule i
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test("the time limit of the inputs of a change is three times what the unchanged code takes for them, and at least 5 seconds", async () => {
+  const { probeLimit } = await import("../shell/run.ts");
+  assert.deepEqual([probeLimit(0), probeLimit(1000), probeLimit(3000)], [5000, 5000, 9000]);
 });
 
 test("the time limit of a mutant is three times the unchanged run, and at least 2 seconds", async () => {
