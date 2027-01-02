@@ -3,11 +3,12 @@ import { availableParallelism } from "node:os";
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { impureTold } from "../scenarios/impure.ts";
-import { problemLines } from "../contract/problem-lines.ts";
+import { ruleLines } from "../contract/problem-lines.ts";
 import { generatedFilesLoadRule, implementationFitsTypesRule, implementationReturnsRule, pureImplementationRule, unforcedTypesRule } from "../contracts/scenario-checking.generated.ts";
 import { implementationStubText } from "../emit/typescript/emit.ts";
 import type { DomainModel } from "../model/model.ts";
 import { type ContractWithFeatures, factsOf, readFeatures } from "../scenarios/domains.ts";
+import { answerOf } from "../scenarios/finished-app.ts";
 import { type Engine, moduleOf, type Probes, probesOf, runOf, scenarioOutcome, toldApart } from "../scenarios/judge.ts";
 import { numbersIn } from "../scenarios/mutate.ts";
 import { failedFirst } from "../scenarios/nearest.ts";
@@ -16,7 +17,6 @@ import type { Sources } from "../scenarios/purity.ts";
 import { forcedTypesIn, misfitsIn, type TypePlace } from "../scenarios/types.ts";
 import type { Rule } from "../contracts/runtime.ts";
 import { causeLine } from "../scenarios/cause.ts";
-import { problem } from "../scenarios/read.ts";
 import type { Waiver } from "../scenarios/waivers.ts";
 import { INPUT_BUDGET, timeLimit } from "./clock.ts";
 import { changedLines, changedSince } from "./git-base.ts";
@@ -100,24 +100,17 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
 
 const WORKER = new URL(`mutant-worker${extname(import.meta.url)}`, import.meta.url);
 
-const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promise<MutantAnswer | undefined> =>
-  new Promise((resolve) => {
-    const done = (answer: MutantAnswer | undefined): void => {
-      clearTimeout(timer);
-      worker.off("message", onMessage);
-      worker.off("error", onError);
-      worker.off("exit", onExit);
-      resolve(answer);
-    };
-    const onMessage = (answer: MutantAnswer): void => done(answer);
-    const onError = (): void => done(undefined);
-    const onExit = (): void => done(undefined);
-    const timer = limit === undefined ? undefined : setTimeout(() => done(undefined), limit);
-    worker.on("message", onMessage);
-    worker.on("error", onError);
-    worker.on("exit", onExit);
-    worker.postMessage(job);
-  });
+const asked = async (worker: Worker, job: MutantJob, limit?: number): Promise<MutantAnswer | undefined> => {
+  const { promise, resolve } = Promise.withResolvers<MutantAnswer | undefined>();
+  const gone = (): void => resolve(undefined);
+  const timer = limit === undefined ? undefined : setTimeout(gone, limit);
+  worker.on("message", resolve).on("error", gone).on("exit", gone);
+  worker.postMessage(job);
+  const answer = await promise;
+  clearTimeout(timer);
+  worker.off("message", resolve).off("error", gone).off("exit", gone);
+  return answer;
+};
 
 const PROBE_LIMIT = 5000;
 
@@ -126,12 +119,7 @@ const probesOfTask = ({ turns }: MutantTask): string[] => {
   return nearest.length > 0 ? nearest : turns.flat();
 };
 
-interface Survival {
-  survived: boolean[];
-  probed: Map<number, Probed>;
-}
-
-const survivalOf = async (tasks: MutantTask[], setup: MutantSetup, waived: ReadonlySet<number>): Promise<Survival> => {
+const survivalOf = async (tasks: MutantTask[], setup: MutantSetup, waived: ReadonlySet<number>): Promise<{ survived: boolean[]; probed: Map<number, Probed> }> => {
   const probed = new Map<number, Probed>();
   const spawn = (): Worker => new Worker(WORKER, { workerData: setup, resourceLimits: { maxOldGenerationSizeMb: MOST_HEAP_MB } });
   const workers = Array.from({ length: Math.min(POOL, tasks.length) }, spawn);
@@ -149,7 +137,7 @@ const survivalOf = async (tasks: MutantTask[], setup: MutantSetup, waived: Reado
     for (const { scope, key } of tasks) {
       if (clean.has(key)) continue;
       const started = performance.now();
-      await asked(workers[0]!, { turns: [scope] }, undefined);
+      await asked(workers[0]!, { turns: [scope] });
       clean.set(key, performance.now() - started);
     }
     let next = 0;
@@ -198,15 +186,6 @@ export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipp
   return { errors: [...found.lines, ...lines], notes, changed: true, tried: tasks.length };
 };
 
-const throws = (load: () => unknown): { error: unknown } | undefined => {
-  try {
-    load();
-    return undefined;
-  } catch (error) {
-    return { error };
-  }
-};
-
 const usedFirst = (domain: ContractWithFeatures, model: DomainModel, seen = new Set<DomainModel>()): DomainModel[] => {
   if (seen.has(model)) return [];
   seen.add(model);
@@ -230,8 +209,8 @@ export const standInEngine = (folder: string, used: DomainModel[]): Engine =>
 export const generatedLoadProblem = (folder: string, used: DomainModel[]): string[] => {
   const alone = sandboxFor(folder, new Map(used.map((model) => [implementationPathOf(folder, model), "export const implementation = {};"])));
   for (const path of [join(folder, "runtime.ts"), ...used.map((model) => join(folder, `${model.contract.domain}.generated.ts`))]) {
-    const broken = throws(() => alone.load(path));
-    if (broken !== undefined) return [...problemLines(path, problem(0, generatedFilesLoadRule)), causeLine(broken.error)];
+    const loaded = answerOf(() => alone.load(path));
+    if ("error" in loaded) return [...ruleLines(path, generatedFilesLoadRule), causeLine(loaded.error)];
   }
   return [];
 };
@@ -239,14 +218,14 @@ export const generatedLoadProblem = (folder: string, used: DomainModel[]): strin
 export const implementationLoadProblem = (folder: string, used: DomainModel[]): string[] => {
   const engine = engineFor(folder);
   for (const model of used) {
-    const broken = throws(() => engine.load(model.contract.domain));
-    if (broken !== undefined) return [...problemLines(implementationPathOf(folder, model), problem(0, implementationReturnsRule)), causeLine(broken.error)];
+    const loaded = answerOf(() => engine.load(model.contract.domain));
+    if ("error" in loaded) return [...ruleLines(implementationPathOf(folder, model), implementationReturnsRule), causeLine(loaded.error)];
   }
   return [];
 };
 
 const typeLines = (places: TypePlace[], rule: Rule, shown: (path: string) => string): string[] =>
-  places.flatMap(({ path, line, cause, ...told }) => [...problemLines(`${shown(path)}:${String(line)}`, { ...problem(0, rule), ...told }), ...(cause === undefined ? [] : [`  cause: ${cause}`])]);
+  places.flatMap(({ path, line, cause, ...told }) => [...ruleLines(`${shown(path)}:${String(line)}`, rule, told), ...(cause === undefined ? [] : [`  cause: ${cause}`])]);
 
 const shownFrom = (implementation: string) => (path: string): string => join(dirname(implementation), relative(dirname(resolve(implementation)), path));
 
@@ -263,11 +242,11 @@ export const implementationRead = (domain: ContractWithFeatures): Implementation
   return { path, sources, gate: () => (read ??= readByGate(path, sources)) };
 };
 
-export const typeProblems = (domain: ContractWithFeatures, { path, sources, gate }: ImplementationRead): string[] => {
+export const typeProblems = ({ path, sources, gate }: ImplementationRead, domain: ContractWithFeatures): string[] => {
   const { written, generated, program } = gate();
   const files = written.filter((file) => sources.has(file));
   const misfits = files.length === 0 ? [] : misfitsIn({ model: domain.model, byUrn: domain.byUrn, start: resolve(path), generated }, files, program());
   return [...typeLines(misfits, implementationFitsTypesRule, shownFrom(path)), ...typeLines(forcedTypesIn(files, sources), unforcedTypesRule, shownFrom(path))];
 };
 
-export const purityProblems = ({ path, gate }: ImplementationRead): string[] => gate().impure.flatMap(({ place, found }) => [...problemLines(shownFrom(path)(place), { ...problem(0, pureImplementationRule), ...impureTold(found) }), causeLine(found)]);
+export const purityProblems = ({ path, gate }: ImplementationRead): string[] => gate().impure.flatMap(({ place, found }) => [...ruleLines(shownFrom(path)(place), pureImplementationRule, impureTold(found)), causeLine(found)]);

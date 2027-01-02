@@ -7,7 +7,7 @@ This directory contains all code of URN Smith that has effects, such as the code
 - [`full-checks.ts`](full-checks.ts) turns on the full checks for the code of URN Smith itself.
 - [`cli.ts`](cli.ts) is the `urn-smith` command: it reads the words, runs the command that they name, prints what the command gives, and sets the exit code.
 - [`commands.ts`](commands.ts) holds one function for each command, the checks that a command makes before it starts, and `verify`.
-- [`contract-files.ts`](contract-files.ts) reads the contract files of each path that a command gets.
+- [`contract-files.ts`](contract-files.ts) finds files in a folder, and reads the contract files of each path that a command gets.
 - [`feature-files.ts`](feature-files.ts) reads the feature files beside each contract.
 - [`implementation-files.ts`](implementation-files.ts) reads an implementation with each file that it imports, makes the TypeScript program that `check types` compares them with, and reads the waivers beside it.
 - [`time-zone-files.ts`](time-zone-files.ts) tells whether a folder uses time zones, and whether a domain lacks the time zone data that it needs.

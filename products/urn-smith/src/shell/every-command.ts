@@ -1,6 +1,7 @@
 import "./full-checks.ts";
 import assert from "node:assert/strict";
 import { type Command, commandOf, exitCodeOf } from "../command.ts";
+import { blocksIn } from "../contract/problem-lines.ts";
 import { earlierCommandPassesRule } from "../contracts/scenario-checking.generated.ts";
 import { runCommand } from "./commands.ts";
 
@@ -28,10 +29,7 @@ for (const name of GROUPS[group] ?? []) {
   const lines: string[] = [];
   const found = await runCommand(commandFor(name), (line) => lines.push(line));
   errors ||= found.errors.length > 0;
-  const starts = lines.flatMap((line, index) => (line.startsWith("  ") ? [] : [index]));
-  for (const [index, start] of starts.entries()) {
-    if (!lines[start]!.endsWith(earlierCommandPassesRule.urn)) blocks.add(lines.slice(start, starts[index + 1]).join("\n"));
-  }
+  for (const block of blocksIn(lines)) if (!block[0]!.endsWith(earlierCommandPassesRule.urn)) blocks.add(block.join("\n"));
   if (errors && (group === "generate" || name === "check contract")) break;
 }
 process.stdout.write([...blocks].map((block) => `${block}\n`).join(""), () => {

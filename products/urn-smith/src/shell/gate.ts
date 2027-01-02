@@ -5,6 +5,8 @@ import { ESLint } from "eslint";
 import ts from "typescript";
 import { changedSnapshotSections } from "../model/compare-snapshots.ts";
 import { buildContractSet } from "./build.ts";
+import { contractsBeside, filesIn } from "./contract-files.ts";
+import { textAt } from "./implementation-files.ts";
 import { OWN_CONTRACT_FILES, RUNTIME_DIRECTORY } from "./own-contracts.ts";
 import { snapshotModels } from "./snapshots.ts";
 
@@ -19,18 +21,10 @@ const typeScriptFiles = (directory: string): string[] =>
     .sort()
     .map((file) => join(directory, file));
 
-const read = (path: string): string | undefined => {
-  try {
-    return readFileSync(path, "utf8");
-  } catch {
-    return undefined;
-  }
-};
-
 export const differenceErrors = (directory: string = RUNTIME_DIRECTORY): string[] =>
   Object.entries(OWN_CONTRACT_FILES).flatMap(([name, text]) => {
     const path = join(directory, name);
-    return read(path) === text() ? [] : [`${path} differs from what the build writes`];
+    return textAt(path) === text() ? [] : [`${path} differs from what the build writes`];
   });
 
 export const snapshotErrors = (): string[] => changedSnapshotSections(snapshotModels());
@@ -63,13 +57,8 @@ const diagnosticsOf = (files: string[], options: ts.CompilerOptions): string[] =
 
 export const typeErrors = (directory: string): string[] => diagnosticsOf(typeScriptFiles(directory), OPTIONS);
 
-const everyTypeScriptFile = (directory: string): string[] =>
-  readdirSync(directory, { withFileTypes: true })
-    .sort((left, right) => left.name.localeCompare(right.name))
-    .flatMap((entry) => (entry.isDirectory() ? everyTypeScriptFile(join(directory, entry.name)) : entry.name.endsWith(".ts") ? [join(directory, entry.name)] : []));
-
 export const sourceTypeErrors = (directory: string = SOURCE): string[] =>
-  diagnosticsOf(everyTypeScriptFile(directory), { ...OPTIONS, erasableSyntaxOnly: true, verbatimModuleSyntax: true });
+  diagnosticsOf(filesIn(directory, /\.ts$/u), { ...OPTIONS, erasableSyntaxOnly: true, verbatimModuleSyntax: true });
 
 export const lintErrors = async (directory: string): Promise<string[]> => {
   const eslint = new ESLint({ cwd: ROOT });
@@ -85,11 +74,7 @@ export const lintErrors = async (directory: string): Promise<string[]> => {
 export const domainBuildErrors = async (out: string = join(GENERATED, "domain-build")): Promise<string[]> => {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  const files = readdirSync(TEST_CONTRACT_SET)
-    .filter((file) => file.endsWith(".contract.yaml"))
-    .sort()
-    .map((file) => ({ name: join(TEST_CONTRACT_SET, file), text: readFileSync(join(TEST_CONTRACT_SET, file), "utf8") }));
-  const result = buildContractSet(files, out, true);
+  const result = buildContractSet(contractsBeside(TEST_CONTRACT_SET), out, true);
   if (result.failed) return result.lines;
   return [...typeErrors(out), ...(await lintErrors(out))];
 };

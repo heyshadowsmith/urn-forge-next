@@ -1,6 +1,6 @@
 import { basename, dirname, join } from "node:path";
 import { type ScalarTag, stringify } from "yaml";
-import { problemLines } from "../contract/problem-lines.ts";
+import { ruleLines } from "../contract/problem-lines.ts";
 import { inputsInTimeRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, functionName, outputNameFunction, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
@@ -13,7 +13,6 @@ import { pinnedModels, stateChangesOf, transitionsIn } from "../model/state-chan
 import { tick, type TimeLimit, within } from "../value-generator/budget.ts";
 import { written } from "./difference.ts";
 import type { GeneratedModule } from "./judge.ts";
-import { problem } from "./read.ts";
 import { slowTold } from "./slow.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
@@ -349,7 +348,7 @@ export const missingStubs = (models: Record<string, DomainModel>, out: string, p
   return { set, operations, rules };
 };
 
-const outOfTime = (place: string, slowest: string | undefined): string[] => problemLines(place, { ...problem(0, inputsInTimeRule), ...slowTold(slowest), severity: "warning" });
+const outOfTime = (place: string, slowest: string | undefined): string[] => ruleLines(place, inputsInTimeRule, { ...slowTold(slowest), severity: "warning" });
 
 export const stubFiles = ({ set, operations, rules }: MissingStubs, built: BuiltModules | undefined, startLimit: () => TimeLimit): { files: StubFile[]; lines: string[] } => {
   const loaded = built === undefined ? undefined : { ...built, models: new Map(set.map((model) => [model.contract.urn, model])) };

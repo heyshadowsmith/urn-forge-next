@@ -1,5 +1,5 @@
 import { basename, dirname } from "node:path";
-import { problemLines } from "../contract/problem-lines.ts";
+import { ruleLines } from "../contract/problem-lines.ts";
 import { killedMutantRule, neededWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { camel } from "../emit/typescript/names.ts";
 import { pathFrom } from "../paths.ts";
@@ -8,7 +8,6 @@ import { operationGaps } from "./coverage.ts";
 import { type ContractWithFeatures, factsOf } from "./domains.ts";
 import { changeOf, type Mutant, mutantsOf } from "./mutate.ts";
 import { nearestTo, turnsOf } from "./nearest.ts";
-import { problem } from "./read.ts";
 import type { Waiver } from "./waivers.ts";
 
 export interface GradedFile {
@@ -41,7 +40,7 @@ export interface MutantTask {
 export const waives = (waiver: Waiver, mutant: Mutant): boolean =>
   waiver.function === mutant.function && waiver.from === mutant.from && waiver.to === mutant.to && waiver.occurrence === mutant.occurrence;
 
-const unneeded = (waiversPath: string, waiver: Waiver): string[] => problemLines(`${waiversPath}:${String(waiver.line)}`, problem(0, neededWaiverRule));
+const unneeded = (waiversPath: string, waiver: Waiver): string[] => ruleLines(`${waiversPath}:${String(waiver.line)}`, neededWaiverRule);
 
 export const foundMutants = (domain: ContractWithFeatures, troubled: Set<string>, files: GradedFile[], implementation: string, waivers: Waiver[], waiversPath: string): FoundMutants => {
   const gaps = new Set(operationGaps(factsOf(domain), domain.features).map(({ operation }) => operation));
@@ -90,7 +89,7 @@ const equalNote = (place: string, mutant: Mutant, { tried }: Probed): string[] =
 const counted = (tried: number): string => (tried === 1 ? "1 generated input" : `${String(tried)} generated inputs`);
 
 const survivorTold = (place: string, mutant: Mutant, { tried, found }: Probed = { tried: 0 }): string[] => [
-  ...problemLines(place, problem(0, killedMutantRule)),
+  ...ruleLines(place, killedMutantRule),
   `  change: ${changeOf(mutant)}`,
   ...(found !== undefined ? [`  input: ${found.input}`] : tried === 0 ? [] : [`  tried: ${counted(tried)}, with the same ${tried === 1 ? "answer" : "answers"}`]),
 ];

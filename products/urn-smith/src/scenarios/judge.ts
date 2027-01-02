@@ -2,7 +2,7 @@ import { basename } from "node:path";
 import { type Document, parseDocument, visit } from "yaml";
 import { slowTold } from "./slow.ts";
 import type { Told } from "./told.ts";
-import { problemLines } from "../contract/problem-lines.ts";
+import { ruleLines } from "../contract/problem-lines.ts";
 import { type Answer, answerOf, type Difference, finishedDifference, refusalsOf, refusedByOwnRules } from "./finished-app.ts";
 import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 import type * as Runtime from "../contracts/runtime.ts";
@@ -20,7 +20,6 @@ import { differenceAt, gaveLines, pathText, shown } from "./difference.ts";
 import type { ContractWithFeatures } from "./domains.ts";
 import { notPlainIn } from "./numbers.ts";
 import { causeLine, messageOf } from "./cause.ts";
-import { problem } from "./read.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
 
@@ -364,7 +363,7 @@ const inputLines = ({ input }: Tried): string[] => (input === undefined ? [] : [
 const tryInputs = async (run: Run, domain: ContractWithFeatures, name: string, given: Scenarios | undefined, startLimit: () => TimeLimit, tried: Tried): Promise<void> => {
   const { contract, operations } = domain.model;
   const operation = operations[name]!;
-  const told = (rule: Rule, more: Told & { severity?: string } = {}): string[] => problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, rule), ...more });
+  const told = (rule: Rule, more?: Told & { severity?: string }): string[] => ruleLines(`${domain.contract}#/operations/${name}`, rule, more);
   const type = filledType(operation.input, operation.typeParameters);
   const call = callOf(run, operation, type);
   const pick = (await moduleOf(run, contract.domain))[`${camel(name)}OutputName`];
@@ -430,7 +429,7 @@ export const propertyLines = async (run: Run, domain: ContractWithFeatures, star
     try {
       await tryInputs(run, domain, name, scenarios.get(urn), startLimit, tried);
     } catch (error) {
-      tried.lines.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, implementationReturnsRule), ...thrownTold(run, domain, error) }), ...inputLines(tried), causeLine(error));
+      tried.lines.push(...ruleLines(`${domain.contract}#/operations/${name}`, implementationReturnsRule, thrownTold(run, domain, error)), ...inputLines(tried), causeLine(error));
     }
   }
   return { lines: found.flatMap(({ lines }) => lines), warnings: found.flatMap(({ warnings }) => warnings) };
@@ -516,7 +515,7 @@ const trouble = ({ outcome, reached }: Judging): void => {
 
 const report = (judging: Judging, { rule, told, details }: Broken, line?: Runtime.Decimal, checks: string[] = []): void => {
   const { outcome, reached } = judging;
-  const lines = [...problemLines(placeOf(judging, line), { ...problem(0, rule), ...told }), ...details];
+  const lines = [...ruleLines(placeOf(judging, line), rule, told), ...details];
   const runs = reached.map((operation) => camel(partName(operation).name));
   outcome.lines.push(...lines);
   outcome.reports.push({ fails: rule === stepValueFitsTypeRule ? [] : runs, runs: [...runs, ...checks], lines });

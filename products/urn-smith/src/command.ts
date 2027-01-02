@@ -29,7 +29,7 @@ interface Given {
 }
 
 interface CommandForm {
-  words: readonly string[];
+  kind: Command["kind"];
   options: string;
   target?: string;
   read: (given: Given) => Command | undefined;
@@ -39,20 +39,20 @@ const STRICT = "[--strict] ";
 const OUT = "--out <contract folder> ";
 const BASE = "[--base <ref>] ";
 
-const strictForm = (words: readonly string[], kind: StrictKind): CommandForm => ({
-  words,
+const strictForm = (kind: StrictKind): CommandForm => ({
+  kind,
   options: STRICT,
   read: ({ strict, out, base, paths }) => (out === undefined && base === undefined ? { kind, strict, paths } : undefined),
 });
 
-const outForm = (words: readonly string[], kind: OutKind): CommandForm => ({
-  words,
+const outForm = (kind: OutKind): CommandForm => ({
+  kind,
   options: OUT,
   read: ({ strict, out, paths }) => (out === undefined || strict ? undefined : { kind, out, paths }),
 });
 
-const pathsForm = (words: readonly string[], kind: PathsKind): CommandForm => ({
-  words,
+const pathsForm = (kind: PathsKind): CommandForm => ({
+  kind,
   options: "",
   read: ({ strict, out, base, paths }) => (strict || out !== undefined || base !== undefined ? undefined : { kind, paths }),
 });
@@ -61,7 +61,7 @@ const CONTRACT_URN = /^urn:([^:/\s]+):([^:/\s]+)$/u;
 
 const FORMS: readonly CommandForm[] = [
   {
-    words: ["generate", "contract-stub"],
+    kind: "generate-contract-stub",
     options: OUT,
     target: "urn:<namespace>:<domain>",
     read: ({ strict, out, paths }) => {
@@ -69,45 +69,47 @@ const FORMS: readonly CommandForm[] = [
       return strict || out === undefined || paths.length > 1 || name === null ? undefined : { kind: "generate-contract-stub", out, namespace: name[1]!, domain: name[2]! };
     },
   },
-  strictForm(["check", "contract"], "check-contract"),
-  outForm(["generate", "code"], "generate-code"),
-  outForm(["generate", "implementation-stub"], "generate-implementation-stub"),
-  outForm(["generate", "scenario-stubs"], "generate-scenario-stubs"),
-  pathsForm(["check", "scenarios"], "check-scenarios"),
-  pathsForm(["check", "coverage"], "check-coverage"),
-  pathsForm(["check", "types"], "check-types"),
-  pathsForm(["check", "purity"], "check-purity"),
-  pathsForm(["check", "waivers"], "check-waivers"),
-  pathsForm(["test", "scenarios"], "test-scenarios"),
-  strictForm(["test", "inputs"], "test-inputs"),
+  strictForm("check-contract"),
+  outForm("generate-code"),
+  outForm("generate-implementation-stub"),
+  outForm("generate-scenario-stubs"),
+  pathsForm("check-scenarios"),
+  pathsForm("check-coverage"),
+  pathsForm("check-types"),
+  pathsForm("check-purity"),
+  pathsForm("check-waivers"),
+  pathsForm("test-scenarios"),
+  strictForm("test-inputs"),
   {
-    words: ["challenge", "scenarios"],
+    kind: "challenge-scenarios",
     options: BASE,
     read: ({ strict, out, base, paths }) => (strict || out !== undefined ? undefined : { kind: "challenge-scenarios", base: base ?? "HEAD", paths }),
   },
   {
-    words: ["verify"],
+    kind: "verify",
     options: `${STRICT}${BASE}`,
     read: ({ strict, out, base, paths }) => (out === undefined ? { kind: "verify", strict, base: base ?? "HEAD", paths } : undefined),
   },
 ];
 
+export const nameOf = ({ kind }: Pick<CommandForm, "kind">): string => kind.replace("-", " ");
+const wordsOf = (form: CommandForm): string[] => nameOf(form).split(" ");
+
 const startsWith = (words: readonly string[], start: readonly string[]): boolean => start.every((word, index) => word === words[index]);
 
-const formsFrom = (start: readonly string[]): CommandForm[] => FORMS.filter(({ words }) => startsWith(words, start));
+const formsFrom = (start: readonly string[]): CommandForm[] => FORMS.filter((form) => startsWith(wordsOf(form), start));
 
 export const helpAsked = (words: readonly string[]): boolean => words.includes("--help") && formsFrom(words.slice(0, words.indexOf("--help"))).length > 0;
 
 export const versionAsked = (words: readonly string[]): boolean => words.join(" ") === "--version";
 
-const nameOf = ({ words }: CommandForm): string => words.join(" ");
 const targetOf = ({ target = "<file or folder>..." }: CommandForm): string => target;
 
-export const topicsOf = (words: readonly string[]): string[] => formsFrom(words.slice(0, words.indexOf("--help"))).map(nameOf);
+export const topicsOf = (words: readonly string[]): string[] => formsFrom(words.slice(0, words.indexOf("--help"))).map((form) => nameOf(form));
 
 export const USAGES: ReadonlyMap<string, string> = new Map(FORMS.map((form) => [nameOf(form), `${nameOf(form)} ${form.options}${targetOf(form)}`]));
 
-export const wrongUsageOf = (words: readonly string[]): string => wrongUsage(words, FORMS.map((form) => ({ words: form.words, options: form.options, target: targetOf(form) })));
+export const wrongUsageOf = (words: readonly string[]): string => wrongUsage(words, FORMS.map((form) => ({ words: wordsOf(form), options: form.options, target: targetOf(form) })));
 
 const givenIn = (words: readonly string[]): Given | undefined => {
   const strict = words[0] === "--strict";
@@ -120,8 +122,8 @@ const givenIn = (words: readonly string[]): Given | undefined => {
 };
 
 export const commandOf = (words: readonly string[]): Command | undefined => {
-  const form = FORMS.find((each) => startsWith(words, each.words));
-  const given = form === undefined ? undefined : givenIn(words.slice(form.words.length));
+  const form = FORMS.find((each) => startsWith(words, wordsOf(each)));
+  const given = form === undefined ? undefined : givenIn(words.slice(wordsOf(form).length));
   return given === undefined ? undefined : form?.read(given);
 };
 
