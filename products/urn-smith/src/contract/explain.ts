@@ -1,5 +1,6 @@
 import { OperationNameSchema } from "../contracts/contract-checking.generated.ts";
 import { parse, valueOf } from "../contracts/runtime.ts";
+import { FITS_TYPE } from "../model/parts.ts";
 import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
 import type { TaggedContract } from "./tagged.ts";
 
@@ -17,7 +18,6 @@ const STRUCTURE = new Map([
   [`${CONTRACT_CHECKING_URN}:rule:structure-of-a-map`, ["keys", "values"]],
   [`${CONTRACT_CHECKING_URN}:rule:structure-of-a-union`, ["variants"]],
 ]);
-const FITS_TYPE = "urn:urn-smith:core:rule:value-fits-type";
 const FORBIDDEN_KEY = "Must not use the key ";
 const NAME_PATTERN = "Must match [a-z][a-z0-9]*(-[a-z][a-z0-9]*)*";
 const NAME = "Must be lowercase words joined by hyphens";

@@ -1,4 +1,5 @@
 import { valueOf } from "../contracts/runtime.ts";
+import { nameOf } from "../model/parts.ts";
 import { chainOf, closed, list, type Use } from "./chain.ts";
 import { closest, nearestTold } from "./closest.ts";
 import { listed } from "./explain.ts";
@@ -24,8 +25,6 @@ type Told = Pick<ProblemWithoutSeverity, "message"> & Partial<ProblemWithoutSeve
 const problem = (path: string, rule: string, told: Told): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, ...told });
 
 const textsOf = (value: unknown): string[] => list(value).map((item) => String(item));
-
-const nameOf = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
 
 const argumentsOf = (uses: Use[], wanted: string, name: string): string[][] => uses.flatMap(({ rule, given }) => (rule === wanted ? [textsOf(valueOf(given, name))] : []));
 

@@ -2,11 +2,13 @@ import { basename, dirname, join } from "node:path";
 import { type ScalarTag, stringify } from "yaml";
 import { problemLines } from "../contract/problem-lines.ts";
 import { inputsInTimeRule } from "../contracts/scenario-checking.generated.ts";
-import { camel, functionName, outputNameFunction, partName, pascal } from "../emit/typescript/names.ts";
+import { camel, functionName, outputNameFunction, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { type Checker, edgesOf, filledType, inputsOf, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type RuleModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
+import { definitionOf, type Models } from "../model/find.ts";
+import { partName } from "../model/parts.ts";
 import { pinnedModels, stateChangesOf, transitionsIn } from "../model/state-changes.ts";
 import { tick, type TimeLimit, within } from "../value-generator/budget.ts";
 import { written } from "./difference.ts";
@@ -22,15 +24,15 @@ export interface BuiltModules {
 }
 
 interface LoadedModules extends BuiltModules {
-  models: Map<string, DomainModel>;
+  models: Models;
 }
 
 const schemaOf = (loaded: LoadedModules, type: TypeModel): Schema | undefined => {
   if ("kind" in type) return loaded.rt[type.kind]();
   if (!("ref" in type)) return undefined;
-  const { contract, domain, name } = partName(type.ref);
+  const { domain, name } = partName(type.ref);
   const module = loaded.modules.get(domain);
-  const parameters = Object.keys(loaded.models.get(contract)?.definitions[name]?.typeParameters ?? {});
+  const parameters = Object.keys(definitionOf(loaded.models, type)?.typeParameters ?? {});
   const given = parameters.map((parameter) => (type.arguments[parameter] === undefined ? undefined : schemaOf(loaded, type.arguments[parameter])));
   if (given.length === 0) return module?.[`${pascal(name)}Schema`] as Schema | undefined;
   const factory = module?.[`${camel(name)}Schema`] as ((...schemas: (Schema | undefined)[]) => Schema) | undefined;
@@ -131,7 +133,7 @@ const answerOf = (loaded: LoadedModules, model: DomainModel, name: string, condi
 
 const RANDOM_INPUTS = 100;
 
-const triedInputs = function* (loaded: LoadedModules, models: Map<string, DomainModel>, model: DomainModel, name: string, type: TypeModel, checker: Checker): Generator<ValueModel> {
+const triedInputs = function* (models: Models, model: DomainModel, name: string, type: TypeModel, checker: Checker): Generator<ValueModel> {
   yield* inputsOf(models, type, checker);
   yield* propertyInputsOf(models, type, checker, seeded(`${model.contract.urn}#${name}`), RANDOM_INPUTS).inputs;
 };
@@ -142,7 +144,7 @@ const reachedFor = (loaded: LoadedModules, model: DomainModel, name: string, ope
   if (!condition && conditionsOf(operation).length === 0) return reached;
   const type = filledType(operation.input, operation.typeParameters);
   let written = false;
-  for (const value of triedInputs(loaded, loaded.models, model, name, type, checkerOf(loaded))) {
+  for (const value of triedInputs(loaded.models, model, name, type, checkerOf(loaded))) {
     tick();
     if (inputIssuesOf(loaded, model, name, operation, type, value)?.length !== 0) continue;
     const answer = answerOf(loaded, model, name, condition, value);
@@ -154,7 +156,7 @@ const reachedFor = (loaded: LoadedModules, model: DomainModel, name: string, ope
   return new Map(wanted.flatMap((answer) => [...reached].filter(([each]) => each === answer)));
 };
 
-const changedOutputOf = (models: ReadonlyMap<string, DomainModel>, model: DomainModel, operation: OperationModel) => {
+const changedOutputOf = (models: Models, model: DomainModel, operation: OperationModel) => {
   for (const output of operation.outputs) {
     const states = stateChangesOf(models, model, operation, output.value).filter(({ before }) => before.from !== "among").flatMap(({ lifecycle }) => transitionsIn(lifecycle, operation.urn).flatMap(({ from }) => from.map((state) => ({ lifecycle, state }))));
     if (states.length > 0) return { output: output.name, states };
@@ -171,7 +173,7 @@ const statesFor = (loaded: LoadedModules, model: DomainModel, name: string, oper
   const inputs = changed.states.map(({ lifecycle, state }): StateInput => {
     let first: { value: ValueModel; issues: Runtime.RuleIssue[] } | undefined;
     let other: string | undefined;
-    for (const value of triedInputs(loaded, pinnedModels(loaded.models, lifecycle, state), model, `${name} ${state}`, type, writtenChecksOf(loaded))) {
+    for (const value of triedInputs(pinnedModels(loaded.models, lifecycle, state), model, `${name} ${state}`, type, writtenChecksOf(loaded))) {
       tick();
       const issues = inputIssuesOf(loaded, model, name, operation, type, value);
       if (issues?.every(({ unwritten }) => unwritten !== undefined) !== true) continue;
@@ -250,11 +252,11 @@ interface RuleStub {
   then: string[];
 }
 
-const refusedInput = (loaded: LoadedModules, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel, rule: RuleModel): ValueModel | undefined => {
+const refusedInput = (loaded: LoadedModules, model: DomainModel, name: string, operation: OperationModel, rule: RuleModel): ValueModel | undefined => {
   const pick = loaded.modules.get(model.contract.domain)?.[outputNameFunction(name)];
   if (typeof pick !== "function") return undefined;
   const schema = schemaOf(loaded, operation.input);
-  return inputsOf(models, operation.input, checkerOf(loaded)).find((value) => {
+  return inputsOf(loaded.models, operation.input, checkerOf(loaded)).find((value) => {
     tick();
     const parsed = schema === undefined ? undefined : loaded.rt.parse(schema, plain(loaded, value));
     if (parsed?.ok === false) return false;
@@ -267,12 +269,12 @@ const refusedInput = (loaded: LoadedModules, models: Map<string, DomainModel>, m
   });
 };
 
-const ruleStubOf = (loaded: LoadedModules | undefined, models: Map<string, DomainModel>, model: DomainModel, operation: OperationModel, rule: RuleModel): RuleStub => {
+const ruleStubOf = (loaded: LoadedModules | undefined, model: DomainModel, operation: OperationModel, rule: RuleModel): RuleStub => {
   const uses = (part: { rules: { rule: string }[] }): boolean => rule.severity === "error" && part.rules.some((use) => use.rule === rule.urn);
   const definition = Object.values(model.definitions).find((each) => Object.keys(each.typeParameters).length === 0 && uses(each));
   if (definition !== undefined) {
     const type: TypeModel = { ref: definition.urn, arguments: {} };
-    const edges = loaded === undefined ? [] : edgesOf(models, type, checkerOf(loaded));
+    const edges = loaded === undefined ? [] : edgesOf(loaded.models, type, checkerOf(loaded));
     const input = edges.find((edge) => edge.rule === rule.urn && edge.path.length === 0)?.refused;
     return { ...(loaded === undefined || input !== undefined ? {} : { why: whyNoRefused(loaded, type, rule, "value", (value) => issuesOf(loaded, type, value)) }), when: `check a "${definition.urn}"`, input, then: [`    Then the value is refused by "${rule.urn}"`] };
   }
@@ -280,7 +282,7 @@ const ruleStubOf = (loaded: LoadedModules | undefined, models: Map<string, Domai
   if (used !== undefined) {
     const [usedName, usedOperation] = used;
     const type = filledType(usedOperation.input, usedOperation.typeParameters);
-    const input = loaded === undefined ? undefined : refusedInput(loaded, models, model, usedName, usedOperation, rule);
+    const input = loaded === undefined ? undefined : refusedInput(loaded, model, usedName, usedOperation, rule);
     return { ...(loaded === undefined || input !== undefined ? {} : { why: whyNoRefused(loaded, type, rule, "input", (value) => inputIssuesOf(loaded, model, usedName, usedOperation, type, value)) }), when: `run "${usedOperation.urn}"`, input, then: [`    Then the input is refused by "${rule.urn}"`] };
   }
   return { when: `run "${operation.urn}"`, input: undefined, then: [`    Then the output is "${operation.outputs[0]?.name ?? "result"}":`, ...docString("false")] };
@@ -350,8 +352,7 @@ export const missingStubs = (models: Record<string, DomainModel>, out: string, p
 const outOfTime = (place: string, slowest: string | undefined): string[] => problemLines(place, { ...problem(0, inputsInTimeRule), ...slowTold(slowest), severity: "warning" });
 
 export const stubFiles = ({ set, operations, rules }: MissingStubs, built: BuiltModules | undefined, startLimit: () => TimeLimit): { files: StubFile[]; lines: string[] } => {
-  const models = new Map(set.map((model) => [model.contract.urn, model]));
-  const loaded = built === undefined ? undefined : { ...built, models };
+  const loaded = built === undefined ? undefined : { ...built, models: new Map(set.map((model) => [model.contract.urn, model])) };
   const files = new Map<string, StubFile>();
   const lines: string[] = [];
   for (const { file, model, name, operation, condition, folder, path } of operations) {
@@ -360,8 +361,8 @@ export const stubFiles = ({ set, operations, rules }: MissingStubs, built: Built
   }
   for (const { file, model, name, ruleName, rule, operation, folder, path } of rules) {
     if (files.has(path)) continue;
-    const found = loaded === undefined ? undefined : within(startLimit(), () => ruleStubOf(loaded, models, model, operation, rule), (slowest) => lines.push(...outOfTime(`${file}#/rules/${ruleName}`, slowest)));
-    files.set(path, { folder, path, text: ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, models, model, operation, rule)) });
+    const found = loaded === undefined ? undefined : within(startLimit(), () => ruleStubOf(loaded, model, operation, rule), (slowest) => lines.push(...outOfTime(`${file}#/rules/${ruleName}`, slowest)));
+    files.set(path, { folder, path, text: ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, model, operation, rule)) });
   }
   return { files: [...files.values()], lines };
 };

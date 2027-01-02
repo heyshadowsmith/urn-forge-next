@@ -1,6 +1,7 @@
 import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { readYaml as readTree, type YamlFault, YamlNumber } from "../contracts/yaml.ts";
+import { FITS_TYPE } from "../model/parts.ts";
 
 const PLAIN = /^-?(0|[1-9][0-9]*)(\.[0-9]*[1-9])?$/u;
 const MOST_DIGITS = 100000;
@@ -66,7 +67,7 @@ export const readYaml = (text: string): ContractYaml => {
   if (fault !== undefined) return { value: undefined, problems: [faultProblem(fault, text)], readable: false, lineOf: tree.lineOf };
   const problems: ProblemWithoutSeverity[] = [
     ...tree.flows.map((path) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:block-style`, message: "Must be written in block style, one entry on each line, and none when empty" })),
-    ...tree.keys.map((path) => ({ path, rule: "urn:urn-smith:core:rule:value-fits-type", message: "Must be a string" })),
+    ...tree.keys.map((path) => ({ path, rule: FITS_TYPE, message: "Must be a string" })),
   ];
   const styled = tree.flows.length;
   return { value: decimals(tree.value, "", problems), problems, readable: problems.length === styled, lineOf: tree.lineOf };

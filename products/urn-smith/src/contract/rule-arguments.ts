@@ -1,5 +1,6 @@
 import { freeKeyCheck, freeKeyRule } from "../contracts/contract-checking.generated.ts";
 import { define, parse, ruleCheck, string, valueOf } from "../contracts/runtime.ts";
+import { CHOICES } from "../model/parts.ts";
 import { NONE, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { brokenRules } from "./argument-rules.ts";
 import { listed } from "./explain.ts";
@@ -14,7 +15,6 @@ const MESSAGES = new Map([
 
 const KINDS_OF_ONE_VALUE = ["string", "decimal", "boolean", "array", "map", "union"];
 const REGEX = "urn:urn-smith:core:definition:regex";
-const ONE_OF_CHOICES = "urn:urn-smith:core:rule:one-of-choices";
 const FreeTextSchema = define<string>(freeKeyRule.urn, string(), ruleCheck(freeKeyRule, freeKeyCheck, {}));
 
 interface Place {
@@ -49,7 +49,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     const refused = (path: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:rule-arguments`, message });
     return [
       ...misplaced,
-      ...Object.values(valueOf(valueOf({ [urn]: given }, ONE_OF_CHOICES), "choices") ?? []).flatMap((choice, position) =>
+      ...Object.values(valueOf(valueOf({ [urn]: given }, CHOICES), "choices") ?? []).flatMap((choice, position) =>
         Object.values(valueOf(parse(FreeTextSchema, String(choice)), "issues") ?? []).map(({ rule, message }: { rule: string; message: string }) => ({ path: `${at}/choices/${position}`, rule, message })),
       ),
       ...entries(given).flatMap(([name, value]) => {

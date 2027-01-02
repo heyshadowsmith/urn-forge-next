@@ -1,6 +1,8 @@
 import ts from "typescript";
-import { implementationInterface, partName, pascal, uncheckedName } from "../emit/typescript/names.ts";
+import { implementationInterface, pascal, uncheckedName } from "../emit/typescript/names.ts";
 import { type DomainModel } from "../model/model.ts";
+import type { Models } from "../model/find.ts";
+import { partName } from "../model/parts.ts";
 import type { Told } from "./told.ts";
 
 export interface TypePlace extends Told {
@@ -11,7 +13,7 @@ export interface TypePlace extends Told {
 
 export interface TypedDomain {
   model: DomainModel;
-  byUrn: ReadonlyMap<string, DomainModel>;
+  byUrn: Models;
   start: string;
   generated: string;
 }

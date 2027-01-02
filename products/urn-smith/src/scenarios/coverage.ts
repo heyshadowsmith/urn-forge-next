@@ -1,8 +1,9 @@
 import { Decimal } from "../contracts/runtime.ts";
 import { readYaml, YamlNumber } from "../contracts/yaml.ts";
 import { coveredBoundRule, coveredConditionRule, coveredOutputRule, coveredRuleRule, coveredStateRule, coveredTransitionRule, type UncheckedScenario, type UncheckedThenStep } from "../contracts/scenario-checking.generated.ts";
+import { nameOf } from "../model/parts.ts";
 import type { FeatureFile } from "./domains.ts";
-import { type BoundFact, type DomainFacts, featureName, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
+import { type BoundFact, type DomainFacts, featureName, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
 import { type FeatureProblem, ruleTold } from "./read.ts";
 import { stateBefore, stateIn } from "./states.ts";
 import type { Told } from "./told.ts";

@@ -1,21 +1,17 @@
 import type { DefinitionModel, DomainModel, RuleModel, RuleUseModel, TypeModel } from "../../model/model.ts";
+import { chainOf, refsIn, typesIn } from "../../model/find.ts";
+import { partName } from "../../model/parts.ts";
 import { requiredNames } from "../../model/required.ts";
-import { type Context, definitionOf, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedDoc, uncheckedText } from "./context.ts";
-import { fieldsName, partName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
+import { type Context, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedDoc, uncheckedText } from "./context.ts";
+import { fieldsName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
-
-const requiredIn = (context: Context, type: TypeModel): string[] => {
-  const definition = "ref" in type ? definitionOf(context, type.ref) : undefined;
-  if (definition === undefined) return [];
-  return [...requiredNames(definition.rules), ...(definition.narrows === undefined ? [] : requiredIn(context, definition.narrows))];
-};
 
 type Text = (context: Context, type: TypeModel) => string;
 
 const narrowedText = (context: Context, narrows: TypeModel, rules: RuleUseModel[], textOf: Text): string => {
   const text = textOf(context, narrows);
-  const known = requiredIn(context, narrows);
+  const known = chainOf(context.byUrn, narrows).flatMap((definition) => requiredNames(definition.rules));
   const added = requiredNames(rules).filter((name) => !known.includes(name));
   return added.length === 0 ? text : `${text} & Required<Pick<${text}, ${added.map(quote).join(" | ")}>>`;
 };
@@ -83,21 +79,6 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
   return [...doc(definition), ...types, "", uncheckedDoc(definition), uncheckedType(context, name, definition), "", ...doc(definition), value];
 };
 
-const references = (type: TypeModel | undefined): string[] => {
-  if (type === undefined) return [];
-  if ("ref" in type) return [type.ref, ...Object.values(type.arguments).flatMap(references)];
-  return [];
-};
-
-const uses = (definition: DefinitionModel): string[] => [
-  ...references(definition.narrows),
-  ...Object.values(definition.properties ?? {}).flatMap((property) => references(property.type)),
-  ...references(definition.items),
-  ...references(definition.keys),
-  ...references(definition.values),
-  ...Object.values(definition.variants ?? {}).flatMap((variant) => references(variant.type)),
-];
-
 export const inOrder = (model: DomainModel): [string, DefinitionModel][] => {
   const order: [string, DefinitionModel][] = [];
   const seen = new Set<string>();
@@ -105,7 +86,7 @@ export const inOrder = (model: DomainModel): [string, DefinitionModel][] => {
     const definition = model.definitions[name];
     if (definition === undefined || seen.has(name)) return;
     seen.add(name);
-    for (const urn of uses(definition)) {
+    for (const urn of typesIn(definition).flatMap(refsIn)) {
       const part = partName(urn);
       if (part.contract === model.contract.urn) visit(part.name);
     }

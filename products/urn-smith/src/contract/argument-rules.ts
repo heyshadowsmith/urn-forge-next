@@ -1,4 +1,5 @@
 import { fill, valueOf } from "../contracts/runtime.ts";
+import { CORE_RULE } from "../model/parts.ts";
 import { chainOf, closed, keeps, list, type Use } from "./chain.ts";
 import { NONE } from "./problem.ts";
 import { entries, type FindPart } from "./types.ts";
@@ -11,7 +12,7 @@ interface BrokenRule {
 const PARAMETER = /\{([^{}]*)\}/gu;
 
 const told = (find: FindPart, { rule, given }: Use): string =>
-  String(valueOf(find(`urn:urn-smith:core:rule:${rule}`), "failure-message")).replace(PARAMETER, (_match, parameter: string) => fill([{ parameter }], Object(given)));
+  String(valueOf(find(`${CORE_RULE}${rule}`), "failure-message")).replace(PARAMETER, (_match, parameter: string) => fill([{ parameter }], Object(given)));
 
 export const brokenRules = (find: FindPart, type: unknown, given: unknown, path: string): BrokenRule[] => {
   const { uses, part, scope, kind } = chainOf(find, type);

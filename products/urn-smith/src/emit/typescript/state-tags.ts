@@ -1,8 +1,7 @@
 import { conditionsOf, type DomainModel, type LifecycleModel, type OperationModel } from "../../model/model.ts";
+import type { Models } from "../../model/find.ts";
+import { partName } from "../../model/parts.ts";
 import { refusingConditions, stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
-import { partName } from "./names.ts";
-
-type Models = ReadonlyMap<string, DomainModel>;
 
 const eitherOf = (states: string[]): string => [states.slice(0, -1).join(", "), ...states.slice(-1)].filter((text) => text !== "").join(" or ");
 

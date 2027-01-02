@@ -1,10 +1,10 @@
 import { Decimal, valueOf } from "../contracts/runtime.ts";
+import { REQUIRED } from "../model/parts.ts";
 import { type Chain, chainOf, closed, keeps, list, type Use } from "./chain.ts";
 import { closest, nearestTold } from "./closest.ts";
 import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { entries, type FindPart, keys } from "./types.ts";
 
-const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 const ZERO = Decimal.of("0");
 const TENTH = Decimal.of("0.1");
 

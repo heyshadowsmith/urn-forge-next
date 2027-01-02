@@ -1,4 +1,5 @@
 import { Decimal, valueOf } from "../contracts/runtime.ts";
+import { CORE, CORE_RULE, nameOf, PART_URN } from "../model/parts.ts";
 import { closest, nearestTold } from "./closest.ts";
 import { listed, nameFor } from "./explain.ts";
 import { formAt } from "./forms.ts";
@@ -36,13 +37,10 @@ interface Place {
   message: string;
 }
 
-const CORE = "urn:urn-smith:core";
 const MOST = 80;
 const URN = /^urn:/u;
 const PARSE_RULES = ["value-fits-type", "known-key"];
-const FULL_URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 
-const nameOf = (urn: string): string => urn.slice(urn.lastIndexOf(":") + 1);
 const namesIn = (value: unknown): string[] => (isRecord(value) ? Object.keys(value) : []);
 const itemsOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const allowedOf = (names: string[]): { allowed?: string } => (names.length === 0 ? {} : { allowed: names.join(", ") });
@@ -59,7 +57,7 @@ const shown = (value: unknown): string => {
 };
 
 const nearestPart = (given: string, urns: string[]): string | undefined => {
-  if (URN.test(given) && !FULL_URN.test(given)) return undefined;
+  if (URN.test(given) && !PART_URN.test(given)) return undefined;
   const name = closest(nameOf(given), urns.map(nameOf));
   return urns.find((urn) => nameOf(urn) === name);
 };
@@ -90,9 +88,9 @@ const ownPart = ({ known, keys }: Place): string => `${known.own}:${keys[0]!.sli
 
 const nearestRule = ({ partsOf }: Known, given: string): string | undefined => {
   const word = wordFor(RULE_WORDS, nameOf(given));
-  if (word !== undefined) return `${CORE}:rule:${word}`;
-  if (WHOLE.test(nameOf(given))) return `${CORE}:rule:at-most-fraction-digits`;
-  if (wordFor(TEXT_FORMATS, nameOf(given).replace(/^is-/u, "")) !== undefined) return `${CORE}:rule:standard-format`;
+  if (word !== undefined) return `${CORE_RULE}${word}`;
+  if (WHOLE.test(nameOf(given))) return `${CORE_RULE}at-most-fraction-digits`;
+  if (wordFor(TEXT_FORMATS, nameOf(given).replace(/^is-/u, "")) !== undefined) return `${CORE_RULE}standard-format`;
   return nearestPart(given, partsOf("rule").filter((urn) => !PARSE_RULES.includes(nameOf(urn))));
 };
 
@@ -190,7 +188,7 @@ const keyTold = ({ known, keys, last }: Place): Told => {
   const nearest = missing.find((key) => key === word) ?? closest(last, missing);
   if (nearest !== undefined) return { message, nearest, renames: nearest };
   const rule = parent[0] === "definitions" ? wordFor(RULE_WORDS, last) : undefined;
-  return rule === undefined ? { message, ...allowedOf(allowed) } : { message, nearest: `the rule ${CORE}:rule:${rule}` };
+  return rule === undefined ? { message, ...allowedOf(allowed) } : { message, nearest: `the rule ${CORE_RULE}${rule}` };
 };
 
 const entriesTold = ({ value, message }: Place): Told => ({ message: message.replace("entries", "variants"), found: `only ${listed(namesIn(value))}` });
@@ -221,7 +219,7 @@ const formTold = (place: Place): Told => {
   if (value === null && ["description", "intent"].includes(field)) return { message: `Must not be empty, because ${field} needs a value` };
   const form = formAt(keys);
   if (form === undefined) return { found: shown(value) };
-  if (keys.at(-2) === "rules" && typeof value === "string" && FULL_URN.test(value)) {
+  if (keys.at(-2) === "rules" && typeof value === "string" && PART_URN.test(value)) {
     const loaded = known.versionOf(value.split(":rule:")[0]!) !== undefined || value.startsWith(`${known.own}:`);
     if (loaded && known.partOf(value) === undefined) return ruleTold(place, value);
   }
@@ -265,14 +263,14 @@ const placeTold = (place: Place): Told => {
   const side = String(/-(least|most)-/u.exec(nameOf(last))?.[1]);
   const counterpart = COUNTERPARTS.get(side)?.get(kind);
   const told = { message: `Must be a rule for ${kind}, and this rule is for ${listed(places)}`, found: last };
-  return { ...told, ...(counterpart === undefined ? allowedOf(rulesFor(known, kind)) : { nearest: `${CORE}:rule:at-${side}-${counterpart}` }) };
+  return { ...told, ...(counterpart === undefined ? allowedOf(rulesFor(known, kind)) : { nearest: `${CORE_RULE}at-${side}-${counterpart}` }) };
 };
 
 const CHOICES = "Must be one of ";
 
 const argumentTold = (place: Place): Told => {
   const { known, keys, last, value, message } = place;
-  const used = keys.findIndex((key) => FULL_URN.test(key));
+  const used = keys.findIndex((key) => PART_URN.test(key));
   if (message.startsWith("Must not give ")) {
     const given = namesIn(at(known.file, keys.slice(0, used + 1)));
     const [missing] = parametersOf(known, keys[used]!).filter((name) => !given.includes(name));

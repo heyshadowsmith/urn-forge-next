@@ -2,11 +2,12 @@ import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
 import { type DefinitionModel, type DomainModel, KINDS, type LifecycleModel, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel, type VariantModel } from "./model.ts";
+import { filled } from "./find.ts";
+import { CORE, PART_URN, partName } from "./parts.ts";
 import { statesOf, transitionsOf } from "../contract/lifecycles.ts";
 import { requiredNames } from "./required.ts";
 
 const PRIMS = ["boolean", "decimal", "string"] as const;
-const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
 
 type Part = Record<string, unknown>;
@@ -26,17 +27,10 @@ const valueModel = (value: unknown): ValueModel => {
 const typeModel = (expression: unknown): TypeModel => {
   if (typeof expression === "string") {
     if ((PRIMS as readonly string[]).includes(expression)) return { kind: expression as (typeof PRIMS)[number] };
-    return URN.test(expression) ? { ref: expression, arguments: {} } : { parameter: expression };
+    return PART_URN.test(expression) ? { ref: expression, arguments: {} } : { parameter: expression };
   }
   const [[name, given] = ["", undefined]] = entries(expression);
   return { ref: name, arguments: Object.fromEntries(entries(given).map(([key, type]) => [key, typeModel(type)])) };
-};
-
-const substitute = (type: TypeModel, given: Record<string, TypeModel>): TypeModel => {
-  const map = (types: Record<string, TypeModel>): Record<string, TypeModel> => Object.fromEntries(Object.entries(types).map(([name, inner]) => [name, substitute(inner, given)]));
-  if ("parameter" in type) return given[type.parameter] ?? type;
-  if ("ref" in type) return { ref: type.ref, arguments: map(type.arguments) };
-  return type;
 };
 
 const message = (template: unknown): MessageModel =>
@@ -53,8 +47,8 @@ const createRuleUses = (find: FindPart, kindOf: (type: TypeModel) => TypeKind | 
     const part = find(type.ref);
     if (part === undefined) return undefined;
     const found = member(part);
-    if (found !== undefined) return substitute(typeModel(found), type.arguments);
-    return (KINDS as unknown[]).includes(part["type"]) ? undefined : memberOf(substitute(typeModel(part["type"]), type.arguments), member);
+    if (found !== undefined) return filled(typeModel(found), type.arguments);
+    return (KINDS as unknown[]).includes(part["type"]) ? undefined : memberOf(filled(typeModel(part["type"]), type.arguments), member);
   };
   const property = (type: TypeModel | undefined, name: string): TypeModel | undefined => memberOf(type, (part) => (isRecord(part["properties"]) ? part["properties"][name] : undefined));
   const argument = (value: unknown, type: TypeModel | undefined): ValueModel => {
@@ -138,7 +132,7 @@ const ruleModel = (urn: string, part: Part, find: FindPart, ruleUses: RuleUses):
   const given = "ref" in input ? input.arguments : {};
   const parameters = entries(shape?.["properties"])
     .filter(([name]) => !reserved.has(name))
-    .map(([name, type]): [string, PropertyModel] => [name, { type: substitute(typeModel(type), given), required: required.includes(name) }]);
+    .map(([name, type]): [string, PropertyModel] => [name, { type: filled(typeModel(type), given), required: required.includes(name) }]);
   return {
     urn,
     description: text(part["description"]),
@@ -225,15 +219,15 @@ export interface Built {
 const findIn =
   (contracts: CheckedSet["contracts"]): FindPart =>
   (urn) => {
-    const [, namespace = "", domain = "", sort = "", name = ""] = urn.split(":");
-    const section = contracts.get(`urn:${namespace}:${domain}`)?.contract?.[`${sort}s`];
-    const part = isRecord(section) ? section[name] : undefined;
+    const { contract, section, name } = partName(urn);
+    const parts = contracts.get(contract)?.contract?.[`${section}s`];
+    const part = isRecord(parts) ? parts[name] : undefined;
     return isRecord(part) ? part : undefined;
   };
 
 export const coreModel = (): DomainModel => {
   const { contracts } = checkContractSet([]);
-  const core = contracts.get("urn:urn-smith:core")?.contract;
+  const core = contracts.get(CORE)?.contract;
   if (core === undefined) throw new Error("The core contract does not load");
   return modelOf(core, findIn(contracts));
 };

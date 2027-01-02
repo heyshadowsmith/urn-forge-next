@@ -3,10 +3,12 @@ import { problemLines } from "../contract/problem-lines.ts";
 import { wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
+import type { Models } from "../model/find.ts";
+import { nameOf } from "../model/parts.ts";
 import { stateChangesOf, transitionsIn } from "../model/state-changes.ts";
 import { boundFacts } from "./bounds.ts";
 import { coverageGaps, type Gap } from "./coverage.ts";
-import { type DomainFacts, nameOf, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
+import { type DomainFacts, type OperationFact, type RuleFact, type StateFact } from "./facts.ts";
 import { problem, type ReadFeature, readFeature } from "./read.ts";
 
 export interface FeatureFile {
@@ -28,10 +30,10 @@ const inputLines = (model: DomainModel, type: TypeModel): string[] => {
   return properties === undefined ? [`<${typeText(type)}>`] : Object.entries(properties).map(([name, property]) => `${name}: <${typeText(property.type)}>`);
 };
 
-const startsElsewhere = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel, urn: string): boolean =>
+const startsElsewhere = (byUrn: Models, model: DomainModel, urn: string): boolean =>
   Object.values(model.operations).some((operation) => operation.outputs.some(({ value }) => stateChangesOf(byUrn, model, operation, value).some(({ lifecycle, before }) => lifecycle.urn === urn && before.from === "among")));
 
-const stateFacts = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel, operation: OperationModel): StateFact[] =>
+const stateFacts = (byUrn: Models, model: DomainModel, operation: OperationModel): StateFact[] =>
   operation.outputs.flatMap(({ name, value }) =>
     stateChangesOf(byUrn, model, operation, value).filter(({ before }) => before.from !== "among").map(({ lifecycle, before }) => ({
       lifecycle: lifecycle.urn,
@@ -44,7 +46,7 @@ const stateFacts = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel,
     })),
   );
 
-const operationFacts = (byUrn: ReadonlyMap<string, DomainModel>, model: DomainModel): OperationFact[] =>
+const operationFacts = (byUrn: Models, model: DomainModel): OperationFact[] =>
   Object.values(model.operations).map((operation) => {
     const states = stateFacts(byUrn, model, operation);
     return { urn: operation.urn, input: inputLines(model, operation.input), outputs: operation.outputs.map(({ name, value }) => ({ name, valued: value !== undefined })), ...(states.length === 0 ? {} : { states }) };
