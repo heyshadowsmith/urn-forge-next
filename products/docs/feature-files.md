@@ -1011,7 +1011,9 @@ A few need an input that the gate did not make, so the note stays visible.
 A mutant that survives is still a problem in two cases:
 
 - The gate made fewer than 20 inputs, and they are not all the values of the input type.
-- The gate cannot run the inputs in 5 seconds.
+- The gate takes too long.
+  It has 10 seconds for each operation to make the inputs.
+  Then the changed code has three times what your code took for the same inputs, and at least 5 seconds.
   The problem then has only the change.
 
 ### Waivers

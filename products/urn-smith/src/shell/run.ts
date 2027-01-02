@@ -50,6 +50,7 @@ export const workerSpent = (heap: number): boolean => heap > SPENT_HEAP;
 interface MutantResult {
   killed: boolean;
   probed?: Probed;
+  took?: number;
 }
 
 export type MutantAnswer = MutantResult & { heap: number };
@@ -72,7 +73,7 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
     const names = Object.entries(model.operations).filter(([, { urn }]) => urns.includes(urn)).map(([name]) => name);
     for (const name of names) if (!known.has(name)) known.set(name, await probesOf(run, domain, name, () => timeLimit(INPUT_BUDGET / 10), setup.numbers));
     const tried = names.flatMap((name) => known.get(name) ?? []);
-    return { probes: tried.flatMap(({ probes }) => probes), every: tried.every(({ every }) => every) };
+    return { probes: tried.flatMap(({ probes }) => probes), every: tried.every(({ every }) => every), took: tried.reduce((sum, { took }) => sum + took, 0) };
   };
   return async ({ turns, changed, probes }) => {
     if (changed !== undefined && probes !== undefined) {
@@ -80,6 +81,7 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
       const found = await toldApart(runOf(engineFor(folder, new Map([[changed.path, changed.source]])), domain), domain, given);
       return { killed: false, probed: { tried: given.length, every, ...(found === undefined ? {} : { found: { name: found.name, input: found.shown } }) } };
     }
+    if (probes !== undefined) return { killed: false, took: (await probesFor(probes)).took };
     if (changed === undefined) {
       const outcome = await scenarioOutcome(run, domain, { callImplementation: true, scope: new Set(turns.flat()), skipped });
       return { killed: outcome.lines.length > 0 || run.unwritten.size > 0 };
@@ -114,7 +116,9 @@ const asked = async (worker: Worker, job: MutantJob, limit?: number): Promise<Mu
   return answer;
 };
 
-const PROBE_LIMIT = 5000;
+const LEAST_PROBE_LIMIT = 5000;
+
+export const probeLimit = (took: number): number => Math.max(LEAST_PROBE_LIMIT, CLEAN_FACTOR * took);
 
 const probesOfTask = ({ turns }: MutantTask): string[] => {
   const nearest = turns.filter((turn) => turn.length === 1).flat();
@@ -127,6 +131,7 @@ const survivalOf = async (tasks: MutantTask[], setup: MutantSetup, waived: Reado
   const workers = Array.from({ length: Math.min(POOL, tasks.length) }, spawn);
   const clean = new Map<string, number>();
   const survived: boolean[] = [];
+  const late = new Set<string>();
   const askedIn = async (slot: number, job: MutantJob, limit: number): Promise<MutantAnswer | undefined> => {
     const answer = await asked(workers[slot]!, job, limit);
     if (answer === undefined || workerSpent(answer.heap)) {
@@ -151,7 +156,11 @@ const survivalOf = async (tasks: MutantTask[], setup: MutantSetup, waived: Reado
           const answer = await askedIn(slot, { turns, changed }, mutantLimit(clean.get(key) ?? 0));
           survived[index] = answer?.killed === false;
           if (!survived[index] || waived.has(index)) continue;
-          const tried = await askedIn(slot, { turns: [], changed, probes: probesOfTask(tasks[index]!) }, PROBE_LIMIT);
+          const probes = probesOfTask(tasks[index]!);
+          const asks = probes.join(" ");
+          const made = late.has(asks) ? undefined : await askedIn(slot, { turns: [], probes }, INPUT_BUDGET * probes.length);
+          if (made === undefined) late.add(asks);
+          const tried = made === undefined ? undefined : await askedIn(slot, { turns: [], changed, probes }, probeLimit(made.took ?? 0));
           if (tried?.probed !== undefined) probed.set(index, tried.probed);
         }
       }),
