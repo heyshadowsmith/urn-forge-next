@@ -1,9 +1,9 @@
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { REQUIRED } from "../model/parts.ts";
-import { type Chain, chainOf, closed, keeps, list, type Use } from "./chain.ts";
+import { type Chain, chainOf, closed, keeps, type Use } from "./chain.ts";
 import { closest, nearestTold } from "./closest.ts";
 import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
-import { entries, type FindPart, keys } from "./types.ts";
+import { entries, type FindPart, keys, list } from "./types.ts";
 
 const ZERO = Decimal.of("0");
 const TENTH = Decimal.of("0.1");
@@ -75,7 +75,7 @@ const choicesOf = (uses: Use[]): unknown[] | undefined => {
 const sizeOf = (find: FindPart, chain: Chain, field: string): number | undefined => {
   const { uses, kind } = chainOf(find, closed(valueOf(chain.part, field), chain.scope));
   const choices = choicesOf(uses) ?? (kind === "boolean" ? [true, false] : undefined);
-  return choices === undefined ? undefined : new Set(choices.map((choice) => String(choice))).size;
+  return choices === undefined ? undefined : new Set(choices.map((each) => String(each))).size;
 };
 
 const tooMany = (size: number | undefined, least: Limit[]): Limit[] => (size === undefined ? [] : least.filter(({ at }) => at.compare(Decimal.of(String(size))) > 0));

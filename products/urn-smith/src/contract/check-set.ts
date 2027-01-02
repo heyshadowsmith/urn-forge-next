@@ -9,6 +9,7 @@ import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
 import { taggedContract } from "./tagged.ts";
+import { entries, keys, list } from "./types.ts";
 
 export type Severity = "error" | "warning";
 
@@ -80,31 +81,18 @@ const readContract = ({ name, text }: ContractFile): ContractRead => {
 };
 
 const unstatedRequired = (contract: Record<string, unknown>): ProblemWithoutSeverity[] =>
-  Object.entries(Object(valueOf(contract, "definitions"))).flatMap(([name, definition]) => {
-    const [properties, rules] = [valueOf(definition, "properties"), valueOf(definition, "rules")];
-    if (!isRecord(properties) || (Array.isArray(rules) && rules.some((use) => valueOf(use, REQUIRED) !== undefined))) return [];
-    return [
-      {
-        ...problem(`/definitions/${name}`, "stated-required-properties", "Must say which properties are required, because a property is optional until required-properties names it"),
-      },
-    ];
+  entries(valueOf(contract, "definitions")).flatMap(([name, definition]) => {
+    if (!isRecord(valueOf(definition, "properties")) || list(valueOf(definition, "rules")).some((use) => valueOf(use, REQUIRED) !== undefined)) return [];
+    return [problem(`/definitions/${name}`, "stated-required-properties", "Must say which properties are required, because a property is optional until required-properties names it")];
   });
 
 const CORE_READ: ContractRead = { problems: [], contract: CORE_CONTRACT, ...identityOf(CORE_CONTRACT) };
-
-const usesOf = (contract: unknown): [string, unknown][] => {
-  const uses = valueOf(contract, "uses");
-  return isRecord(uses) ? Object.entries(uses) : [];
-};
 
 const knownOf = ({ value: file }: ContractRead, index: Map<string, NamedRead>): Known => {
   const { urn: own = "" } = identityOf(file);
   const fileOf = (contract: string): unknown => (contract === own ? file : index.get(contract)?.contract);
   const partsOf = (section: Section): string[] =>
-    [own, CORE_READ.urn!, ...usesOf(file).map(([other]) => other)].filter((contract, place, all) => all.indexOf(contract) === place).flatMap((contract) => {
-      const parts = valueOf(fileOf(contract), `${section}s`);
-      return isRecord(parts) ? Object.keys(parts).flatMap((name) => `${contract}:${section}:${name}`) : [];
-    });
+    [own, CORE_READ.urn!, ...keys(valueOf(file, "uses"))].filter((contract, place, all) => all.indexOf(contract) === place).flatMap((contract) => keys(valueOf(fileOf(contract), `${section}s`)).map((name) => `${contract}:${section}:${name}`));
   const partOf = (urn: string): unknown => {
     const { contract, section, name } = partName(urn);
     return valueOf(valueOf(fileOf(contract), `${section}s`), name);
@@ -139,13 +127,13 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     if (from === to) return true;
     if (seen.has(from)) return false;
     seen.add(from);
-    return usesOf(index.get(from)?.contract).some(([next]) => reaches(next, to, seen));
+    return keys(valueOf(index.get(from)?.contract, "uses")).some((next) => reaches(next, to, seen));
   };
   const unread = new Set(given.map((read) => read.unread));
   const result = new Map<string, Problem[]>();
   for (const read of given) {
     const { contract = {}, urn = "" } = read;
-    const pins = new Map(usesOf(contract));
+    const pins = new Map(entries(valueOf(contract, "uses")));
     for (const [other, version] of pins) {
       const found = index.get(other);
       if (other === urn) continue;

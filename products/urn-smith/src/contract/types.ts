@@ -30,7 +30,8 @@ const NEEDS = new Map([
 ]);
 
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
-export const keys = (value: unknown): string[] => (value === NONE ? [] : Object.keys(isRecord(value) ? value : {}));
+export const keys = (value: unknown): string[] => entries(value).map(([key]) => key);
+export const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 const typed = (kind: string, name = "", args: Scope = new Map()): InferredType => ({ kind, kinds: [kind], name, args });
 
@@ -39,13 +40,8 @@ const UNKNOWN: InferredType = { ...typed("unknown"), kinds: [] };
 export const scopeOf = (part: unknown, kind: "parameter" | "variable"): Scope =>
   new Map(entries(valueOf(part, "type-parameters")).map(([name, kinds]) => [name, { ...typed(kind, name), kinds: Array.isArray(kinds) ? kinds.map((each) => String(each)) : ANY }]));
 
-export const requiredOf = (part: unknown): string[] => {
-  const uses = valueOf(part, "rules");
-  return (Array.isArray(uses) ? uses : []).flatMap((use) => {
-    const names = valueOf(valueOf(use, REQUIRED), "properties");
-    return Array.isArray(names) ? names.map((name) => String(name)) : [];
-  });
-};
+export const requiredOf = (part: unknown): string[] =>
+  list(valueOf(part, "rules")).flatMap((use) => list(valueOf(valueOf(use, REQUIRED), "properties")).map((each) => String(each)));
 
 export const matches = (pattern: InferredType, type: InferredType, bound: Scope): boolean => {
   if (pattern.kind === "unknown" || type.kind === "unknown") return true;

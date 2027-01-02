@@ -1,10 +1,10 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { nameOf } from "../model/parts.ts";
-import { chainOf, closed, list, type Use } from "./chain.ts";
+import { chainOf, closed, type Use } from "./chain.ts";
 import { closest, nearestTold } from "./closest.ts";
 import { listed } from "./explain.ts";
 import { CONTRACT_CHECKING_URN, NONE, type ProblemWithoutSeverity } from "./problem.ts";
-import { createTypes, entries, type FindPart, type InferredType, matches, requiredOf, scopeOf } from "./types.ts";
+import { createTypes, entries, type FindPart, type InferredType, list, matches, requiredOf, scopeOf } from "./types.ts";
 
 export const LIFECYCLE_RULES = ["state-property-with-choices", "known-state", "reachable-state", "no-transition-from-final", "path-to-final-state", "subject-in-and-out", "one-entry-per-from-state", "operation-in-transitions"];
 
@@ -24,7 +24,7 @@ type Told = Pick<ProblemWithoutSeverity, "message"> & Partial<ProblemWithoutSeve
 
 const problem = (path: string, rule: string, told: Told): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, ...told });
 
-const textsOf = (value: unknown): string[] => list(value).map((item) => String(item));
+const textsOf = (value: unknown): string[] => list(value).map((each) => String(each));
 
 const argumentsOf = (uses: Use[], wanted: string, name: string): string[][] => uses.flatMap(({ rule, given }) => (rule === wanted ? [textsOf(valueOf(given, name))] : []));
 
@@ -65,7 +65,7 @@ export const checkLifecycles = (own: string, file: Record<string, unknown>, find
 
   const gives = (subject: string, operation: unknown): boolean =>
     list(valueOf(operation, "outputs"))
-      .flatMap((output) => entries(output))
+      .flatMap(entries)
       .some(([, fields]) => isSubject(subject, typeOf(valueOf(fields, "value"), scopeOf(operation, "parameter"))));
 
   const propertyProblem = (path: string, subject: string): ProblemWithoutSeverity => {

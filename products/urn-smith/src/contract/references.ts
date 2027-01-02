@@ -9,7 +9,7 @@ import { checkLifecycles } from "./lifecycles.ts";
 import { checkMessageParameters, checkRuleArguments } from "./rule-arguments.ts";
 import { checkSatisfiable } from "./satisfiable.ts";
 import { checkTypeLoops } from "./type-loops.ts";
-import { createTypes, type FindPart, type Scope, scopeOf } from "./types.ts";
+import { createTypes, entries, type FindPart, keys, list, type Scope, scopeOf } from "./types.ts";
 
 const KINDS = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const STRUCTURED = ["object", "array", "map", "union"];
@@ -25,8 +25,6 @@ const HOLD_UNCHECKED_RULES = ["urn:urn-smith:core", "urn:urn-smith:scenario-chec
 const problem = (path: string, rule: string, message: string, more: Partial<ProblemWithoutSeverity> = {}): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message, ...more });
 const knownPart = (path: string): ProblemWithoutSeverity => problem(path, "known-part", "Must name a kind, a type parameter of this part, or a part of this contract that exists");
 
-const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
-const keys = (value: unknown): string[] => (value === NONE ? [] : Object.keys(isRecord(value) ? value : {}));
 const sameKeys = (given: string[], wanted: string[]): boolean => given.length === wanted.length && wanted.every((key) => given.includes(key));
 
 const argumentsMatch = (path: string, name: string, given: string[], wanted: string[]): ProblemWithoutSeverity => {
@@ -96,7 +94,7 @@ const resolveArgument = (contract: Contract, parameters: Scope, argument: unknow
 };
 
 const resolveRuleUses = (contract: Contract, uses: unknown, path: string): ProblemWithoutSeverity[] =>
-  (Array.isArray(uses) ? uses : []).flatMap((use, index) => entries(use).flatMap(([urn]) => resolvePart(contract, urn, "rule", `${path}/${index}/${urn}`).problems));
+  list(uses).flatMap((use, index) => entries(use).flatMap(([urn]) => resolvePart(contract, urn, "rule", `${path}/${index}/${urn}`).problems));
 
 const urnsIn = (value: unknown): string[] => {
   if (typeof value === "string") return URN.test(value) ? [value] : [];
@@ -107,7 +105,7 @@ const urnsIn = (value: unknown): string[] => {
 export const checkReferences = (file: Record<string, unknown>, findContract: FindContract): ProblemWithoutSeverity[] => {
   const header = valueOf(file, "contract");
   const own = `urn:${String(valueOf(header, "namespace"))}:${String(valueOf(header, "domain"))}`;
-    const identified = entries(valueOf(file, "definitions")).map(([, definition]) => valueOf(definition, "identifies"));
+  const identified = entries(valueOf(file, "definitions")).map(([, definition]) => valueOf(definition, "identifies"));
   const named = new Set([...urnsIn([valueOf(file, "definitions"), valueOf(file, "rules"), valueOf(file, "operations"), valueOf(file, "lifecycles")]).map((urn) => partName(urn).contract), ...identified]);
   const contractOf = (urn: string): Record<string, unknown> | undefined => (urn === own ? file : findContract(urn));
   const find = (urn: string): unknown => {
@@ -138,7 +136,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
       const parameters = scopeOf(operation, "parameter");
       return [
         ...resolveArgument(contract, parameters, valueOf(operation, "input"), `${path}/input`),
-        ...Object.values<unknown>(Object(valueOf(operation, "outputs"))).flatMap((output, index) =>
+        ...list(valueOf(operation, "outputs")).flatMap((output, index) =>
           entries(output).flatMap(([outputName, fields]) => {
             const at = `${path}/outputs/${index}/${outputName}`;
             const type = valueOf(fields, "value");

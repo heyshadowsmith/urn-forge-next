@@ -6,6 +6,7 @@ import { formAt } from "./forms.ts";
 import { LIFECYCLE_RULES } from "./lifecycles.ts";
 import { partWithNoForm, passingPattern } from "./patterns.ts";
 import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
+import { keys as namesIn, list } from "./types.ts";
 import { DEFINED_KINDS, KEY_WORDS, PLAIN_KINDS, RULE_WORDS, sectionAt, STRUCTURES, TEXT_FORMATS, TYPE_WORDS, VALUE_WORDS, wordFor } from "./vocabulary.ts";
 
 const SECTIONS = ["definition", "rule", "operation"] as const;
@@ -41,8 +42,6 @@ const MOST = 80;
 const URN = /^urn:/u;
 const PARSE_RULES = ["value-fits-type", "known-key"];
 
-const namesIn = (value: unknown): string[] => (isRecord(value) ? Object.keys(value) : []);
-const itemsOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const allowedOf = (names: string[]): { allowed?: string } => (names.length === 0 ? {} : { allowed: names.join(", ") });
 
 const at = (file: unknown, keys: string[]): unknown => keys.reduce<unknown>((holder, key) => (Array.isArray(holder) ? holder[Number(key)] : valueOf(holder, key)), file);
@@ -70,7 +69,7 @@ const parametersOf = ({ partOf }: Known, urn: string): string[] => {
 };
 
 const rulesFor = ({ partsOf, partOf }: Known, kind: unknown): string[] =>
-  partsOf("rule").filter((urn) => !PARSE_RULES.includes(nameOf(urn)) && (kind === undefined || itemsOf(valueOf(partOf(urn), "applies-to")).includes(kind)));
+  partsOf("rule").filter((urn) => !PARSE_RULES.includes(nameOf(urn)) && (kind === undefined || list(valueOf(partOf(urn), "applies-to")).includes(kind)));
 
 const kindAt = (known: Known, keys: string[]): unknown => {
   if (keys[0] === "operations") return keys[2] === "outputs" ? "output" : "operation";
@@ -258,7 +257,7 @@ const checkTold = ({ known, keys, last }: Place, kind: string): Told => {
 const placeTold = (place: Place): Told => {
   const { known, keys, last } = place;
   const kind = String(kindAt(known, keys));
-  const places = itemsOf(valueOf(known.partOf(last), "applies-to")).map((each) => String(each));
+  const places = list(valueOf(known.partOf(last), "applies-to")).map((each) => String(each));
   if (places.includes(kind)) return checkTold(place, kind);
   const side = String(/-(least|most)-/u.exec(nameOf(last))?.[1]);
   const counterpart = COUNTERPARTS.get(side)?.get(kind);
@@ -281,7 +280,7 @@ const argumentTold = (place: Place): Told => {
   if (properties !== undefined) return { message: `Must be a property that ${parameter} has`, found: last, ...allowedOf(properties) };
   if (["Must be a list", "Must be a string", "Must be a map", "Must be true or false"].some((start) => message.startsWith(start))) return { found: shown(value) };
   if (message.startsWith("Must be a decimal")) return { found: typeof value === "string" ? `"${value}"` : shown(value) };
-  if (message.endsWith("two times")) return { found: `${String(itemsOf(value).map((each) => String(each)).find((item, index, items) => items.indexOf(item) !== index))}, two times` };
+  if (message.endsWith("two times")) return { found: `${String(list(value).map((each) => String(each)).find((item, index, items) => items.indexOf(item) !== index))}, two times` };
   return message.includes(CHOICES) ? choiceTold(place) : {};
 };
 
@@ -295,7 +294,7 @@ const choiceTold = ({ value, message }: Place): Told => {
 };
 
 const guardsTold = ({ value }: Place): Told => {
-  const outputs = itemsOf(value).flatMap((output) => Object.entries<unknown>(Object(output)).map(([name, fields]) => `${name} when ${String(valueOf(fields, "when"))}`));
+  const outputs = list(value).flatMap((output) => Object.entries<unknown>(Object(output)).map(([name, fields]) => `${name} when ${String(valueOf(fields, "when"))}`));
   const message = outputs.length === 1 ? "Must have the guard always, because it is the only output" : "Must have an operation as the guard of each output but the last, and otherwise as the guard of the last";
   return { message, found: outputs.join(", ") };
 };
@@ -320,7 +319,7 @@ const emptyTold = ({ keys, last, field }: Place): Told => {
 
 const blockTold = (place: Place): Told => {
   const { value } = place;
-  if ([...namesIn(value), ...itemsOf(value)].length > 0) return { message: "Must be written in block style, one entry on each line" };
+  if ([...namesIn(value), ...list(value)].length > 0) return { message: "Must be written in block style, one entry on each line" };
   return { found: Array.isArray(value) ? "[]" : "{}", ...emptyTold(place) };
 };
 
@@ -333,7 +332,7 @@ const messageTold = ({ known, keys, value }: Place): Told => {
 };
 
 const boundsTold = ({ value }: Place): Told => {
-  const bounds = itemsOf(value).flatMap((use) => namesIn(use).filter((urn) => /-(least|most)-|-than-/u.test(nameOf(urn))).map((urn) => {
+  const bounds = list(value).flatMap((use) => namesIn(use).filter((urn) => /-(least|most)-|-than-/u.test(nameOf(urn))).map((urn) => {
     const given = valueOf(use, urn);
     return { urn, given: isRecord(given) ? Object.values(given)[0] : given };
   }));

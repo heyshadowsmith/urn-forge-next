@@ -1,24 +1,18 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { camel, type GeneratedName, generatedNames, type NamedParts, partName, pascal, takenName } from "../emit/typescript/names.ts";
-import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
-
-const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
-
-const outputsOf = (operation: unknown): unknown[] => {
-  const outputs = valueOf(operation, "outputs");
-  return (Array.isArray(outputs) ? outputs : []).flatMap((output) => entries(output).map(([, given]) => given));
-};
+import { CONTRACT_CHECKING_URN, NONE, type ProblemWithoutSeverity } from "./problem.ts";
+import { entries, keys, list } from "./types.ts";
 
 export const namedParts = (contract: Record<string, unknown>): NamedParts => ({
   domain: String(valueOf(valueOf(contract, "contract"), "domain")),
   definitions: entries(valueOf(contract, "definitions")).map(([name, definition]) => ({
     name,
-    generic: entries(valueOf(definition, "type-parameters")).length > 0,
+    generic: keys(valueOf(definition, "type-parameters")).length > 0,
     object: valueOf(definition, "properties") !== undefined,
   })),
-  rules: entries(valueOf(contract, "rules")).map(([name]) => name),
+  rules: keys(valueOf(contract, "rules")),
   operations: entries(valueOf(contract, "operations")).map(([name, operation]) => {
-    const outputs = outputsOf(operation);
+    const outputs = list(valueOf(operation, "outputs")).flatMap((output) => entries(output).map(([, given]) => given));
     return { name, outputs: outputs.length, valued: outputs.some((output) => valueOf(output, "value") !== NONE), ruled: Array.isArray(valueOf(operation, "rules")) };
   }),
 });

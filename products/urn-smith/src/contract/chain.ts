@@ -1,7 +1,7 @@
 import { implementation as core } from "../contracts/core.implementation.ts";
 import { valueOf } from "../contracts/runtime.ts";
 import { CORE_RULE } from "../model/parts.ts";
-import { entries, type FindPart } from "./types.ts";
+import { entries, type FindPart, list } from "./types.ts";
 
 export interface Use {
   rule: string;
@@ -14,8 +14,6 @@ export interface Chain {
   scope: Map<string, unknown>;
   kind: string;
 }
-
-export const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 const usesOf = (part: unknown): Use[] =>
   list(valueOf(part, "rules")).flatMap((use) => entries(use).map(([urn, given]) => ({ rule: urn.replace(CORE_RULE, ""), given })));
