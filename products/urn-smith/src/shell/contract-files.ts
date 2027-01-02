@@ -7,7 +7,7 @@ const readFile = (name: string): ContractFile => ({ name, text: readFileSync(nam
 
 export const filesIn = (folder: string, pattern: RegExp): string[] =>
   readdirSync(folder, { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
     .flatMap((entry) => (entry.isDirectory() ? filesIn(join(folder, entry.name), pattern) : pattern.test(entry.name) ? [join(folder, entry.name)] : []));
 
 export const filesEnding = (folder: string, ending: string): string[] =>

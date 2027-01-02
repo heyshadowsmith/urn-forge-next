@@ -108,6 +108,18 @@ test("check contract reads each contract file in each folder as one set, and pri
   }
 });
 
+test("check contract prints its problems in the same order on each computer, whatever its language", () => {
+  const broken = (domain: string): string => contract(domain, "none", "strin");
+  const root = folder({ "b/billing.contract.yaml": broken("billing"), "C/catalog.contract.yaml": broken("catalog") });
+  try {
+    const { stdout } = run(root);
+    assert.ok(stdout.startsWith(`${join(root, "C/catalog.contract.yaml")}:`), stdout);
+    assert.ok(stdout.includes(join(root, "b/billing.contract.yaml")), stdout);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("a warning fails check contract only with --strict", () => {
   const root = folder({ "billing.contract.yaml": contract("billing", "urn:acme:catalog", "urn:acme:catalog:definition:line"), "catalog.contract.yaml": contract("catalog", "none", "string", true) });
   try {

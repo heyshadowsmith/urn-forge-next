@@ -47,7 +47,7 @@ export const emitContract = (model: DomainModel, set: DomainModel[]): string => 
   const functions = operations.flatMap(([name, operation]) => ["", ...emitOperation(context, name, operation)]);
   const imports = [...context.used]
     .map((urn) => [camel(partName(urn).domain), byUrn.get(urn)] as const)
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([alias, other]) => `import * as ${alias} from ${quote(other === undefined ? "" : `./${fileName(other)}`)};`);
   const implementationImport = members.length === 0 ? [] : [`import { implementation } from ${quote(`./${implementationFileName(model.contract.domain)}`)};`];
   return [`import * as v from "valibot";`, `import * as rt from "./runtime.ts";`, ...imports, ...implementationImport, ...rules, ...parts, ...implemented, ...functions, ""].join("\n");
