@@ -1010,10 +1010,10 @@ export const KindSchema: v.GenericSchema<unknown, Kind> = rt.define<Kind>("urn:u
  * @intent Lists the kinds that a type parameter allows
  * @see urn:urn-smith:contract-checking:definition:kinds
  */
-export type Kinds = Kind[] & v.Brand<"urn:urn-smith:contract-checking:definition:kinds">;
+export type Kinds = ReadonlyArray<Kind> & v.Brand<"urn:urn-smith:contract-checking:definition:kinds">;
 
 /** The kinds that a type parameter allows, each at most once, and all seven for any, before URN Smith checks it */
-export type UncheckedKinds = UncheckedKind[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:kinds">>;
+export type UncheckedKinds = ReadonlyArray<UncheckedKind> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:kinds">>;
 
 /**
  * The kinds that a type parameter allows, each at most once, and all seven for any
@@ -1198,10 +1198,10 @@ export const FlagArgumentSchema: v.GenericSchema<unknown, FlagArgument> = rt.def
  * @intent Holds a list such as the choices of one-of-choices
  * @see urn:urn-smith:contract-checking:definition:argument-list
  */
-export type ArgumentList = Argument[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:argument-list">>;
+export type ArgumentList = ReadonlyArray<Argument> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:argument-list">>;
 
 /** An argument as a list, before URN Smith checks it */
-export type UncheckedArgumentList = UncheckedArgument[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:argument-list">>;
+export type UncheckedArgumentList = ReadonlyArray<UncheckedArgument> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:argument-list">>;
 
 /**
  * An argument as a list
@@ -1336,10 +1336,10 @@ export const RuleUseSchema: v.GenericSchema<unknown, RuleUse> = rt.define<RuleUs
  * @intent Constrains a definition, an operation or an output
  * @see urn:urn-smith:contract-checking:definition:rule-uses
  */
-export type RuleUses = RuleUse[] & v.Brand<"urn:urn-smith:contract-checking:definition:rule-uses">;
+export type RuleUses = ReadonlyArray<RuleUse> & v.Brand<"urn:urn-smith:contract-checking:definition:rule-uses">;
 
 /** The rules that a place uses, each with its arguments, before URN Smith checks it */
-export type UncheckedRuleUses = UncheckedRuleUse[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:rule-uses">>;
+export type UncheckedRuleUses = ReadonlyArray<UncheckedRuleUse> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:rule-uses">>;
 
 /**
  * The rules that a place uses, each with its arguments
@@ -1467,10 +1467,10 @@ export const PlaceSchema: v.GenericSchema<unknown, Place> = rt.define<Place>("ur
  * @intent Lists where a rule may be used
  * @see urn:urn-smith:contract-checking:definition:places
  */
-export type Places = Place[] & v.Brand<"urn:urn-smith:contract-checking:definition:places">;
+export type Places = ReadonlyArray<Place> & v.Brand<"urn:urn-smith:contract-checking:definition:places">;
 
 /** The places where a rule may be used, each at most once, and no place for a rule that the parse enforces, before URN Smith checks it */
-export type UncheckedPlaces = UncheckedPlace[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:places">>;
+export type UncheckedPlaces = ReadonlyArray<UncheckedPlace> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:places">>;
 
 /**
  * The places where a rule may be used, each at most once, and no place for a rule that the parse enforces
@@ -1678,10 +1678,10 @@ export const OutputEntrySchema: v.GenericSchema<unknown, OutputEntry> = rt.defin
  * @intent Lets an operation give one of several results
  * @see urn:urn-smith:contract-checking:definition:outputs
  */
-export type Outputs = OutputEntry[] & v.Brand<"urn:urn-smith:contract-checking:definition:outputs">;
+export type Outputs = ReadonlyArray<OutputEntry> & v.Brand<"urn:urn-smith:contract-checking:definition:outputs">;
 
 /** The outputs of an operation, in order, each with its guard, before URN Smith checks it */
-export type UncheckedOutputs = UncheckedOutputEntry[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:outputs">>;
+export type UncheckedOutputs = ReadonlyArray<UncheckedOutputEntry> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:outputs">>;
 
 /**
  * The outputs of an operation, in order, each with its guard
@@ -1759,10 +1759,10 @@ export const OperationsSchema: v.GenericSchema<unknown, Operations> = rt.define<
  * @intent Lists the states that a value can start in, or that a transition leads from or to
  * @see urn:urn-smith:contract-checking:definition:states
  */
-export type States = string[] & v.Brand<"urn:urn-smith:contract-checking:definition:states">;
+export type States = ReadonlyArray<string> & v.Brand<"urn:urn-smith:contract-checking:definition:states">;
 
 /** One or more states, each at most once, before URN Smith checks it */
-export type UncheckedStates = string[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:states">>;
+export type UncheckedStates = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:states">>;
 
 /**
  * One or more states, each at most once
@@ -1778,10 +1778,10 @@ export const StatesSchema: v.GenericSchema<unknown, States> = rt.define<States>(
  * @intent Lists the states in which a value stays for good
  * @see urn:urn-smith:contract-checking:definition:final-states
  */
-export type FinalStates = string[] & v.Brand<"urn:urn-smith:contract-checking:definition:final-states">;
+export type FinalStates = ReadonlyArray<string> & v.Brand<"urn:urn-smith:contract-checking:definition:final-states">;
 
 /** The states that no transition leaves, each at most once, and none for a lifecycle that never ends, before URN Smith checks it */
-export type UncheckedFinalStates = string[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:final-states">>;
+export type UncheckedFinalStates = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:final-states">>;
 
 /**
  * The states that no transition leaves, each at most once, and none for a lifecycle that never ends
@@ -1849,10 +1849,10 @@ export const TransitionEntrySchema: v.GenericSchema<unknown, TransitionEntry> = 
  * @intent Lists each operation that can change the state
  * @see urn:urn-smith:contract-checking:definition:transitions
  */
-export type Transitions = TransitionEntry[] & v.Brand<"urn:urn-smith:contract-checking:definition:transitions">;
+export type Transitions = ReadonlyArray<TransitionEntry> & v.Brand<"urn:urn-smith:contract-checking:definition:transitions">;
 
 /** The transitions of a lifecycle, in order, before URN Smith checks it */
-export type UncheckedTransitions = UncheckedTransitionEntry[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:transitions">>;
+export type UncheckedTransitions = ReadonlyArray<UncheckedTransitionEntry> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:transitions">>;
 
 /**
  * The transitions of a lifecycle, in order
@@ -2255,10 +2255,10 @@ export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.def
  * @intent Types the output of problems-of-set
  * @see urn:urn-smith:contract-checking:definition:found-problems
  */
-export type FoundProblems = FoundProblem[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:found-problems">>;
+export type FoundProblems = ReadonlyArray<FoundProblem> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:found-problems">>;
 
 /** Each problem that check finds in a set of contract files, in order, before URN Smith checks it */
-export type UncheckedFoundProblems = UncheckedFoundProblem[] & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:found-problems">>;
+export type UncheckedFoundProblems = ReadonlyArray<UncheckedFoundProblem> & Partial<v.Brand<"urn:urn-smith:contract-checking:definition:found-problems">>;
 
 /**
  * Each problem that check finds in a set of contract files, in order

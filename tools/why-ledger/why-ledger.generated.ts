@@ -163,10 +163,10 @@ export const AnswerSchema: v.GenericSchema<unknown, Answer> = rt.define<Answer>(
  * @intent Gives each check every answer of the human
  * @see urn:urn-smith-tools:why-ledger:definition:answers
  */
-export type Answers = Answer[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:answers">>;
+export type Answers = ReadonlyArray<Answer> & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:answers">>;
 
 /** The answers that the ledger holds, before URN Smith checks it */
-export type UncheckedAnswers = UncheckedAnswer[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:answers">>;
+export type UncheckedAnswers = ReadonlyArray<UncheckedAnswer> & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:answers">>;
 
 /**
  * The answers that the ledger holds
@@ -234,10 +234,10 @@ export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Proble
  * @intent Lists each line that the human did not pick
  * @see urn:urn-smith-tools:why-ledger:definition:problems
  */
-export type Problems = Problem[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:problems">>;
+export type Problems = ReadonlyArray<Problem> & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:problems">>;
 
 /** The problems of one text, in its order, before URN Smith checks it */
-export type UncheckedProblems = UncheckedProblem[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:problems">>;
+export type UncheckedProblems = ReadonlyArray<UncheckedProblem> & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:problems">>;
 
 /**
  * The problems of one text, in its order
@@ -272,10 +272,10 @@ export const DecisionSchema: v.GenericSchema<unknown, Decision> = rt.define<Deci
  * @intent Holds each decision that a commit can point to
  * @see urn:urn-smith-tools:why-ledger:definition:decisions
  */
-export type Decisions = Decision[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:decisions">>;
+export type Decisions = ReadonlyArray<Decision> & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:decisions">>;
 
 /** The numbers of the decision records in the trailers of a commit, before URN Smith checks it */
-export type UncheckedDecisions = UncheckedDecision[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:decisions">>;
+export type UncheckedDecisions = ReadonlyArray<UncheckedDecision> & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:decisions">>;
 
 /**
  * The numbers of the decision records in the trailers of a commit
@@ -394,10 +394,10 @@ export const RecordLineSchema: v.GenericSchema<unknown, RecordLine> = rt.define<
  * @intent Holds the lines that can give a new reason
  * @see urn:urn-smith-tools:why-ledger:definition:record-lines
  */
-export type RecordLines = RecordLine[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:record-lines">>;
+export type RecordLines = ReadonlyArray<RecordLine> & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:record-lines">>;
 
 /** The new lines of a decision record, in its order, before URN Smith checks it */
-export type UncheckedRecordLines = UncheckedRecordLine[] & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:record-lines">>;
+export type UncheckedRecordLines = ReadonlyArray<UncheckedRecordLine> & Partial<v.Brand<"urn:urn-smith-tools:why-ledger:definition:record-lines">>;
 
 /**
  * The new lines of a decision record, in its order

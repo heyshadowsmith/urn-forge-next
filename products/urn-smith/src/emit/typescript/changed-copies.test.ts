@@ -184,7 +184,8 @@ export const implementation: PurseImplementation = {
 };
 `;
 
-const COPIES = `import type { Card, Cards, Entry, Hand, HeldHand, MoreCards, Purse, Shelf } from "./purse.generated.ts";
+const COPIES = `import type { Card, Cards, Entry, Hand, HeldHand, MoreCards, Purse, Shelf, UncheckedPurse } from "./purse.generated.ts";
+import type { ListOf } from "./core.generated.ts";
 import { Decimal } from "./runtime.ts";
 
 const zero = Decimal.of("0");
@@ -209,6 +210,22 @@ export const inPlace = (card: Card, shelf: Shelf): void => {
   // @ts-expect-error a change of a map in place
   shelf["BAD KEY"] = card;
 };
+export const listsInPlace = (purse: Purse, hand: Hand, listed: ListOf<Card>, card: Card): void => {
+  // @ts-expect-error an item added to a list
+  purse.cards.push(card);
+  // @ts-expect-error an item of a list replaced
+  purse.cards[0] = card;
+  // @ts-expect-error a list sorted in place
+  purse.cards.sort();
+  // @ts-expect-error a list emptied in place
+  purse.cards.length = 0;
+  // @ts-expect-error an item added to a list with a rule
+  hand.push(card);
+  // @ts-expect-error an item added to a generic list
+  listed.push(card);
+};
+export const sorted = (cards: Cards): Cards => cards.toSorted();
+export const answered = (purse: Purse): UncheckedPurse => purse;
 export const free = (cards: Cards, card: Card): Cards => [...cards.filter((each) => each !== card), card];
 export const freeToo = (cards: Cards): MoreCards => cards.toReversed();
 export const unchanged = (purse: Purse): Card[] => [purse.card, ...purse.cards, ...Object.values(purse.shelf), purse.boxed.held];

@@ -118,14 +118,14 @@ test("each definition has the unchecked type of its kind", () => {
     'export type UncheckedNote = string & Partial<v.Brand<"urn:demo:kinds:definition:note">>;',
     'export type UncheckedPaid = boolean & Partial<v.Brand<"urn:demo:kinds:definition:paid">>;',
     "export type UncheckedLine = {\n  total: UncheckedCents;\n  note?: UncheckedNote;\n};",
-    'export type UncheckedLines = UncheckedLine[] & Partial<v.Brand<"urn:demo:kinds:definition:lines">>;',
+    'export type UncheckedLines = ReadonlyArray<UncheckedLine> & Partial<v.Brand<"urn:demo:kinds:definition:lines">>;',
     "export type UncheckedLedger = { [key: string]: UncheckedCents };",
     'export type UncheckedShape = (({ kind: "circle" } & UncheckedCircle) | ({ kind: "square" } & UncheckedSquare));',
     "export type UncheckedSmallCents = UncheckedCents;",
     'export type UncheckedNotedLine = UncheckedLine & Required<Pick<UncheckedLine, "note">>;',
     "export interface UncheckedBox<T> {\n  content: T;\n}",
     "export interface UncheckedShelf<T> { [key: string]: T }",
-    'export interface UncheckedPile<T> extends Array<T>, Partial<v.Brand<"urn:demo:kinds:definition:pile">> {}',
+    'export interface UncheckedPile<T> extends ReadonlyArray<T>, Partial<v.Brand<"urn:demo:kinds:definition:pile">> {}',
     "  tag(input: GivenFields): parts.UncheckedTag;",
   ]) assert.ok(text.includes(declared), declared);
   assert.ok(text.includes("/** A part of the kinds, before URN Smith checks it */"));

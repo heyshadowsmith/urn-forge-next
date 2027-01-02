@@ -26,4 +26,4 @@ const readPath = (path: string): PathRead => {
   }
 };
 
-export const contractsIn = (paths: string[]): FoundContracts => foundContracts(paths.map(readPath));
+export const contractsIn = (paths: readonly string[]): FoundContracts => foundContracts(paths.map(readPath));

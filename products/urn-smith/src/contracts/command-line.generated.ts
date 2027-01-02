@@ -9,10 +9,10 @@ import { implementation } from "./command-line.implementation.ts";
  * @intent Holds what a person or an agent writes
  * @see urn:urn-smith:command-line:definition:words
  */
-export type Words = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:words">>;
+export type Words = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:command-line:definition:words">>;
 
 /** The words after urn-smith on the command line, in their order, before URN Smith checks it */
-export type UncheckedWords = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:words">>;
+export type UncheckedWords = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:command-line:definition:words">>;
 
 /**
  * The words after urn-smith on the command line, in their order
@@ -28,10 +28,10 @@ export const WordsSchema: v.GenericSchema<unknown, Words> = rt.define<Words>("ur
  * @intent Promises which help comes for which words, and leaves its text free to improve
  * @see urn:urn-smith:command-line:definition:help-topics
  */
-export type HelpTopics = string[] & v.Brand<"urn:urn-smith:command-line:definition:help-topics">;
+export type HelpTopics = ReadonlyArray<string> & v.Brand<"urn:urn-smith:command-line:definition:help-topics">;
 
 /** The names of the commands that the help tells about, in the order of the usage, before URN Smith checks it */
-export type UncheckedHelpTopics = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:help-topics">>;
+export type UncheckedHelpTopics = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:command-line:definition:help-topics">>;
 
 /**
  * The names of the commands that the help tells about, in the order of the usage
@@ -78,10 +78,10 @@ export const WordsInputSchema: v.GenericSchema<unknown, WordsInput> = rt.define<
  * @intent Names the contracts that a command reads as one set
  * @see urn:urn-smith:command-line:definition:paths
  */
-export type Paths = string[] & v.Brand<"urn:urn-smith:command-line:definition:paths">;
+export type Paths = ReadonlyArray<string> & v.Brand<"urn:urn-smith:command-line:definition:paths">;
 
 /** The files and the folders of a command, with at least one, before URN Smith checks it */
-export type UncheckedPaths = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:paths">>;
+export type UncheckedPaths = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:command-line:definition:paths">>;
 
 /**
  * The files and the folders of a command, with at least one
@@ -417,10 +417,10 @@ export const PrintedProblemSchema: v.GenericSchema<unknown, PrintedProblem> = rt
  * @intent Lets a program read each problem the same way
  * @see urn:urn-smith:command-line:definition:printed-lines
  */
-export type PrintedLines = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:printed-lines">>;
+export type PrintedLines = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:command-line:definition:printed-lines">>;
 
 /** The lines that a command prints for one problem, without color, before URN Smith checks it */
-export type UncheckedPrintedLines = string[] & Partial<v.Brand<"urn:urn-smith:command-line:definition:printed-lines">>;
+export type UncheckedPrintedLines = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:command-line:definition:printed-lines">>;
 
 /**
  * The lines that a command prints for one problem, without color

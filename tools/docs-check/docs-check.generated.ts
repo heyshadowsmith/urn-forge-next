@@ -92,10 +92,10 @@ export const DocLineSchema: v.GenericSchema<unknown, DocLine> = rt.define<DocLin
  * @intent Lists the lines of one part of a file
  * @see urn:urn-smith-tools:docs-check:definition:doc-lines
  */
-export type DocLines = DocLine[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-lines">>;
+export type DocLines = ReadonlyArray<DocLine> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-lines">>;
 
 /** Lines of a Markdown file, in their order, before URN Smith checks it */
-export type UncheckedDocLines = UncheckedDocLine[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-lines">>;
+export type UncheckedDocLines = ReadonlyArray<UncheckedDocLine> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-lines">>;
 
 /**
  * Lines of a Markdown file, in their order
@@ -144,10 +144,10 @@ export const ReferenceSchema: v.GenericSchema<unknown, Reference> = rt.define<Re
  * @intent Lists what a Markdown file points at
  * @see urn:urn-smith-tools:docs-check:definition:references
  */
-export type References = Reference[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:references">>;
+export type References = ReadonlyArray<Reference> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:references">>;
 
 /** Link targets or code spans, in the order they appear, before URN Smith checks it */
-export type UncheckedReferences = UncheckedReference[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:references">>;
+export type UncheckedReferences = ReadonlyArray<UncheckedReference> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:references">>;
 
 /**
  * Link targets or code spans, in the order they appear
@@ -258,10 +258,10 @@ export const BlockSchema: v.GenericSchema<unknown, Block> = rt.define<Block>("ur
  * @intent Lists the blocks that the shape rules read
  * @see urn:urn-smith-tools:docs-check:definition:blocks
  */
-export type Blocks = Block[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:blocks">>;
+export type Blocks = ReadonlyArray<Block> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:blocks">>;
 
 /** The blocks of the prose of a file, in their order, before URN Smith checks it */
-export type UncheckedBlocks = UncheckedBlock[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:blocks">>;
+export type UncheckedBlocks = ReadonlyArray<UncheckedBlock> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:blocks">>;
 
 /**
  * The blocks of the prose of a file, in their order
@@ -352,10 +352,10 @@ export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failur
  * @intent Lists each problem of a pull request
  * @see urn:urn-smith-tools:docs-check:definition:failures
  */
-export type Failures = Failure[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:failures">>;
+export type Failures = ReadonlyArray<Failure> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:failures">>;
 
 /** The problems that docs-check found, in their order, before URN Smith checks it */
-export type UncheckedFailures = UncheckedFailure[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:failures">>;
+export type UncheckedFailures = ReadonlyArray<UncheckedFailure> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:failures">>;
 
 /**
  * The problems that docs-check found, in their order
@@ -404,10 +404,10 @@ export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.def
  * @intent Lists the names that a docs rule compares
  * @see urn:urn-smith-tools:docs-check:definition:values
  */
-export type Values = string[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:values">>;
+export type Values = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:values">>;
 
 /** Texts in their order, such as paths, record numbers or npm script names, before URN Smith checks it */
-export type UncheckedValues = string[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:values">>;
+export type UncheckedValues = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:values">>;
 
 /**
  * Texts in their order, such as paths, record numbers or npm script names
@@ -549,10 +549,10 @@ export const CodeLinkSchema: v.GenericSchema<unknown, CodeLink> = rt.define<Code
  * @intent Lists each link that decision-shape can check
  * @see urn:urn-smith-tools:docs-check:definition:code-links
  */
-export type CodeLinks = CodeLink[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:code-links">>;
+export type CodeLinks = ReadonlyArray<CodeLink> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:code-links">>;
 
 /** The links of a decision record, in their order, before URN Smith checks it */
-export type UncheckedCodeLinks = UncheckedCodeLink[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:code-links">>;
+export type UncheckedCodeLinks = ReadonlyArray<UncheckedCodeLink> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:code-links">>;
 
 /**
  * The links of a decision record, in their order
@@ -679,10 +679,10 @@ export const DuplicateDocSchema: v.GenericSchema<unknown, DuplicateDoc> = rt.def
  * @intent Lists the files that can repeat a sentence
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-docs
  */
-export type DuplicateDocs = DuplicateDoc[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-docs">>;
+export type DuplicateDocs = ReadonlyArray<DuplicateDoc> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-docs">>;
 
 /** The Markdown files that docs-check compares, in order of their paths, before URN Smith checks it */
-export type UncheckedDuplicateDocs = UncheckedDuplicateDoc[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-docs">>;
+export type UncheckedDuplicateDocs = ReadonlyArray<UncheckedDuplicateDoc> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-docs">>;
 
 /**
  * The Markdown files that docs-check compares, in order of their paths
@@ -803,10 +803,10 @@ export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCo
  * @intent Lists each commit that pr-problems reads
  * @see urn:urn-smith-tools:docs-check:definition:pr-commits
  */
-export type PrCommits = PrCommit[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commits">>;
+export type PrCommits = ReadonlyArray<PrCommit> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commits">>;
 
 /** The commits of a pull request, oldest first, before URN Smith checks it */
-export type UncheckedPrCommits = UncheckedPrCommit[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commits">>;
+export type UncheckedPrCommits = ReadonlyArray<UncheckedPrCommit> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commits">>;
 
 /**
  * The commits of a pull request, oldest first
@@ -855,10 +855,10 @@ export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.defin
  * @intent Lists the paths that a rule matches in each commit
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths-list
  */
-export type CommitPathsList = CommitPaths[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths-list">>;
+export type CommitPathsList = ReadonlyArray<CommitPaths> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths-list">>;
 
 /** The matching paths of each commit, oldest first, before URN Smith checks it */
-export type UncheckedCommitPathsList = UncheckedCommitPaths[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths-list">>;
+export type UncheckedCommitPathsList = ReadonlyArray<UncheckedCommitPaths> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths-list">>;
 
 /**
  * The matching paths of each commit, oldest first
@@ -909,10 +909,10 @@ export const DriftRuleSchema: v.GenericSchema<unknown, DriftRule> = rt.define<Dr
  * @intent Lists each rule that ties code to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-rules
  */
-export type DriftRules = DriftRule[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rules">>;
+export type DriftRules = ReadonlyArray<DriftRule> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rules">>;
 
 /** The drift rules of the docs map, in their order, before URN Smith checks it */
-export type UncheckedDriftRules = UncheckedDriftRule[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rules">>;
+export type UncheckedDriftRules = ReadonlyArray<UncheckedDriftRule> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rules">>;
 
 /**
  * The drift rules of the docs map, in their order
@@ -1039,10 +1039,10 @@ export const ReadmeFolderSchema: v.GenericSchema<unknown, ReadmeFolder> = rt.def
  * @intent Lists each folder that may need a README
  * @see urn:urn-smith-tools:docs-check:definition:readme-folders
  */
-export type ReadmeFolders = ReadmeFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folders">>;
+export type ReadmeFolders = ReadonlyArray<ReadmeFolder> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folders">>;
 
 /** The folders that readme-required checks, sorted, before URN Smith checks it */
-export type UncheckedReadmeFolders = UncheckedReadmeFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folders">>;
+export type UncheckedReadmeFolders = ReadonlyArray<UncheckedReadmeFolder> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folders">>;
 
 /**
  * The folders that readme-required checks, sorted
@@ -1122,10 +1122,10 @@ export const DocTargetsSchema: v.GenericSchema<unknown, DocTargets> = rt.define<
  * @intent Lists what each doc links
  * @see urn:urn-smith-tools:docs-check:definition:doc-targets-list
  */
-export type DocTargetsList = DocTargets[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets-list">>;
+export type DocTargetsList = ReadonlyArray<DocTargets> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets-list">>;
 
 /** The docs and the paths that their links resolve to, before URN Smith checks it */
-export type UncheckedDocTargetsList = UncheckedDocTargets[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets-list">>;
+export type UncheckedDocTargetsList = ReadonlyArray<UncheckedDocTargets> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets-list">>;
 
 /**
  * The docs and the paths that their links resolve to
@@ -1174,10 +1174,10 @@ export const ListedFileSchema: v.GenericSchema<unknown, ListedFile> = rt.define<
  * @intent Lists each file that a README must link
  * @see urn:urn-smith-tools:docs-check:definition:listed-files
  */
-export type ListedFiles = ListedFile[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-files">>;
+export type ListedFiles = ReadonlyArray<ListedFile> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-files">>;
 
 /** The files that a README must list, sorted, before URN Smith checks it */
-export type UncheckedListedFiles = UncheckedListedFile[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-files">>;
+export type UncheckedListedFiles = ReadonlyArray<UncheckedListedFile> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-files">>;
 
 /**
  * The files that a README must list, sorted
@@ -1273,10 +1273,10 @@ export const SiteFolderSchema: v.GenericSchema<unknown, SiteFolder> = rt.define<
  * @intent Lists each folder that may need an index
  * @see urn:urn-smith-tools:docs-check:definition:site-folders
  */
-export type SiteFolders = SiteFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folders">>;
+export type SiteFolders = ReadonlyArray<SiteFolder> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folders">>;
 
 /** The folders of the docs sites, sorted within each site, before URN Smith checks it */
-export type UncheckedSiteFolders = UncheckedSiteFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folders">>;
+export type UncheckedSiteFolders = ReadonlyArray<UncheckedSiteFolder> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folders">>;
 
 /**
  * The folders of the docs sites, sorted within each site
@@ -1356,10 +1356,10 @@ export const RecordFolderSchema: v.GenericSchema<unknown, RecordFolder> = rt.def
  * @intent Lists each folder of records
  * @see urn:urn-smith-tools:docs-check:definition:record-folders
  */
-export type RecordFolders = RecordFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folders">>;
+export type RecordFolders = ReadonlyArray<RecordFolder> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folders">>;
 
 /** The folders of decision records, before URN Smith checks it */
-export type UncheckedRecordFolders = UncheckedRecordFolder[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folders">>;
+export type UncheckedRecordFolders = ReadonlyArray<UncheckedRecordFolder> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folders">>;
 
 /**
  * The folders of decision records
@@ -1439,10 +1439,10 @@ export const DocRefSchema: v.GenericSchema<unknown, DocRef> = rt.define<DocRef>(
  * @intent Lists each reference to resolve
  * @see urn:urn-smith-tools:docs-check:definition:doc-refs
  */
-export type DocRefs = DocRef[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-refs">>;
+export type DocRefs = ReadonlyArray<DocRef> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-refs">>;
 
 /** The references of the docs, in their order, before URN Smith checks it */
-export type UncheckedDocRefs = UncheckedDocRef[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-refs">>;
+export type UncheckedDocRefs = ReadonlyArray<UncheckedDocRef> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-refs">>;
 
 /**
  * The references of the docs, in their order
@@ -1526,10 +1526,10 @@ export const PathPatternSchema: v.GenericSchema<unknown, PathPattern> = rt.defin
  * @intent Lists what the shell matches
  * @see urn:urn-smith-tools:docs-check:definition:path-patterns
  */
-export type PathPatterns = PathPattern[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-patterns">>;
+export type PathPatterns = ReadonlyArray<PathPattern> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-patterns">>;
 
 /** The code spans that may name a path, in their order, before URN Smith checks it */
-export type UncheckedPathPatterns = UncheckedPathPattern[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-patterns">>;
+export type UncheckedPathPatterns = ReadonlyArray<UncheckedPathPattern> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-patterns">>;
 
 /**
  * The code spans that may name a path, in their order
@@ -1582,10 +1582,10 @@ export const PathFactSchema: v.GenericSchema<unknown, PathFact> = rt.define<Path
  * @intent Lists each code span to resolve
  * @see urn:urn-smith-tools:docs-check:definition:path-facts
  */
-export type PathFacts = PathFact[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-facts">>;
+export type PathFacts = ReadonlyArray<PathFact> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-facts">>;
 
 /** The code spans of the docs, with what the shell matched, before URN Smith checks it */
-export type UncheckedPathFacts = UncheckedPathFact[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-facts">>;
+export type UncheckedPathFacts = ReadonlyArray<UncheckedPathFact> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-facts">>;
 
 /**
  * The code spans of the docs, with what the shell matched
@@ -1679,10 +1679,10 @@ export const ResolvedLinkSchema: v.GenericSchema<unknown, ResolvedLink> = rt.def
  * @intent Lists where each link leads
  * @see urn:urn-smith-tools:docs-check:definition:resolved-links
  */
-export type ResolvedLinks = ResolvedLink[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-links">>;
+export type ResolvedLinks = ReadonlyArray<ResolvedLink> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-links">>;
 
 /** The links of the docs, in their order, before URN Smith checks it */
-export type UncheckedResolvedLinks = UncheckedResolvedLink[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-links">>;
+export type UncheckedResolvedLinks = ReadonlyArray<UncheckedResolvedLink> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-links">>;
 
 /**
  * The links of the docs, in their order
@@ -1737,10 +1737,10 @@ export const ResolvedPathSchema: v.GenericSchema<unknown, ResolvedPath> = rt.def
  * @intent Lists what each code span names
  * @see urn:urn-smith-tools:docs-check:definition:resolved-paths
  */
-export type ResolvedPaths = ResolvedPath[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-paths">>;
+export type ResolvedPaths = ReadonlyArray<ResolvedPath> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-paths">>;
 
 /** The code spans of the docs, in their order, before URN Smith checks it */
-export type UncheckedResolvedPaths = UncheckedResolvedPath[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-paths">>;
+export type UncheckedResolvedPaths = ReadonlyArray<UncheckedResolvedPath> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-paths">>;
 
 /**
  * The code spans of the docs, in their order
@@ -1826,10 +1826,10 @@ export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<Pa
  * @intent Lists each code span that link-problems checks
  * @see urn:urn-smith-tools:docs-check:definition:path-checks
  */
-export type PathChecks = PathCheck[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-checks">>;
+export type PathChecks = ReadonlyArray<PathCheck> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-checks">>;
 
 /** The code spans of a doc, in their order, before URN Smith checks it */
-export type UncheckedPathChecks = UncheckedPathCheck[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-checks">>;
+export type UncheckedPathChecks = ReadonlyArray<UncheckedPathCheck> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:path-checks">>;
 
 /**
  * The code spans of a doc, in their order
@@ -1943,10 +1943,10 @@ export const DroppedPathSchema: v.GenericSchema<unknown, DroppedPath> = rt.defin
  * @intent Keeps a dropped file out of each update of its copy
  * @see urn:urn-smith-tools:docs-check:definition:dropped-paths
  */
-export type DroppedPaths = DroppedPath[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-paths">>;
+export type DroppedPaths = ReadonlyArray<DroppedPath> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-paths">>;
 
 /** The files that were dropped from the copies of other projects, before URN Smith checks it */
-export type UncheckedDroppedPaths = UncheckedDroppedPath[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-paths">>;
+export type UncheckedDroppedPaths = ReadonlyArray<UncheckedDroppedPath> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-paths">>;
 
 /**
  * The files that were dropped from the copies of other projects
@@ -2049,10 +2049,10 @@ export const DriftSettingSchema: v.GenericSchema<unknown, DriftSetting> = rt.def
  * @intent Holds each set of files that must change together with its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-settings
  */
-export type DriftSettings = DriftSetting[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-settings">>;
+export type DriftSettings = ReadonlyArray<DriftSetting> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-settings">>;
 
 /** The drift rules of the repository, before URN Smith checks it */
-export type UncheckedDriftSettings = UncheckedDriftSetting[] & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-settings">>;
+export type UncheckedDriftSettings = ReadonlyArray<UncheckedDriftSetting> & Partial<v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-settings">>;
 
 /**
  * The drift rules of the repository

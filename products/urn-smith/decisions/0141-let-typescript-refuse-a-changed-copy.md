@@ -1,6 +1,6 @@
 # 0141: Let TypeScript refuse a changed copy
 
-Status: accepted
+Status: amended by 0144
 
 Date: 2027-01-02
 

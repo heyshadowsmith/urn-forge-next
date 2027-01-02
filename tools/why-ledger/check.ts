@@ -20,14 +20,14 @@ const answersOf = (ledger: unknown[]): PickedAnswer[] =>
     return read.success ? [read.output] : [];
   });
 
-export const checkMessage = (raw: string, ledger: Answer[]): Problem[] => {
+export const checkMessage = (raw: string, ledger: Answer[]): readonly Problem[] => {
   const message = parseMessage(raw);
   return messageProblems(v.parse(MessageCheckSchema, { header: message.header, body: message.body, decisions: trailerValues(message, "Decision"), answers: answersOf(ledger) }));
 };
 
-export const checkTitle = (title: string, ledger: Answer[]): Problem[] => titleProblems(v.parse(TitleCheckSchema, { title, answers: answersOf(ledger) }));
+export const checkTitle = (title: string, ledger: Answer[]): readonly Problem[] => titleProblems(v.parse(TitleCheckSchema, { title, answers: answersOf(ledger) }));
 
-export const checkReasons = (path: string, added: AddedLine[], ledger: Answer[]): Problem[] => reasonProblems(v.parse(ReasonCheckSchema, { path, lines: added, answers: answersOf(ledger) }));
+export const checkReasons = (path: string, added: AddedLine[], ledger: Answer[]): readonly Problem[] => reasonProblems(v.parse(ReasonCheckSchema, { path, lines: added, answers: answersOf(ledger) }));
 
 export const addedLinesBySection = (before: string | undefined, after: string): AddedLine[] => {
   const old = new Set((before ?? "").split("\n"));

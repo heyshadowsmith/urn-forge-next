@@ -147,3 +147,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0141-let-typescript-refuse-a-changed-copy.md`](0141-let-typescript-refuse-a-changed-copy.md) decides that TypeScript refuses a changed copy of a checked object, map or union, and that the finished app does not look for one.
 - [`0142-ask-for-no-checked-type-on-a-list-with-no-rule.md`](0142-ask-for-no-checked-type-on-a-list-with-no-rule.md) decides that TypeScript asks for the brand of a list only when the list, or a list that it narrows, has a rule.
 - [`0143-count-a-refusal-as-an-answer.md`](0143-count-a-refusal-as-an-answer.md) decides that a change in the check of a rule is a problem when it accepts an input that the code refuses, or refuses one that the code accepts.
+- [`0144-make-the-lists-in-the-generated-types-read-only.md`](0144-make-the-lists-in-the-generated-types-read-only.md) decides that TypeScript refuses a change in place of each list in the generated types.

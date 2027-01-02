@@ -51,13 +51,13 @@ const uncheckedType = (context: Context, name: string, definition: DefinitionMod
   const { narrows, properties, items, values, variants } = definition;
   if (narrows !== undefined || variants !== undefined) return `export type ${declared} = ${type};`;
   if (properties !== undefined || values !== undefined) return generic ? `export interface ${declared} ${type}` : `export type ${declared} = ${type};`;
-  if (generic && items !== undefined) return `export interface ${declared} extends Array<${uncheckedText(context, items)}>, ${label(definition.urn)} {}`;
+  if (generic && items !== undefined) return `export interface ${declared} extends ReadonlyArray<${uncheckedText(context, items)}>, ${label(definition.urn)} {}`;
   return `export type ${declared} = ${type} & ${label(definition.urn)};`;
 };
 
 const genericType = (context: Context, definition: DefinitionModel, declared: string, own: string, fields: string, type: string): string => {
   if (definition.properties !== undefined) return `export interface ${declared} extends ${fields}, ${own} {}`;
-  if (definition.items !== undefined) return `export interface ${declared} extends Array<${typeText(context, definition.items)}>, ${own} {}`;
+  if (definition.items !== undefined) return `export interface ${declared} extends ReadonlyArray<${typeText(context, definition.items)}>, ${own} {}`;
   if (definition.values !== undefined) return `export interface ${declared} extends ${own} ${type}`;
   return `export type ${declared} = ${type} & ${own};`;
 };
