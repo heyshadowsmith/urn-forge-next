@@ -148,9 +148,7 @@ const changesAt = (node: ts.Node): [ts.Node, string][] => {
   if (ts.isConditionalExpression(node)) return [[node, node.whenTrue.getText()], [node, node.whenFalse.getText()]];
   if (ts.isIfStatement(node)) return [[node.expression, "true"], [node.expression, "false"]];
   if (![ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NumericLiteral, ts.SyntaxKind.StringLiteral].includes(node.kind) || fixed(node)) return [];
-  if (node.kind === ts.SyntaxKind.TrueKeyword) return [[node, "false"]];
-  if (node.kind === ts.SyntaxKind.FalseKeyword) return [[node, "true"]];
-  if (!ts.isNumericLiteral(node) && !ts.isStringLiteral(node)) return [];
+  if (!ts.isNumericLiteral(node) && !ts.isStringLiteral(node)) return [[node, node.kind === ts.SyntaxKind.TrueKeyword ? "false" : "true"]];
   const quote = ts.isStringLiteral(node) ? node.getText().charAt(0) : "";
   const mode = quote === "" ? undefined : MODES.get(node.text);
   const texts = [...(mode === undefined ? [] : [mode]), ...(DECIMAL.test(node.text) ? [1n, -1n].map((by) => shifted(node.text, by)) : [])];
@@ -163,13 +161,8 @@ export const mutantsOf = (source: string): Mutant[] => {
   const operations = new Map([...implementationProperties(file)].map(([name, property]): [ts.Node, string] => [property, name]));
   const names = namesIn(file);
   const placeOf = (node: ts.Node): { function: string; operation: boolean } => {
-    for (let at: ts.Node | undefined = node; at !== undefined; at = at.parent) {
-      const operation = operations.get(at);
-      if (operation !== undefined) return { function: operation, operation: true };
-      const name = names.get(at);
-      if (name !== undefined) return { function: name, operation: false };
-    }
-    return { function: "", operation: false };
+    const at = ts.findAncestor(node, (each) => operations.has(each) || names.has(each)) ?? file;
+    return { function: operations.get(at) ?? names.get(at) ?? "", operation: operations.has(at) };
   };
   const even = new Map<ts.Node, string>();
   const replace = (from: ts.Node, text: string): void => {

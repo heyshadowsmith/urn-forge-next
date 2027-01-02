@@ -42,10 +42,8 @@ const unneeded = (waiversPath: string, waiver: Waiver): string[] => ruleLines(`$
 
 export const foundMutants = (domain: ContractWithFeatures, troubled: Set<string>, files: GradedFile[], implementation: string, waivers: Waiver[], waiversPath: string): FoundMutants => {
   const gaps = new Set(operationGaps(factsOf(domain), domain.features).map(({ operation }) => operation));
-  const graded = new Map<string, string>();
-  for (const [name, operation] of Object.entries(domain.model.operations)) {
-    if (!troubled.has(operation.urn) && !gaps.has(operation.urn)) graded.set(camel(name), operation.urn);
-  }
+  const names = Object.entries(domain.model.operations).filter(([, { urn }]) => !troubled.has(urn) && !gaps.has(urn));
+  const graded = new Map(names.map(([name, { urn }]) => [camel(name), urn]));
   const lines: string[] = [];
   const mutants = files.flatMap((file) => mutantsOf(file.text).map((mutant) => ({ file, mutant })));
   const waived = new Map<Mutant, Waiver>();

@@ -41,3 +41,10 @@ export const reachedFrom = (models: Models, urn: string, reached = new Set<strin
   if (definition !== undefined) for (const ref of typesIn(definition).flatMap(refsIn)) reachedFrom(models, ref, reached);
   return reached;
 };
+
+export const usedFirst = <T>(start: T[], uses: (from: T) => T[], seen = new Set<T>()): T[] =>
+  start.flatMap((each) => {
+    if (seen.has(each)) return [];
+    seen.add(each);
+    return [...usedFirst(uses(each), uses, seen), each];
+  });

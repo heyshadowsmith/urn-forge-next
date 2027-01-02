@@ -218,10 +218,7 @@ const challengeJob: Job = (work, judging, { base }) => {
     const judged = await judging.valid(domain);
     const { troubled, refused } = await judging.ran(domain);
     const files = invalidFiles(domain, judged);
-    const namesIn = (urns: Iterable<string>): string[] => {
-      const found = new Set(urns);
-      return Object.values(domain.model.operations).filter(({ urn }) => found.has(urn)).map(({ urn }) => partName(urn).name);
-    };
+    const namesIn = (urns: string[]): string[] => Object.values(domain.model.operations).flatMap(({ urn }) => (urns.includes(urn) ? [partName(urn).name] : []));
     const failing = namesIn([...troubled].filter((urn) => !judged.troubled.has(urn)));
     const uncovered = namesIn(operationGaps(factsOf(domain), domain.features).map(({ operation }) => operation)).filter((name) => !files.includes(`${name}.feature`));
     const goal = "challenge scenarios can change each operation";

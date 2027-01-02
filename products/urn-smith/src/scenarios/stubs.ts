@@ -11,7 +11,9 @@ import { byUrnOf, type Models } from "../model/find.ts";
 import { partName } from "../model/parts.ts";
 import { pinnedModels, stateChangesOf, transitionsIn } from "../model/state-changes.ts";
 import { tick, type TimeLimit, within } from "../value-generator/budget.ts";
+import { Dec } from "../value-generator/decimals.ts";
 import { written } from "./difference.ts";
+import type { FeatureText } from "./domains.ts";
 import { answerOf, type Call, refusalsOf } from "./finished-app.ts";
 import { plainValue, type Run, schemaIn } from "./judge.ts";
 import { slowTold } from "./slow.ts";
@@ -44,22 +46,15 @@ const isCondition = (models: DomainModel[], operation: OperationModel): boolean 
 
 const ANSWERS = ["true", "false"];
 
-class ExactNumber {
-  readonly digits: string;
-  constructor(digits: string) {
-    this.digits = digits;
-  }
-}
-
 const EXACT: ScalarTag = {
   tag: "tag:yaml.org,2002:float",
   default: true,
-  identify: (value) => value instanceof ExactNumber,
+  identify: (value) => value instanceof Dec,
   resolve: (text) => text,
-  stringify: ({ value }) => (value as ExactNumber).digits,
+  stringify: ({ value }) => String(value),
 };
 
-const yamlText = (value: ValueModel | undefined): string => (value === undefined ? "" : stringify(plainOf(value, (decimal) => new ExactNumber(decimal)), { customTags: (tags) => [EXACT, ...tags] }).trimEnd());
+const yamlText = (value: ValueModel | undefined): string => (value === undefined ? "" : stringify(plainOf(value, (decimal) => Dec.parse(decimal)), { customTags: (tags) => [EXACT, ...tags] }).trimEnd());
 
 const docString = (text: string): string[] => ['      """', ...(text === "" ? [] : text.split("\n").map((line) => `      ${line}`)), '      """'];
 
@@ -252,7 +247,7 @@ const ruleStubOf = (loaded: LoadedModules | undefined, model: DomainModel, opera
 const ruleStubText = (name: string, ruleName: string, rule: RuleModel, stub: RuleStub): string =>
   [`Feature: ${name}`, `  ${rule.description}`, `  ${rule.intent}`, ...(stub.why === undefined ? [] : [stub.why]), "", `  Scenario: ${ruleName} refuses a value`, `    When I ${stub.when} with:`, ...docString(yamlText(stub.input)), ...stub.then, ""].join("\n");
 
-export interface StubPlace extends Omit<StubFile, "text"> {
+export interface StubPlace extends Pick<FeatureText, "path"> {
   file: string;
   model: DomainModel;
   name: string;
@@ -274,12 +269,6 @@ export interface MissingStubs {
   rules: RulePlace[];
 }
 
-export interface StubFile {
-  folder: string;
-  path: string;
-  text: string;
-}
-
 export const stubFolder = (file: string, out: string): string => join(out, `${basename(file, ".contract.yaml")}.features`);
 
 export const missingStubs = (models: Record<string, DomainModel>, out: string, present: ReadonlyMap<string, string>): MissingStubs => {
@@ -287,10 +276,9 @@ export const missingStubs = (models: Record<string, DomainModel>, out: string, p
   const set = [...built.map(([, model]) => model), coreModel()];
   const operations = built.flatMap(([file, model]) =>
     Object.entries(model.operations).flatMap(([name, operation]) => {
-      const folder = stubFolder(file, out);
-      const path = join(folder, `${name}.feature`);
+      const path = join(stubFolder(file, out), `${name}.feature`);
       const condition = isCondition(set, operation);
-      return (isCheck(set, operation) && !condition) || present.has(path) ? [] : [{ file, model, name, operation, condition, folder, path }];
+      return (isCheck(set, operation) && !condition) || present.has(path) ? [] : [{ file, model, name, operation, condition, path }];
     }),
   );
   const rules = built.flatMap(([file, model]) => {
@@ -301,7 +289,7 @@ export const missingStubs = (models: Record<string, DomainModel>, out: string, p
       const operation = model.operations[name];
       const path = join(folder, `${name}.feature`);
       if (contract !== model.contract.urn || operation === undefined || isCondition(set, operation) || present.has(path) || texts.some((text) => text.includes(`refused by "${rule.urn}"`))) return [];
-      return [{ file, model, name, ruleName, rule, operation, folder, path }];
+      return [{ file, model, name, ruleName, rule, operation, path }];
     });
   });
   return { set, operations, rules };
@@ -309,18 +297,18 @@ export const missingStubs = (models: Record<string, DomainModel>, out: string, p
 
 const outOfTime = (place: string, slowest: string | undefined): string[] => ruleLines(place, inputsInTimeRule, { ...slowTold(slowest), severity: "warning" });
 
-export const stubFiles = ({ set, operations, rules }: MissingStubs, built: BuiltModules | undefined, startLimit: () => TimeLimit): { files: StubFile[]; lines: string[] } => {
+export const stubFiles = ({ set, operations, rules }: MissingStubs, built: BuiltModules | undefined, startLimit: () => TimeLimit): { files: FeatureText[]; lines: string[] } => {
   const loaded = built === undefined ? undefined : { ...built, models: byUrnOf(set) };
-  const files = new Map<string, StubFile>();
+  const files = new Map<string, FeatureText>();
   const lines: string[] = [];
-  for (const { file, model, name, operation, condition, folder, path } of operations) {
+  for (const { file, model, name, operation, condition, path } of operations) {
     const inputs = loaded === undefined ? undefined : within(startLimit(), () => stubInputFor(targetOf(loaded, model, name, operation), condition), (slowest) => lines.push(...outOfTime(`${file}#/operations/${name}`, slowest)));
-    files.set(path, { folder, path, text: stubOf(name, operation, condition, inputs?.made ?? {}) });
+    files.set(path, { path, text: stubOf(name, operation, condition, inputs?.made ?? {}) });
   }
-  for (const { file, model, name, ruleName, rule, operation, folder, path } of rules) {
+  for (const { file, model, name, ruleName, rule, operation, path } of rules) {
     if (files.has(path)) continue;
     const found = loaded === undefined ? undefined : within(startLimit(), () => ruleStubOf(loaded, model, operation, rule), (slowest) => lines.push(...outOfTime(`${file}#/rules/${ruleName}`, slowest)));
-    files.set(path, { folder, path, text: ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, model, operation, rule)) });
+    files.set(path, { path, text: ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, model, operation, rule)) });
   }
   return { files: [...files.values()], lines };
 };

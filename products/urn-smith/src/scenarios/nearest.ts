@@ -3,13 +3,6 @@ import type { ContractWithFeatures } from "./domains.ts";
 import { implementationProperties } from "./mutate.ts";
 import { lineAt, nodesIn, sourceFile } from "./source-file.ts";
 
-interface Helper {
-  declared: string[];
-  used: Set<string>;
-  from: number;
-  to: number;
-}
-
 export const namesIn = (node: ts.Node): Set<string> => new Set(nodesIn(node).filter(ts.isIdentifier).map(({ text }) => text));
 
 export const declaredBy = (statement: ts.Statement, namesOf: (name: ts.BindingName) => Iterable<string> = namesIn): string[] => {
@@ -20,7 +13,7 @@ export const declaredBy = (statement: ts.Statement, namesOf: (name: ts.BindingNa
 export const nearestTo = (source: string): ((line: number) => string[]) => {
   const file = sourceFile(source);
   const operations = [...implementationProperties(file)].map(([name, property]) => ({ name, used: namesIn(property) }));
-  const helpers = file.statements.flatMap((statement): Helper[] => {
+  const helpers = file.statements.flatMap((statement) => {
     const declared = declaredBy(statement);
     return declared.length === 0 || declared.includes("implementation") ? [] : [{ declared, used: namesIn(statement), from: lineAt(file, statement.getStart(file)), to: lineAt(file, statement.getEnd()) }];
   });

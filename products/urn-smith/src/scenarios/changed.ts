@@ -42,26 +42,13 @@ const importedBy = (path: string, text: string): string[] =>
 export const importsOf = (start: string, sources: Sources, own: string): string[] =>
   [...reachable([start], (file) => importedBy(file, sources.get(file) ?? ""))].slice(1).filter((file) => file !== own && sources.has(file));
 
-const withoutLines = (value: unknown): unknown => {
-  if (Array.isArray(value)) return value.map(withoutLines);
-  if (value === null || typeof value !== "object") return value;
-  return Object.fromEntries(
-    Object.entries(value)
-      .filter(([key]) => key !== "line")
-      .map(([key, inner]) => [key, withoutLines(inner)]),
-  );
-};
+const keyOf = (scenario: unknown): string => JSON.stringify(scenario, (key, value: unknown) => (key === "line" ? undefined : value));
 
 const scenarioKeys = (domain: ContractWithFeatures, texts: string[]): Map<string, string[]> => {
   const facts = factsOf(domain);
-  const keys = new Map<string, string[]>();
-  for (const text of texts) {
-    for (const scenario of readFeature(text, facts).feature?.scenarios ?? []) {
-      const owner = scenario.when.kind === "run" ? scenario.when.operation : "";
-      keys.set(owner, [...(keys.get(owner) ?? []), JSON.stringify(withoutLines(scenario))].sort());
-    }
-  }
-  return keys;
+  const scenarios = texts.flatMap((text) => readFeature(text, facts).feature?.scenarios ?? []);
+  const groups = Map.groupBy(scenarios, ({ when }) => (when.kind === "run" ? when.operation : ""));
+  return new Map([...groups].map(([owner, alike]) => [owner, alike.map(keyOf).sort()]));
 };
 
 const same = (a: string[] | undefined, b: string[] | undefined): boolean => JSON.stringify(a ?? []) === JSON.stringify(b ?? []);

@@ -1,5 +1,5 @@
 import { NONE, isRecord } from "../contract/problem.ts";
-import { entries, list } from "../contract/types.ts";
+import { entries, list, outputsOf, textsOf } from "../contract/types.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet } from "../contract/check-set.ts";
 import { type DefinitionModel, type DomainModel, KINDS, type LifecycleModel, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel } from "./model.ts";
@@ -73,14 +73,11 @@ const createRuleUses = (find: FindPart, kindOf: (type: TypeModel) => TypeKind | 
     });
 };
 
-const createKinds = (find: FindPart) => {
-  const kindOf = (type: TypeModel, seen: string[] = []): TypeKind | undefined => {
-    if ("kind" in type) return type.kind;
-    if (!("ref" in type) || seen.includes(type.ref)) return undefined;
-    const own = find(type.ref)?.["type"];
-    return KINDS.find((kind) => kind === own) ?? kindOf(typeModel(own), [...seen, type.ref]);
-  };
-  return kindOf;
+const kindIn = (find: FindPart, type: TypeModel, seen: string[] = []): TypeKind | undefined => {
+  if ("kind" in type) return type.kind;
+  if (!("ref" in type) || seen.includes(type.ref)) return undefined;
+  const own = find(type.ref)?.["type"];
+  return KINDS.find((kind) => kind === own) ?? kindIn(find, typeModel(own), [...seen, type.ref]);
 };
 
 const described = (urn: string, part: Part) => ({ urn, description: text(part["description"]), intent: text(part["intent"]) });
@@ -137,19 +134,15 @@ const ruleModel = (urn: string, part: Part, find: FindPart, ruleUses: RuleUses):
 };
 
 const operationModel = (urn: string, part: Part, ruleUses: RuleUses): OperationModel => {
-  const outputs = list(part["outputs"]).flatMap((output) =>
-    entries(output).map(([outputName, fields]): OutputModel => {
-      const field = partOf(fields);
-      const when = field["when"];
-      const value = field["value"];
-      return {
-        name: outputName,
-        ...(value === NONE ? {} : { value: typeModel(value) }),
-        rules: ruleUses(field["rules"]),
-        when: when === "always" || when === "otherwise" ? when : { operation: text(when) },
-      };
-    }),
-  );
+  const outputs = outputsOf(part).map(({ name, fields }): OutputModel => {
+    const { value, rules, when } = partOf(fields);
+    return {
+      name,
+      ...(value === NONE ? {} : { value: typeModel(value) }),
+      rules: ruleUses(rules),
+      when: when === "always" || when === "otherwise" ? when : { operation: text(when) },
+    };
+  });
   return {
     ...described(urn, part),
     typeParameters: typeParameters(part),
@@ -162,14 +155,13 @@ const operationModel = (urn: string, part: Part, ruleUses: RuleUses): OperationM
 
 const lifecycleModel = (urn: string, part: Part, find: FindPart): LifecycleModel => {
   const [subject, stateProperty] = [text(part["subject"]), text(part["state-property"])];
-  const states = (field: string): string[] => list(part[field]).map(String);
   return {
     ...described(urn, part),
     subject,
     stateProperty,
     states: statesOf(find, subject, stateProperty),
-    initial: states("initial"),
-    final: states("final"),
+    initial: textsOf(part["initial"]),
+    final: textsOf(part["final"]),
     transitions: transitionsOf(part),
   };
 };
@@ -177,7 +169,7 @@ const lifecycleModel = (urn: string, part: Part, find: FindPart): LifecycleModel
 const modelOf = (contract: Part, find: FindPart): DomainModel => {
   const header = partOf(contract["contract"]);
   const urn = `urn:${text(header["namespace"])}:${text(header["domain"])}`;
-  const kindOf = createKinds(find);
+  const kindOf = (type: TypeModel): TypeKind | undefined => kindIn(find, type);
   const ruleUses = createRuleUses(find, kindOf);
   return {
     contract: {
