@@ -1,28 +1,18 @@
 import { valueOf } from "../contracts/runtime.ts";
+import type { TransitionModel } from "../model/model.ts";
 import { nameOf } from "../model/parts.ts";
 import { chainOf, closed, type Use } from "./chain.ts";
 import { closest, nearestTold } from "./closest.ts";
+import { chosen } from "./conditions.ts";
 import { listed } from "./explain.ts";
-import { CONTRACT_CHECKING_URN, NONE, type ProblemWithoutSeverity } from "./problem.ts";
-import { createTypes, entries, type FindPart, type InferredType, list, matches, requiredOf, scopeOf } from "./types.ts";
+import { NONE, problem, type ProblemWithoutSeverity } from "./problem.ts";
+import { createTypes, entries, type FindPart, type InferredType, list, matches, outputsOf, requiredOf, type Resolve, scopeOf } from "./types.ts";
 
 export const LIFECYCLE_RULES = ["state-property-with-choices", "known-state", "reachable-state", "no-transition-from-final", "path-to-final-state", "subject-in-and-out", "one-entry-per-from-state", "operation-in-transitions"];
 
-type Resolve = (urn: string, section: string, path: string) => { problems: ProblemWithoutSeverity[]; part?: unknown };
-
-export interface Transition {
-  operation: string;
-  from: string[];
-  to: string[];
-}
-
-interface Step extends Transition {
+interface Step extends TransitionModel {
   path: string;
 }
-
-type Told = Pick<ProblemWithoutSeverity, "message"> & Partial<ProblemWithoutSeverity>;
-
-const problem = (path: string, rule: string, told: Told): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, ...told });
 
 const textsOf = (value: unknown): string[] => list(value).map((each) => String(each));
 
@@ -41,7 +31,7 @@ export const statesOf = (find: FindPart, subject: string, property: string): str
   return first.filter((choice) => others.every((choices) => choices.includes(choice)));
 };
 
-export const transitionsOf = (lifecycle: unknown): Transition[] =>
+export const transitionsOf = (lifecycle: unknown): TransitionModel[] =>
   list(valueOf(lifecycle, "transitions")).flatMap((entry) => entries(entry).map(([operation, given]) => ({ operation, from: textsOf(valueOf(given, "from")), to: textsOf(valueOf(given, "to")) })));
 
 const leadingTo = (goals: string[], steps: { from: string; to: string }[]): Set<string> => {
@@ -64,40 +54,33 @@ export const checkLifecycles = (own: string, file: Record<string, unknown>, find
   };
 
   const gives = (subject: string, operation: unknown): boolean =>
-    list(valueOf(operation, "outputs"))
-      .flatMap(entries)
-      .some(([, fields]) => isSubject(subject, typeOf(valueOf(fields, "value"), scopeOf(operation, "parameter"))));
+    outputsOf(operation).some(({ fields }) => isSubject(subject, typeOf(valueOf(fields, "value"), scopeOf(operation, "parameter"))));
 
   const propertyProblem = (path: string, subject: string): ProblemWithoutSeverity => {
     const fitting = propertyTypes(find, subject).flatMap(([name]) => (statesOf(find, subject, name).length > 0 ? [name] : []));
-    const [only, ...others] = fitting;
-    const message = `Must be a required property of ${subject} whose type has the rule one-of-choices`;
-    return problem(path, "state-property-with-choices", { message, ...(others.length === 0 ? nearestTold(only) : { allowed: fitting.join(", ") }) });
+    return problem(path, "state-property-with-choices", `Must be a required property of ${subject} whose type has the rule one-of-choices`, chosen(fitting));
   };
 
   const operationProblems = (subject: string, { operation, path }: Step): ProblemWithoutSeverity[] => {
-    if (!operation.startsWith(`${own}:`)) return [problem(path, "known-part", { message: "Must name an operation of this contract" })];
+    if (!operation.startsWith(`${own}:`)) return [problem(path, "known-part", "Must name an operation of this contract")];
     const { problems, part } = resolve(operation, "operation", path);
     if (part === undefined) return problems;
     const missing = [
       ...(takes(subject, part) ? [] : [`take ${subject} as its input, or in one required property of its input`]),
       ...(gives(subject, part) ? [] : [`give ${subject} back as the value of an output`]),
     ];
-    if (missing.length === 0) return [];
-    const needs = missing.join(", and ");
-    return [problem(path, "subject-in-and-out", { message: `Must ${needs}`, found: operation })];
+    return missing.length === 0 ? [] : [problem(path, "subject-in-and-out", `Must ${missing.join(", and ")}`, { found: operation })];
   };
 
-  const choiceProblem = (path: string, state: string, property: string, states: string[]): ProblemWithoutSeverity => {
-    return problem(path, "known-state", { message: `Must be one of the choices of ${property}`, allowed: states.join(", "), ...nearestTold(closest(state, states)) });
-  };
+  const choiceProblem = (path: string, state: string, property: string, states: string[]): ProblemWithoutSeverity =>
+    problem(path, "known-state", `Must be one of the choices of ${property}`, { allowed: states.join(", "), ...nearestTold(closest(state, states)) });
 
   const missingOperations = (subject: string, path: string): ProblemWithoutSeverity[] => {
     const known = new Set(lifecycles.flatMap((each) => (isSubject(subject, typeOf(each.subject, new Map())) ? each.transitions.map(({ operation }) => operation) : [])));
     return entries(valueOf(file, "operations")).flatMap(([name, operation]) => {
       const urn = `${own}:operation:${name}`;
       if (known.has(urn) || !takes(subject, operation) || !gives(subject, operation)) return [];
-      return [problem(path, "operation-in-transitions", { message: `Must have ${urn}, because it takes the subject and gives it back` })];
+      return [problem(path, "operation-in-transitions", `Must have ${urn}, because it takes the subject and gives it back`)];
     });
   };
 
@@ -110,9 +93,9 @@ export const checkLifecycles = (own: string, file: Record<string, unknown>, find
     const stuck = states.filter((state) => reached.has(state) && isStuck(state));
     const way = final.length > 0 ? `Must have transitions that lead from ${listed(stuck)} to a final state` : `Must have a transition that leaves ${listed(stuck)}, because final is none`;
     return [
-      ...(unreached.length === 0 ? [] : [problem(`${path}/transitions`, "reachable-state", { message: `Must have transitions that lead from an initial state to ${listed(unreached)}`, found: `no way to ${listed(unreached)}` })]),
-      ...steps.flatMap((step) => step.from.flatMap((state, index) => (final.includes(state) ? [problem(`${step.path}/from/${String(index)}`, "no-transition-from-final", { message: `Must not be ${state}, because final lists it` })] : []))),
-      ...(stuck.length === 0 ? [] : [problem(`${path}/final`, "path-to-final-state", { message: way, found: `no way out of ${listed(stuck)}` })]),
+      ...(unreached.length === 0 ? [] : [problem(`${path}/transitions`, "reachable-state", `Must have transitions that lead from an initial state to ${listed(unreached)}`, { found: `no way to ${listed(unreached)}` })]),
+      ...steps.flatMap((step) => step.from.flatMap((state, index) => (final.includes(state) ? [problem(`${step.path}/from/${String(index)}`, "no-transition-from-final", `Must not be ${state}, because final lists it`)] : []))),
+      ...(stuck.length === 0 ? [] : [problem(`${path}/final`, "path-to-final-state", way, { found: `no way out of ${listed(stuck)}` })]),
     ];
   };
 
@@ -122,7 +105,7 @@ export const checkLifecycles = (own: string, file: Record<string, unknown>, find
     const { problems, part } = resolve(subject, "definition", `${path}/subject`);
     if (part === undefined) return problems;
     const property = String(valueOf(lifecycle, "state-property"));
-    if (chainOf(find, subject).kind !== "object" || valueOf(part, "type-parameters") !== NONE) return [...problems, problem(`${path}/subject`, "state-property-with-choices", { message: "Must be an object definition with no type parameters, because the state is one of its properties" })];
+    if (chainOf(find, subject).kind !== "object" || valueOf(part, "type-parameters") !== NONE) return [...problems, problem(`${path}/subject`, "state-property-with-choices", "Must be an object definition with no type parameters, because the state is one of its properties")];
     const operations = steps.flatMap((step) => operationProblems(subject, step));
     const states = statesOf(find, subject, property);
     if (states.length === 0) return [...problems, ...operations, propertyProblem(`${path}/state-property`, subject)];
@@ -133,7 +116,7 @@ export const checkLifecycles = (own: string, file: Record<string, unknown>, find
     const twice = steps.flatMap((step, index) =>
       step.from.flatMap((state, at) =>
         steps.slice(0, index).some((other) => other.operation === step.operation && other.from.includes(state))
-          ? [problem(`${step.path}/from/${String(at)}`, "one-entry-per-from-state", { message: `Must not be ${state}, because an earlier entry of ${nameOf(step.operation)} has it` })]
+          ? [problem(`${step.path}/from/${String(at)}`, "one-entry-per-from-state", `Must not be ${state}, because an earlier entry of ${nameOf(step.operation)} has it`)]
           : [],
       ),
     );

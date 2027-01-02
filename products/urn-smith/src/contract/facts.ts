@@ -1,12 +1,13 @@
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { CORE, CORE_RULE, nameOf, PART_URN } from "../model/parts.ts";
+import { parametersIn } from "./argument-rules.ts";
 import { closest, nearestTold } from "./closest.ts";
-import { listed, nameFor } from "./explain.ts";
+import { FORBIDDEN_KEY, listed, nameFor } from "./explain.ts";
 import { formAt } from "./forms.ts";
 import { LIFECYCLE_RULES } from "./lifecycles.ts";
 import { partWithNoForm, passingPattern } from "./patterns.ts";
-import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
-import { keys as namesIn, list } from "./types.ts";
+import { checkingRule, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
+import { at, headOf, keys as namesIn, list } from "./types.ts";
 import { DEFINED_KINDS, KEY_WORDS, PLAIN_KINDS, RULE_WORDS, sectionAt, STRUCTURES, TEXT_FORMATS, TYPE_WORDS, VALUE_WORDS, wordFor } from "./vocabulary.ts";
 
 const SECTIONS = ["definition", "rule", "operation"] as const;
@@ -43,8 +44,7 @@ const URN = /^urn:/u;
 const PARSE_RULES = ["value-fits-type", "known-key"];
 
 const allowedOf = (names: string[]): { allowed?: string } => (names.length === 0 ? {} : { allowed: names.join(", ") });
-
-const at = (file: unknown, keys: string[]): unknown => keys.reduce<unknown>((holder, key) => (Array.isArray(holder) ? holder[Number(key)] : valueOf(holder, key)), file);
+const nearestOr = (nearest: string | undefined, names: string[]): Told => (nearest === undefined ? allowedOf(names) : { nearest });
 
 const isScalar = (value: unknown): boolean => ["string", "boolean"].includes(typeof value) || value instanceof Decimal || value === null;
 
@@ -61,11 +61,9 @@ const nearestPart = (given: string, urns: string[]): string | undefined => {
   return urns.find((urn) => nameOf(urn) === name);
 };
 
-const urnOfType = (type: unknown): string => (isRecord(type) ? namesIn(type)[0]! : String(type));
-
 const parametersOf = ({ partOf }: Known, urn: string): string[] => {
   const input = valueOf(partOf(String(valueOf(partOf(urn), "check"))), "input");
-  return namesIn(valueOf(partOf(urnOfType(input)), "properties")).filter((name) => !["value", "input", "output"].includes(name));
+  return namesIn(valueOf(partOf(headOf(input)), "properties")).filter((name) => !["value", "input", "output"].includes(name));
 };
 
 const rulesFor = ({ partsOf, partOf }: Known, kind: unknown): string[] =>
@@ -73,7 +71,7 @@ const rulesFor = ({ partsOf, partOf }: Known, kind: unknown): string[] =>
 
 const kindAt = (known: Known, keys: string[]): unknown => {
   if (keys[0] === "operations") return keys[2] === "outputs" ? "output" : "operation";
-  const kind = known.partsOf("definition").reduce<unknown>((type) => (isKind(type) ? type : valueOf(known.partOf(urnOfType(type)), "type")), at(known.file, [...keys.slice(0, 2), "type"]));
+  const kind = known.partsOf("definition").reduce<unknown>((type) => (isKind(type) ? type : valueOf(known.partOf(headOf(type)), "type")), at(known.file, [...keys.slice(0, 2), "type"]));
   return isKind(kind) ? kind : undefined;
 };
 
@@ -96,7 +94,7 @@ const nearestRule = ({ partsOf }: Known, given: string): string | undefined => {
 const ruleTold = ({ known, keys }: Place, given: string): Told => {
   const nearest = nearestRule(known, given);
   const message = "Must be the URN of a rule that exists";
-  return { message, found: given, ...(nearest === undefined ? allowedOf(rulesFor(known, kindAt(known, keys))) : { nearest }) };
+  return { message, found: given, ...nearestOr(nearest, rulesFor(known, kindAt(known, keys))) };
 };
 
 const operationTold = (place: Place): Told => {
@@ -133,7 +131,7 @@ const typeTold = (place: Place): Told => {
     return { message, nearest: generic ?? `a definition with the type ${word}` };
   }
   const nearest = word ?? exact ?? nearestPart(given, urns);
-  return nearest === undefined ? { message, ...allowedOf([...kinds, ...parameters, ...own]) } : { message, nearest };
+  return { message, ...nearestOr(nearest, [...kinds, ...parameters, ...own]) };
 };
 
 const referenceTold = (place: Place): Told => {
@@ -151,7 +149,7 @@ const lifecycleTold = ({ known, last, value }: Place): Told => {
   const urns = known.partsOf(section).filter((urn) => urn.startsWith(`${known.own}:`));
   const message = section === "definition" ? "Must be the URN of a definition that exists" : "Must be the URN of an operation of this contract";
   const nearest = nearestPart(given, urns);
-  return { message, found: given, ...(nearest === undefined ? allowedOf(urns) : { nearest }) };
+  return { message, found: given, ...nearestOr(nearest, urns) };
 };
 
 const REFERENCES = ["check", "when", "input", "items", "keys", "values", "value", "type"];
@@ -247,10 +245,10 @@ const COUNTERPARTS = new Map(["least", "most"].map((side) => [side, new Map([["d
 const checkTold = ({ known, keys, last }: Place, kind: string): Told => {
   const check = String(valueOf(known.partOf(last), "check"));
   const names = keys[0] === "definitions" ? ["value"] : ["input", ...(kind === "output" ? ["output"] : [])];
-  const input = urnOfType(valueOf(known.partOf(check), "input"));
+  const input = headOf(valueOf(known.partOf(check), "input"));
   const properties = valueOf(known.partOf(input), "properties");
   const hasEach = names.every((name) => valueOf(properties, name) !== undefined);
-  const gets = hasEach ? listed(names.map((name) => `${name} as ${urnOfType(valueOf(properties, name))}`)) : shown(properties ?? input);
+  const gets = hasEach ? listed(names.map((name) => `${name} as ${headOf(valueOf(properties, name))}`)) : shown(properties ?? input);
   return { message: `Must be a rule whose check gets ${listed(names)}, with the types of this place`, found: `${check} gets ${gets}` };
 };
 
@@ -261,8 +259,8 @@ const placeTold = (place: Place): Told => {
   if (places.includes(kind)) return checkTold(place, kind);
   const side = String(/-(least|most)-/u.exec(nameOf(last))?.[1]);
   const counterpart = COUNTERPARTS.get(side)?.get(kind);
-  const told = { message: `Must be a rule for ${kind}, and this rule is for ${listed(places)}`, found: last };
-  return { ...told, ...(counterpart === undefined ? allowedOf(rulesFor(known, kind)) : { nearest: `${CORE_RULE}at-${side}-${counterpart}` }) };
+  const nearest = counterpart === undefined ? undefined : `${CORE_RULE}at-${side}-${counterpart}`;
+  return { message: `Must be a rule for ${kind}, and this rule is for ${listed(places)}`, found: last, ...nearestOr(nearest, rulesFor(known, kind)) };
 };
 
 const CHOICES = "Must be one of ";
@@ -323,11 +321,9 @@ const blockTold = (place: Place): Told => {
   return { found: Array.isArray(value) ? "[]" : "{}", ...emptyTold(place) };
 };
 
-const PARAMETER = /\{([^{}]*)\}/gu;
-
 const messageTold = ({ known, keys, value }: Place): Told => {
   const parameters = parametersOf(known, `${known.own}:rule:${keys[1]!}`);
-  const named = [...String(value).matchAll(PARAMETER)].map(([, name = ""]) => name).filter((name) => !parameters.includes(name));
+  const named = parametersIn(value).filter((name) => !parameters.includes(name));
   return { message: `Must not name ${listed(named.map((name) => `{${name}}`))}, because the rule takes ${parameters.length === 0 ? "no parameters" : `only ${listed(parameters)}`}` };
 };
 
@@ -356,10 +352,7 @@ const TOLD = new Map<string, (place: Place) => Told>([
   ["required-properties", missingTold],
   ["value-fits-type", formTold],
   ["one-entry", formTold],
-  ["structure-of-an-object", structureTold],
-  ["structure-of-an-array", structureTold],
-  ["structure-of-a-map", structureTold],
-  ["structure-of-a-union", structureTold],
+  ...[...STRUCTURES.keys()].map((rule) => [rule, structureTold] as const),
   ["listed-place", placeTold],
   ["at-least-entries", entriesTold],
   ["bounds-in-order", boundsTold],
@@ -375,7 +368,6 @@ const TOLD = new Map<string, (place: Place) => Told>([
 ]);
 
 const QUIET = ["acyclic-uses", "known-key", "required-properties", "block-style", "loaded-contract"];
-const FORBIDDEN_KEY = "Must not use the key ";
 
 export const withFacts = (problem: ProblemWithoutSeverity, known: Known): ToldProblem => {
   const keys = problem.path.split("/").slice(1);
@@ -392,13 +384,12 @@ export const withFacts = (problem: ProblemWithoutSeverity, known: Known): ToldPr
 const parentOf = (path: string): string => path.slice(0, path.lastIndexOf("/"));
 
 export const withoutFollowOns = <Found extends ToldProblem>(problems: Found[], rulesOf: (problem: Found) => string): Omit<Found, "renames">[] => {
-  const own = (rule: string): string => `${CONTRACT_CHECKING_URN}:rule:${rule}`;
   const pathsOf = (rule: string): Set<string> => new Set(problems.flatMap((problem) => (problem.rule === rule ? [problem.path] : [])));
   const renamed = new Set(problems.flatMap(({ path, renames }) => (renames === undefined ? [] : [`${parentOf(path)}/${renames}`, `${parentOf(path)} ${renames}`])));
-  const [unnamed, unanswered] = [pathsOf(own("named-contract")), pathsOf(own("rule-check-gives-boolean"))];
-  const [unchecked, misgiven] = [pathsOf(own("parse-rule-in-core")), [...pathsOf(own("rule-arguments"))]];
-  const [misnamed, keyed] = [pathsOf(own("domain-matches-file")), new Set(problems.flatMap(({ path, message }) => (message.startsWith("Must be the URN of a contract") ? [path] : [])))];
-  const unclear = problems.some(({ rule }) => !["named-contract", "loaded-contract", "listed-contract"].some((name) => rule === own(name)));
+  const [unnamed, unanswered] = [pathsOf(checkingRule("named-contract")), pathsOf(checkingRule("rule-check-gives-boolean"))];
+  const [unchecked, misgiven] = [pathsOf(checkingRule("parse-rule-in-core")), [...pathsOf(checkingRule("rule-arguments"))]];
+  const [misnamed, keyed] = [pathsOf(checkingRule("domain-matches-file")), new Set(problems.flatMap(({ path, message }) => (message.startsWith("Must be the URN of a contract") ? [path] : [])))];
+  const unclear = problems.some(({ rule }) => !["named-contract", "loaded-contract", "listed-contract"].some((name) => rule === checkingRule(name)));
   const unsettled = problems.some(({ path }) => /^\/(?:definitions|operations)\//u.test(path));
   const broken = new Set(problems.map(({ path }) => /^\/operations\/([^/]+)\/(?:input|outputs\/0\/[^/]+\/value)(?:\/|$)/u.exec(path)?.[1]));
   const told = new Set<string>();
@@ -410,15 +401,15 @@ export const withoutFollowOns = <Found extends ToldProblem>(problems: Found[], r
     const isFollowOn =
       renamed.has(path) ||
       renamed.has(`${path} ${String(/^Must give ([^,]+),/u.exec(message)?.[1])}`) ||
-      (rule === own("loaded-contract") && unnamed.has(path)) ||
-      (rule === own("listed-place") && (unanswered.has(rulesOf(problems[index]!)) || unchecked.has(parentOf(rulesOf(problems[index]!))))) ||
-      (rule !== own("domain-matches-file") && misnamed.has(path)) ||
+      (rule === checkingRule("loaded-contract") && unnamed.has(path)) ||
+      (rule === checkingRule("listed-place") && (unanswered.has(rulesOf(problems[index]!)) || unchecked.has(parentOf(rulesOf(problems[index]!))))) ||
+      (rule !== checkingRule("domain-matches-file") && misnamed.has(path)) ||
       (keyed.has(path) && !message.startsWith("Must be the URN of a contract")) ||
-      (rule === own("satisfiable-definition") && misgiven.some((given) => given.startsWith(`${path}/`))) ||
-      (rule === own("named-contract") && unclear) ||
-      (LIFECYCLE_RULES.some((name) => rule === own(name)) && unsettled) ||
-      (["rule-check-gives-boolean", "condition-fits-operation"].some((name) => rule === own(name)) && [nameOf(String(found.found)), path.split("/")[2]!].some((name) => broken.has(name))) ||
-      (rule === own("listed-contract") && told.has(message)) ||
+      (rule === checkingRule("satisfiable-definition") && misgiven.some((given) => given.startsWith(`${path}/`))) ||
+      (rule === checkingRule("named-contract") && unclear) ||
+      (LIFECYCLE_RULES.some((name) => rule === checkingRule(name)) && unsettled) ||
+      (["rule-check-gives-boolean", "condition-fits-operation"].some((name) => rule === checkingRule(name)) && [nameOf(String(found.found)), path.split("/")[2]!].some((name) => broken.has(name))) ||
+      (rule === checkingRule("listed-contract") && told.has(message)) ||
       told.has(key);
     told.add(message).add(key);
     return isFollowOn ? [] : [found];

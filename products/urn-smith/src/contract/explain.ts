@@ -1,10 +1,10 @@
 import { OperationNameSchema } from "../contracts/contract-checking.generated.ts";
 import { parse, valueOf } from "../contracts/runtime.ts";
-import { FITS_TYPE } from "../model/parts.ts";
-import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
+import { FITS_TYPE, nameOf } from "../model/parts.ts";
+import { NONE, type ProblemWithoutSeverity } from "./problem.ts";
 import type { TaggedContract } from "./tagged.ts";
-
-type Told = Partial<Pick<ProblemWithoutSeverity, "message">>;
+import { headOf } from "./types.ts";
+import { STRUCTURES } from "./vocabulary.ts";
 
 interface Issue {
   path: readonly PropertyKey[];
@@ -12,13 +12,7 @@ interface Issue {
   message: string;
 }
 
-const STRUCTURE = new Map([
-  [`${CONTRACT_CHECKING_URN}:rule:structure-of-an-object`, ["properties", "identifier"]],
-  [`${CONTRACT_CHECKING_URN}:rule:structure-of-an-array`, ["items"]],
-  [`${CONTRACT_CHECKING_URN}:rule:structure-of-a-map`, ["keys", "values"]],
-  [`${CONTRACT_CHECKING_URN}:rule:structure-of-a-union`, ["variants"]],
-]);
-const FORBIDDEN_KEY = "Must not use the key ";
+export const FORBIDDEN_KEY = "Must not use the key ";
 const NAME_PATTERN = "Must match [a-z][a-z0-9]*(-[a-z][a-z0-9]*)*";
 const NAME = "Must be lowercase words joined by hyphens";
 
@@ -35,45 +29,29 @@ export const nameFor = (text: string): string | undefined => {
   return parse(OperationNameSchema, name).ok ? name : undefined;
 };
 
-const nameTold = (path: string[], value: unknown, message: string): Told => {
-  const key = path.at(-1)!;
-  const isKey = message.startsWith("Key ");
-  const given = isKey ? key : String(value);
-  const name = nameFor(given);
-  const start = isKey ? `Key "${key}": ` : "";
-  if (name === undefined) return { message: `${start}${NAME}, such as order-line` };
-  return { message: `${start}${NAME}, such as ${name}` };
-};
+const nameTold = (key: string, value: unknown, isKey: boolean): string =>
+  `${isKey ? `Key "${key}": ` : ""}${NAME}, such as ${nameFor(isKey ? key : String(value)) ?? "order-line"}`;
 
-const EMPTY = new Map<string, Told>([
-  ["properties", { message: "Must have 1 or more properties" }],
-  ["variants", { message: "Must have 2 or more variants" }],
-]);
+const EMPTY = new Map<unknown, Map<string, string>>([[NONE, new Map([["properties", "Must have 1 or more properties"], ["variants", "Must have 2 or more variants"]])]]);
 
-const structureTold = (definition: unknown, fields: string[]): Told => {
-  const type = valueOf(definition, "type");
-  const base = isRecord(type) ? Object.keys(type)[0]! : String(type);
-  if (!base.startsWith("urn:")) return {};
+const structureTold = (definition: unknown, fields: string[]): string | undefined => {
+  const base = headOf(valueOf(definition, "type"));
   const found = listed(fields.filter((field) => valueOf(definition, field) !== undefined));
-  return {
-    message: `Must not have ${found}, because it narrows ${base} and keeps the structure of that definition`,
-  };
+  return base.startsWith("urn:") ? `Must not have ${found}, because it narrows ${base} and keeps the structure of that definition` : undefined;
 };
 
-const operationTold = ([, , , , , part]: string[]): Told => (part === "when" ? { message: "Must be always, otherwise or the URN of an operation" } : {});
-
-const toldOf = (path: string[], file: unknown, rule: string, message: string): Told | undefined => {
+const toldOf = (path: string[], file: unknown, rule: string, message: string): string | undefined => {
   const value = path.reduce<unknown>((at, key) => valueOf(at, key), file);
-  if (message.endsWith(NAME_PATTERN)) return nameTold(path, value, message);
-  const [section, , field] = path;
-  if (section !== "definitions") return operationTold(path);
-  const structure = STRUCTURE.get(rule);
-  if (structure !== undefined) return structureTold(value, structure);
-  return value === NONE ? EMPTY.get(String(field)) : undefined;
+  if (message.endsWith(NAME_PATTERN)) return nameTold(path.at(-1)!, value, message.startsWith("Key "));
+  const [section, , field, , , part] = path;
+  if (section !== "definitions") return part === "when" ? "Must be always, otherwise or the URN of an operation" : undefined;
+  const structure = STRUCTURES.get(nameOf(rule));
+  if (structure !== undefined) return structureTold(value, structure.takes);
+  return EMPTY.get(value)?.get(String(field));
 };
 
 export const explained = ({ path, rule, message }: Issue, file: unknown, tagged: TaggedContract): ProblemWithoutSeverity => {
   const place = tagged.written(path);
-  const keys = place.map((key) => String(key));
-  return { path: keys.map((key) => `/${key}`).join(""), rule, message, ...toldOf(keys, file, rule, message), ...(rule === FITS_TYPE && !message.startsWith(FORBIDDEN_KEY) ? tagged.toldAt(place) : undefined) };
+  const at = place.map((each) => String(each));
+  return { path: at.map((key) => `/${key}`).join(""), rule, message: toldOf(at, file, rule, message) ?? message, ...(rule === FITS_TYPE && !message.startsWith(FORBIDDEN_KEY) ? tagged.toldAt(place) : undefined) };
 };

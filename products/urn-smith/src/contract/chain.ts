@@ -1,7 +1,7 @@
 import { implementation as core } from "../contracts/core.implementation.ts";
 import { valueOf } from "../contracts/runtime.ts";
 import { CORE_RULE } from "../model/parts.ts";
-import { entries, type FindPart, list } from "./types.ts";
+import { entries, type FindPart, usesIn } from "./types.ts";
 
 export interface Use {
   rule: string;
@@ -15,8 +15,7 @@ export interface Chain {
   kind: string;
 }
 
-const usesOf = (part: unknown): Use[] =>
-  list(valueOf(part, "rules")).flatMap((use) => entries(use).map(([urn, given]) => ({ rule: urn.replace(CORE_RULE, ""), given })));
+const usesOf = (part: unknown): Use[] => usesIn(part).map(({ urn, given }) => ({ rule: urn.replace(CORE_RULE, ""), given }));
 
 export const keeps = (value: unknown, { rule, given }: Use): boolean => {
   const check: (input: unknown) => boolean = Object(valueOf(core, `${rule.replace(/-(.)/gu, (_match, letter: string) => letter.toUpperCase())}Check`));

@@ -11,6 +11,8 @@ interface BrokenRule {
 
 const PARAMETER = /\{([^{}]*)\}/gu;
 
+export const parametersIn = (text: unknown): string[] => [...String(text).matchAll(PARAMETER)].map(([, parameter = ""]) => parameter);
+
 const told = (find: FindPart, { rule, given }: Use): string =>
   String(valueOf(find(`${CORE_RULE}${rule}`), "failure-message")).replace(PARAMETER, (_match, parameter: string) => fill([{ parameter }], Object(given)));
 

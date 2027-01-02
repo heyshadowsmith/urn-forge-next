@@ -2,7 +2,7 @@ import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { REQUIRED } from "../model/parts.ts";
 import { type Chain, chainOf, closed, keeps, type Use } from "./chain.ts";
 import { closest, nearestTold } from "./closest.ts";
-import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { problem, type ProblemWithoutSeverity } from "./problem.ts";
 import { entries, type FindPart, keys, list } from "./types.ts";
 
 const ZERO = Decimal.of("0");
@@ -101,17 +101,15 @@ const conflictOf = (find: FindPart, chain: Chain): string | undefined => {
 
 export const checkSatisfiable = (own: string, file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] =>
   entries(valueOf(file, "definitions")).flatMap(([name, part]) => {
-    const at = `/definitions/${name}/rules`;
+    const at = `/definitions/${name}`;
     const chain = chainOf(find, `${own}:definition:${name}`);
     const properties = keys(valueOf(chain.part, "properties"));
     const unknown = list(valueOf(part, "rules")).flatMap((use, index) =>
       list(valueOf(valueOf(use, REQUIRED), "properties")).flatMap((property, position) =>
-        properties.length === 0 || properties.includes(String(property))
-          ? []
-          : [{ path: `${at}/${String(index)}/${REQUIRED}/properties/${String(position)}`, rule: `${CONTRACT_CHECKING_URN}:rule:known-property`, message: "Must be a property of the object", allowed: properties.join(", "), ...nearestTold(closest(String(property), properties)) }],
+        properties.length === 0 || properties.includes(String(property)) ? [] : [problem(`${at}/rules/${String(index)}/${REQUIRED}/properties/${String(position)}`, "known-property", "Must be a property of the object", { allowed: properties.join(", "), ...nearestTold(closest(String(property), properties)) })],
       ),
     );
     const reason = conflictOf(find, chain);
     const inherited = conflictOf(find, chainOf(find, valueOf(part, "type")));
-    return [...unknown, ...(reason === inherited ? [] : [{ path: at, rule: `${CONTRACT_CHECKING_URN}:rule:satisfiable-definition`, message: `Must have a value, but ${String(reason)}` }])];
+    return [...unknown, ...(reason === inherited ? [] : [problem(`${at}/rules`, "satisfiable-definition", `Must have a value, but ${String(reason)}`)])];
   });

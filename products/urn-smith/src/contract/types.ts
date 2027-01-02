@@ -1,6 +1,8 @@
-import { NONE, isRecord } from "./problem.ts";
+import { NONE, isRecord, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
+import { KINDS } from "../model/model.ts";
 import { REQUIRED } from "../model/parts.ts";
+import { PLAIN_KINDS } from "./vocabulary.ts";
 
 export type Scope = Map<string, InferredType>;
 
@@ -17,16 +19,15 @@ export interface Mismatch {
 }
 
 export type FindPart = (urn: string) => unknown;
+export type Resolve = (urn: string, section: string, path: string) => { problems: ProblemWithoutSeverity[]; part?: unknown };
 
-const ANY = ["boolean", "decimal", "string", "object", "array", "map", "union"];
-const PRIMS = ["boolean", "decimal", "string"];
-const NEEDS = new Map([
-  ["decimal", "Must be a decimal"],
-  ["string", "Must be a string"],
-  ["boolean", "Must be true or false"],
-  ["array", "Must be a list"],
-  ["map", "Must be a map"],
-  ["object", "Must be a map with the properties of an object"],
+const NEEDS = new Map<string, [message: string, fits: (value: unknown) => boolean]>([
+  ["decimal", ["Must be a decimal", (value) => value instanceof Decimal]],
+  ["string", ["Must be a string", (value) => typeof value === "string"]],
+  ["boolean", ["Must be true or false", (value) => typeof value === "boolean"]],
+  ["array", ["Must be a list", (value) => value === NONE || Array.isArray(value)]],
+  ["map", ["Must be a map", (value) => value === NONE || isRecord(value)]],
+  ["object", ["Must be a map with the properties of an object", isRecord]],
 ]);
 
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
@@ -38,7 +39,16 @@ const typed = (kind: string, name = "", args: Scope = new Map()): InferredType =
 const UNKNOWN: InferredType = { ...typed("unknown"), kinds: [] };
 
 export const scopeOf = (part: unknown, kind: "parameter" | "variable"): Scope =>
-  new Map(entries(valueOf(part, "type-parameters")).map(([name, kinds]) => [name, { ...typed(kind, name), kinds: Array.isArray(kinds) ? kinds.map((each) => String(each)) : ANY }]));
+  new Map(entries(valueOf(part, "type-parameters")).map(([name, kinds]) => [name, { ...typed(kind, name), kinds: Array.isArray(kinds) ? kinds.map((each) => String(each)) : [...KINDS] }]));
+
+export const at = (file: unknown, path: readonly string[]): unknown => path.reduce((holder, key) => (Array.isArray(holder) ? list(holder)[Number(key)] : valueOf(holder, key)), file);
+export const headOf = (type: unknown): string => String(isRecord(type) ? keys(type)[0] : type);
+
+export const outputsOf = (operation: unknown): { name: string; fields: unknown; path: string }[] =>
+  list(valueOf(operation, "outputs")).flatMap((output, index) => entries(output).map(([name, fields]) => ({ name, fields, path: `outputs/${String(index)}/${name}` })));
+
+export const usesIn = (part: unknown): { urn: string; given: unknown; path: string }[] =>
+  list(valueOf(part, "rules")).flatMap((use, index) => entries(use).map(([urn, given]) => ({ urn, given, path: `rules/${String(index)}/${urn}` })));
 
 export const requiredOf = (part: unknown): string[] =>
   list(valueOf(part, "rules")).flatMap((use) => list(valueOf(valueOf(use, REQUIRED), "properties")).map((each) => String(each)));
@@ -54,7 +64,7 @@ export const matches = (pattern: InferredType, type: InferredType, bound: Scope)
 
 export const createTypes = (find: FindPart) => {
   const typeOf = (expression: unknown, scope: Scope, visiting: string[] = []): InferredType => {
-    if (typeof expression === "string") return scope.get(expression) ?? (PRIMS.includes(expression) ? typed(expression) : definition(expression, new Map(), visiting));
+    if (typeof expression === "string") return scope.get(expression) ?? (PLAIN_KINDS.includes(expression) ? typed(expression) : definition(expression, new Map(), visiting));
     const [found = UNKNOWN] = entries(expression).map(([urn, given]) => definition(urn, new Map(entries(given).map(([name, type]) => [name, typeOf(type, scope, visiting)])), visiting));
     return found;
   };
@@ -75,21 +85,17 @@ export const createTypes = (find: FindPart) => {
 
   const mismatches = (wanted: InferredType, value: unknown, at: string, bound: Scope): Mismatch[] => {
     const type = bound.get(wanted.name) ?? wanted;
-    if (type.kind === "decimal") return value instanceof Decimal ? [] : [{ at, message: NEEDS.get("decimal")! }];
-    if (type.kind === "string" || type.kind === "boolean") return typeof value === type.kind ? [] : [{ at, message: NEEDS.get(type.kind)! }];
-    if (type.kind === "array" || type.kind === "map") {
-      if (value === NONE) return [];
-      const fits = type.kind === "array" ? Array.isArray(value) : isRecord(value);
-      return fits ? Object.entries<unknown>(Object(value)).flatMap(([key, item]) => mismatches(type.args.get("items")!, item, `${at}/${key}`, bound)) : [{ at, message: NEEDS.get(type.kind)! }];
-    }
-    if (type.kind !== "object") return [];
-    if (!isRecord(value)) return [{ at, message: NEEDS.get("object")! }];
+    const needs = NEEDS.get(type.kind);
+    if (needs === undefined) return [];
+    const [message, fits] = needs;
+    if (!fits(value)) return [{ at, message }];
+    if (type.kind === "array" || type.kind === "map") return [...list(value).entries(), ...entries(value)].flatMap(([key, item]) => mismatches(type.args.get("items")!, item, `${at}/${key}`, bound));
     const properties = members(type, "properties");
-    const found = Object.entries(value).flatMap(([key, item]) => {
+    const found = entries(value).flatMap(([key, item]) => {
       const property = properties.get(key);
       return property === undefined ? [{ at: `${at}/${key}`, message: `Must be one of the properties ${[...properties.keys()].join(", ")}` }] : mismatches(property, item, `${at}/${key}`, bound);
     });
-    const missing = requiredOf(find(type.name)).filter((name) => !Object.hasOwn(value, name));
+    const missing = requiredOf(find(type.name)).filter((name) => !keys(value).includes(name));
     return missing.length === 0 ? found : [...found, { at, message: `Must have ${missing.join(", ")}` }];
   };
 

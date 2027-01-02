@@ -1,4 +1,4 @@
-import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { CONTRACT_CHECKING_URN, problem, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { readYaml as readTree, type YamlFault, YamlNumber } from "../contracts/yaml.ts";
 import { FITS_TYPE } from "../model/parts.ts";
@@ -11,8 +11,8 @@ const readDecimal = (source: string): Decimal | undefined => (source === "-0" ||
 
 const notPlain = (path: string, source: string): ProblemWithoutSeverity => {
   const plain = String(Number(source));
-  const told = { path, rule: `${CONTRACT_CHECKING_URN}:rule:plain-decimal`, message: "Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits" };
-  return source.length > MOST_SHOWN || !PLAIN.test(plain) ? told : { ...told, found: source };
+  const message = "Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits";
+  return problem(path, "plain-decimal", message, source.length > MOST_SHOWN || !PLAIN.test(plain) ? {} : { found: source });
 };
 
 const isVersion = (path: string): boolean => path === "/contract/version" || /^\/uses\/[^/]+$/u.test(path);
@@ -66,7 +66,7 @@ export const readYaml = (text: string): ContractYaml => {
   const [fault] = tree.faults;
   if (fault !== undefined) return { value: undefined, problems: [faultProblem(fault, text)], readable: false, lineOf: tree.lineOf };
   const problems: ProblemWithoutSeverity[] = [
-    ...tree.flows.map((path) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:block-style`, message: "Must be written in block style, one entry on each line, and none when empty" })),
+    ...tree.flows.map((path) => problem(path, "block-style", "Must be written in block style, one entry on each line, and none when empty")),
     ...tree.keys.map((path) => ({ path, rule: FITS_TYPE, message: "Must be a string" })),
   ];
   const styled = tree.flows.length;
