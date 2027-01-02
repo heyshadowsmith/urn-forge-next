@@ -1,6 +1,7 @@
 import ts from "typescript";
 import { declaredBy, namesIn } from "./nearest.ts";
 import { implementationProperties } from "./mutate.ts";
+import { sourceFile } from "./source-file.ts";
 
 export interface Report {
   fails: string[];
@@ -20,7 +21,7 @@ const importedIn = (file: ts.SourceFile): Set<string> =>
   );
 
 export const callsIn = (source: string): Calls => {
-  const file = ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true);
+  const file = sourceFile(source);
   const imported = importedIn(file);
   const helpers = file.statements.map((statement) => ({ declared: declaredBy(statement), used: namesIn(statement) })).filter(({ declared }) => declared.length > 0 && !declared.includes("implementation"));
   const direct = new Map(

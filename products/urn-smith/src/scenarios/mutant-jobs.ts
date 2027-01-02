@@ -89,18 +89,11 @@ const equalNote = (place: string, mutant: Mutant, { tried }: Probed): string[] =
 
 const counted = (tried: number): string => (tried === 1 ? "1 generated input" : `${String(tried)} generated inputs`);
 
-const survivorTold = (place: string, mutant: Mutant, probed: Probed | undefined): string[] => {
-  const change = `  change: ${changeOf(mutant)}`;
-  if (probed?.found !== undefined) {
-    return [...problemLines(place, problem(0, killedMutantRule)), change, `  input: ${probed.found.input}`];
-  }
-  if (probed === undefined || probed.tried === 0) return [...problemLines(place, problem(0, killedMutantRule)), change];
-  return [
-    ...problemLines(place, problem(0, killedMutantRule)),
-    change,
-    `  tried: ${counted(probed.tried)}, with the same ${probed.tried === 1 ? "answer" : "answers"}`,
-  ];
-};
+const survivorTold = (place: string, mutant: Mutant, { tried, found }: Probed = { tried: 0 }): string[] => [
+  ...problemLines(place, problem(0, killedMutantRule)),
+  `  change: ${changeOf(mutant)}`,
+  ...(found !== undefined ? [`  input: ${found.input}`] : tried === 0 ? [] : [`  tried: ${counted(tried)}, with the same ${tried === 1 ? "answer" : "answers"}`]),
+];
 
 export const survivorLines = (tasks: MutantTask[], survived: boolean[], waived: ReadonlyMap<Mutant, Waiver>, waiversPath: string, probed: ReadonlyMap<number, Probed>): { lines: string[]; notes: string[] } => {
   const lines: string[] = [];

@@ -2,6 +2,7 @@ import type * as Runtime from "../contracts/runtime.ts";
 import type { OperationModel, TypeModel } from "../model/model.ts";
 import { chainOf, definitionOf, filled, type Models } from "../model/find.ts";
 import { REQUIRED } from "../model/parts.ts";
+import { messageOf } from "./cause.ts";
 import { differenceAt, gaveLines, shown } from "./difference.ts";
 import type { Told } from "./told.ts";
 
@@ -74,7 +75,7 @@ const withUndefined = (finished: Finished, type: TypeModel | undefined, value: u
   return Object.fromEntries([...held, ...missing.map((key): [string, unknown] => [key, undefined])]);
 };
 
-const answerOf = (call: () => unknown): Answer => {
+export const answerOf = (call: () => unknown): Answer => {
   try {
     return { value: call() };
   } catch (error) {
@@ -82,9 +83,7 @@ const answerOf = (call: () => unknown): Answer => {
   }
 };
 
-const messageOf = (error: unknown): string => String((error as { message?: unknown } | null | undefined)?.message ?? error);
-
-const refusalsOf = ({ rt }: Finished, error: unknown): readonly Runtime.RuleIssue[] => (error instanceof rt.Failure ? error.issues : []);
+export const refusalsOf = ({ rt }: Pick<Finished, "rt">, error: unknown): readonly Runtime.RuleIssue[] => (error instanceof rt.Failure ? error.issues : []);
 
 const refusesInput = (finished: Finished, { rules }: OperationModel, error: unknown): boolean =>
   error instanceof finished.rt.Failure && error.issues.every(({ rule }) => rule === TRANSITION || rules.some((use) => use.rule === rule));

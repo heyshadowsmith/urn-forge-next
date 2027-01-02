@@ -1,6 +1,7 @@
 import { basename } from "node:path";
 import ts from "typescript";
 import { implementationFiles, memberOf, type Sources } from "../../scenarios/purity.ts";
+import { nodesIn, sourceFile } from "../../scenarios/source-file.ts";
 
 export const TIME_ZONE_FILE = "time-zone-data.generated.ts";
 
@@ -20,9 +21,8 @@ const CORE_FILES = new Set(["core.generated.ts", "core.implementation.ts"]);
 const ZONE_TYPES = /\bcore\.(?:Zone|TimeParts)(?:Schema|Fields)?\b/;
 
 const callsZoneOperation = (path: string, text: string): boolean => {
-  const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const file = sourceFile(text, path);
   const cores = new Set<string>();
-  let found = false;
   for (const statement of file.statements) {
     if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) || !CORE_FILES.has(basename(statement.moduleSpecifier.text))) continue;
     const bindings = statement.importClause?.namedBindings;
@@ -31,7 +31,7 @@ const callsZoneOperation = (path: string, text: string): boolean => {
     else {
       for (const { propertyName, name } of bindings.elements) {
         const imported = (propertyName ?? name).text;
-        if (OPERATIONS.has(imported)) found = true;
+        if (OPERATIONS.has(imported)) return true;
         if (imported === "implementation") cores.add(name.text);
       }
     }
@@ -40,16 +40,11 @@ const callsZoneOperation = (path: string, text: string): boolean => {
     const access = memberOf(node);
     return access === undefined ? ts.isIdentifier(node) && cores.has(node.text) : access.member === "implementation" && isCore(access.of);
   };
-  const visit = (node: ts.Node): void => {
+  return nodesIn(file).some((node) => {
     const access = memberOf(node);
-    if (access !== undefined && OPERATIONS.has(access.member) && isCore(access.of)) found = true;
-    if (ts.isVariableDeclaration(node) && node.initializer !== undefined && isCore(node.initializer) && ts.isObjectBindingPattern(node.name)) {
-      if (node.name.elements.some(({ propertyName, name }) => OPERATIONS.has((propertyName ?? name).getText(file)))) found = true;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(file);
-  return found;
+    if (access !== undefined && OPERATIONS.has(access.member) && isCore(access.of)) return true;
+    return ts.isVariableDeclaration(node) && node.initializer !== undefined && isCore(node.initializer) && ts.isObjectBindingPattern(node.name) && node.name.elements.some(({ propertyName, name }) => OPERATIONS.has((propertyName ?? name).getText(file)));
+  });
 };
 
 export interface DomainCode {

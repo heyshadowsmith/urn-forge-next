@@ -1,42 +1,38 @@
 import { dirname, join } from "node:path";
 import ts from "typescript";
 import { parse } from "yaml";
+import { camel } from "../emit/typescript/names.ts";
 import { pathFrom } from "../paths.ts";
 import { type ContractWithFeatures, factsOf } from "./domains.ts";
 import { implementationProperties } from "./mutate.ts";
 import type { Sources } from "./purity.ts";
 import { readFeature } from "./read.ts";
+import { implementationsIn, lineAt, sourceFile } from "./source-file.ts";
 
 export interface ChangedScope {
   operations: Set<string>;
   helperLines: Set<number>;
 }
 
-const statements = (source: string): ts.SourceFile => ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true);
-
 const operationTexts = (source: string): Map<string, string> => {
-  const file = statements(source);
+  const file = sourceFile(source);
   return new Map([...implementationProperties(file)].map(([name, property]) => [name, property.getText(file)]));
 };
 
-const isImplementation = (statement: ts.Statement): boolean =>
-  ts.isVariableStatement(statement) && statement.declarationList.declarations.some((declaration) => ts.isIdentifier(declaration.name) && declaration.name.text === "implementation");
-
 export const changedStatementLines = (source: string, before: string): Set<number> => {
-  const file = statements(source);
-  const kept = new Set(statements(before).statements.map((statement) => statement.getText()));
+  const file = sourceFile(source);
+  const kept = new Set(sourceFile(before).statements.map((statement) => statement.getText()));
+  const implementations = implementationsIn(file).map(({ parent }) => parent.parent);
   const lines = new Set<number>();
   for (const statement of file.statements) {
-    if (isImplementation(statement) || kept.has(statement.getText(file))) continue;
-    const from = file.getLineAndCharacterOfPosition(statement.getStart(file)).line + 1;
-    const to = file.getLineAndCharacterOfPosition(statement.getEnd()).line + 1;
-    for (let line = from; line <= to; line += 1) lines.add(line);
+    if (implementations.some((each) => each === statement) || kept.has(statement.getText(file))) continue;
+    for (let line = lineAt(file, statement.getStart(file)); line <= lineAt(file, statement.getEnd()); line += 1) lines.add(line);
   }
   return lines;
 };
 
 const importedBy = (path: string, text: string): string[] =>
-  statements(text).statements.flatMap((statement) => {
+  sourceFile(text).statements.flatMap((statement) => {
     if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) return [];
     const { moduleSpecifier } = statement;
     return moduleSpecifier !== undefined && ts.isStringLiteral(moduleSpecifier) && /^\.{1,2}\//u.test(moduleSpecifier.text) ? [pathFrom(dirname(path), moduleSpecifier.text)] : [];
@@ -105,8 +101,7 @@ export const changedSince = (domain: ContractWithFeatures, texts: DomainTexts, b
   const codeThen = operationTexts(before.implementation);
   const operations = new Set<string>();
   for (const [name, operation] of Object.entries(domain.model.operations)) {
-    const camel = name.replace(/-([a-z0-9])/gu, (_, letter: string) => letter.toUpperCase());
-    const code = codeNow.get(camel) !== codeThen.get(camel);
+    const code = codeNow.get(camel(name)) !== codeThen.get(camel(name));
     const contract = JSON.stringify(now.operations[name]) !== JSON.stringify(then.operations[name]);
     const scenarios = !same(scenariosNow.get(operation.urn), scenariosThen.get(operation.urn));
     if (code || contract || scenarios) operations.add(operation.urn);

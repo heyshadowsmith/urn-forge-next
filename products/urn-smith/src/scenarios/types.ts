@@ -3,6 +3,7 @@ import { implementationInterface, pascal, uncheckedName } from "../emit/typescri
 import { type DomainModel } from "../model/model.ts";
 import type { Models } from "../model/find.ts";
 import { partName } from "../model/parts.ts";
+import { implementationsIn, lineAt, sourceFile } from "./source-file.ts";
 import type { Told } from "./told.ts";
 
 export interface TypePlace extends Told {
@@ -22,8 +23,6 @@ const LONGEST = 200;
 const LONGEST_CODE = 60;
 
 const cut = (text: string, longest: number): string => (text.length > longest ? `${text.slice(0, longest - 1)}…` : text);
-
-const lineOf = (file: ts.SourceFile, position: number): number => file.getLineAndCharacterOfPosition(position).line + 1;
 
 const NOT_ERASABLE = 1294;
 const IMPLICIT_ANY = new Set([7006, 7019, 7031]);
@@ -123,23 +122,13 @@ const undeclared = (domain: TypedDomain, program: ts.Program, unknownInputs: boo
   if (file === undefined || wanted === undefined || given === undefined) return undefined;
   if (!unknownInputs && checker.isTypeAssignableTo(checker.getTypeOfSymbolAtLocation(given, file), checker.getDeclaredTypeOfSymbol(wanted))) return undefined;
   const at = given.declarations?.[0]?.getStart(file) ?? 0;
-  return { path: domain.start, line: lineOf(file, at), message: `Must have the type ${name}` };
+  return { path: domain.start, line: lineAt(file, at), message: `Must have the type ${name}` };
 };
 
-const onePerLine = (places: TypePlace[]): TypePlace[] => {
-  const seen = new Set<string>();
-  return places
-    .toSorted((left, right) => (left.path === right.path ? left.line - right.line : 0))
-    .filter(({ path, line }) => {
-      const place = `${path}:${String(line)}`;
-      if (seen.has(place)) return false;
-      seen.add(place);
-      return true;
-    });
-};
+const onePerLine = (places: TypePlace[]): TypePlace[] =>
+  [...Map.groupBy(places.toSorted((left, right) => (left.path === right.path ? left.line - right.line : 0)), ({ path, line }) => `${path}:${String(line)}`).values()].flatMap((alike) => alike.slice(0, 1));
 
-const annotated = (file: ts.SourceFile): boolean =>
-  file.statements.some((statement) => ts.isVariableStatement(statement) && statement.declarationList.declarations.some(({ name, type, initializer }) => ts.isIdentifier(name) && name.text === "implementation" && (type !== undefined || (initializer !== undefined && ts.isSatisfiesExpression(initializer)))));
+const annotated = (file: ts.SourceFile): boolean => implementationsIn(file).some(({ type, initializer }) => type !== undefined || (initializer !== undefined && ts.isSatisfiesExpression(initializer)));
 
 export const misfitsIn = (domain: TypedDomain, files: readonly string[], program: ts.Program): TypePlace[] => {
   let unknownInputs = false;
@@ -152,7 +141,7 @@ export const misfitsIn = (domain: TypedDomain, files: readonly string[], program
         unknownInputs = true;
         return [];
       }
-      return [{ path, line: lineOf(file, found.start ?? 0), ...misfitTold(domain, found) }];
+      return [{ path, line: lineAt(file, found.start ?? 0), ...misfitTold(domain, found) }];
     });
   });
   const missing = misfits.some(({ path }) => path === domain.start) && !unknownInputs ? undefined : undeclared(domain, program, unknownInputs);
@@ -167,10 +156,10 @@ const isForced = (node: ts.Node): boolean => {
 };
 
 const forcedIn = (path: string, text: string): TypePlace[] => {
-  const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const file = sourceFile(text, path);
   const places: TypePlace[] = [];
   const add = (position: number, cause: string): void => {
-    places.push({ path, line: lineOf(file, position), cause: cut(cause.replace(/\s+/gu, " "), LONGEST_CODE) });
+    places.push({ path, line: lineAt(file, position), cause: cut(cause.replace(/\s+/gu, " "), LONGEST_CODE) });
   };
   const visit = (node: ts.Node): void => {
     if (ts.isJSDoc(node)) return;

@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import ts from "typescript";
 import { pathFrom } from "../paths.ts";
+import { checkerOf, lineAt, nodesIn, sourceFile } from "./source-file.ts";
 
 export type Sources = ReadonlyMap<string, string>;
 
@@ -26,23 +27,6 @@ export const PURE_GLOBALS = [...VALUES, ...FUNCTIONS, ...MEMBERS.keys()];
 export const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => join(folder, name) === path);
 
 const located = (from: string, specifier: string): string | undefined => (/^\.{0,2}\//u.test(specifier) ? pathFrom(dirname(from), specifier) : undefined);
-
-const parsed = (path: string, text: string): { file: ts.SourceFile; checker: ts.TypeChecker } => {
-  const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const host: ts.CompilerHost = {
-    getSourceFile: (name) => (name === path ? file : undefined),
-    getDefaultLibFileName: () => "lib.d.ts",
-    writeFile: () => undefined,
-    getCurrentDirectory: () => dirname(path),
-    getCanonicalFileName: (name) => name,
-    useCaseSensitiveFileNames: () => true,
-    getNewLine: () => "\n",
-    fileExists: (name) => name === path,
-    readFile: () => undefined,
-  };
-  const program = ts.createProgram({ rootNames: [path], options: { noLib: true, noResolve: true, types: [], target: ts.ScriptTarget.Latest, module: ts.ModuleKind.ESNext }, host });
-  return { file: program.getSourceFile(path) ?? file, checker: program.getTypeChecker() };
-};
 
 const isReference = (node: ts.Identifier): boolean => {
   const { parent } = node;
@@ -138,7 +122,7 @@ type Refused = Map<number, string>;
 const LONGEST = 60;
 
 const refuserOf = (file: ts.SourceFile, refused: Refused) => (node: ts.Node): void => {
-  const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+  const line = lineAt(file, node.getStart(file));
   const { parent } = node;
   const made = ts.isNewExpression(parent) && parent.expression === node;
   const text = (ts.isIdentifier(node) && (ts.isPropertyAccessExpression(parent) || made) ? parent : node).getText(file).replace(/\s+/gu, " ");
@@ -169,20 +153,17 @@ const refuseByType = (files: Map<string, Refused>, program: ts.Program): void =>
   for (const [path, refused] of files) {
     const file = program.getSourceFile(path) as ts.SourceFile;
     const refuse = refuserOf(file, refused);
-    const visit = (node: ts.Node): void => {
-      if (needsType(node)) {
-        const allowed = ts.isElementAccessExpression(node) ? has(node.argumentExpression, ts.TypeFlags.NumberLike) : has((node as ts.BinaryExpression).left, ts.TypeFlags.BigIntLike);
-        if (!allowed) refuse(node);
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(file);
+    for (const node of nodesIn(file).filter(needsType)) {
+      const allowed = ts.isElementAccessExpression(node) ? has(node.argumentExpression, ts.TypeFlags.NumberLike) : has((node as ts.BinaryExpression).left, ts.TypeFlags.BigIntLike);
+      if (!allowed) refuse(node);
+    }
   }
 };
 
 const readOne = (path: string, start: string, sources: Sources, imported: (path: string) => void): { refused: Refused; typed: boolean } => {
   const folder = dirname(start);
-  const { file, checker } = parsed(path, sources.get(path) ?? "");
+  const file = sourceFile(sources.get(path) ?? "", path);
+  const checker = checkerOf(file, { target: ts.ScriptTarget.Latest, module: ts.ModuleKind.ESNext });
   const refused: Refused = new Map();
   let typed = false;
   const refuse = refuserOf(file, refused);
@@ -208,16 +189,19 @@ const readOne = (path: string, start: string, sources: Sources, imported: (path:
     if (follow && target?.endsWith(".ts") === true && sources.has(target)) imported(target);
     else refuse(node);
   };
+  const refuseForbidden = ({ elements }: ts.NamedImports | ts.NamedExports): void => {
+    for (const { propertyName, name } of elements) if (FORBIDDEN.includes((propertyName ?? name).text)) refuse(propertyName ?? name);
+  };
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node)) {
       if (node.importClause?.isTypeOnly !== true) moduleOf(node, node.moduleSpecifier, true);
       const names = node.importClause?.namedBindings;
-      if (names !== undefined && ts.isNamedImports(names)) for (const { propertyName, name } of names.elements) if (FORBIDDEN.includes((propertyName ?? name).text)) refuse(propertyName ?? name);
+      if (names !== undefined && ts.isNamedImports(names)) refuseForbidden(names);
       return;
     }
     if (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined) {
       if (!node.isTypeOnly) moduleOf(node, node.moduleSpecifier, false);
-      if (node.exportClause !== undefined && ts.isNamedExports(node.exportClause)) for (const { propertyName, name } of node.exportClause.elements) if (FORBIDDEN.includes((propertyName ?? name).text)) refuse(propertyName ?? name);
+      if (node.exportClause !== undefined && ts.isNamedExports(node.exportClause)) refuseForbidden(node.exportClause);
       return;
     }
     if (ts.isImportEqualsDeclaration(node)) {
