@@ -117,6 +117,7 @@ const changedBy = (node: ts.Node): ts.Expression[] => {
 const isTemplatePart = (node: ts.Node): node is ts.TemplateLiteralLikeNode => ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node);
 
 type Refused = Map<number, string>;
+type FileRead = { refused: Refused; typed: boolean };
 
 const LONGEST = 60;
 
@@ -142,14 +143,14 @@ export const TYPES: ts.CompilerOptions = {
   moduleResolution: ts.ModuleResolutionKind.NodeNext,
 };
 
-const refuseByType = (files: Map<string, Refused>, program: ts.Program): void => {
+const refuseByType = (files: [string, FileRead][], program: ts.Program): void => {
   const checker = program.getTypeChecker();
   const has = (node: ts.Expression, flags: ts.TypeFlags): boolean => {
     const type = checker.getTypeAtLocation(node);
     const known = checker.getBaseConstraintOfType(type) ?? type;
     return (known.isUnion() ? known.types : [known]).every((each) => (each.flags & flags) !== 0);
   };
-  for (const [path, refused] of files) {
+  for (const [path, { refused }] of files) {
     const file = program.getSourceFile(path) as ts.SourceFile;
     const refuse = refuserOf(file, refused);
     for (const node of nodesIn(file).filter(needsType)) {
@@ -159,7 +160,7 @@ const refuseByType = (files: Map<string, Refused>, program: ts.Program): void =>
   }
 };
 
-const readOne = (path: string, start: string, sources: Sources, imported: (path: string) => void): { refused: Refused; typed: boolean } => {
+const readOne = (path: string, start: string, sources: Sources, imported: (path: string) => void): FileRead => {
   const folder = dirname(start);
   const file = sourceFile(sources.get(path) ?? "", path);
   const checker = checkerOf(file, { target: ts.ScriptTarget.Latest, module: ts.ModuleKind.ESNext });
@@ -229,22 +230,16 @@ const readOne = (path: string, start: string, sources: Sources, imported: (path:
   return { refused, typed };
 };
 
-const readAll = (start: string, sources: Sources): { files: Map<string, Refused>; typed: Set<string> } => {
-  const folder = dirname(start);
-  const files = new Map<string, Refused>();
-  const typed = new Set<string>();
-  if (!sources.has(start)) return { files, typed };
-  if (trusted(folder, start)) return { files: files.set(start, new Map()), typed };
+const readAll = (start: string, sources: Sources): Map<string, FileRead> => {
+  const files = new Map<string, FileRead>();
+  if (!sources.has(start)) return files;
+  if (trusted(dirname(start), start)) return files.set(start, { refused: new Map(), typed: false });
   const queue = new Set([start]);
-  for (const path of queue) {
-    const read = readOne(path, start, sources, (next) => void queue.add(next));
-    files.set(path, read.refused);
-    if (read.typed) typed.add(path);
-  }
-  return { files, typed };
+  for (const path of queue) files.set(path, readOne(path, start, sources, (next) => void queue.add(next)));
+  return files;
 };
 
-export const implementationFiles = (start: string, sources: Sources): string[] => [...readAll(start, sources).files.keys()];
+export const implementationFiles = (start: string, sources: Sources): string[] => [...readAll(start, sources).keys()];
 
 export interface ImpurePlace {
   place: string;
@@ -252,9 +247,9 @@ export interface ImpurePlace {
 }
 
 export const placesIn = (start: string, sources: Sources, programOf: () => ts.Program): { files: string[]; impure: ImpurePlace[] } => {
-  const { files, typed } = readAll(start, sources);
-  const toType = new Map([...files].filter(([path]) => typed.has(path)));
-  if (toType.size > 0) refuseByType(toType, programOf());
-  const impure = [...files].flatMap(([path, refused]) => [...refused].sort(([left], [right]) => left - right).map(([line, found]) => ({ place: `${path}:${String(line)}`, found })));
+  const files = readAll(start, sources);
+  const typed = [...files].filter(([, read]) => read.typed);
+  if (typed.length > 0) refuseByType(typed, programOf());
+  const impure = [...files].flatMap(([path, { refused }]) => [...refused].sort(([left], [right]) => left - right).map(([line, found]) => ({ place: `${path}:${String(line)}`, found })));
   return { files: [...files.keys()], impure };
 };

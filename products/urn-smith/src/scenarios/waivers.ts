@@ -1,13 +1,9 @@
+import type { UncheckedWaiver } from "../contracts/scenario-checking.generated.ts";
 import { readYaml } from "../contracts/yaml.ts";
 
-export interface Waiver {
+export interface Waiver extends Omit<UncheckedWaiver, "line" | "occurrence"> {
   line: number;
-  function: string;
-  file?: string;
-  from: string;
-  to: string;
   occurrence: number;
-  reason: string;
 }
 
 export interface WaiversRead {

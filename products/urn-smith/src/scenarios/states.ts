@@ -1,5 +1,5 @@
 import { firstStateIssue, nextStateIssue, valueOf } from "../contracts/runtime.ts";
-import { listedTransitionRule, type UncheckedScenario, type UncheckedThenStep, type UncheckedWhenStep } from "../contracts/scenario-checking.generated.ts";
+import { listedTransitionRule, type UncheckedScenario } from "../contracts/scenario-checking.generated.ts";
 import { readYaml } from "../contracts/yaml.ts";
 import { type DomainFacts, type OperationFact, type StateFact } from "./facts.ts";
 import type { FeatureProblem } from "./read.ts";
@@ -21,32 +21,15 @@ const unlistedIn = (operation: OperationFact, fact: StateFact, input: unknown, e
   return from === undefined ? undefined : nextStateIssue(expected, before, { ...rule, transitions })?.message;
 };
 
-const inputOf = (when: UncheckedWhenStep): { operation: string; value: unknown } | undefined => {
-  switch (when.kind) {
-    case "run":
-      return { operation: when.operation, value: readYaml(when.input!).value };
-    case "check":
-      return undefined;
-  }
-};
-
-const expectedOf = (then: UncheckedThenStep): { output: string; value: unknown } | undefined => {
-  switch (then.kind) {
-    case "output":
-      return { output: then.output, value: readYaml(then.expected!).value };
-    default:
-      return undefined;
-  }
-};
-
 export const unlistedTransitions = ({ operations, used }: DomainFacts, { when, then }: UncheckedScenario): Pick<FeatureProblem, "rule" | "message">[] => {
-  const input = inputOf(when);
-  const expected = expectedOf(then);
-  const given = [...operations, ...used].filter(({ urn }) => urn === input?.operation);
+  if (when.kind !== "run" || then.kind !== "output") return [];
+  const input = readYaml(when.input!).value;
+  const expected = readYaml(then.expected!).value;
+  const given = [...operations, ...used].filter(({ urn }) => urn === when.operation);
   return given.flatMap((operation) =>
     (operation.states ?? [])
-      .filter(({ output }) => output === expected?.output)
-      .flatMap((fact) => unlistedIn(operation, fact, input?.value, expected?.value) ?? [])
+      .filter(({ output }) => output === then.output)
+      .flatMap((fact) => unlistedIn(operation, fact, input, expected) ?? [])
       .map((message) => ({ rule: listedTransitionRule.urn, message })),
   );
 };

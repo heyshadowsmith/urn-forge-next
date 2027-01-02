@@ -57,18 +57,14 @@ const placesIn = (byUrn: Models, operation: string, input: TypeModel): Place[] =
 
 export const boundFacts = (byUrn: Models, model: DomainModel): BoundFact[] => {
   const own = new Set(Object.values(model.definitions).map(({ urn }) => urn));
-  const found = new Map<string, BoundFact & { places: BoundPlace[] }>();
-  for (const { type, ...place } of Object.values(model.operations).flatMap(({ urn, input }) => placesIn(byUrn, urn, input))) {
+  const found = Object.values(model.operations).flatMap(({ urn, input }) => placesIn(byUrn, urn, input)).flatMap(({ type, ...place }) => {
     const chain = chainOf(byUrn, type).flatMap((definition) => definition.rules.map((use): Chained => ({ definition: definition.urn, use })));
-    for (const side of ["at-least-bound", "at-most-bound"] as const) {
-      for (const { definition, bound } of tightest(chain, side)) {
-        if (!own.has(definition)) continue;
-        const rule = `${CORE_RULE}${side}`;
-        const fact = found.get(`${definition} ${rule}`) ?? { definition, rule, bound, places: [] };
-        fact.places.push(place);
-        found.set(`${definition} ${rule}`, fact);
-      }
-    }
-  }
-  return [...found.values()];
+    return (["at-least-bound", "at-most-bound"] as const).flatMap((side) =>
+      tightest(chain, side)
+        .filter(({ definition }) => own.has(definition))
+        .map(({ definition, bound }) => ({ fact: { definition, rule: `${CORE_RULE}${side}`, bound }, place })),
+    );
+  });
+  const groups = Map.groupBy(found, ({ fact }) => `${fact.definition} ${fact.rule}`);
+  return [...groups.values()].map((alike) => ({ ...alike[0]!.fact, places: alike.map(({ place }) => place) }));
 };

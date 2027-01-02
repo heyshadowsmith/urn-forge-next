@@ -1,5 +1,5 @@
 import type { DefinitionModel, DomainModel, RuleModel, RuleUseModel, TypeModel } from "../../model/model.ts";
-import { chainOf, refsIn, typesIn } from "../../model/find.ts";
+import { byUrnOf, chainOf, definitionAt, refsIn, typesIn, usedFirst } from "../../model/find.ts";
 import { partName } from "../../model/parts.ts";
 import { requiredNames } from "../../model/required.ts";
 import { angled, type Context, doc, key, listOf, localName, pairs, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedDoc, uncheckedText } from "./context.ts";
@@ -81,20 +81,9 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
 };
 
 export const inOrder = (model: DomainModel): [string, DefinitionModel][] => {
-  const order: [string, DefinitionModel][] = [];
-  const seen = new Set<string>();
-  const visit = (name: string): void => {
-    const definition = model.definitions[name];
-    if (definition === undefined || seen.has(name)) return;
-    seen.add(name);
-    for (const urn of typesIn(definition).flatMap(refsIn)) {
-      const part = partName(urn);
-      if (part.contract === model.contract.urn) visit(part.name);
-    }
-    order.push([name, definition]);
-  };
-  for (const name of Object.keys(model.definitions)) visit(name);
-  return order;
+  const own = byUrnOf([model]);
+  const usedIn = (definition: DefinitionModel): DefinitionModel[] => typesIn(definition).flatMap(refsIn).flatMap((urn) => definitionAt(own, urn) ?? []);
+  return usedFirst(Object.values(model.definitions), usedIn).map((definition) => [partName(definition.urn).name, definition]);
 };
 
 const message = (parts: RuleModel["failureMessage"]): string => `[${parts.map((part) => (typeof part === "string" ? quote(part) : `{ parameter: ${quote(part.parameter)} }`)).join(", ")}]`;

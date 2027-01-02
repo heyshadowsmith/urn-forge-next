@@ -9,7 +9,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`cause.ts`](cause.ts) gives the `cause:` line of an error.
 - [`changed.ts`](changed.ts) compares the texts of a domain now with its texts at a Git base, and gives the operations, the helper lines and the lines of each imported file that the mutation gate mutates.
 - [`coverage.ts`](coverage.ts) reports each output, condition, state and number limit that lacks a filled scenario, and each rule that no scenario breaks.
-- [`facts.ts`](facts.ts) declares the facts of a domain that the feature rules read in place of its contract, and gives the path of the features folder.
+- [`facts.ts`](facts.ts) names the facts of a domain that the feature rules read in place of its contract, and gives the path of the features folder.
 - [`features.ts`](features.ts) gives each problem that the feature files of a domain have without a run.
 - [`impure.ts`](impure.ts) gives the message of each construct that is not in the pure subset.
 - [`numbers.ts`](numbers.ts) tells which number of a list is not written as digits.

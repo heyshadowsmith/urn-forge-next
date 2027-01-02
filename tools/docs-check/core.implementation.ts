@@ -60,8 +60,6 @@ const dateOrFail = (name: string, text: string): [number, number, number] => dat
 
 const dayOf = (name: string, text: string): number => daysFromCivil(...dateOrFail(name, text));
 
-const datePart = (text: string): boolean => dateOf(text) !== undefined;
-
 const HEX = "[0-9A-Fa-f]";
 const H16 = `${HEX}{1,4}`;
 const OCTET = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
@@ -96,8 +94,8 @@ const LITERAL = `\\[(?:${IPV4}|IPv6:${IPV6}|${LDH}:[\\x21-\\x5A\\x5E-\\x7E]+)\\]
 const EMAIL = `(?:${ATOM}(?:\\.${ATOM})*|${QUOTED})@(?:${LDH}(?:\\.${LDH})*|${LITERAL})`;
 
 const FORMATS: Record<string, (text: string) => boolean> = {
-  date: datePart,
-  "date-time": (text) => DATE_TIME.test(text) && datePart(text.slice(0, 10)),
+  date: (text) => dateOf(text) !== undefined,
+  "date-time": (text) => DATE_TIME.test(text) && dateOf(text.slice(0, 10)) !== undefined,
   time: (text) => new RegExp(`^${TIME}$`).test(text),
   uuid: (text) => new RegExp(`^${HEX}{8}-${HEX}{4}-${HEX}{4}-${HEX}{4}-${HEX}{12}$`).test(text),
   email: (text) => new RegExp(`^${EMAIL}$`).test(text),

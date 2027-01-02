@@ -1,13 +1,8 @@
+import type { UncheckedFoundProblem } from "../contracts/contract-checking.generated.ts";
+
 export { isRecord } from "../contracts/runtime.ts";
 
-export interface ProblemWithoutSeverity {
-  path: string;
-  rule: string;
-  message: string;
-  nearest?: string;
-  found?: string;
-  allowed?: string;
-}
+export type ProblemWithoutSeverity = Omit<UncheckedFoundProblem, "file" | "severity" | "line">;
 
 export type PlacedMessage = Pick<ProblemWithoutSeverity, "path" | "message">;
 

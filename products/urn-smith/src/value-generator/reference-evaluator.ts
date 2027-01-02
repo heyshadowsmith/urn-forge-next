@@ -85,48 +85,33 @@ const patternOf = (source: string): RegExp => {
   throw refused;
 };
 
+const CHECKS: Record<string, (at: (key: string) => Val) => boolean> = {
+  "one-of-choices-check": (at) => listOf(at("choices")).some((choice) => same(choice, at("value"))),
+  "at-least-bound-check": (at) => decimalOf(at("value")).compare(decimalOf(at("bound"))) >= 0,
+  "more-than-bound-check": (at) => decimalOf(at("bound")).compare(decimalOf(at("value"))) < 0,
+  "at-most-bound-check": (at) => decimalOf(at("value")).compare(decimalOf(at("bound"))) <= 0,
+  "less-than-bound-check": (at) => decimalOf(at("bound")).compare(decimalOf(at("value"))) > 0,
+  "at-most-fraction-digits-check": (at) => decimalOf(at("value")).scale <= wholeOf(at("digits")),
+  "multiple-of-factor-check": (at) => decimalOf(at("value")).isMultipleOf(decimalOf(at("factor"))),
+  "at-least-characters-check": (at) => points(textOf(at("value"))).length >= wholeOf(at("count")),
+  "at-most-characters-check": (at) => points(textOf(at("value"))).length <= wholeOf(at("count")),
+  "matches-pattern-check": (at) => patternOf(textOf(at("pattern"))).test(textOf(at("value"))),
+  "standard-format-check": (at) => hasFormat(textOf(at("format")), textOf(at("value"))),
+  "at-least-items-check": (at) => listOf(at("value")).length >= wholeOf(at("count")),
+  "at-most-items-check": (at) => listOf(at("value")).length <= wholeOf(at("count")),
+  "distinct-items-check": (at) => repeatIn(listOf(at("value"))) < 0,
+  "at-least-entries-check": (at) => sizeOf(at("value")) >= wholeOf(at("count")),
+  "at-most-entries-check": (at) => sizeOf(at("value")) <= wholeOf(at("count")),
+  "required-properties-check": (at) => {
+    const value = at("value");
+    return listOf(at("properties")).every((property) => isRecord(value) && value[textOf(property)] !== undefined);
+  },
+};
+
 const checkOf = (name: string, input: Record<string, Val>): boolean => {
-  const at = (key: string): Val => input[key];
-  switch (name) {
-    case "one-of-choices-check":
-      return listOf(at("choices")).some((choice) => same(choice, at("value")));
-    case "at-least-bound-check":
-      return decimalOf(at("value")).compare(decimalOf(at("bound"))) >= 0;
-    case "more-than-bound-check":
-      return decimalOf(at("bound")).compare(decimalOf(at("value"))) < 0;
-    case "at-most-bound-check":
-      return decimalOf(at("value")).compare(decimalOf(at("bound"))) <= 0;
-    case "less-than-bound-check":
-      return decimalOf(at("bound")).compare(decimalOf(at("value"))) > 0;
-    case "at-most-fraction-digits-check":
-      return decimalOf(at("value")).scale <= wholeOf(at("digits"));
-    case "multiple-of-factor-check":
-      return decimalOf(at("value")).isMultipleOf(decimalOf(at("factor")));
-    case "at-least-characters-check":
-      return points(textOf(at("value"))).length >= wholeOf(at("count"));
-    case "at-most-characters-check":
-      return points(textOf(at("value"))).length <= wholeOf(at("count"));
-    case "matches-pattern-check":
-      return patternOf(textOf(at("pattern"))).test(textOf(at("value")));
-    case "standard-format-check":
-      return hasFormat(textOf(at("format")), textOf(at("value")));
-    case "at-least-items-check":
-      return listOf(at("value")).length >= wholeOf(at("count"));
-    case "at-most-items-check":
-      return listOf(at("value")).length <= wholeOf(at("count"));
-    case "distinct-items-check":
-      return repeatIn(listOf(at("value"))) < 0;
-    case "at-least-entries-check":
-      return sizeOf(at("value")) >= wholeOf(at("count"));
-    case "at-most-entries-check":
-      return sizeOf(at("value")) <= wholeOf(at("count"));
-    case "required-properties-check": {
-      const value = at("value");
-      return listOf(at("properties")).every((property) => isRecord(value) && value[textOf(property)] !== undefined);
-    }
-    default:
-      throw new NotEvaluable(name);
-  }
+  const check = own(CHECKS, name);
+  if (check === undefined) throw new NotEvaluable(name);
+  return check((key) => input[key]);
 };
 
 const hasParameter = (type: TypeModel): boolean => JSON.stringify(type).includes('"parameter"');

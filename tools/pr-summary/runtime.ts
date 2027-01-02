@@ -70,10 +70,6 @@ export class Decimal {
     this.scale = scale - zeros;
   }
 
-  private static make(units: bigint, scale: number): Decimal {
-    return scale >= 0 ? new Decimal(units, scale) : new Decimal(units * 10n ** BigInt(-scale), 0);
-  }
-
   static of(text: string): Decimal {
     if (!PLAIN.test(text)) throw new Failure(FITS, `"${text}" is not a plain decimal`);
     return Decimal.number(text);
@@ -82,7 +78,8 @@ export class Decimal {
   private static number(text: string): Decimal {
     const [, sign = "", whole = "", fraction = "", power = "0"] = NUMBER.exec(text) ?? [];
     if (Math.abs(Number(power)) > MOST_EXPONENT) throw new Failure(FITS, `${text} has an exponent beyond ${String(MOST_EXPONENT)}`);
-    return Decimal.make(BigInt(`${sign}${whole}${fraction}`), fraction.length - Number(power));
+    const [units, scale] = [BigInt(`${sign}${whole}${fraction}`), fraction.length - Number(power)];
+    return scale >= 0 ? new Decimal(units, scale) : new Decimal(units * 10n ** BigInt(-scale), 0);
   }
 
   static read(value: unknown): Decimal | undefined {

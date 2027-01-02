@@ -37,14 +37,8 @@ const ended = (then: UncheckedThenStep): Shown => {
   }
 };
 
-const shownBy = ({ when, then }: UncheckedScenario): Shown => {
-  switch (when.kind) {
-    case "run":
-      return { operation: when.operation, input: when.input!, ...ended(then) };
-    case "check":
-      return ended(then);
-  }
-};
+const shownBy = ({ when, then }: UncheckedScenario): Shown =>
+  when.kind === "run" ? { operation: when.operation, input: when.input!, ...ended(then) } : ended(then);
 
 const gapOf = (place: string, rule: Parameters<typeof ruleTold>[0], told: Told): Gap => ({ place, ...ruleTold(rule), ...told });
 

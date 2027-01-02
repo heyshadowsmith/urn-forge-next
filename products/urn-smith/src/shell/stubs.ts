@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join, normalize } from "node:path";
+import { dirname, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ruleLines } from "../contract/problem-lines.ts";
 import type * as Runtime from "../contracts/runtime.ts";
@@ -41,8 +41,8 @@ export const writeStubs = async (missing: MissingStubs, used: DomainModel[], out
   if ("lines" in loaded) return { errors: loaded.lines };
   try {
     const stubs = stubFiles(missing, loaded, () => timeLimit(budget));
-    for (const { folder, path, text } of stubs.files) {
-      mkdirSync(folder, { recursive: true });
+    for (const { path, text } of stubs.files) {
+      mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text, { flag: "wx" });
     }
     return { written: stubs.files.map(({ path }) => path), warnings: stubs.lines };

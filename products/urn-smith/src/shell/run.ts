@@ -7,7 +7,7 @@ import { ruleLines } from "../contract/problem-lines.ts";
 import { generatedFilesLoadRule, implementationFitsTypesRule, implementationReturnsRule, pureImplementationRule, unforcedTypesRule } from "../contracts/scenario-checking.generated.ts";
 import { implementationStubText } from "../emit/typescript/emit.ts";
 import { implementationFileName } from "../emit/typescript/names.ts";
-import { byUrnOf } from "../model/find.ts";
+import { byUrnOf, usedFirst } from "../model/find.ts";
 import type { DomainModel } from "../model/model.ts";
 import { type ContractWithFeatures, factsOf, readFeatures } from "../scenarios/domains.ts";
 import { answerOf } from "../scenarios/finished-app.ts";
@@ -181,17 +181,12 @@ export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipp
   return { errors: [...found.lines, ...lines], notes, changed: true, tried: tasks.length };
 };
 
-const usedFirst = (domain: ContractWithFeatures, model: DomainModel, seen = new Set<DomainModel>()): DomainModel[] => {
-  if (seen.has(model)) return [];
-  seen.add(model);
-  return [...Object.keys(model.uses).flatMap((urn) => usedFirst(domain, domain.byUrn.get(urn) ?? model, seen)), model];
-};
-
 export const implementationPathOf = (folder: string, model: DomainModel): string => join(folder, implementationFileName(model.contract.domain));
 
 export const waiversPathOf = ({ contract, model }: ContractWithFeatures): string => join(dirname(contract), `${model.contract.domain}.waivers.yaml`);
 
-export const usedBy = (domain: ContractWithFeatures): DomainModel[] => usedFirst(domain, domain.model).filter(({ contract }) => contract.domain !== "core");
+export const usedBy = (domain: ContractWithFeatures): DomainModel[] =>
+  usedFirst([domain.model], ({ uses }) => Object.keys(uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])).filter(({ contract }) => contract.domain !== "core");
 
 export const needsImplementation = (model: DomainModel): boolean => implementationStubText(model) !== undefined;
 
