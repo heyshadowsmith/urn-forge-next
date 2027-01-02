@@ -27,7 +27,7 @@ interface Step {
   kind: StepForm;
   line: number;
   name: string;
-  doc?: string;
+  doc: string | undefined;
 }
 
 interface Scenario {
@@ -102,95 +102,80 @@ const shapeTold = ({ steps }: Scenario, rule: string): Told => {
   return { message: "Must check a value only with the step that the value is refused" };
 };
 
+const docAfter = (lines: string[], index: number): { text: string | undefined; end: number } | undefined => {
+  const opening = lines[index + 1];
+  if (opening?.trim() !== '"""') return { text: undefined, end: index };
+  const end = lines.findIndex((text, place) => place > index + 1 && text.trim() === '"""');
+  const indent = opening.indexOf('"""');
+  const cut = (text: string): string => text.slice(Math.min(indent, text.length - text.trimStart().length));
+  return end === -1 ? undefined : { text: lines.slice(index + 2, end).map(cut).join("\n"), end };
+};
+
+const formsIn = (line: string) =>
+  STEPS.flatMap(({ pattern, ...form }) => {
+    const match = pattern.exec(line);
+    return match === null ? [] : [{ ...form, name: match.slice(1).join("") }];
+  });
+
+const orderTold = (kind: StepForm, order: number): Told | undefined => {
+  const isWhen = WHEN.includes(kind);
+  if (order === (isWhen ? 0 : 1)) return undefined;
+  return { message: order === 0 ? "Must have a When step before its Then step" : `Must have one ${isWhen ? "When" : "Then"} step` };
+};
+
+const readScenario = (facts: DomainFacts, scenario: Scenario): { value?: ScenarioValue; problems: FeatureProblem[] } => {
+  const [when, then] = scenario.steps;
+  if (then === undefined) {
+    return { problems: [{ ...problem(scenario.line, scenarioShapeRule), message: "Must have one When step and one Then step", found: when === undefined ? "0 steps" : "only the When step" }] };
+  }
+  const parsed = parse(ScenarioSchema, { title: scenario.title, line: at(scenario.line), when: whenOf(when!), then: thenOf(then) });
+  if (!parsed.ok) return { problems: parsed.issues.map(({ rule, message }) => ({ line: placeOf(scenario, rule), rule, message, ...shapeTold(scenario, rule) })) };
+  const problems = unlistedTransitions(facts, parsed.value).map((found) => ({ line: then.line, ...found }));
+  return problems.length === 0 ? { value: parsed.value, problems } : { problems };
+};
+
 export const readFeature = (source: string, facts: DomainFacts): ReadFeature => {
   const lines = source.split("\n");
   const problems: FeatureProblem[] = [];
   const scenarios: Scenario[] = [];
   const broken = new Set<Scenario>();
-  let feature: string | undefined;
-  let done: string[] = [];
   const fail = (scenario: Scenario, line: number, rule: Rule, told: Told): void => {
     problems.push({ ...problem(line, rule), ...told });
     broken.add(scenario);
   };
-  for (const [index, full] of lines.entries()) {
-    const line = full.trim();
-    if (index < done.length || line === "") continue;
+  const first = lines.findIndex((line) => line.trim() !== "");
+  const opening = (lines[first] ?? "").trim();
+  const feature = /^Feature: (.+)$/u.exec(opening)?.[1]!.trim();
+  if (first === -1) return { problems: [{ ...problem(1, scenarioShapeRule), message: "Must have a Feature line and a scenario" }] };
+  if (feature === undefined) return { problems: [{ ...problem(first + 1, knownStepRule), message: "Must be a Feature line, because it is the first line of the file", found: opening }] };
+  for (let index = first; index < lines.length; index += 1) {
+    const line = lines[index]!.trim();
     const number = index + 1;
-    if (feature === undefined) {
-      const named = /^Feature: (.+)$/u.exec(line);
-      if (named === null) return { problems: [{ ...problem(number, knownStepRule), message: "Must be a Feature line, because it is the first line of the file", found: line }] };
-      feature = named[1]!.trim();
-      continue;
-    }
-    const titled = /^Scenario: (.+)$/u.exec(line);
-    if (titled !== null) {
-      scenarios.push({ title: titled[1]!.trim(), line: number, steps: [] });
-      continue;
-    }
+    const title = /^Scenario: (.+)$/u.exec(line)?.[1]!.trim();
+    if (title !== undefined) scenarios.push({ title, line: number, steps: [] });
     const current = scenarios.at(-1);
-    if (current === undefined || broken.has(current)) continue;
-    const [step] = STEPS.flatMap(({ pattern, ...form }) => {
-      const match = pattern.exec(line);
-      return match === null ? [] : [{ ...form, name: match.slice(1).join("") }];
-    });
-    if (step === undefined) {
+    if (line === "" || title !== undefined || current === undefined || broken.has(current)) continue;
+    const [form] = formsIn(line);
+    if (form === undefined) {
       fail(current, number, knownStepRule, stepTold(line));
       continue;
     }
-    const { kind, part, doc, name } = step;
-    const found: Step = { kind, line: number, name };
-    const opening = lines[index + 1];
-    if (doc && opening?.trim() === '"""') {
-      const indent = opening.indexOf('"""');
-      const close = lines.findIndex((text, place) => place > index + 1 && text.trim() === '"""');
-      if (close === -1) {
-        fail(current, number + 1, scenarioShapeRule, { message: "Must have an end of the doc string" });
-        break;
-      }
-      found.doc = lines
-        .slice(index + 2, close)
-        .map((text) => text.slice(Math.min(indent, text.length - text.trimStart().length)))
-        .join("\n");
-      done = lines.slice(0, close + 1);
+    const { kind, part, name } = form;
+    const doc = form.doc ? docAfter(lines, index) : { text: undefined, end: index };
+    if (doc === undefined) {
+      fail(current, number + 1, scenarioShapeRule, { message: "Must have an end of the doc string" });
+      break;
     }
-    if (part !== undefined && !namesOf(facts, part).includes(name)) {
-      fail(current, number, knownStepRule, partTold(part, name, namesOf(facts, part)));
-      continue;
-    }
-    const isWhen = WHEN.includes(kind);
-    const order = current.steps.length;
-    if ((isWhen && order !== 0) || (!isWhen && order !== 1)) {
-      const message = order === 0 ? "Must have a When step before its Then step" : `Must have one ${isWhen ? "When" : "Then"} step`;
-      fail(current, number, scenarioShapeRule, { message, found: line });
-      continue;
-    }
-    const told = valueTold(facts, current.steps[0], found);
-    if (told !== undefined) {
-      fail(current, number, scenarioShapeRule, { ...told, found: line });
-      continue;
-    }
-    current.steps.push(found);
-  }
-  if (feature === undefined) {
-    return { problems: [{ ...problem(1, scenarioShapeRule), message: "Must have a Feature line and a scenario" }] };
+    index = doc.end;
+    const step: Step = { kind, line: number, name, doc: doc.text };
+    const told = orderTold(kind, current.steps.length) ?? valueTold(facts, current.steps[0], step);
+    if (part !== undefined && !namesOf(facts, part).includes(name)) fail(current, number, knownStepRule, partTold(part, name, namesOf(facts, part)));
+    else if (told !== undefined) fail(current, number, scenarioShapeRule, { ...told, found: line });
+    else current.steps.push(step);
   }
   if (scenarios.length === 0) return { problems: [{ ...problem(1, scenarioShapeRule), message: "Must have a scenario" }] };
-  const read: ScenarioValue[] = [];
-  for (const scenario of scenarios.filter((each) => !broken.has(each))) {
-    const [when, then] = scenario.steps;
-    if (then === undefined) {
-      const found = when === undefined ? "0 steps" : "only the When step";
-      problems.push({ ...problem(scenario.line, scenarioShapeRule), message: "Must have one When step and one Then step", found });
-      continue;
-    }
-    const parsed = parse(ScenarioSchema, { title: scenario.title, line: at(scenario.line), when: whenOf(when!), then: thenOf(then) });
-    if (parsed.ok) {
-      const unlisted = unlistedTransitions(facts, parsed.value);
-      problems.push(...unlisted.map((found) => ({ line: then.line, ...found })));
-      if (unlisted.length === 0) read.push(parsed.value);
-    } else for (const issue of parsed.issues) problems.push({ line: placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, ...shapeTold(scenario, issue.rule) });
-  }
-  const sorted = problems.sort((left, right) => left.line - right.line);
-  return read.length === 0 ? { problems: sorted } : { feature: { name: feature, scenarios: read }, problems: sorted };
+  const read = scenarios.filter((each) => !broken.has(each)).map((each) => readScenario(facts, each));
+  const values = read.flatMap(({ value }) => value ?? []);
+  const sorted = [...problems, ...read.flatMap((each) => each.problems)].sort((left, right) => left.line - right.line);
+  return values.length === 0 ? { problems: sorted } : { feature: { name: feature, scenarios: values }, problems: sorted };
 };

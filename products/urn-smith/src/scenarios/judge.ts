@@ -4,17 +4,17 @@ import { cachedIn } from "../cached.ts";
 import { slowTold } from "./slow.ts";
 import type { Told } from "./told.ts";
 import { ruleLines } from "../contract/problem-lines.ts";
-import { type Answer, answerOf, type Difference, finishedDifference, refusalsOf, refusedByOwnRules } from "./finished-app.ts";
+import { type Answer, answerOf, type Call, type Difference, finishedDifference, refusalsOf, refusedByOwnRules } from "./finished-app.ts";
 import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { enoughGeneratedInputsRule, generatedInputsPassRule, implementationReturnsRule, inputsInTimeRule, listedTransitionRule, outputKeepsRulesRule, passingScenarioRule, plainNumberRule, sameOutputRule, stepValueFitsTypeRule, type UncheckedCheckStep, type UncheckedFailsStep, type UncheckedNoValueStep, type UncheckedRefusedStep, type UncheckedRunStep, type UncheckedScenario } from "../contracts/scenario-checking.generated.ts";
-import { camel, pascal } from "../emit/typescript/names.ts";
-import { conditionsOf, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
-import { chainOf, definitionAt, definitionOf, reachedFrom, refsIn } from "../model/find.ts";
+import { camel, outputNameFunction, schemaName } from "../emit/typescript/names.ts";
+import { conditionsOf, type OperationModel, type RuleModel, type TypeModel, type ValueModel } from "../model/model.ts";
+import { chainOf, definitionAt, definitionOf, type Models, operationAt, reachedFrom, refsIn, ruleAt } from "../model/find.ts";
 import { CORE_RULE, FITS_TYPE, partName } from "../model/parts.ts";
 import { pinnedModels, stateChangesOf } from "../model/state-changes.ts";
 import { type TimeLimit, within } from "../value-generator/budget.ts";
-import { type Checker, filledType, inputsOf, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
+import { type Checker, filledType, inputsOf, inputTypeOf, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
 import type { Report } from "./blame.ts";
 import { inputsWithNumbers } from "../value-generator/code-inputs.ts";
 import { differenceAt, gaveLines, pathText, shown } from "./difference.ts";
@@ -97,7 +97,7 @@ const sameAnswer = (first: Answer, second: Answer): boolean => {
   return "value" in second && same(first.value, second.value);
 };
 
-const finishedCall = (run: Run, operation: OperationModel, type: TypeModel, call: (input: unknown) => unknown, input: unknown, answer: Answer): Difference | undefined => {
+const finishedCall = (run: Run, operation: OperationModel, type: TypeModel, call: Call, input: unknown, answer: Answer): Difference | undefined => {
   if (!run.finished || ("error" in answer && isUnwritten(run, answer.error))) return undefined;
   const accepts = (value: unknown): boolean => {
     const schema = loadedSchema(run, type);
@@ -108,7 +108,7 @@ const finishedCall = (run: Run, operation: OperationModel, type: TypeModel, call
 
 const callOf = (run: Run, operation: OperationModel, type = operation.input) => (input: unknown): unknown => {
   const { domain, name } = partName(operation.urn);
-  const call = run.engine.loadFresh(domain)[camel(name)] as (input: unknown) => unknown;
+  const call = run.engine.loadFresh(domain)[camel(name)] as Call;
   const entered = run.engine.enter(input);
   const first = answerOf(() => call(entered));
   const difference = sameAnswer(first, answerOf(() => call(entered))) ? finishedCall(run, operation, type, call, input, first) : { told: {}, details: [] };
@@ -122,16 +122,18 @@ const refusedDifference = (run: Run, operation: OperationModel, type: TypeModel,
   return "error" in answer && answer.error instanceof OutputChanged ? answer.error : undefined;
 };
 
-const loadedSchema = (run: Run, type: TypeModel): Schema | undefined => {
-  if ("kind" in type) return run.rt[type.kind]();
+export const schemaIn = (loaded: Pick<Run, "rt" | "modules">, models: Models, type: TypeModel): Schema | undefined => {
+  if ("kind" in type) return loaded.rt[type.kind]();
   if (!("ref" in type)) return undefined;
   const { domain, name } = partName(type.ref);
-  const parameters = Object.keys(definitionOf(run.domain.byUrn, type)?.typeParameters ?? {});
-  const module = run.modules.get(domain);
-  if (parameters.length === 0) return module?.[`${pascal(name)}Schema`] as Schema | undefined;
-  const known = parameters.flatMap((parameter) => (type.arguments[parameter] === undefined ? [] : (loadedSchema(run, type.arguments[parameter]) ?? [])));
-  return known.length === parameters.length ? (module?.[`${camel(name)}Schema`] as (...schemas: Schema[]) => Schema)(...known) : undefined;
+  const parameters = Object.keys(definitionOf(models, type)?.typeParameters ?? {});
+  const schema = loaded.modules.get(domain)?.[schemaName(name, parameters.length > 0)];
+  if (parameters.length === 0) return schema as Schema | undefined;
+  const known = parameters.flatMap((parameter) => (type.arguments[parameter] === undefined ? [] : (schemaIn(loaded, models, type.arguments[parameter]) ?? [])));
+  return known.length === parameters.length ? (schema as (...schemas: Schema[]) => Schema)(...known) : undefined;
 };
+
+const loadedSchema = (run: Run, type: TypeModel): Schema | undefined => schemaIn(run, run.domain.byUrn, type);
 
 const schemaOf = async (run: Run, type: TypeModel): Promise<Schema | undefined> => {
   for (const ref of refsIn(type)) await moduleOf(run, partName(ref).domain);
@@ -167,7 +169,8 @@ interface Refused {
 
 type Checked = { ok: true; value: unknown } | Refused;
 
-const checked = async (run: Run, type: TypeModel, value: unknown): Promise<Checked> => {
+const checked = async (run: Run, type: TypeModel | undefined, value: unknown): Promise<Checked> => {
+  if (type === undefined) return { ok: true, value: undefined };
   const schema = await schemaOf(run, type);
   const cycle = schema === undefined ? cycleIn(value) : undefined;
   if (cycle !== undefined) return { ok: false, issues: [{ rule: FITS_TYPE, path: cycle, message: "Must not contain itself" }] };
@@ -184,8 +187,10 @@ const decidedBy = (operation: OperationModel): string[] => {
   return guards.length === 0 ? [] : [`  decided by: ${guards.join(" or ")} in the implementation`];
 };
 
+const rulesIn = ({ model, byUrn }: ContractWithFeatures): RuleModel[] => [model, ...byUrn.values()].flatMap(({ rules }) => Object.values(rules));
+
 const checkTold = (domain: ContractWithFeatures, operation: OperationModel, issues: Refused["issues"]): Told => {
-  const broken = [domain.model, ...domain.byUrn.values()].flatMap(({ rules }) => Object.values(rules)).find((rule) => rule.check === operation.urn && issues.some((issue) => issue.rule === rule.urn));
+  const broken = rulesIn(domain).find((rule) => rule.check === operation.urn && issues.some((issue) => issue.rule === rule.urn));
   return broken === undefined ? {} : { message: `Must be a value that keeps ${broken.urn}, because the check of a rule never gets a value that breaks the rule` };
 };
 
@@ -194,20 +199,13 @@ const refusedIn = (run: Run, error: Runtime.Failure): boolean => {
   return run.engine.refusedBy(error, domain, camel(name));
 };
 
-const failedAs = (run: Run, error: unknown, operation: string): boolean =>
-  error instanceof run.rt.Failure && error.issues.length === 0 && error.reason !== NOT_WRITTEN && (error.operation === operation || refusedIn(run, error));
+const hasOwnReason = (run: Run, error: unknown): error is Runtime.Failure => error instanceof run.rt.Failure && error.issues.length === 0 && error.reason !== NOT_WRITTEN;
+
+const failedAs = (run: Run, error: unknown, operation: string): error is Runtime.Failure => hasOwnReason(run, error) && (error.operation === operation || refusedIn(run, error));
 
 const transitionIn = (run: Run, error: unknown): Pick<Runtime.RuleIssue, "message"> | undefined => refusalsOf(run, error).find(({ rule }) => rule === listedTransitionRule.urn);
 
-const operationOf = (domain: ContractWithFeatures, urn: string): OperationModel | undefined => {
-  const { contract, name } = partName(urn);
-  return domain.byUrn.get(contract)?.operations[name];
-};
-
-const checkOf = (domain: ContractWithFeatures, rule: string): string | undefined => {
-  const { contract, name } = partName(rule);
-  return domain.byUrn.get(contract)?.rules[name]?.check;
-};
+const checkOf = ({ byUrn }: ContractWithFeatures, rule: string): string | undefined => ruleAt(byUrn, rule)?.check;
 
 const checksOf = (domain: ContractWithFeatures, definition: string): Set<string> =>
   new Set([...reachedFrom(domain.byUrn, definition)].flatMap((urn) => (definitionAt(domain.byUrn, urn)?.rules ?? []).flatMap(({ rule }) => checkOf(domain, rule) ?? [])));
@@ -216,13 +214,13 @@ const isOwnCheck = (check: string): boolean => check !== "none" && partName(chec
 
 const thrownTold = (run: Run, domain: ContractWithFeatures, error: unknown): Told => {
   if (typeof error !== "object" || error === null) return {};
-  const thrower = [domain.model, ...domain.byUrn.values()]
-    .flatMap(({ rules }) => Object.values(rules).filter(({ check }) => isOwnCheck(check)).map(({ check }) => partName(check)))
+  const thrower = rulesIn(domain)
+    .flatMap(({ check }) => (isOwnCheck(check) ? [partName(check)] : []))
     .find((check) => run.engine.refusedBy(error, check.domain, camel(check.name)));
   return thrower === undefined ? {} : { found: `${camel(thrower.name)} throws an error` };
 };
 
-const plainValue = (run: Run, value: ValueModel): unknown => plainOf(value, (decimal) => run.rt.Decimal.of(decimal));
+export const plainValue = (run: Pick<Run, "rt">, value: ValueModel): unknown => plainOf(value, (decimal) => run.rt.Decimal.of(decimal));
 
 const outputOf = ({ outputs: [only, ...others] }: OperationModel, result: unknown) => (others.length === 0 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
 
@@ -233,6 +231,8 @@ interface Broken {
   told?: Told;
   details: string[];
 }
+
+const brokenByThrow = (run: Run, domain: ContractWithFeatures, error: unknown): Broken => ({ rule: implementationReturnsRule, details: [causeLine(error)], told: thrownTold(run, domain, error) });
 
 const brokenByCall = (run: Run, error: unknown): Broken | undefined => {
   if (error instanceof OutputChanged) return { rule: sameOutputRule, ...error.difference };
@@ -328,7 +328,7 @@ const keptRefusals = (run: Run, checker: Checker, input: TypeModel, keep: Map<st
 
 const mostRefusing = (refusals: Map<string, number>): string | undefined => [...refusals].toSorted(([, one], [, other]) => other - one)[0]?.[0];
 
-type Call = (input: unknown) => unknown;
+const pickedBy = (pick: unknown, input: unknown): Answer | undefined => (typeof pick === "function" ? answerOf(() => (pick as Call)(input)) : undefined);
 
 const brokenOn = async (run: Run, operation: OperationModel, call: Call, input: unknown): Promise<(Broken & { cause?: unknown }) | "unwritten" | undefined> => {
   const rule = generatedInputsPassRule;
@@ -336,7 +336,7 @@ const brokenOn = async (run: Run, operation: OperationModel, call: Call, input: 
     const actual = outputOf(operation, call(input));
     const declared = operation.outputs.find((output) => output.name === actual.output);
     if (declared === undefined) return { rule, details: [] };
-    const output: Checked = declared.value === undefined ? { ok: true, value: undefined } : await checked(run, filledType(declared.value, operation.typeParameters), actual.value);
+    const output = await checked(run, declared.value && filledType(declared.value, operation.typeParameters), actual.value);
     return output.ok ? undefined : { rule, details: [], cause: causeOf(output.issues) };
   } catch (error) {
     if (isUnwritten(run, error)) return "unwritten";
@@ -359,9 +359,9 @@ const tryInputs = async (run: Run, domain: ContractWithFeatures, name: string, g
   const { contract, operations } = domain.model;
   const operation = operations[name]!;
   const told = (rule: Rule, more?: Told & { severity?: string }): string[] => ruleLines(`${domain.contract}#/operations/${name}`, rule, more);
-  const type = filledType(operation.input, operation.typeParameters);
+  const type = inputTypeOf(operation);
   const call = callOf(run, operation, type);
-  const pick = (await moduleOf(run, contract.domain))[`${camel(name)}OutputName`];
+  const pick = (await moduleOf(run, contract.domain))[outputNameFunction(name)];
   await schemaOf(run, type);
   const thrown: Thrown[] = [];
   const refusals = new Map<string, number>();
@@ -385,7 +385,7 @@ const tryInputs = async (run: Run, domain: ContractWithFeatures, name: string, g
     tried.input = { value: plainValue(run, input) };
     const given = await checked(run, type, plainValue(run, input));
     if (!given.ok) continue;
-    const picked = typeof pick === "function" ? answerOf(() => (pick as Call)(given.value)) : undefined;
+    const picked = pickedBy(pick, given.value);
     if (picked !== undefined && "error" in picked && failsToPick(run, operation, picked.error)) continue;
     called += 1;
     const found = await brokenOn(run, operation, call, given.value);
@@ -446,15 +446,14 @@ export interface Probes {
 }
 
 const answerTo = async (run: Run, domain: ContractWithFeatures, name: string, input: ValueModel): Promise<Answer | undefined> => {
-  const { input: type, typeParameters } = domain.model.operations[name]!;
   const module = await moduleOf(run, domain.model.contract.domain);
-  const given = await checked(run, filledType(type, typeParameters), plainValue(run, input));
-  return given.ok ? answerOf(() => (module[camel(name)] as (input: unknown) => unknown)(given.value)) : undefined;
+  const given = await checked(run, inputTypeOf(domain.model.operations[name]!), plainValue(run, input));
+  return given.ok ? answerOf(() => (module[camel(name)] as Call)(given.value)) : undefined;
 };
 
 export const probesOf = async (run: Run, domain: ContractWithFeatures, name: string, startLimit: () => TimeLimit, numbers: readonly string[] = []): Promise<Probes> => {
   const operation = domain.model.operations[name]!;
-  const type = filledType(operation.input, operation.typeParameters);
+  const type = inputTypeOf(operation);
   await schemaOf(run, type);
   const checker = syncChecker(run, []);
   const given = scenariosOf(run, domain).get(operation.urn);
@@ -526,7 +525,7 @@ const reportThrown = (judging: Judging, error: unknown): void => {
   const { run, domain } = judging;
   const [refusal] = refusalsOf(run, error);
   const refused = refusal === undefined ? undefined : { rule: outputKeepsRulesRule, details: [causeLine(causeOf([refusal]))] };
-  report(judging, brokenByCall(run, error) ?? refused ?? { rule: implementationReturnsRule, details: [causeLine(error)], told: thrownTold(run, domain, error) });
+  report(judging, brokenByCall(run, error) ?? refused ?? brokenByThrow(run, domain, error));
 };
 
 const reportMisfit = (judging: Judging, line: Runtime.Decimal, cause: string, rules: string[] = [], told: Told = {}): void => {
@@ -584,7 +583,7 @@ const judgeRefused = (judging: Judging, then: UncheckedRefusedStep, operation: O
   if ("value" in answer) return reportUnlessRefusedBy(judging, then, []);
   const { error } = answer;
   const issues = refusalsOf(run, error);
-  if (!callImplementation && (issues.some(({ unwritten }) => unwritten !== undefined) || (error instanceof run.rt.Failure && error.issues.length === 0 && error.reason !== NOT_WRITTEN))) return;
+  if (!callImplementation && (issues.some(({ unwritten }) => unwritten !== undefined) || hasOwnReason(run, error))) return;
   if (callImplementation && isUnwritten(run, error)) trouble(judging);
   else if (brokenByCall(run, error) !== undefined) reportThrown(judging, error);
   else reportUnlessRefusedBy(judging, then, [...issues]);
@@ -600,7 +599,7 @@ const judgeFails = (judging: Judging, { reason }: UncheckedFailsStep, operation:
   const { error } = answer;
   if (isUnwritten(run, error)) trouble(judging);
   else if (!failedAs(run, error, operation.urn)) reportThrown(judging, error);
-  else if (reason !== undefined && reason !== (error as Runtime.Failure).reason) reportDifferent(judging, [`  gave: the reason ${shown((error as Runtime.Failure).reason)}`]);
+  else if (reason !== undefined && reason !== error.reason) reportDifferent(judging, [`  gave: the reason ${shown(error.reason)}`]);
 };
 
 const judgeOutput = async (judging: Judging, when: UncheckedRunStep, then: UncheckedNoValueStep & { expected?: string }, operation: OperationModel, given: Checked, pick: unknown): Promise<void> => {
@@ -609,12 +608,12 @@ const judgeOutput = async (judging: Judging, when: UncheckedRunStep, then: Unche
   if (declared === undefined) return reportMisfit(judging, then.line, `The operation has no output ${then.output}`, [], { allowed: operation.outputs.map((output) => output.name).join(", ") });
   const text = yamlAt(judging, then.line, then.expected);
   if (text === undefined) return;
-  const expected: Checked = declared.value === undefined ? { ok: true, value: undefined } : await checked(run, declared.value, text.value);
+  const expected = await checked(run, declared.value, text.value);
   if (waits(judging, expected) && callImplementation) return;
   const misfits = brokenIn(expected);
   if (misfits.length > 0) reportMisfit(judging, then.line, causeOf(misfits), misfits.map(({ rule }) => rule));
   if (!expected.ok || !given.ok) return;
-  const picked = typeof pick === "function" ? answerOf(() => (pick as Call)(given.value)) : undefined;
+  const picked = pickedBy(pick, given.value);
   if (picked !== undefined && "error" in picked) {
     const { error } = picked;
     const refusals = refusalsOf(run, error);
@@ -629,7 +628,6 @@ const judgeOutput = async (judging: Judging, when: UncheckedRunStep, then: Unche
   if ("error" in answer) return isUnwritten(run, answer.error) ? trouble(judging) : reportThrown(judging, answer.error);
   const actual = outputOf(operation, answer.value);
   if (actual.output !== then.output) return reportOutput(judging, operation, actual.output);
-  if (declared.value === undefined) return;
   const gave = await checked(run, declared.value, actual.value);
   if (waits(judging, gave)) return;
   if (!gave.ok) return report(judging, { rule: outputKeepsRulesRule, details: [causeLine(causeOf(gave.issues))] });
@@ -639,7 +637,7 @@ const judgeOutput = async (judging: Judging, when: UncheckedRunStep, then: Unche
 
 const judgeRun = async (judging: Judging, when: UncheckedRunStep): Promise<void> => {
   const { run, domain, callImplementation, scenario: { then } } = judging;
-  const operation = operationOf(domain, when.operation);
+  const operation = operationAt(domain.byUrn, when.operation);
   if (operation === undefined) return;
   const input = yamlAt(judging, when.line, when.input);
   if (input === undefined) return;
@@ -648,7 +646,7 @@ const judgeRun = async (judging: Judging, when: UncheckedRunStep): Promise<void>
   if (waiting && callImplementation) return;
   const broken = brokenIn(given);
   if (broken.length > 0) return waiting && then.kind === "input-refused" ? undefined : judgeBroken(judging, when, operation, input.value, broken);
-  const pick = (await moduleOf(run, partName(when.operation).domain))[`${camel(partName(when.operation).name)}OutputName`];
+  const pick = (await moduleOf(run, partName(when.operation).domain))[outputNameFunction(partName(when.operation).name)];
   if (then.kind === "output" || then.kind === "no-value-output") return judgeOutput(judging, when, then, operation, given, pick);
   if (!given.ok) return;
   if (then.kind === "input-refused") judgeRefused(judging, then, operation, given.value, pick);
@@ -669,7 +667,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, { 
       try {
         await (when.kind === "check" ? judgeValue(judging, when) : judgeRun(judging, when));
       } catch (error) {
-        report(judging, { rule: implementationReturnsRule, details: [causeLine(error)], told: thrownTold(run, domain, error) });
+        report(judging, brokenByThrow(run, domain, error));
       }
     }
   }

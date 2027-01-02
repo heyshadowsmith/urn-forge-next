@@ -48,29 +48,18 @@ const shownBy = ({ when, then }: UncheckedScenario): Shown => {
 
 const gapOf = (place: string, rule: Parameters<typeof ruleTold>[0], told: Told): Gap => ({ place, ...ruleTold(rule), ...told });
 
+const placeOf = (contract: string, operation: OperationFact): string => `${contract}#/operations/${nameOf(operation.urn)}`;
+
 const conditionGaps = (contract: string, operation: OperationFact, answers: unknown[]): Gap[] => {
-  const name = nameOf(operation.urn);
   const missing = [true, false].filter((answer) => !answers.includes(answer)).map((answer) => `${answer}`);
-  if (missing.length === 0) return [];
-  return [
-    gapOf(`${contract}#/operations/${name}`, coveredConditionRule, {
-      message: `Must have a filled scenario that expects ${missing.join(" and one that expects ")}`,
-    }),
-  ];
+  return missing.length === 0 ? [] : [gapOf(placeOf(contract, operation), coveredConditionRule, { message: `Must have a filled scenario that expects ${missing.join(" and one that expects ")}` })];
 };
 
-const outputGaps = (contract: string, operation: OperationFact, outputs: readonly (string | undefined)[]): Gap[] => {
-  const name = nameOf(operation.urn);
-  return operation.outputs.flatMap((output, index) =>
-    outputs.includes(output.name) || (operation.states ?? []).some((fact) => fact.output === output.name && fact.transitions.length > 0)
-      ? []
-      : [
-          gapOf(`${contract}#/operations/${name}/outputs/${index}`, coveredOutputRule, {
-            message: `Must have a filled scenario that expects the output ${output.name}`,
-          }),
-        ],
-  );
-};
+const outputGaps = (contract: string, operation: OperationFact, outputs: readonly (string | undefined)[]): Gap[] =>
+  operation.outputs.flatMap(({ name }, index) => {
+    const covered = outputs.includes(name) || (operation.states ?? []).some((fact) => fact.output === name && fact.transitions.length > 0);
+    return covered ? [] : [gapOf(`${placeOf(contract, operation)}/outputs/${index}`, coveredOutputRule, { message: `Must have a filled scenario that expects the output ${name}` })];
+  });
 
 const givenBy = (facts: readonly StateFact[], shown: readonly Shown[]): (string | undefined)[] => shown.flatMap(({ output, answer }) => facts.filter((fact) => fact.output === output).map((fact) => stateIn(fact, answer)));
 
@@ -91,19 +80,15 @@ const initialGaps = ({ contract, operations }: DomainFacts, endsOf: (operation: 
 };
 
 const transitionGaps = (contract: string, operation: OperationFact, shown: Shown[]): Gap[] => {
-  const name = nameOf(operation.urn);
+  const place = placeOf(contract, operation);
   const facts = operation.states ?? [];
   return [...new Set(facts.map(({ lifecycle }) => lifecycle))].flatMap((lifecycle) => {
     const own = facts.filter((fact) => fact.lifecycle === lifecycle);
     const fact = own[0]!;
     const covered = shown.flatMap(({ input, output }) => own.filter((each) => each.output === output).map((each) => stateBefore(each, input!)));
     const missing = fact.transitions.flatMap(({ from }) => from).filter((state) => !covered.includes(state));
-    if (missing.length === 0) return stateGap(`${contract}#/operations/${name}`, fact, fact.transitions.flatMap(({ to }) => to), givenBy(own, shown));
-    return [
-      gapOf(`${contract}#/operations/${name}`, coveredTransitionRule, {
-        message: `Must have a filled scenario that leads from the ${fact.property} ${missing.join(", and one from ")}`,
-      }),
-    ];
+    if (missing.length === 0) return stateGap(place, fact, fact.transitions.flatMap(({ to }) => to), givenBy(own, shown));
+    return [gapOf(place, coveredTransitionRule, { message: `Must have a filled scenario that leads from the ${fact.property} ${missing.join(", and one from ")}` })];
   });
 };
 
@@ -128,13 +113,13 @@ export const operationGaps = (facts: DomainFacts, features: readonly FeatureFile
   const shown = features.flatMap(({ read }) => read.feature?.scenarios ?? []).map(shownBy);
   const endsOf = (operation: string): Shown[] => shown.filter((each) => each.operation === operation);
   const answers = (operation: string): unknown[] => endsOf(operation).map(({ answer }) => answer);
-  const found = operations.flatMap((operation): OperationGap[] => {
-    const { urn } = operation;
-    if (conditions.includes(urn)) return conditionGaps(contract, operation, answers(urn)).map((gap) => ({ operation: urn, gap }));
-    if (checks.includes(urn)) return [];
-    const outputs = endsOf(urn).map(({ output }) => output);
-    return [...outputGaps(contract, operation, outputs), ...transitionGaps(contract, operation, endsOf(urn))].map((gap) => ({ operation: urn, gap }));
-  });
+  const gapsOf = (operation: OperationFact): Gap[] => {
+    if (conditions.includes(operation.urn)) return conditionGaps(contract, operation, answers(operation.urn));
+    if (checks.includes(operation.urn)) return [];
+    const ends = endsOf(operation.urn);
+    return [...outputGaps(contract, operation, ends.map(({ output }) => output)), ...transitionGaps(contract, operation, ends)];
+  };
+  const found = operations.flatMap((operation) => gapsOf(operation).map((gap) => ({ operation: operation.urn, gap })));
   const refusing = shown.map((each) => each.refusing);
   const uncovered = rules.filter(({ urn, check }) => check !== "none" && !refusing.includes(urn) && !answers(check).includes(false));
   return [...found, ...initialGaps(facts, endsOf), ...bounds.flatMap((bound) => boundGaps(contract, bound, endsOf)), ...uncovered.map((rule) => ({ operation: rule.check, gap: ruleGap(contract, rule) }))];

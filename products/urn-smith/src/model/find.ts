@@ -1,15 +1,21 @@
 import { valueOf } from "../contracts/runtime.ts";
-import type { DefinitionModel, DomainModel, TypeModel } from "./model.ts";
+import type { DefinitionModel, DomainModel, OperationModel, RuleModel, TypeModel } from "./model.ts";
 import { partName } from "./parts.ts";
 
 export type Models = ReadonlyMap<string, DomainModel>;
 
 export const byUrnOf = (models: readonly DomainModel[]): Map<string, DomainModel> => new Map(models.map((model) => [model.contract.urn, model]));
 
-export const definitionAt = (models: Models, urn: string): DefinitionModel | undefined => {
+const partAt = (models: Models, section: "definitions" | "operations" | "rules", urn: string): unknown => {
   const { contract, name } = partName(urn);
-  return valueOf(models.get(contract)?.definitions, name) as DefinitionModel | undefined;
+  return valueOf(valueOf(models.get(contract), section), name);
 };
+
+export const definitionAt = (models: Models, urn: string): DefinitionModel | undefined => partAt(models, "definitions", urn) as DefinitionModel | undefined;
+
+export const operationAt = (models: Models, urn: string): OperationModel | undefined => partAt(models, "operations", urn) as OperationModel | undefined;
+
+export const ruleAt = (models: Models, urn: string): RuleModel | undefined => partAt(models, "rules", urn) as RuleModel | undefined;
 
 export const definitionOf = (models: Models, type: TypeModel | undefined): DefinitionModel | undefined => (type !== undefined && "ref" in type ? definitionAt(models, type.ref) : undefined);
 

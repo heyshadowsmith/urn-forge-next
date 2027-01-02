@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import ts from "typescript";
 import { pathFrom } from "../paths.ts";
-import { checkerOf, lineAt, nodesIn, sourceFile } from "./source-file.ts";
+import { checkerOf, lineAt, modifiersOf, nodesIn, sourceFile } from "./source-file.ts";
 
 export type Sources = ReadonlyMap<string, string>;
 
@@ -24,7 +24,9 @@ const MEMBERS = new Map<string, Set<string>>([
 
 export const PURE_GLOBALS = [...VALUES, ...FUNCTIONS, ...MEMBERS.keys()];
 
-export const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => join(folder, name) === path);
+export const isShipped = (folder: string, path: string): boolean => SHIPPED.some((name) => join(folder, name) === path);
+
+export const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || isShipped(folder, path);
 
 const located = (from: string, specifier: string): string | undefined => (/^\.{0,2}\//u.test(specifier) ? pathFrom(dirname(from), specifier) : undefined);
 
@@ -182,11 +184,8 @@ const readOne = (path: string, start: string, sources: Sources, imported: (path:
   const moduleOf = (node: ts.Node, specifier: ts.Expression, follow: boolean): void => {
     const target = ts.isStringLiteral(specifier) ? located(path, specifier.text) : undefined;
     if (target !== undefined && trusted(folder, target)) return;
-    if (target?.endsWith(".implementation.ts") === true && target !== start) {
-      refuse(specifier);
-      return;
-    }
-    if (follow && target?.endsWith(".ts") === true && sources.has(target)) imported(target);
+    if (target?.endsWith(".implementation.ts") === true && target !== start) refuse(specifier);
+    else if (follow && target?.endsWith(".ts") === true && sources.has(target)) imported(target);
     else refuse(node);
   };
   const refuseForbidden = ({ elements }: ts.NamedImports | ts.NamedExports): void => {
@@ -213,10 +212,7 @@ const readOne = (path: string, start: string, sources: Sources, imported: (path:
       return;
     }
     if (ts.isTypeNode(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) return;
-    if (ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((modifier) => modifier.kind === ts.SyntaxKind.DeclareKeyword) === true) {
-      refuse(node);
-      return;
-    }
+    if (modifiersOf(node).includes(ts.SyntaxKind.DeclareKeyword)) return refuse(node);
     const dynamic = ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword;
     const computedKey = ts.isBindingElement(node) && node.propertyName !== undefined && ts.isComputedPropertyName(node.propertyName);
     if (needsType(node)) typed = true;
@@ -242,14 +238,9 @@ const readAll = (start: string, sources: Sources): { files: Map<string, Refused>
   const typed = new Set<string>();
   if (!sources.has(start)) return { files, typed };
   if (trusted(folder, start)) return { files: files.set(start, new Map()), typed };
-  const queue = [start];
-  const seen = new Set(queue);
+  const queue = new Set([start]);
   for (const path of queue) {
-    const read = readOne(path, start, sources, (next) => {
-      if (seen.has(next)) return;
-      seen.add(next);
-      queue.push(next);
-    });
+    const read = readOne(path, start, sources, (next) => void queue.add(next));
     files.set(path, read.refused);
     if (read.typed) typed.add(path);
   }
