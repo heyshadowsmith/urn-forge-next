@@ -372,13 +372,15 @@ When a file does not load, they report the first such file for each domain:
 Each of these problems is an error, with a last line that gives the cause:
 
 ```text
-billing.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:generated-files-load
+runtime.ts error: breaks urn:urn-smith:scenario-checking:rule:generated-files-load
   Must load, so that the scenarios can run
-  cause: Cannot find package 'valibot' imported from billing.generated.ts
+  cause: Cannot find module 'valibot'
 ```
 
 The command then judges no value of that domain.
 The `check coverage` command loads no file, so it still gives its answer.
+
+The `generate scenario-stubs` command gives this problem when it finds no Valibot for the out folder, because your app needs it.
 
 ## Coverage
 

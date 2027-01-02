@@ -303,7 +303,7 @@ const scenarioStubs = async (set: ContractSet, out: string, budget: number): Pro
     const used = usedBy(domain);
     const work: Work = { set, kind: "generate-scenario-stubs", domain };
     const guards = [() => outdated(work, out), () => unimplemented(work, used, out), () => generatedLoadProblem(out, used), () => implementationLoadProblem(out, used)];
-    parts.push(await unlessStopped(guards, async () => ({ ...NOTHING, ...(await writeStubs(own, used, out, implementationPathOf(out, domain.model), budget)) })));
+    parts.push(await unlessStopped(guards, () => ({ ...NOTHING, ...writeStubs(own, used, out, implementationPathOf(out, domain.model), budget) })));
   }
   return joined([...parts, { ...NOTHING, notes: old }]);
 };

@@ -51,3 +51,10 @@ test("the build writes the read value of the core contract into core-contract.ge
   assert.doesNotMatch(header, /node:fs/);
   assert.doesNotMatch(header, /readContract\(CORE\)/);
 });
+
+test("the imports of a generated file follow their letters, and not the language of the computer", () => {
+  const named = files.map(({ name, text }) => ({ name: name.replace("money", "co-signer"), text: text.replace("domain: money", "domain: co-signer").replaceAll("urn:acme:money", "urn:acme:co-signer") }));
+  const models = buildModels(named).models ?? {};
+  const text = emitContract(models["billing.contract.yaml"] as DomainModel, [core, ...Object.values(models)]);
+  assert.deepEqual([...text.matchAll(/^import \* as (\w+) from "\.\/[\w-]+\.generated\.ts";$/gmu)].map(([, name]) => name), ["coSigner", "core"]);
+});

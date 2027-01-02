@@ -108,12 +108,30 @@ test("generated files that cannot load valibot stop the stubs of the scenarios, 
     assert.deepEqual(built.stdout.split("\n").filter((line) => line !== "" && !line.startsWith("wrote ")), [
       `${join(folder, "runtime.ts")} error: breaks ${RULE}generated-files-load`,
       "  Must load, so that the scenarios can run",
-      `  cause: Cannot find package 'valibot' imported from ${join(folder, "runtime.ts")}`,
+      "  cause: Cannot find module 'valibot'",
     ]);
     assert.equal(existsSync(join(folder, "tally.features")), false);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test("generate scenario-stubs runs the implementation in the sandbox, so it cannot end the command or write a file", () => {
+  withTally((folder, features) => {
+    rmSync(features, { recursive: true });
+    const implementation = join(folder, "tally.implementation.ts");
+    const text = readFileSync(implementation, "utf8");
+    const written = join(folder, "written.txt");
+    for (const effect of ["process.exit(0)", `process.getBuiltinModule("node:fs").writeFileSync(${JSON.stringify(written)}, "")`]) {
+      const edited = text.replace("smallCheck: ({ value }) =>", `smallCheck: ({ value }) => ${effect} === undefined &&`);
+      assert.notEqual(edited, text);
+      writeFileSync(implementation, edited);
+      const built = generateAll(folder, folder);
+      assert.equal(built.status, 1, built.stdout + built.stderr);
+      assert.ok(built.stdout.includes(`${implementation} error: breaks ${RULE}implementation-returns`), built.stdout);
+      assert.equal(existsSync(written), false);
+    }
+  });
 });
 
 test("a second build keeps each stub as the agent left it", () => {
