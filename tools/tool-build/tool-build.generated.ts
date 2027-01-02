@@ -9,10 +9,10 @@ import { implementation } from "./tool-build.implementation.ts";
  * @intent Lists what the tool build reads or reports
  * @see urn:urn-smith-tools:tool-build:definition:values
  */
-export type Values = string[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:values">>;
+export type Values = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:values">>;
 
 /** Paths, file names or lines of output, in their order, before URN Smith checks it */
-export type UncheckedValues = string[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:values">>;
+export type UncheckedValues = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:values">>;
 
 /**
  * Paths, file names or lines of output, in their order
@@ -61,10 +61,10 @@ export const FolderFilesSchema: v.GenericSchema<unknown, FolderFiles> = rt.defin
  * @intent Lists the folders that may hold a tool
  * @see urn:urn-smith-tools:tool-build:definition:folder-list
  */
-export type FolderList = FolderFiles[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-list">>;
+export type FolderList = ReadonlyArray<FolderFiles> & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-list">>;
 
 /** Folders and the names of their files, before URN Smith checks it */
-export type UncheckedFolderList = UncheckedFolderFiles[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-list">>;
+export type UncheckedFolderList = ReadonlyArray<UncheckedFolderFiles> & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-list">>;
 
 /**
  * Folders and the names of their files
@@ -181,10 +181,10 @@ export const WrittenFileSchema: v.GenericSchema<unknown, WrittenFile> = rt.defin
  * @intent Lists each file that build-differences compares
  * @see urn:urn-smith-tools:tool-build:definition:written-files
  */
-export type WrittenFiles = WrittenFile[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">>;
+export type WrittenFiles = ReadonlyArray<WrittenFile> & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">>;
 
 /** The files that URN Smith writes, with their facts, before URN Smith checks it */
-export type UncheckedWrittenFiles = UncheckedWrittenFile[] & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">>;
+export type UncheckedWrittenFiles = ReadonlyArray<UncheckedWrittenFile> & Partial<v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">>;
 
 /**
  * The files that URN Smith writes, with their facts

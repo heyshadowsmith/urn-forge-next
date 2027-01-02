@@ -236,10 +236,10 @@ export const knownKeyRule: rt.Rule = {
  * @intent Types every list that a core operation takes or gives
  * @see urn:urn-smith:core:definition:list-of
  */
-export interface ListOf<T> extends Array<T>, Partial<v.Brand<"urn:urn-smith:core:definition:list-of">> {}
+export interface ListOf<T> extends ReadonlyArray<T>, Partial<v.Brand<"urn:urn-smith:core:definition:list-of">> {}
 
 /** A list whose items are values of t, before URN Smith checks it */
-export interface UncheckedListOf<T> extends Array<T>, Partial<v.Brand<"urn:urn-smith:core:definition:list-of">> {}
+export interface UncheckedListOf<T> extends ReadonlyArray<T>, Partial<v.Brand<"urn:urn-smith:core:definition:list-of">> {}
 
 /**
  * A list whose items are values of t
@@ -1043,10 +1043,10 @@ export const FactorSchema: v.GenericSchema<unknown, Factor> = rt.define<Factor>(
  * @intent Types the choices of enum, all of the kind of the value
  * @see urn:urn-smith:core:definition:choices
  */
-export interface Choices<T extends boolean | rt.Decimal | string> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:choices"> {}
+export interface Choices<T extends boolean | rt.Decimal | string> extends ReadonlyArray<T>, v.Brand<"urn:urn-smith:core:definition:choices"> {}
 
 /** The values that are allowed, each once, before URN Smith checks it */
-export interface UncheckedChoices<T extends boolean | rt.Decimal | string> extends Array<T>, Partial<v.Brand<"urn:urn-smith:core:definition:choices">> {}
+export interface UncheckedChoices<T extends boolean | rt.Decimal | string> extends ReadonlyArray<T>, Partial<v.Brand<"urn:urn-smith:core:definition:choices">> {}
 
 /**
  * The values that are allowed, each once
@@ -1063,10 +1063,10 @@ export const choicesSchema = <T extends boolean | rt.Decimal | string>(t: v.Gene
  * @intent Types the properties of required
  * @see urn:urn-smith:core:definition:property-names
  */
-export type PropertyNames = string[] & v.Brand<"urn:urn-smith:core:definition:property-names">;
+export type PropertyNames = ReadonlyArray<string> & v.Brand<"urn:urn-smith:core:definition:property-names">;
 
 /** The names of properties of an object, each once, or none when each property is optional, before URN Smith checks it */
-export type UncheckedPropertyNames = string[] & Partial<v.Brand<"urn:urn-smith:core:definition:property-names">>;
+export type UncheckedPropertyNames = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:core:definition:property-names">>;
 
 /**
  * The names of properties of an object, each once, or none when each property is optional

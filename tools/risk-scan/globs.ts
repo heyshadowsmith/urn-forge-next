@@ -4,7 +4,7 @@ import * as riskScan from "./risk-scan.generated.ts";
 
 export type Matcher = (path: string) => boolean;
 
-export const gitignoreMatcher = (patterns: string[]): Matcher => {
+export const gitignoreMatcher = (patterns: readonly string[]): Matcher => {
   const rules = patterns.map((pattern) => {
     const { negated, glob } = riskScan.globRule(v.parse(riskScan.PatternTextSchema, { pattern }));
     const exact = picomatch(glob, { dot: true });

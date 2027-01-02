@@ -179,10 +179,10 @@ export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Proble
  * @intent Gives the caller every comment it reports
  * @see urn:urn-smith-tools:no-comments:definition:problems
  */
-export type Problems = Problem[] & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:problems">>;
+export type Problems = ReadonlyArray<Problem> & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:problems">>;
 
 /** The comments of a file, in the order of the file, before URN Smith checks it */
-export type UncheckedProblems = UncheckedProblem[] & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:problems">>;
+export type UncheckedProblems = ReadonlyArray<UncheckedProblem> & Partial<v.Brand<"urn:urn-smith-tools:no-comments:definition:problems">>;
 
 /**
  * The comments of a file, in the order of the file

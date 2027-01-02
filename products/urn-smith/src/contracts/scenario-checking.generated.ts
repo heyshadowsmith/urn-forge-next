@@ -760,10 +760,10 @@ export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scen
  * @intent Holds each case of one operation
  * @see urn:urn-smith:scenario-checking:definition:scenarios
  */
-export type Scenarios = Scenario[] & v.Brand<"urn:urn-smith:scenario-checking:definition:scenarios">;
+export type Scenarios = ReadonlyArray<Scenario> & v.Brand<"urn:urn-smith:scenario-checking:definition:scenarios">;
 
 /** The scenarios of a feature file, in the order of the file, before URN Smith checks it */
-export type UncheckedScenarios = UncheckedScenario[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:scenarios">>;
+export type UncheckedScenarios = ReadonlyArray<UncheckedScenario> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:scenarios">>;
 
 /**
  * The scenarios of a feature file, in the order of the file
@@ -843,10 +843,10 @@ export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInp
  * @intent Holds names, URNs or the lines of an example
  * @see urn:urn-smith:scenario-checking:definition:texts
  */
-export type Texts = string[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:texts">>;
+export type Texts = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:texts">>;
 
 /** A list of texts, in order, before URN Smith checks it */
-export type UncheckedTexts = string[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:texts">>;
+export type UncheckedTexts = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:texts">>;
 
 /**
  * A list of texts, in order
@@ -895,10 +895,10 @@ export const OutputFactSchema: v.GenericSchema<unknown, OutputFact> = rt.define<
  * @intent Tells which outputs need a scenario
  * @see urn:urn-smith:scenario-checking:definition:output-facts
  */
-export type OutputFacts = OutputFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:output-facts">;
+export type OutputFacts = ReadonlyArray<OutputFact> & v.Brand<"urn:urn-smith:scenario-checking:definition:output-facts">;
 
 /** The outputs of an operation, in the order of its contract, before URN Smith checks it */
-export type UncheckedOutputFacts = UncheckedOutputFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:output-facts">>;
+export type UncheckedOutputFacts = ReadonlyArray<UncheckedOutputFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:output-facts">>;
 
 /**
  * The outputs of an operation, in the order of its contract
@@ -947,10 +947,10 @@ export const TransitionFactSchema: v.GenericSchema<unknown, TransitionFact> = rt
  * @intent Holds each change of state of the operation that the lifecycle lists
  * @see urn:urn-smith:scenario-checking:definition:transition-facts
  */
-export type TransitionFacts = TransitionFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:transition-facts">>;
+export type TransitionFacts = ReadonlyArray<TransitionFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:transition-facts">>;
 
 /** The entries of an operation in the transitions of a lifecycle, in order, before URN Smith checks it */
-export type UncheckedTransitionFacts = UncheckedTransitionFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:transition-facts">>;
+export type UncheckedTransitionFacts = ReadonlyArray<UncheckedTransitionFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:transition-facts">>;
 
 /**
  * The entries of an operation in the transitions of a lifecycle, in order
@@ -1011,10 +1011,10 @@ export const StateFactSchema: v.GenericSchema<unknown, StateFact> = rt.define<St
  * @intent Holds each state that an operation can change
  * @see urn:urn-smith:scenario-checking:definition:state-facts
  */
-export type StateFacts = StateFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:state-facts">>;
+export type StateFacts = ReadonlyArray<StateFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:state-facts">>;
 
 /** The outputs of an operation that give the subject of a lifecycle, one for each lifecycle and output, before URN Smith checks it */
-export type UncheckedStateFacts = UncheckedStateFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:state-facts">>;
+export type UncheckedStateFacts = ReadonlyArray<UncheckedStateFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:state-facts">>;
 
 /**
  * The outputs of an operation that give the subject of a lifecycle, one for each lifecycle and output
@@ -1067,10 +1067,10 @@ export const OperationFactSchema: v.GenericSchema<unknown, OperationFact> = rt.d
  * @intent Holds each operation that a step can run
  * @see urn:urn-smith:scenario-checking:definition:operation-facts
  */
-export type OperationFacts = OperationFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:operation-facts">>;
+export type OperationFacts = ReadonlyArray<OperationFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:operation-facts">>;
 
 /** The operations of one or more contracts, in order, before URN Smith checks it */
-export type UncheckedOperationFacts = UncheckedOperationFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:operation-facts">>;
+export type UncheckedOperationFacts = ReadonlyArray<UncheckedOperationFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:operation-facts">>;
 
 /**
  * The operations of one or more contracts, in order
@@ -1121,10 +1121,10 @@ export const RuleFactSchema: v.GenericSchema<unknown, RuleFact> = rt.define<Rule
  * @intent Holds each rule that needs a scenario
  * @see urn:urn-smith:scenario-checking:definition:rule-facts
  */
-export type RuleFacts = RuleFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:rule-facts">>;
+export type RuleFacts = ReadonlyArray<RuleFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:rule-facts">>;
 
 /** The rules of a contract, in order, before URN Smith checks it */
-export type UncheckedRuleFacts = UncheckedRuleFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:rule-facts">>;
+export type UncheckedRuleFacts = ReadonlyArray<UncheckedRuleFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:rule-facts">>;
 
 /**
  * The rules of a contract, in order
@@ -1173,10 +1173,10 @@ export const BoundPlaceSchema: v.GenericSchema<unknown, BoundPlace> = rt.define<
  * @intent Holds each place where a scenario can reach a limit
  * @see urn:urn-smith:scenario-checking:definition:bound-places
  */
-export type BoundPlaces = BoundPlace[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-places">>;
+export type BoundPlaces = ReadonlyArray<BoundPlace> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-places">>;
 
 /** Each place of an input that can have one number, before URN Smith checks it */
-export type UncheckedBoundPlaces = UncheckedBoundPlace[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-places">>;
+export type UncheckedBoundPlaces = ReadonlyArray<UncheckedBoundPlace> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-places">>;
 
 /**
  * Each place of an input that can have one number
@@ -1229,10 +1229,10 @@ export const BoundFactSchema: v.GenericSchema<unknown, BoundFact> = rt.define<Bo
  * @intent Holds each limit that a scenario must reach
  * @see urn:urn-smith:scenario-checking:definition:bound-facts
  */
-export type BoundFacts = BoundFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-facts">>;
+export type BoundFacts = ReadonlyArray<BoundFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-facts">>;
 
 /** The number limits of the definitions of a contract, in order, before URN Smith checks it */
-export type UncheckedBoundFacts = UncheckedBoundFact[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-facts">>;
+export type UncheckedBoundFacts = ReadonlyArray<UncheckedBoundFact> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:bound-facts">>;
 
 /**
  * The number limits of the definitions of a contract, in order
@@ -1388,10 +1388,10 @@ export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.def
  * @intent Types the output of problems-of-features
  * @see urn:urn-smith:scenario-checking:definition:found-problems
  */
-export type FoundProblems = FoundProblem[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:found-problems">>;
+export type FoundProblems = ReadonlyArray<FoundProblem> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:found-problems">>;
 
 /** Each problem of the features of a domain, in order, before URN Smith checks it */
-export type UncheckedFoundProblems = UncheckedFoundProblem[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:found-problems">>;
+export type UncheckedFoundProblems = ReadonlyArray<UncheckedFoundProblem> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:found-problems">>;
 
 /**
  * Each problem of the features of a domain, in order
@@ -1514,10 +1514,10 @@ export const WaiverSchema: v.GenericSchema<unknown, Waiver> = rt.define<Waiver>(
  * @intent Holds each change that the gate accepts
  * @see urn:urn-smith:scenario-checking:definition:waivers
  */
-export type Waivers = Waiver[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:waivers">>;
+export type Waivers = ReadonlyArray<Waiver> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:waivers">>;
 
 /** The waivers of a file that have the correct form, in order, before URN Smith checks it */
-export type UncheckedWaivers = UncheckedWaiver[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:waivers">>;
+export type UncheckedWaivers = ReadonlyArray<UncheckedWaiver> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:waivers">>;
 
 /**
  * The waivers of a file that have the correct form, in order
@@ -1533,10 +1533,10 @@ export const WaiversSchema: v.GenericSchema<unknown, Waivers> = rt.define<Waiver
  * @intent Gives each malformed waiver its place
  * @see urn:urn-smith:scenario-checking:definition:line-numbers
  */
-export type LineNumbers = LineNumber[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:line-numbers">>;
+export type LineNumbers = ReadonlyArray<LineNumber> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:line-numbers">>;
 
 /** The lines of the entries that do not have the correct form, before URN Smith checks it */
-export type UncheckedLineNumbers = UncheckedLineNumber[] & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:line-numbers">>;
+export type UncheckedLineNumbers = ReadonlyArray<UncheckedLineNumber> & Partial<v.Brand<"urn:urn-smith:scenario-checking:definition:line-numbers">>;
 
 /**
  * The lines of the entries that do not have the correct form

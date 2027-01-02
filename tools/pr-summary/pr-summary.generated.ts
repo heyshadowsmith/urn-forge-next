@@ -9,10 +9,10 @@ import { implementation } from "./pr-summary.implementation.ts";
  * @intent Lists the words that the summary shows
  * @see urn:urn-smith-tools:pr-summary:definition:values
  */
-export type Values = string[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:values">>;
+export type Values = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:values">>;
 
 /** Texts in their order, such as rules, paths, overrides or reasons, before URN Smith checks it */
-export type UncheckedValues = string[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:values">>;
+export type UncheckedValues = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:values">>;
 
 /**
  * Texts in their order, such as rules, paths, overrides or reasons
@@ -172,10 +172,10 @@ export const CalloutUnitSchema: v.GenericSchema<unknown, CalloutUnit> = rt.defin
  * @intent Lists each file that the callout can name
  * @see urn:urn-smith-tools:pr-summary:definition:callout-units
  */
-export type CalloutUnits = CalloutUnit[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:callout-units">>;
+export type CalloutUnits = ReadonlyArray<CalloutUnit> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:callout-units">>;
 
 /** The scored files of the risk report, before URN Smith checks it */
-export type UncheckedCalloutUnits = UncheckedCalloutUnit[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:callout-units">>;
+export type UncheckedCalloutUnits = ReadonlyArray<UncheckedCalloutUnit> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:callout-units">>;
 
 /**
  * The scored files of the risk report
@@ -273,10 +273,10 @@ export const FileLinkSchema: v.GenericSchema<unknown, FileLink> = rt.define<File
  * @intent Gives the summary a link for each file it names
  * @see urn:urn-smith-tools:pr-summary:definition:file-links
  */
-export type FileLinks = FileLink[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-links">>;
+export type FileLinks = ReadonlyArray<FileLink> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-links">>;
 
 /** The links to the diff of each changed path, before URN Smith checks it */
-export type UncheckedFileLinks = UncheckedFileLink[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-links">>;
+export type UncheckedFileLinks = ReadonlyArray<UncheckedFileLink> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-links">>;
 
 /**
  * The links to the diff of each changed path
@@ -438,10 +438,10 @@ export const FileChangeSchema: v.GenericSchema<unknown, FileChange> = rt.define<
  * @intent Lists each file of a commit
  * @see urn:urn-smith-tools:pr-summary:definition:file-changes
  */
-export type FileChanges = FileChange[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-changes">>;
+export type FileChanges = ReadonlyArray<FileChange> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-changes">>;
 
 /** The files that one commit changes, before URN Smith checks it */
-export type UncheckedFileChanges = UncheckedFileChange[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-changes">>;
+export type UncheckedFileChanges = ReadonlyArray<UncheckedFileChange> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-changes">>;
 
 /**
  * The files that one commit changes
@@ -494,10 +494,10 @@ export const SummaryCommitSchema: v.GenericSchema<unknown, SummaryCommit> = rt.d
  * @intent Lists each commit that the summary shows
  * @see urn:urn-smith-tools:pr-summary:definition:summary-commits
  */
-export type SummaryCommits = SummaryCommit[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-commits">>;
+export type SummaryCommits = ReadonlyArray<SummaryCommit> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-commits">>;
 
 /** The commits of a pull request, oldest first, before URN Smith checks it */
-export type UncheckedSummaryCommits = UncheckedSummaryCommit[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-commits">>;
+export type UncheckedSummaryCommits = ReadonlyArray<UncheckedSummaryCommit> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-commits">>;
 
 /**
  * The commits of a pull request, oldest first
@@ -762,10 +762,10 @@ export const NumstatEntrySchema: v.GenericSchema<unknown, NumstatEntry> = rt.def
  * @intent Lists the size of each file of a commit
  * @see urn:urn-smith-tools:pr-summary:definition:numstat-entries
  */
-export type NumstatEntries = NumstatEntry[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-entries">>;
+export type NumstatEntries = ReadonlyArray<NumstatEntry> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-entries">>;
 
 /** The lines of numstat output, in their order, before URN Smith checks it */
-export type UncheckedNumstatEntries = UncheckedNumstatEntry[] & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-entries">>;
+export type UncheckedNumstatEntries = ReadonlyArray<UncheckedNumstatEntry> & Partial<v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-entries">>;
 
 /**
  * The lines of numstat output, in their order

@@ -56,7 +56,7 @@ const kept = <T extends object, V>(make: (key: T) => V): ((key: T) => V) => {
 };
 
 interface ContractSet {
-  paths: string[];
+  paths: readonly string[];
   files: ContractFile[];
   unread: Pick<Found, "errors" | "warnings">;
   problems: Record<string, Problem[]>;
@@ -69,7 +69,7 @@ const gradedIn = (domains: ContractWithFeatures[]): Set<string> => {
   return new Set([...operations, ...rules].map(({ file }) => file));
 };
 
-const readSet = (paths: string[]): ContractSet => {
+const readSet = (paths: readonly string[]): ContractSet => {
   const { files, ...unread } = contractsIn(paths);
   const problems = checkContractFiles(files);
   const domains = domainsIn(files);
@@ -286,7 +286,7 @@ const stoppedAtContract = (set: ContractSet, kind: JobCommand): string[] => [
 
 const KEPT = "because a file that exists is never changed";
 
-const keptStubs = (paths: string[]): string[] => {
+const keptStubs = (paths: readonly string[]): string[] => {
   const [first] = paths;
   if (first === undefined) return [];
   return [`kept ${paths.length === 1 ? first : `${String(paths.length)} files in ${dirname(first)}`}, ${KEPT}. To get a new stub, move the old file away first`];

@@ -43,7 +43,7 @@ export const pairs = <T>(values: Record<string, T>, textOf: (value: T) => string
 
 const braced = (text: string): string => (text === "" ? "{}" : `{ ${text} }`);
 
-export const listOf = (text: string): string => (/^[\w.]+$/.test(text) ? `${text}[]` : `(${text})[]`);
+export const listOf = (text: string): string => `ReadonlyArray<${text}>`;
 
 const named = (context: Context, type: { ref: string; arguments: Record<string, TypeModel> }, name: (part: string) => string, text = typeText): string =>
   `${prefix(context, type.ref)}${name(partName(type.ref).name)}${angled(ordered(context, type.ref, type.arguments).map((value) => text(context, value)))}`;

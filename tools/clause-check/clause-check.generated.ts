@@ -28,10 +28,10 @@ export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:u
  * @intent Lists the clauses that a place names, or that the contracts have
  * @see urn:urn-smith-tools:clause-check:definition:names
  */
-export type Names = string[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:names">>;
+export type Names = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:names">>;
 
 /** Names of clauses, before URN Smith checks it */
-export type UncheckedNames = string[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:names">>;
+export type UncheckedNames = ReadonlyArray<string> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:names">>;
 
 /**
  * Names of clauses
@@ -84,10 +84,10 @@ export const SiteSchema: v.GenericSchema<unknown, Site> = rt.define<Site>("urn:u
  * @intent Lists each place that needs a clause
  * @see urn:urn-smith-tools:clause-check:definition:sites
  */
-export type Sites = Site[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:sites">>;
+export type Sites = ReadonlyArray<Site> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:sites">>;
 
 /** Places in the code that refuse something or report a problem, before URN Smith checks it */
-export type UncheckedSites = UncheckedSite[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:sites">>;
+export type UncheckedSites = ReadonlyArray<UncheckedSite> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:sites">>;
 
 /**
  * Places in the code that refuse something or report a problem
@@ -136,10 +136,10 @@ export const ShortNamesSchema: v.GenericSchema<unknown, ShortNames> = rt.define<
  * @intent Lists the short names of each tool
  * @see urn:urn-smith-tools:clause-check:definition:short-names-of-folders
  */
-export type ShortNamesOfFolders = ShortNames[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:short-names-of-folders">>;
+export type ShortNamesOfFolders = ReadonlyArray<ShortNames> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:short-names-of-folders">>;
 
 /** Folders with the names that their contracts list for a problem, before URN Smith checks it */
-export type UncheckedShortNamesOfFolders = UncheckedShortNames[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:short-names-of-folders">>;
+export type UncheckedShortNamesOfFolders = ReadonlyArray<UncheckedShortNames> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:short-names-of-folders">>;
 
 /**
  * Folders with the names that their contracts list for a problem
@@ -188,10 +188,10 @@ export const ListedPlaceSchema: v.GenericSchema<unknown, ListedPlace> = rt.defin
  * @intent Lets the check guard new code before the old code is clean
  * @see urn:urn-smith-tools:clause-check:definition:listed-places
  */
-export type ListedPlaces = ListedPlace[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:listed-places">>;
+export type ListedPlaces = ReadonlyArray<ListedPlace> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:listed-places">>;
 
 /** The list of the places that name no clause of a contract yet, before URN Smith checks it */
-export type UncheckedListedPlaces = UncheckedListedPlace[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:listed-places">>;
+export type UncheckedListedPlaces = ReadonlyArray<UncheckedListedPlace> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:listed-places">>;
 
 /**
  * The list of the places that name no clause of a contract yet
@@ -302,10 +302,10 @@ export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Proble
  * @intent Lists each place that the author must change
  * @see urn:urn-smith-tools:clause-check:definition:problems
  */
-export type Problems = Problem[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:problems">>;
+export type Problems = ReadonlyArray<Problem> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:problems">>;
 
 /** The problems that the clause check found, before URN Smith checks it */
-export type UncheckedProblems = UncheckedProblem[] & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:problems">>;
+export type UncheckedProblems = ReadonlyArray<UncheckedProblem> & Partial<v.Brand<"urn:urn-smith-tools:clause-check:definition:problems">>;
 
 /**
  * The problems that the clause check found

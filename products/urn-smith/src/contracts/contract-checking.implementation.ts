@@ -17,7 +17,7 @@ const RESERVED = /^(?:boolean|decimal|string|object|array|map|union|none|always|
 
 const isKind = ({ type }: Definition, kind: string): boolean => valueOf(type, "name") === kind;
 
-const guardsOf = (outputs: OutputEntry[]): string[] => outputs.flatMap((output) => Object.values(output).map(({ when }) => when));
+const guardsOf = (outputs: readonly OutputEntry[]): string[] => outputs.flatMap((output) => Object.values(output).map(({ when }) => when));
 
 const MEASURES = [
   { lower: ["at-least-bound", "more-than-bound"], upper: ["at-most-bound", "less-than-bound"], parameter: "bound" },
