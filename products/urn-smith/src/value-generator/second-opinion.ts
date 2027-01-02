@@ -1,10 +1,10 @@
 import { cachedIn } from "../cached.ts";
 import type { implementation } from "../contracts/core.implementation.ts";
 import type { Decimal } from "../contracts/runtime.ts";
-import { hasFormat, lastDay } from "./second-formats.ts";
+import { hasFormat, lastDay, pad } from "./second-formats.ts";
 import { regexOf } from "./second-pattern.ts";
 import * as time from "./second-time.ts";
-import { civilOf, type TzSource } from "./tz-source.ts";
+import { civilOf, DAY, HOUR, type TzSource } from "./tz-source.ts";
 import { between, type Random, seeded } from "./random.ts";
 
 type Core = typeof implementation;
@@ -16,11 +16,7 @@ interface Question {
   second: () => unknown;
 }
 
-const DAY = 86400;
-const HOUR = 3600;
-
 const pick = <T>(random: Random, items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
-const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
 
 const TEXTS: Record<string, { seeds: string[]; alphabet: string[] }> = {
   date: { seeds: ["2024-02-29", "2023-02-28", "1900-02-28", "2000-12-31", "0000-12-31", "0001-01-01"], alphabet: [..."0123459-T "] },
@@ -85,15 +81,13 @@ const localOf = (tz: TzSource, { zone, at }: { zone: string; at: number }): time
   return { ...civilOf(days), hour: Math.floor(clock / HOUR), minute: Math.floor((clock % HOUR) / 60), second: String(clock % 60) };
 };
 
-const instantQuestion = (name: "parts" | "formatTime") => (random: Random, tz: TzSource): Question => {
-  const { zone, at } = placeOf(tz, random);
-  const seconds = `${String(at)}${fractionOf(random)}`;
-  return {
-    shown: `${seconds} ${zone}`,
-    core: (core, decimal) => core[name]({ at: { seconds: decimal(seconds) }, zone } as never),
-    second: () => (name === "parts" ? time.partsOf(tz, seconds, zone) : time.formatTime(tz, seconds, zone)),
+const instantQuestion =
+  (name: "parts" | "offsetAt" | "formatTime", second: (tz: TzSource, seconds: string, zone: string) => unknown) =>
+  (random: Random, tz: TzSource): Question => {
+    const { zone, at } = placeOf(tz, random);
+    const seconds = `${String(at)}${fractionOf(random)}`;
+    return { shown: `${seconds} ${zone}`, core: (core, decimal) => core[name]({ at: { seconds: decimal(seconds) }, zone } as never), second: () => second(tz, seconds, zone) };
   };
-};
 
 const dateQuestion = (random: Random, tz: TzSource): Question => {
   const place = placeOf(tz, random);
@@ -126,21 +120,9 @@ const resolveTimeQuestion = (random: Random, tz: TzSource): Question => {
   };
 };
 
-const offsetQuestion = (random: Random, tz: TzSource): Question => {
-  const { zone, at } = placeOf(tz, random);
-  const seconds = `${String(at)}${fractionOf(random)}`;
-  return { shown: `${seconds} ${zone}`, core: (core, decimal) => core.offsetAt({ at: { seconds: decimal(seconds) }, zone } as never), second: () => ({ seconds: time.offsetOf(tz, seconds, zone) }) };
-};
-
-const timestampQuestion = (random: Random): Question => {
-  const { seeds, alphabet } = TEXTS["date-time"] ?? { seeds: [], alphabet: [] };
-  const text = changed(random, pick(random, [...seeds, "0001-01-01T00:00:00+00:01", "9999-12-31T23:59:59.999999999Z", "2024-02-29T00:00:00.1234567890+05:30"]), alphabet);
-  return { shown: text, core: (core) => core.timestampOf({ text }), second: () => ({ seconds: time.timestampOf(text) }) };
-};
-
-const durationQuestion = (random: Random): Question => {
-  const text = changed(random, pick(random, ["1h30m", "-90s", "1.5h", "2ms3ns", "+0.25us", "87660000h", "0.0000000005s"]), [..."0159.hmsun-+", "ms", "us", "ns"]);
-  return { shown: text, core: (core) => core.durationOf({ text }), second: () => ({ seconds: time.durationOf(text) }) };
+const textQuestion = (name: "timestampOf" | "durationOf", seeds: string[], alphabet: string[]) => (random: Random): Question => {
+  const text = changed(random, pick(random, seeds), alphabet);
+  return { shown: text, core: (core) => core[name]({ text }), second: () => ({ seconds: time[name](text) }) };
 };
 
 const DATES = ["0000-12-31", "0001-01-01", "0099-12-31", "1899-12-31", "1900-02-28", "2000-02-29", "2023-02-28", "2024-02-29", "2100-02-28", "9999-12-31"];
@@ -174,17 +156,21 @@ const addMonthsQuestion = (random: Random): Question => {
 const QUESTIONS = {
   matchesPatternCheck: patternQuestion,
   standardFormatCheck: formatQuestion,
-  timestampOf: timestampQuestion,
-  durationOf: durationQuestion,
+  timestampOf: textQuestion(
+    "timestampOf",
+    [...TEXTS["date-time"].seeds, "0001-01-01T00:00:00+00:01", "9999-12-31T23:59:59.999999999Z", "2024-02-29T00:00:00.1234567890+05:30"],
+    TEXTS["date-time"].alphabet,
+  ),
+  durationOf: textQuestion("durationOf", ["1h30m", "-90s", "1.5h", "2ms3ns", "+0.25us", "87660000h", "0.0000000005s"], [..."0159.hmsun-+", "ms", "us", "ns"]),
   date: dateQuestion,
   daysBetween: daysBetweenQuestion,
   addDays: addDaysQuestion,
   addMonths: addMonthsQuestion,
-  parts: instantQuestion("parts"),
+  parts: instantQuestion("parts", time.partsOf),
   fromParts: fromPartsQuestion,
   resolveTime: resolveTimeQuestion,
-  offsetAt: offsetQuestion,
-  formatTime: instantQuestion("formatTime"),
+  offsetAt: instantQuestion("offsetAt", (tz, seconds, zone) => ({ seconds: time.offsetOf(tz, seconds, zone) })),
+  formatTime: instantQuestion("formatTime", time.formatTime),
 } as const;
 
 export type Checked = keyof typeof QUESTIONS;

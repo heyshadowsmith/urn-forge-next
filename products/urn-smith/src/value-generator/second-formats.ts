@@ -6,6 +6,7 @@ const UNRESERVED = `${LETTERS}${DIGITS}-._~`;
 const PATH = `${UNRESERVED}${SUB_DELIMS}:@/`;
 const ATOM = `${LETTERS}${DIGITS}!#$%&'*+-/=?^_\`{|}~`;
 
+export const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
 const only = (text: string, allowed: string): boolean => [...text].every((character) => allowed.includes(character));
 const digits = (text: string, count: number): boolean => text.length === count && only(text, DIGITS);
 const between = (text: string, low: number, high: number): boolean => digits(text, 2) && Number(text) >= low && Number(text) <= high;

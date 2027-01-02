@@ -26,8 +26,8 @@ interface Span {
   before: Record<Clock["base"], number>;
 }
 
-const HOUR = 3600;
-const DAY = 24 * HOUR;
+export const HOUR = 3600;
+export const DAY = 24 * HOUR;
 const MONTHS = ["ja", "f", "mar", "ap", "may", "jun", "jul", "au", "s", "o", "n", "d"];
 const WEEKDAYS = ["su", "m", "tu", "w", "th", "f", "sa"];
 

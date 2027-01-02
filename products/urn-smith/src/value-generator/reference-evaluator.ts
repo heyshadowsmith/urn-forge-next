@@ -1,7 +1,8 @@
 import { Failure } from "../contracts/runtime.ts";
-import { definitionOf, type Models, ruleAt } from "../model/find.ts";
+import { definitionOf, filled, type Models, ruleAt } from "../model/find.ts";
 import { CORE, CORE_RULE, FITS_TYPE, partName, REQUIRED } from "../model/parts.ts";
 import type { OperationModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
+import { Dec } from "./decimals.ts";
 import { regexOf } from "./second-pattern.ts";
 import { hasFormat } from "./second-formats.ts";
 
@@ -20,7 +21,6 @@ const OPERATION = `${CORE}:operation:`;
 const DISTINCT = `${CORE_RULE}distinct-items`;
 const UNKNOWN_KEY = `${CORE_RULE}known-key`;
 const PLAIN = /^-?\d+(?:\.\d+)?$/;
-const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
 
 class Refused extends Error {
   readonly rules: string[];
@@ -32,54 +32,11 @@ class Refused extends Error {
   }
 }
 
-const within = <T>(operation: string, run: () => T): T => {
-  try {
-    return run();
-  } catch (error) {
-    if (error instanceof Refused && error.rules.length > 0) error.operation ??= operation;
-    throw error;
-  }
-};
-
 class NotEvaluable extends Error {}
 
 const refuse = (...rules: string[]): never => {
   throw new Refused(rules);
 };
-
-class Dec {
-  readonly units: bigint;
-  readonly scale: number;
-
-  constructor(units: bigint, scale: number) {
-    let [u, s] = [units, scale];
-    while (s < 0) [u, s] = [u * 10n, s + 1];
-    while (s > 0 && u % 10n === 0n) [u, s] = [u / 10n, s - 1];
-    this.units = u;
-    this.scale = u === 0n ? 0 : s;
-  }
-
-  static parse(text: string): Dec {
-    const [, sign = "", whole = "", fraction = "", power = "0"] = NUMBER.exec(text) ?? refuse();
-    return new Dec(BigInt(`${sign}${whole}${fraction}`), fraction.length - Number(power));
-  }
-
-  private lifted(scale: number): bigint {
-    return this.units * 10n ** BigInt(scale - this.scale);
-  }
-
-  compare(other: Dec): number {
-    const scale = Math.max(this.scale, other.scale);
-    const [a, b] = [this.lifted(scale), other.lifted(scale)];
-    return a === b ? 0 : a < b ? -1 : 1;
-  }
-
-  toString(): string {
-    const digits = (this.units < 0n ? -this.units : this.units).toString().padStart(this.scale + 1, "0");
-    const text = this.scale === 0 ? digits : `${digits.slice(0, digits.length - this.scale)}.${digits.slice(digits.length - this.scale)}`;
-    return this.units < 0n ? `-${text}` : text;
-  }
-}
 
 const isRecord = (value: Val): value is { [key: string]: Val } => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Dec);
 
@@ -118,6 +75,7 @@ const decimalOf = (value: Val): Dec => (value instanceof Dec ? value : refuse())
 const textOf = (value: Val): string => (typeof value === "string" ? value : refuse());
 const listOf = (value: Val): Val[] => (Array.isArray(value) ? value : refuse());
 const sizeOf = (value: Val): number => (isRecord(value) ? Object.values(value).filter((item) => item !== undefined).length : refuse());
+const repeatIn = (list: Val[]): number => list.findIndex((item, index) => list.slice(0, index).some((other) => same(item, other)));
 
 const patternOf = (source: string): RegExp => {
   const found = regexOf(source);
@@ -142,11 +100,8 @@ const checkOf = (name: string, input: Record<string, Val>): boolean => {
       return decimalOf(at("bound")).compare(decimalOf(at("value"))) > 0;
     case "at-most-fraction-digits-check":
       return decimalOf(at("value")).scale <= wholeOf(at("digits"));
-    case "multiple-of-factor-check": {
-      const [value, factor] = [decimalOf(at("value")), decimalOf(at("factor"))];
-      const scale = Math.max(value.scale, factor.scale);
-      return (value.units * 10n ** BigInt(scale - value.scale)) % (factor.units * 10n ** BigInt(scale - factor.scale)) === 0n;
-    }
+    case "multiple-of-factor-check":
+      return decimalOf(at("value")).isMultipleOf(decimalOf(at("factor")));
     case "at-least-characters-check":
       return points(textOf(at("value"))).length >= wholeOf(at("count"));
     case "at-most-characters-check":
@@ -159,10 +114,8 @@ const checkOf = (name: string, input: Record<string, Val>): boolean => {
       return listOf(at("value")).length >= wholeOf(at("count"));
     case "at-most-items-check":
       return listOf(at("value")).length <= wholeOf(at("count"));
-    case "distinct-items-check": {
-      const list = listOf(at("value"));
-      return !list.some((item, index) => list.slice(index + 1).some((other) => same(item, other)));
-    }
+    case "distinct-items-check":
+      return repeatIn(listOf(at("value"))) < 0;
     case "at-least-entries-check":
       return sizeOf(at("value")) >= wholeOf(at("count"));
     case "at-most-entries-check":
@@ -174,12 +127,6 @@ const checkOf = (name: string, input: Record<string, Val>): boolean => {
     default:
       throw new NotEvaluable(name);
   }
-};
-
-const substitute = (type: TypeModel, values: Record<string, TypeModel>): TypeModel => {
-  if ("parameter" in type) return values[type.parameter] ?? type;
-  if ("ref" in type) return { ref: type.ref, arguments: Object.fromEntries(Object.entries(type.arguments).map(([name, value]) => [name, substitute(value, values)])) };
-  return type;
 };
 
 const hasParameter = (type: TypeModel): boolean => JSON.stringify(type).includes('"parameter"');
@@ -197,7 +144,7 @@ interface Checked {
   issues: Issue[];
 }
 
-const blocking = (issues: Issue[]): boolean => issues.some((issue) => !issue.warning);
+const errorsIn = (issues: Issue[]): Issue[] => issues.filter((issue) => !issue.warning);
 
 const answerOf = ({ ask }: Evaluator, urn: string, input: Record<string, Val>): boolean => {
   if (partName(urn).contract === CORE) return checkOf(urn.slice(OPERATION.length), input);
@@ -206,45 +153,32 @@ const answerOf = ({ ask }: Evaluator, urn: string, input: Record<string, Val>): 
   return answer;
 };
 
-const ruleHolds = (evaluator: Evaluator, use: RuleUseModel, values: Record<string, Val>): { rule: string; warning: boolean; holds: boolean } => {
+const issuesOf = (evaluator: Evaluator, use: RuleUseModel, values: Record<string, Val>, path: Issue["path"]): Issue[] => {
   const rule = ruleAt(evaluator.models, use.rule);
   if (rule === undefined) throw new NotEvaluable(use.rule);
-  const holds = (): boolean => {
-    try {
-      return answerOf(evaluator, rule.check, values);
-    } catch (error) {
-      if (error instanceof NotEvaluable) throw error;
-      return false;
-    }
-  };
-  return { rule: rule.urn, warning: rule.severity === "warning", holds: holds() };
+  const broken = [{ rule: rule.urn, warning: rule.severity === "warning", path }];
+  try {
+    return answerOf(evaluator, rule.check, values) ? [] : broken;
+  } catch (error) {
+    if (error instanceof NotEvaluable) throw error;
+    return broken;
+  }
 };
 
 const argumentsOf = (use: RuleUseModel): Record<string, Val> => Object.fromEntries(Object.entries(use.arguments).map(([name, value]) => [name, fromValue(value)]));
 
-const withRules = (evaluator: Evaluator, checked: Checked, listed: RuleUseModel[], place = "value"): Checked => {
+const withRules = (evaluator: Evaluator, { value, issues: given }: Checked, listed: RuleUseModel[], place = "value"): Checked => {
   const isOfParts = ({ rule }: RuleUseModel): boolean => rule === REQUIRED && place === "value";
-  const uses = [...listed.filter(isOfParts), ...listed.filter((use) => !isOfParts(use))];
-  const issues = [...checked.issues];
-  let whole = !blocking(issues);
-  for (const use of uses) {
-    if (isOfParts(use)) {
-      if (!isRecord(checked.value)) continue;
-      const properties = listOf(argumentsOf(use)["properties"]);
-      for (const property of properties) {
-        const result = ruleHolds(evaluator, use, { properties: [property], value: checked.value });
-        if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: [String(property)] });
-        if (!result.holds && !result.warning) whole = false;
-      }
-      continue;
-    }
-    if (!whole) continue;
-    const result = ruleHolds(evaluator, use, { ...argumentsOf(use), [place]: checked.value });
-    const list = Array.isArray(checked.value) ? checked.value : [];
-    const second = list.findIndex((item, index) => list.slice(0, index).some((other) => same(item, other)));
-    if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: use.rule === DISTINCT ? [second] : [] });
-  }
-  return { value: checked.value, issues };
+  const ofParts = (isRecord(value) ? listed.filter(isOfParts) : []).flatMap((use) =>
+    listOf(argumentsOf(use)["properties"]).flatMap((property) => issuesOf(evaluator, use, { properties: [property], value }, [String(property)])),
+  );
+  const issues = [...given, ...ofParts];
+  if (errorsIn(issues).length > 0) return { value, issues };
+  const ofWhole = listed.filter((use) => !isOfParts(use)).flatMap((use) => {
+    const path = use.rule === DISTINCT ? [repeatIn(Array.isArray(value) ? value : [])] : [];
+    return issuesOf(evaluator, use, { ...argumentsOf(use), [place]: value }, path);
+  });
+  return { value, issues: [...issues, ...ofWhole] };
 };
 
 const validate = (evaluator: Evaluator, type: TypeModel, value: Val): Checked => {
@@ -257,7 +191,7 @@ const validate = (evaluator: Evaluator, type: TypeModel, value: Val): Checked =>
   if (!("ref" in type) || hasParameter(type)) return { value, issues: [] };
   const definition = definitionOf(evaluator.models, type);
   if (definition === undefined) throw new NotEvaluable(type.ref);
-  const at = (inner: TypeModel): TypeModel => substitute(inner, type.arguments);
+  const at = (inner: TypeModel): TypeModel => filled(inner, type.arguments);
   let base: Checked;
   if (definition.narrows !== undefined) base = validate(evaluator, at(definition.narrows), value);
   else if (definition.properties !== undefined) {
@@ -301,28 +235,17 @@ const mapOf = (evaluator: Evaluator, keys: TypeModel, values: TypeModel, value: 
   const objectKeys = Object.keys(value).filter((key) => OBJECT_KEYS.includes(key));
   if (objectKeys.length > 0) {
     const refused = (key: string): Issue[] => {
-      const issues = validate(evaluator, keys, key).issues.filter((issue) => !issue.warning);
+      const issues = errorsIn(validate(evaluator, keys, key).issues);
       return issues.length > 0 ? issues : [{ rule: FITS_TYPE, warning: false, path: [] }];
     };
     return { value, issues: objectKeys.flatMap((key) => under(key, refused(key))) };
   }
-  const issues: Issue[] = [];
-  const out: { [key: string]: Val } = {};
-  for (const [key, item] of Object.entries(value)) {
-    issues.push(...under(key, validate(evaluator, keys, key).issues));
-    const inner = validate(evaluator, values, item);
-    out[key] = inner.value;
-    issues.push(...under(key, inner.issues));
-  }
-  return { value: out, issues };
+  const entries = Object.entries(value).map(([key, item]) => ({ key, named: validate(evaluator, keys, key), held: validate(evaluator, values, item) }));
+  const issues = entries.flatMap(({ key, named, held }) => under(key, [...named.issues, ...held.issues]));
+  return { value: Object.fromEntries(entries.map(({ key, held }) => [key, held.value])), issues };
 };
 
-const errorsIn = (issues: Issue[]): string[] => issues.filter((issue) => !issue.warning).map((issue) => issue.rule);
-
-const checked = (evaluator: Evaluator, type: TypeModel, value: Val): Val => {
-  const { value: read, issues } = validate(evaluator, type, value);
-  return blocking(issues) ? refuse(...errorsIn(issues)) : read;
-};
+const accepted = ({ value, issues }: Checked): Val => (errorsIn(issues).length > 0 ? refuse(...errorsIn(issues).map(({ rule }) => rule)) : value);
 
 const plain = (value: Val): unknown => {
   if (value instanceof Dec) return { decimal: value.toString() };
@@ -338,40 +261,37 @@ const plain = (value: Val): unknown => {
   return value;
 };
 
-const outcome = (run: () => Val): Evaluated | undefined => {
+const outcome = (run: () => Val, urn?: string): Evaluated | undefined => {
   try {
     return { ok: true, value: plain(run()) };
   } catch (error) {
     if (error instanceof NotEvaluable) return undefined;
     if (error instanceof Failure) return { ok: false, rules: [...new Set(error.issues.map((issue) => issue.rule))].sort(), operation: error.operation };
-    if (error instanceof Refused) return { ok: false, rules: [...new Set(error.rules)].sort(), ...(error.operation === undefined ? {} : { operation: error.operation }) };
-    return { ok: false, rules: [] };
+    if (!(error instanceof Refused)) return { ok: false, rules: [] };
+    const operation = error.operation ?? (error.rules.length > 0 ? urn : undefined);
+    return { ok: false, rules: [...new Set(error.rules)].sort(), ...(operation === undefined ? {} : { operation }) };
   }
 };
 
 export const evaluateCheck = (models: Models, operation: OperationModel, input: ValueModel): Evaluated | undefined =>
-  outcome(() => within(operation.urn, () => answerOf({ models, ask: undefined }, operation.urn, fromValue(input) as Record<string, Val>)));
+  outcome(() => answerOf({ models, ask: undefined }, operation.urn, fromValue(input) as Record<string, Val>), operation.urn);
 
 export const evaluateGuard = (models: Models, operation: OperationModel, input: ValueModel, ask?: Ask): Evaluated | undefined =>
-  outcome(() =>
-    within(operation.urn, () => {
-      const evaluator = { models, ask };
-      const given = checked(evaluator, operation.input, fromValue(input));
-      const { issues } = withRules(evaluator, { value: given, issues: [] }, operation.rules, "input");
-      if (blocking(issues)) refuse(...errorsIn(issues));
-      return operation.outputs.find(({ when }) => typeof when !== "object" || answerOf(evaluator, when.operation, given as Record<string, Val>))?.name;
-    }),
-  );
+  outcome(() => {
+    const evaluator = { models, ask };
+    const given = accepted(validate(evaluator, operation.input, fromValue(input)));
+    accepted(withRules(evaluator, { value: given, issues: [] }, operation.rules, "input"));
+    return operation.outputs.find(({ when }) => typeof when !== "object" || answerOf(evaluator, when.operation, given as Record<string, Val>))?.name;
+  }, operation.urn);
 
 export const refusalsOf = (models: Models, type: TypeModel, value: ValueModel | null, ask?: Ask): { rule: string; path: (string | number)[] }[] | undefined => {
   try {
-    return validate({ models, ask }, type, value === null ? null : fromValue(value))
-      .issues.filter((issue) => !issue.warning)
-      .map(({ rule, path }) => ({ rule, path }));
+    return errorsIn(validate({ models, ask }, type, value === null ? null : fromValue(value)).issues).map(({ rule, path }) => ({ rule, path }));
   } catch (error) {
     if (error instanceof NotEvaluable) return undefined;
     throw error;
   }
 };
 
-export const evaluateValue = (models: Models, type: TypeModel, value: ValueModel, ask?: Ask): Evaluated | undefined => outcome(() => checked({ models, ask }, type, fromValue(value)));
+export const evaluateValue = (models: Models, type: TypeModel, value: ValueModel, ask?: Ask): Evaluated | undefined =>
+  outcome(() => accepted(validate({ models, ask }, type, fromValue(value))));

@@ -1,12 +1,11 @@
 import { cachedIn } from "../cached.ts";
 import { between, pick, type Random } from "./random.ts";
-import { lastDay } from "./second-formats.ts";
+import { lastDay, pad } from "./second-formats.ts";
 
-const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+export const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 const HEX = "0123456789abcdef";
 const FEW = LETTERS.length;
 
-const pad = (value: number, size = 2): string => String(value).padStart(size, "0");
 const range = (low: number, high: number): number[] => Array.from({ length: high - low + 1 }, (_, index) => low + index);
 
 const YEARS = [...range(2000, 2100), ...range(1900, 1999)];

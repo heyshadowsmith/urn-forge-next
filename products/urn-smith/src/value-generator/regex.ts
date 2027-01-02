@@ -13,19 +13,11 @@ export const picks = (holds: (point: number) => boolean): string[] => {
 
 const PER_LENGTH = 4;
 
-const shortest = (values: string[]): string[] => {
-  const counts = new Map<number, number>();
-  return [...new Set(values)]
-    .map((value) => ({ value, length: [...value].length }))
-    .sort((left, right) => left.length - right.length)
-    .filter(({ length }) => {
-      const count = counts.get(length) ?? 0;
-      counts.set(length, count + 1);
-      return count < PER_LENGTH;
-    })
-    .slice(0, LONG)
-    .map(({ value }) => value);
-};
+const shortest = (values: string[]): string[] =>
+  [...Map.groupBy(new Set(values), (value) => [...value].length)]
+    .sort(([left], [right]) => left - right)
+    .flatMap(([, alike]) => alike.slice(0, PER_LENGTH))
+    .slice(0, LONG);
 
 const join = (lefts: string[], rights: string[]): string[] => {
   tick();

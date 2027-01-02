@@ -1,6 +1,6 @@
 import { cachedIn } from "../cached.ts";
-import { hasFormat, lastDay } from "./second-formats.ts";
-import { civilOf, daysOf, type TzSource, weekdayOf } from "./tz-source.ts";
+import { hasFormat, lastDay, pad } from "./second-formats.ts";
+import { civilOf, DAY, daysOf, HOUR, type TzSource, weekdayOf } from "./tz-source.ts";
 
 export interface Parts {
   year: number;
@@ -12,8 +12,6 @@ export interface Parts {
 }
 
 const NANOS = 1_000_000_000n;
-const HOUR = 3600;
-const DAY = 24 * HOUR;
 const STEP = 900;
 const FIRST = -62_135_596_800n * NANOS;
 const LAST = 253_402_300_800n * NANOS - 1n;
@@ -33,9 +31,7 @@ const textOf = (nanos: bigint): string => {
   return `${nanos < 0n ? "-" : ""}${String(size / NANOS)}${fraction === "" ? "" : `.${fraction}`}`;
 };
 
-const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
-
-const dateOf = (year: number, month: number, day: number): string => `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
+const dateOf = (year: number, month: number, day: number): string | undefined => (year < 1 || year > 9999 ? undefined : `${pad(year, 4)}-${pad(month)}-${pad(day)}`);
 
 const dayIn = (text: string): number | undefined => (hasFormat("date", text) ? daysOf(Number(text.slice(0, 4)), Number(text.slice(5, 7)), Number(text.slice(8))) : undefined);
 
@@ -187,7 +183,6 @@ export const addDays = (text: string, days: string): string | undefined => {
   const start = dayIn(text);
   if (start === undefined || days.includes(".") || Math.abs(Number(days)) > 4_000_000) return undefined;
   const { year, month, day } = civilOf(start + Number(days));
-  if (year < 1 || year > 9999) return undefined;
   return dateOf(year, month, day);
 };
 
@@ -195,10 +190,7 @@ export const addMonths = (text: string, months: string, choice: string): string 
   if (dayIn(text) === undefined || months.includes(".") || Math.abs(Number(months)) > 200_000) return undefined;
   const [year, month, day] = [Number(text.slice(0, 4)), Number(text.slice(5, 7)), Number(text.slice(8))];
   const count = year * 12 + month - 1 + Number(months);
-  const shown = (total: number, date: number): string | undefined => {
-    const wanted = Math.floor(total / 12);
-    return wanted < 1 || wanted > 9999 ? undefined : dateOf(wanted, total - wanted * 12 + 1, date);
-  };
+  const shown = (total: number, date: number): string | undefined => dateOf(Math.floor(total / 12), (total % 12) + 1, date);
   const same = shown(count, day);
   if (same === undefined || hasFormat("date", same)) return same;
   if (choice === "reject") return undefined;
