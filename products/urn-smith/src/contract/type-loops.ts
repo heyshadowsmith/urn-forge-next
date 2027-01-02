@@ -1,5 +1,6 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { nameOf } from "../model/parts.ts";
+import { reachable } from "../model/reachable.ts";
 import { closed } from "./chain.ts";
 import { problem, type ProblemWithoutSeverity } from "./problem.ts";
 import { entries, type FindPart, headOf, keys } from "./types.ts";
@@ -19,10 +20,7 @@ const placesOf = (part: unknown): Place[] => {
 };
 
 const written = (type: unknown): string => (typeof type === "string" ? type : entries(type).map(([urn, given]) => `${urn} with ${argumentsOf(given)}`).join(""));
-const argumentsOf = (given: unknown): string =>
-  entries(given)
-    .map(([name, type]) => `${name}: ${written(type)}`)
-    .join(" and ");
+const argumentsOf = (given: unknown): string => entries(given).map(([name, type]) => `${name}: ${written(type)}`).join(" and ");
 
 export const checkTypeLoops = (own: string, file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] => {
   const isOpen = (urn: string): boolean => placesOf(find(urn)).length > 0;
@@ -34,17 +32,7 @@ export const checkTypeLoops = (own: string, file: Record<string, unknown>, find:
           .filter(([urn]) => isOpen(urn))
           .flatMap(([urn, given]) => [urn, ...entries(given).flatMap(([, argument]) => namedIn(argument))]);
 
-  const reaches = (types: unknown[], urn: string, seen = new Set<string>()): boolean =>
-    types.flatMap(namedIn).some((next) => {
-      if (next === urn) return true;
-      if (seen.has(next)) return false;
-      seen.add(next);
-      return reaches(
-        placesOf(find(next)).map(({ type }) => type),
-        urn,
-        seen,
-      );
-    });
+  const leadsTo = (type: unknown, urn: string): boolean => reachable(namedIn(type), (next) => placesOf(find(next)).flatMap((place) => namedIn(place.type))).has(urn);
 
   const returns = (applied: unknown): boolean => {
     const passed: string[] = [];
@@ -62,7 +50,7 @@ export const checkTypeLoops = (own: string, file: Record<string, unknown>, find:
     const urn = `${own}:definition:${name}`;
     return placesOf(find(urn)).flatMap(({ path, type }) =>
       entries(type)
-        .filter(() => reaches([type], urn) && !returns(type))
+        .filter(() => leadsTo(type, urn) && !returns(type))
         .map(([generic]) => {
           const shape = valueOf(find(generic), "type");
           const why = shape === "union" ? "is a union" : `narrows ${nameOf(headOf(shape))}`;

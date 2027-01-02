@@ -69,14 +69,13 @@ const comparedWithZero = ({ parent }: ts.Node): boolean =>
   [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(parent.operatorToken.kind) &&
   [parent.left, parent.right].some((side) => ts.isNumericLiteral(side) && side.text === "0");
 
-const ORDERS = new Set([ts.SyntaxKind.LessThanToken, ts.SyntaxKind.LessThanEqualsToken, ts.SyntaxKind.GreaterThanToken, ts.SyntaxKind.GreaterThanEqualsToken]);
 const STRICT = new Set([ts.SyntaxKind.LessThanToken, ts.SyntaxKind.GreaterThanToken]);
 
 const bare = (node: ts.Expression): ts.Expression => (ts.isParenthesizedExpression(node) ? bare(node.expression) : node);
 
 const orderOf = (node: ts.Expression): { sides: [string, string]; operator: ts.Node; zero?: ts.Node } | undefined => {
   const test = bare(node);
-  if (!ts.isBinaryExpression(test) || !ORDERS.has(test.operatorToken.kind)) return undefined;
+  if (!ts.isBinaryExpression(test) || EVEN[test.operatorToken.kind] === undefined) return undefined;
   const { left, right, operatorToken: operator } = test;
   if (!ts.isCallExpression(left) || !ts.isPropertyAccessExpression(left.expression) || left.expression.name.text !== "compare") return { sides: [left.getText(), right.getText()], operator };
   const [other] = left.arguments;

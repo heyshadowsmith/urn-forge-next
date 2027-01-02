@@ -2,6 +2,7 @@ import { CORE_CONTRACT } from "../contracts/core-contract.generated.ts";
 import { DomainContractSchema } from "../contracts/contract-checking.generated.ts";
 import { parse, valueOf } from "../contracts/runtime.ts";
 import { nameOf, partName, REQUIRED } from "../model/parts.ts";
+import { reachable } from "../model/reachable.ts";
 import { withFacts, type Known, type Section, withoutFollowOns } from "./facts.ts";
 import { explained } from "./explain.ts";
 import { checkGeneratedNames } from "./generated-names.ts";
@@ -100,52 +101,53 @@ export interface CheckedSet {
   contracts: Map<string, { name: string; contract?: Record<string, unknown> }>;
 }
 
-export const checkContractSet = (files: ContractFile[]): CheckedSet => {
-  const given = files.map((file): NamedRead => ({ name: file.name, ...readContract(file) }));
-  const reads: NamedRead[] = [{ name: CORE_FILE, ...CORE_READ, problems: [] }, ...given];
+const indexed = (reads: NamedRead[]): Map<string, NamedRead> => {
   const index = new Map<string, NamedRead>();
   const domains = new Map<string, string>();
   for (const read of reads) {
-    if (read.urn === undefined) continue;
-    if (index.has(read.urn)) read.problems.push(problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`, { found: `${read.name} and ${index.get(read.urn)!.name}` }));
-    else index.set(read.urn, read);
-    const domain = nameOf(read.urn);
-    const first = domains.get(domain);
-    if (first === undefined) domains.set(domain, read.urn);
-    else if (first !== read.urn) read.problems.push(problem("/contract/domain", "unique-domain", `Must be a domain that no other contract of the set has, because the domain names the generated files, and ${first} has this one`));
-    if (read.urn !== CORE_READ.urn && RESERVED_DOMAINS.includes(domain)) read.problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that URN Smith ships, such as ${domain}`));
+    const { urn, name, problems } = read;
+    if (urn === undefined) continue;
+    const domain = nameOf(urn);
+    const [same, first] = [index.get(urn), domains.get(domain) ?? urn];
+    domains.set(domain, first);
+    if (same === undefined) index.set(urn, read);
+    else problems.push(problem("/contract", "one-file-per-contract", `Must be the only file of ${urn} in the set`, { found: `${name} and ${same.name}` }));
+    if (first !== urn) problems.push(problem("/contract/domain", "unique-domain", `Must be a domain that no other contract of the set has, because the domain names the generated files, and ${first} has this one`));
+    if (urn !== CORE_READ.urn && RESERVED_DOMAINS.includes(domain)) problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that URN Smith ships, such as ${domain}`));
   }
-  const reaches = (from: string, to: string, seen = new Set<string>()): boolean => {
-    if (from === to) return true;
-    if (seen.has(from)) return false;
-    seen.add(from);
-    return keys(valueOf(index.get(from)?.contract, "uses")).some((next) => reaches(next, to, seen));
-  };
+  return index;
+};
+
+const pinProblems = (pins: [string, unknown][], urn: string, index: Map<string, NamedRead>, unread: Set<string | undefined>): ProblemWithoutSeverity[] =>
+  pins.flatMap(([other, version]) => {
+    const [path, found] = [`/uses/${other}`, index.get(other)];
+    if (other === urn || unread.has(nameOf(other))) return [];
+    if (found === undefined) return [problem(path, "loaded-contract", `Must give the file of ${other} with the contract`)];
+    if (found.version !== version) return [problem(path, "pinned-version", `Must pin the version of ${other} that is given, ${String(found.version)}`)];
+    const used = reachable([other], (each) => keys(valueOf(index.get(each)?.contract, "uses")));
+    return used.has(urn) ? [problem(path, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`)] : [];
+  });
+
+const isWarning = ({ rule }: LinedProblem): boolean => WARNINGS.includes(rule);
+
+const graded = (read: NamedRead, index: Map<string, NamedRead>): Problem[] => {
+  const known = knownOf(read, index);
+  const located = read.problems.map((found) => ({ ...withFacts(found, known), line: found.line ?? read.lineOf?.(found.path.split("/").slice(1)) ?? 1 }));
+  const errors = withoutFollowOns(located.filter((found) => !isWarning(found)), ({ path }) => `/rules/${nameOf(path)}/check`);
+  return [...errors.map((found): Problem => ({ ...found, severity: "error" })), ...located.filter(isWarning).map((found): Problem => ({ ...found, severity: "warning" }))];
+};
+
+export const checkContractSet = (files: ContractFile[]): CheckedSet => {
+  const given = files.map((file): NamedRead => ({ name: file.name, ...readContract(file) }));
+  const index = indexed([{ name: CORE_FILE, ...CORE_READ, problems: [] }, ...given]);
   const unread = new Set(given.map((read) => read.unread));
   const result = new Map<string, Problem[]>();
   for (const read of given) {
     const { contract = {}, urn = "" } = read;
     const pins = new Map(entries(valueOf(contract, "uses")));
-    for (const [other, version] of pins) {
-      const found = index.get(other);
-      if (other === urn || unread.has(nameOf(other))) continue;
-      if (found === undefined) read.problems.push(problem(`/uses/${other}`, "loaded-contract", `Must give the file of ${other} with the contract`));
-      else if (found.version !== version) read.problems.push(problem(`/uses/${other}`, "pinned-version", `Must pin the version of ${other} that is given, ${String(found.version)}`));
-      else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
-    }
     const findContract = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
-    read.problems.push(...checkReferences(contract, findContract), ...checkGeneratedNames(contract), ...unstatedRequired(contract));
-    const known = knownOf(read, index);
-    const located = read.problems.map((found) => {
-      const told = withFacts(found, known);
-      return { ...told, line: found.line ?? read.lineOf?.(found.path.split("/").slice(1)) ?? 1 };
-    });
-    const [errors = [], warnings = []] = [false, true].map((isWarning) => located.filter(({ rule }) => WARNINGS.includes(rule) === isWarning));
-    const graded = [
-      ...withoutFollowOns(errors, ({ path }) => `/rules/${nameOf(path)}/check`).map((found): Problem => ({ ...found, severity: "error" })),
-      ...warnings.map((found): Problem => ({ ...found, severity: "warning" })),
-    ];
-    result.set(read.name, [...(result.get(read.name) ?? []), ...graded]);
+    read.problems.push(...pinProblems([...pins], urn, index, unread), ...checkReferences(contract, findContract), ...checkGeneratedNames(contract), ...unstatedRequired(contract));
+    result.set(read.name, [...(result.get(read.name) ?? []), ...graded(read, index)]);
   }
   return { problems: Object.fromEntries(result), contracts: index };
 };

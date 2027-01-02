@@ -2,6 +2,7 @@ import { dirname, join } from "node:path";
 import ts from "typescript";
 import { parse } from "yaml";
 import { camel } from "../emit/typescript/names.ts";
+import { reachable } from "../model/reachable.ts";
 import { pathFrom } from "../paths.ts";
 import { type ContractWithFeatures, factsOf } from "./domains.ts";
 import { implementationProperties } from "./mutate.ts";
@@ -38,11 +39,8 @@ const importedBy = (path: string, text: string): string[] =>
     return moduleSpecifier !== undefined && ts.isStringLiteral(moduleSpecifier) && /^\.{1,2}\//u.test(moduleSpecifier.text) ? [pathFrom(dirname(path), moduleSpecifier.text)] : [];
   });
 
-export const importsOf = (start: string, sources: Sources, own: string): string[] => {
-  const queue = [start];
-  for (const file of queue) queue.push(...new Set(importedBy(file, sources.get(file) ?? "").filter((next) => !queue.includes(next))));
-  return queue.slice(1).filter((file) => file !== own && sources.has(file));
-};
+export const importsOf = (start: string, sources: Sources, own: string): string[] =>
+  [...reachable([start], (file) => importedBy(file, sources.get(file) ?? ""))].slice(1).filter((file) => file !== own && sources.has(file));
 
 const withoutLines = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(withoutLines);
