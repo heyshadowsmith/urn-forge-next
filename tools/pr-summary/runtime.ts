@@ -723,9 +723,12 @@ const holdsRules = (schema: v.GenericSchema, seen = new Map<unknown, Structure>(
   return keysOf(structure) !== undefined || partsOf(structure).some((part) => holdsRules(part, seen));
 };
 
-interface Kept extends Pick<Structure, "keys" | "items" | "pick"> {
+interface Kept {
   groups: readonly Rules[];
   ownGroups: readonly Rules[];
+  keys: v.GenericSchema | undefined;
+  items: v.GenericSchema | undefined;
+  pick: Structure["pick"] | undefined;
   properties: readonly (readonly [string, v.GenericSchema])[];
 }
 

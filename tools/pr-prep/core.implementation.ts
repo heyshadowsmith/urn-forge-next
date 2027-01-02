@@ -334,7 +334,7 @@ export const implementation: CoreImplementation = {
   fromParts: (input) => {
     const { instants, fraction } = localTimeOf("from-parts", input);
     if (instants.length !== 1) return fail("from-parts", `the time does not happen exactly once in ${input.zone}`);
-    return parseOrFail(TimestampSchema, { seconds: decimalOf(instants[0]).add(fraction) }, `${OPERATION}from-parts`);
+    return parseOrFail(TimestampSchema, { seconds: decimalOf(instants[0]!).add(fraction) }, `${OPERATION}from-parts`);
   },
   resolveTime: (input) => {
     const { offsetAt, local, fraction, instants } = localTimeOf("resolve-time", input);

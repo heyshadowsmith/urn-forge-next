@@ -36,7 +36,7 @@ const RULES = [...TITLES.keys()];
 const DECISION_SECTIONS = ["Context", "Options considered", "Decision", "Consequences", "Code"];
 const SHORT_MONTHS = ["04", "06", "09", "11"];
 
-type Problem = { rule: string; path: string; line?: Decimal; message: string };
+type Problem = { rule: string; path: string; line?: Decimal | undefined; message: string };
 
 const whole = (value: Decimal): number => Number(value.toString());
 const failed = (problems: Problem[], operation: string) => parseOrFail(FailuresSchema, problems, `${OPERATION}${operation}`);
