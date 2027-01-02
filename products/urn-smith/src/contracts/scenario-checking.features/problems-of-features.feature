@@ -5822,6 +5822,59 @@ Feature: problems-of-features
         allowed: urn:acme:shop:operation:day
       """
 
+  Scenario: A name with one more word than the operation gets no nearest operation
+    When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
+      """
+      value:
+        facts:
+          contract: shop.contract.yaml
+          operations:
+            - urn: urn:acme:shop:operation:price
+              input:
+                - 'n: <count>'
+              outputs:
+                - name: result
+                  valued: true
+          used: []
+          definitions: []
+          rules: []
+          refusals: []
+          conditions: []
+          checks: []
+        texts:
+          shop.features/price.feature:
+            - 'Feature: price'
+            - ''
+            - '  Scenario: Runs price'
+            - '    When I run "urn:acme:shop:operation:price" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+            - '  Scenario: Runs price-list'
+            - '    When I run "urn:acme:shop:operation:price-list" with:'
+            - '      """'
+            - '      n: 1'
+            - '      """'
+            - '    Then the output is "result":'
+            - '      """'
+            - '      1'
+            - '      """'
+            - ''
+      """
+    Then the output is "result":
+      """
+      - place: shop.features/price.feature:14
+        rule: urn:urn-smith:scenario-checking:rule:known-step
+        message: Must name an operation that exists
+        found: urn:acme:shop:operation:price-list
+        allowed: urn:acme:shop:operation:price
+      """
+
   Scenario: A short name is a typo of a longer name with another first letter
     When I run "urn:urn-smith:scenario-checking:operation:problems-of-features" with:
       """

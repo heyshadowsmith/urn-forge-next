@@ -429,11 +429,12 @@ export interface Probe {
   name: string;
   input: ValueModel;
   shown: string;
-  answer: Answer;
+  answer?: Answer;
 }
 
 const PROBES = 200;
 const MOST_NUMBERED = 400;
+const MOST_REFUSED = 200;
 
 export interface Probes {
   probes: Probe[];
@@ -447,15 +448,35 @@ const answerTo = async (run: Run, domain: ContractWithFeatures, name: string, in
   return given.ok ? answerOf(() => (module[camel(name)] as Call)(given.value)) : undefined;
 };
 
+const checkedValues = (run: Run, { features, byUrn }: ContractWithFeatures, { input }: OperationModel): ValueModel[] => {
+  const properties = definitionOf(byUrn, input)?.properties ?? {};
+  const type = properties["value"]?.type;
+  if (type === undefined || !("ref" in type) || Object.keys(properties).length > 1) return [];
+  return features.flatMap(({ read }) => read.feature?.scenarios ?? []).flatMap(({ when }) => {
+    if (when.kind !== "check" || when.definition !== type.ref) return [];
+    const read = yamlOf(run, when.value ?? "");
+    const value = read.ok && cycleIn(read.value) === undefined ? valueModelOf(read.value) : undefined;
+    return value === undefined ? [] : [{ map: { value } }];
+  });
+};
+
 export const probesOf = async (run: Run, domain: ContractWithFeatures, name: string, startLimit: () => TimeLimit, numbers: readonly string[] = []): Promise<Probes> => {
   const operation = domain.model.operations[name]!;
   const type = inputTypeOf(operation);
   await schemaOf(run, type);
-  const checker = syncChecker(run, []);
+  const refused = new Map<string, ValueModel>();
+  const whole = JSON.stringify(type);
+  const refuses = alwaysHolds(domain, operation);
+  const plain = syncChecker(run, []);
+  const checker: Checker = (at, value) => {
+    const issues = plain(at, value);
+    if (refuses && refused.size < MOST_REFUSED && issues?.some(({ rule }) => checkOf(domain, rule) === operation.urn) && JSON.stringify(at) === whole) refused.set(JSON.stringify(value), value);
+    return issues;
+  };
   const given = scenariosOf(run, domain).get(operation.urn);
   const inputs: ValueModel[] = [];
   const own = given?.inputs ?? [];
-  const first = [...inputsWithNumbers(own, numbers, MOST_NUMBERED), ...statesTried(domain, operation, type, checker, own)];
+  const first = [...inputsWithNumbers(refuses ? [...own, ...checkedValues(run, domain, operation)] : own, numbers, MOST_NUMBERED), ...statesTried(domain, operation, type, checker, own)];
   const made = within(startLimit(), () => propertyInputsOf(domain.byUrn, type, checker, seeded(`${operation.urn}#probe`), PROBES, given, first, inputs));
   const probes: Probe[] = [];
   const limit = startLimit();
@@ -464,13 +485,15 @@ export const probesOf = async (run: Run, domain: ContractWithFeatures, name: str
     const answer = await answerTo(run, domain, name, input);
     if (answer !== undefined) probes.push({ name, input, shown: shown(plainValue(run, input)), answer });
   }
+  for (const input of refused.values()) probes.push({ name, input, shown: shown(plainValue(run, input)) });
   return { probes: probes.toSorted((one, other) => one.shown.length - other.shown.length), every: made?.made.every === true, took: (limit.now?.() ?? 0) - started };
 };
 
 export const toldApart = async (changed: Run, domain: ContractWithFeatures, probes: readonly Probe[]): Promise<Probe | undefined> => {
   for (const probe of probes) {
     const answer = await answerTo(changed, domain, probe.name, probe.input);
-    if (answer !== undefined && !sameAnswer(probe.answer, answer)) return probe;
+    const same = probe.answer === undefined || answer === undefined ? probe.answer === answer : sameAnswer(probe.answer, answer);
+    if (!same) return probe;
   }
   return undefined;
 };
