@@ -121,6 +121,9 @@ When the contract has two or more lifecycles, each line also names the state pro
 Each definition gives a written-out type and a branded Valibot schema.
 The brand of the type is the URN of the definition.
 Thus, a value of one definition never passes as a value of a different definition.
+An object, a map and a union have the brand `rt.Checked`, which a changed copy such as `{ ...card, balance: zero }` loses.
+Their properties are `readonly`, so TypeScript also refuses a change in place.
+To change a checked object, call an operation that gives the new one.
 
 ```ts
 export type Cents = money.Amount & v.Brand<"urn:acme:billing:definition:cents">;
@@ -133,7 +136,7 @@ A definition can narrow an object and require more of its properties.
 In its type, each of these properties is always there:
 
 ```ts
-export type Adult = Person & Required<Pick<Person, "age">> & v.Brand<"urn:acme:billing:definition:adult">;
+export type Adult = Person & Required<Pick<Person, "age">> & rt.Checked<"urn:acme:billing:definition:adult">;
 ```
 
 A generic definition gives a schema factory, such as `boxSchema(t)`, with one schema for each type parameter.
@@ -144,9 +147,9 @@ For example, a `tree` object can have a `list-of` its own values as a property:
 ```ts
 export interface ListOf<T> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:list-of"> {}
 export type TreeFields = {
-  children: core.ListOf<Tree>;
+  readonly children: core.ListOf<Tree>;
 };
-export type Tree = TreeFields & v.Brand<"urn:acme:billing:definition:tree">;
+export type Tree = TreeFields & rt.Checked<"urn:acme:billing:definition:tree">;
 ```
 
 TypeScript refuses a definition that reaches itself through a generic definition that is a union or narrows a different one.
@@ -271,21 +274,17 @@ Check the data that comes into your app with [`rt.parse`](#parse-a-value) and it
 
 In your app, each function does these steps:
 
-1. It checks the rules of each object in the input, at each depth, and the rules of the operation.
+1. It checks the rules of the input object and the rules of the operation.
 2. It calls [the implementation](#the-implementation).
 3. It checks the change of state, as [The states of an output](#the-states-of-an-output) tells.
 4. It returns the value that the implementation gives.
 
 A function throws a `Failure` with the URN of its operation when one of these checks refuses, as [Failures](#failures) tells.
 
-TypeScript accepts a changed copy of a checked object, such as `{ ...card, balance: zero }`.
-Thus, the first step finds a copy that breaks a rule of its definition, also in a list, a map or a union.
-It checks a map as it checks an object, with the rules of its keys.
-
-The function does not check the other values of the input again, because TypeScript lets you give only checked values there.
-Thus, a value from plain JavaScript or a value with an `as` cast is not safe as an input.
-The function also does not check the rules of a list, so a list that you change in place is not safe.
-To change a list, make a copy of it, and then give the copy to `rt.parse`.
+The function does not check the values inside the input again, because TypeScript refuses a value that is not checked, and a changed copy of a checked one.
+Thus, a value from plain JavaScript, a value with an `as` cast, a value of `JSON.parse` and the result of `Object.assign` are not safe as an input.
+A list that you change in place is not safe either.
+To change a list, call an operation that gives the new one.
 
 The implementation gets the object that the caller gave, and not a copy.
 To change a list or an object of the input, make a copy of it first, such as `[...input.lines]`.
@@ -419,7 +418,7 @@ With one output, its function checks the rules of its input and the rules of the
 ## Failures
 
 A run that fails throws an `rt.Failure`.
-A run fails when a rule of an object in the input or a rule of the operation breaks.
+A run fails when a rule of the input object or a rule of the operation breaks.
 It also fails when a lifecycle does not list the change of state.
 With [`setFullChecks`](#full-checks) on, it fails too when a value of the input or of the output does not parse or breaks a rule.
 

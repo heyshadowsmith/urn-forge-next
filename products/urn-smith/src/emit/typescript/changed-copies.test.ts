@@ -1,16 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import type * as Runtime from "../../contracts/runtime.ts";
-import { refusedByOwnRules } from "../../scenarios/finished-app.ts";
-import { propertyLines, runOf } from "../../scenarios/judge.ts";
+import { fileURLToPath } from "node:url";
 import { buildContractSet } from "../../shell/build.ts";
-import { contractsIn } from "../../shell/contract-files.ts";
-import { domainsIn } from "../../shell/feature-files.ts";
 import { typeErrors } from "../../shell/gate.ts";
-import { engineFor } from "../../shell/sandbox.ts";
 
 const GENERATED = fileURLToPath(new URL("../../../generated/", import.meta.url));
 
@@ -169,154 +163,46 @@ export const implementation: PurseImplementation = {
 };
 `;
 
-const COPIES = `import type { Card, Cards, Purse } from "./purse.generated.ts";
+const COPIES = `import type { Card, Cards, Entry, Purse, Shelf } from "./purse.generated.ts";
 import { Decimal } from "./runtime.ts";
 
-export const emptied = (purse: Purse): Purse => ({ ...purse, card: { ...purse.card, balance: Decimal.of("0") } });
-export const shelved = (purse: Purse, card: Card): Purse => ({ ...purse, shelf: { ...purse.shelf, "BAD KEY": card } });
-// @ts-expect-error a copy of a list has no checked type
+const zero = Decimal.of("0");
+
+// @ts-expect-error a changed copy of an object
+export const emptied = (card: Card): Card => ({ ...card, balance: zero });
+// @ts-expect-error a changed copy of an object inside an object
+export const emptiedIn = (purse: Purse): Purse["card"] => ({ ...purse.card, balance: zero });
+// @ts-expect-error a changed copy of a map
+export const shelved = (shelf: Shelf, card: Card): Shelf => ({ ...shelf, "BAD KEY": card });
+// @ts-expect-error a changed copy of a union
+export const entered = (entry: Entry): Entry => ({ ...entry });
+// @ts-expect-error a changed copy of a list
 export const longer = (cards: Cards, card: Card): Cards => [...cards, card];
+// @ts-expect-error a list of changed copies
+export const emptiedEach = (cards: Cards): Card[] => cards.map((card) => ({ ...card, balance: zero }));
+export const inPlace = (card: Card, shelf: Shelf): void => {
+  // @ts-expect-error a change of an object in place
+  card.balance = zero;
+  // @ts-expect-error a change of a map in place
+  shelf["BAD KEY"] = card;
+};
+export const unchanged = (purse: Purse): Card[] => [purse.card, ...purse.cards, ...Object.values(purse.shelf), purse.boxed.held];
 `;
-
-const FEATURE = `Feature: count-cards
-
-  Scenario: two cards
-    When I run "urn:acme:purse:operation:count-cards" with:
-      """
-      card:
-        status: active
-        balance: 1
-      cards:
-        - status: active
-          balance: 1
-        - status: closed
-          balance: 0
-      shelf:
-        a:
-          status: active
-          balance: 1
-      entry:
-        kind: loan
-        card:
-          status: active
-          balance: 1
-      pocket:
-        card:
-          status: active
-          balance: 1
-        pockets: []
-      boxed:
-        held:
-          status: active
-          balance: 1
-      """
-    Then the output is "count":
-      """
-      2
-      """
-`;
-
-interface Card {
-  status: string;
-  balance: Runtime.Decimal;
-}
-
-interface Purse {
-  card: Card;
-  spare?: Card | undefined;
-  cards: Card[];
-  shelf: Record<string, Card>;
-  entry: object;
-  pocket: { card: Card; pockets: object[] };
-  boxed: { held: Card };
-}
 
 let out = "";
-let countCards: (purse: Purse) => unknown = () => undefined;
-let rt: typeof Runtime;
-let purse: Purse;
-let empty: Card;
 
-before(async () => {
+before(() => {
   mkdirSync(GENERATED, { recursive: true });
   out = mkdtempSync(join(GENERATED, "copies-"));
   writeFileSync(join(out, "purse.implementation.ts"), IMPLEMENTATION);
   writeFileSync(join(out, "copies.ts"), COPIES);
-  writeFileSync(join(out, "purse.contract.yaml"), PURSE);
-  mkdirSync(join(out, "purse.features"));
-  writeFileSync(join(out, "purse.features", "count-cards.feature"), FEATURE);
   assert.deepEqual(buildContractSet([{ name: "purse.contract.yaml", text: PURSE }], out).lines, []);
-  rt = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof Runtime;
-  const module = (await import(pathToFileURL(join(out, "purse.generated.ts")).href)) as { countCards: typeof countCards; PurseSchema: Parameters<typeof Runtime.parse>[0] };
-  countCards = module.countCards;
-  const card = { status: "active", balance: 5 };
-  const entry = { kind: "loan", card };
-  purse = rt.parseOrFail(module.PurseSchema, { card, cards: [card, card], shelf: { a: card }, entry, pocket: { card, pockets: [{ card, pockets: [] }] }, boxed: { held: card } }, "test") as Purse;
-  empty = { ...purse.card, balance: rt.Decimal.of("0") };
 });
 
 after(() => {
   rmSync(out, { recursive: true, force: true });
 });
 
-const issuesOf = (input: Purse, full: boolean): readonly Runtime.RuleIssue[] => {
-  rt.setFullChecks(full);
-  try {
-    countCards(input);
-    return [];
-  } catch (error) {
-    if (!(error instanceof rt.Failure)) throw error;
-    return error.issues;
-  } finally {
-    rt.setFullChecks(false);
-  }
-};
-
-const told = (issues: readonly Runtime.RuleIssue[]): string[] => issues.map(({ path, rule, message }) => `/${path.join("/")} ${rule.split(":").at(-1) ?? ""} ${message}`);
-
-const domainIn = (folder: string) => domainsIn(contractsIn([folder]).files).find(({ model }) => model.contract.domain === "purse")!;
-
-test("TypeScript takes a changed copy of a checked object or map, and not of a checked list", () => {
+test("TypeScript refuses a changed copy of a checked object, map, union or list, and a change in place", () => {
   assert.deepEqual(typeErrors(out), []);
-});
-
-test("a finished app refuses a changed copy at each depth of the input, as the commands do", () => {
-  const balance = (path: string): string => `${path} status-fits-balance Must have a balance when it is active`;
-  const { card, cards, pocket } = purse;
-  const copies: [Partial<Purse>, string[]][] = [
-    [{}, []],
-    [{ spare: undefined }, []],
-    [{ entry: { kind: "remark", text: "a" } }, []],
-    [{ card: empty }, [balance("/card")]],
-    [{ spare: empty }, [balance("/spare")]],
-    [{ cards: [card, empty, empty] }, [balance("/cards/1"), balance("/cards/2")]],
-    [{ shelf: { a: empty } }, [balance("/shelf/a")]],
-    [{ shelf: { a: card, b: card, c: card } }, ["/shelf at-most-entries Must have 2 or fewer entries"]],
-    [{ shelf: { "BAD KEY": card } }, ['/shelf/BAD KEY matches-pattern Key "BAD KEY": Must match [a-z]+']],
-    [{ entry: { kind: "loan", card: empty } }, [balance("/entry/card")]],
-    [{ pocket: { card, pockets: [{ card, pockets: [{ card: empty, pockets: [] }] }] } }, [balance("/pocket/pockets/0/pockets/0/card")]],
-    [{ boxed: { held: empty } }, [balance("/boxed/held")]],
-    [{ card: empty, cards: [...cards, empty], pocket: { ...pocket, card: empty } }, [balance("/card"), balance("/cards/2"), balance("/pocket/card")]],
-  ];
-  const { byUrn, model } = domainIn(out);
-  const models = new Map([...byUrn, [model.contract.urn, model]]);
-  for (const [change, expected] of copies) {
-    const copy = { ...purse, ...change };
-    const issues = issuesOf(copy, true);
-    assert.deepEqual(told(issues), expected);
-    assert.deepEqual(told(issuesOf(copy, false)), expected);
-    assert.equal(refusedByOwnRules({ models }, { ref: "urn:acme:purse:definition:purse", arguments: {} }, issues), expected.length > 0);
-  }
-});
-
-test("a generated input catches a finished app that skips the rules of the objects inside an input", async () => {
-  const path = join(out, "runtime.ts");
-  const text = readFileSync(path, "utf8");
-  const rules = "refusedBy(whole ? kept.groups : kept.ownGroups, value)";
-  assert.ok(text.includes(rules));
-  const linesWith = async (runtime: string): Promise<string[]> => (await propertyLines(runOf(engineFor(out, new Map([[path, runtime]])), domainIn(out), true), domainIn(out), () => () => false)).lines;
-  assert.deepEqual(await linesWith(text), []);
-  const lines = await linesWith(text.replace(rules, () => `(whole ? ${rules} : NONE)`));
-  assert.ok(lines.some((line) => line.endsWith("rule:same-output")), lines.join("\n"));
-  assert.ok(lines.includes("  expected: a refusal by urn:acme:purse:rule:status-fits-balance"), lines.join("\n"));
 });

@@ -758,11 +758,11 @@ export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:u
  * @see urn:urn-smith:contract-checking:definition:contract-header
  */
 export type ContractHeaderFields = {
-  namespace: Namespace;
-  domain: Name;
-  version: Version;
-  description: Text;
-  intent: Text;
+  readonly namespace: Namespace;
+  readonly domain: Name;
+  readonly version: Version;
+  readonly description: Text;
+  readonly intent: Text;
 };
 
 /**
@@ -771,7 +771,7 @@ export type ContractHeaderFields = {
  * @intent Names the contract and says why it exists
  * @see urn:urn-smith:contract-checking:definition:contract-header
  */
-export type ContractHeader = ContractHeaderFields & v.Brand<"urn:urn-smith:contract-checking:definition:contract-header">;
+export type ContractHeader = ContractHeaderFields & rt.Checked<"urn:urn-smith:contract-checking:definition:contract-header">;
 
 /** The header of a contract: its name, its version and what it is for, before URN Smith checks it */
 export type UncheckedContractHeader = {
@@ -815,7 +815,7 @@ export const ContractUrnSchema: v.GenericSchema<unknown, ContractUrn> = rt.defin
  * @intent Pins each contract whose parts this contract names
  * @see urn:urn-smith:contract-checking:definition:uses
  */
-export type Uses = { [key: string]: Version } & v.Brand<"urn:urn-smith:contract-checking:definition:uses">;
+export type Uses = { readonly [key: string]: Version } & rt.Checked<"urn:urn-smith:contract-checking:definition:uses">;
 
 /** The version of each contract that this contract uses, by its URN, before URN Smith checks it */
 export type UncheckedUses = { [key: string]: UncheckedVersion };
@@ -873,7 +873,7 @@ export const TypeNameSchema: v.GenericSchema<unknown, TypeName> = rt.define<Type
  * @see urn:urn-smith:contract-checking:definition:named-type
  */
 export type NamedTypeFields = {
-  name: TypeName;
+  readonly name: TypeName;
 };
 
 /**
@@ -882,7 +882,7 @@ export type NamedTypeFields = {
  * @intent Types a place with a kind, a type parameter or a definition
  * @see urn:urn-smith:contract-checking:definition:named-type
  */
-export type NamedType = NamedTypeFields & v.Brand<"urn:urn-smith:contract-checking:definition:named-type">;
+export type NamedType = NamedTypeFields & rt.Checked<"urn:urn-smith:contract-checking:definition:named-type">;
 
 /** A type that is only a name, before URN Smith checks it */
 export type UncheckedNamedType = {
@@ -903,7 +903,7 @@ export const NamedTypeSchema: v.GenericSchema<unknown, NamedType> = rt.define<Na
  * @intent Fills in each type parameter of a definition
  * @see urn:urn-smith:contract-checking:definition:type-arguments
  */
-export type TypeArguments = { [key: string]: TypeExpression } & v.Brand<"urn:urn-smith:contract-checking:definition:type-arguments">;
+export type TypeArguments = { readonly [key: string]: TypeExpression } & rt.Checked<"urn:urn-smith:contract-checking:definition:type-arguments">;
 
 /** The type argument of each type parameter, by its name, before URN Smith checks it */
 export type UncheckedTypeArguments = { [key: string]: UncheckedTypeExpression };
@@ -922,7 +922,7 @@ export const TypeArgumentsSchema: v.GenericSchema<unknown, TypeArguments> = rt.d
  * @intent Names a type such as a list of decimals
  * @see urn:urn-smith:contract-checking:definition:type-application
  */
-export type TypeApplication = { [key: string]: TypeArguments } & v.Brand<"urn:urn-smith:contract-checking:definition:type-application">;
+export type TypeApplication = { readonly [key: string]: TypeArguments } & rt.Checked<"urn:urn-smith:contract-checking:definition:type-application">;
 
 /** A definition with type parameters, applied to its type arguments, before URN Smith checks it */
 export type UncheckedTypeApplication = { [key: string]: UncheckedTypeArguments };
@@ -942,7 +942,7 @@ export const TypeApplicationSchema: v.GenericSchema<unknown, TypeApplication> = 
  * @see urn:urn-smith:contract-checking:definition:applied-type
  */
 export type AppliedTypeFields = {
-  application: TypeApplication;
+  readonly application: TypeApplication;
 };
 
 /**
@@ -951,7 +951,7 @@ export type AppliedTypeFields = {
  * @intent Types a place with a definition that has type parameters
  * @see urn:urn-smith:contract-checking:definition:applied-type
  */
-export type AppliedType = AppliedTypeFields & v.Brand<"urn:urn-smith:contract-checking:definition:applied-type">;
+export type AppliedType = AppliedTypeFields & rt.Checked<"urn:urn-smith:contract-checking:definition:applied-type">;
 
 /** A type that gives a definition its type arguments, before URN Smith checks it */
 export type UncheckedAppliedType = {
@@ -972,7 +972,7 @@ export const AppliedTypeSchema: v.GenericSchema<unknown, AppliedType> = rt.defin
  * @intent Types a property, an item, an input, an output or a type parameter
  * @see urn:urn-smith:contract-checking:definition:type-expression
  */
-export type TypeExpression = (({ kind: "named" } & NamedType) | ({ kind: "applied" } & AppliedType)) & v.Brand<"urn:urn-smith:contract-checking:definition:type-expression">;
+export type TypeExpression = (({ kind: "named" } & NamedType) | ({ kind: "applied" } & AppliedType)) & rt.Checked<"urn:urn-smith:contract-checking:definition:type-expression">;
 
 /** A type: a name, or a definition applied to its type arguments, before URN Smith checks it */
 export type UncheckedTypeExpression = (({ kind: "named" } & UncheckedNamedType) | ({ kind: "applied" } & UncheckedAppliedType));
@@ -1029,7 +1029,7 @@ export const KindsSchema: v.GenericSchema<unknown, Kinds> = rt.define<Kinds>("ur
  * @intent Lets one part work on values of more than one type
  * @see urn:urn-smith:contract-checking:definition:type-parameters
  */
-export type TypeParameters = { [key: string]: Kinds } & v.Brand<"urn:urn-smith:contract-checking:definition:type-parameters">;
+export type TypeParameters = { readonly [key: string]: Kinds } & rt.Checked<"urn:urn-smith:contract-checking:definition:type-parameters">;
 
 /** The type parameters of a part, each with the kinds it allows, before URN Smith checks it */
 export type UncheckedTypeParameters = { [key: string]: UncheckedKinds };
@@ -1048,7 +1048,7 @@ export const TypeParametersSchema: v.GenericSchema<unknown, TypeParameters> = rt
  * @intent Declares what an object holds
  * @see urn:urn-smith:contract-checking:definition:properties
  */
-export type Properties = { [key: string]: TypeExpression } & v.Brand<"urn:urn-smith:contract-checking:definition:properties">;
+export type Properties = { readonly [key: string]: TypeExpression } & rt.Checked<"urn:urn-smith:contract-checking:definition:properties">;
 
 /** The type of each property of an object, by its name, before URN Smith checks it */
 export type UncheckedProperties = { [key: string]: UncheckedTypeExpression };
@@ -1067,7 +1067,7 @@ export const PropertiesSchema: v.GenericSchema<unknown, Properties> = rt.define<
  * @intent Declares the values that a union may hold
  * @see urn:urn-smith:contract-checking:definition:variants
  */
-export type Variants = { [key: string]: TypeExpression } & v.Brand<"urn:urn-smith:contract-checking:definition:variants">;
+export type Variants = { readonly [key: string]: TypeExpression } & rt.Checked<"urn:urn-smith:contract-checking:definition:variants">;
 
 /** The type of each variant of a union, by its name, before URN Smith checks it */
 export type UncheckedVariants = { [key: string]: UncheckedTypeExpression };
@@ -1106,7 +1106,7 @@ export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUr
  * @see urn:urn-smith:contract-checking:definition:text-argument
  */
 export type TextArgumentFields = {
-  value: string;
+  readonly value: string;
 };
 
 /**
@@ -1115,7 +1115,7 @@ export type TextArgumentFields = {
  * @intent Holds a text such as a pattern
  * @see urn:urn-smith:contract-checking:definition:text-argument
  */
-export type TextArgument = TextArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:text-argument">;
+export type TextArgument = TextArgumentFields & rt.Checked<"urn:urn-smith:contract-checking:definition:text-argument">;
 
 /** An argument that is a text, before URN Smith checks it */
 export type UncheckedTextArgument = {
@@ -1137,7 +1137,7 @@ export const TextArgumentSchema: v.GenericSchema<unknown, TextArgument> = rt.def
  * @see urn:urn-smith:contract-checking:definition:number-argument
  */
 export type NumberArgumentFields = {
-  value: rt.Decimal;
+  readonly value: rt.Decimal;
 };
 
 /**
@@ -1146,7 +1146,7 @@ export type NumberArgumentFields = {
  * @intent Holds a number such as a bound
  * @see urn:urn-smith:contract-checking:definition:number-argument
  */
-export type NumberArgument = NumberArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:number-argument">;
+export type NumberArgument = NumberArgumentFields & rt.Checked<"urn:urn-smith:contract-checking:definition:number-argument">;
 
 /** An argument that is a number, before URN Smith checks it */
 export type UncheckedNumberArgument = {
@@ -1168,7 +1168,7 @@ export const NumberArgumentSchema: v.GenericSchema<unknown, NumberArgument> = rt
  * @see urn:urn-smith:contract-checking:definition:flag-argument
  */
 export type FlagArgumentFields = {
-  value: boolean;
+  readonly value: boolean;
 };
 
 /**
@@ -1177,7 +1177,7 @@ export type FlagArgumentFields = {
  * @intent Holds a yes or a no
  * @see urn:urn-smith:contract-checking:definition:flag-argument
  */
-export type FlagArgument = FlagArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:flag-argument">;
+export type FlagArgument = FlagArgumentFields & rt.Checked<"urn:urn-smith:contract-checking:definition:flag-argument">;
 
 /** An argument that is a boolean, before URN Smith checks it */
 export type UncheckedFlagArgument = {
@@ -1218,7 +1218,7 @@ export const ArgumentListSchema: v.GenericSchema<unknown, ArgumentList> = rt.def
  * @see urn:urn-smith:contract-checking:definition:list-argument
  */
 export type ListArgumentFields = {
-  items: ArgumentList;
+  readonly items: ArgumentList;
 };
 
 /**
@@ -1227,7 +1227,7 @@ export type ListArgumentFields = {
  * @intent Holds a list such as the choices of one-of-choices
  * @see urn:urn-smith:contract-checking:definition:list-argument
  */
-export type ListArgument = ListArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:list-argument">;
+export type ListArgument = ListArgumentFields & rt.Checked<"urn:urn-smith:contract-checking:definition:list-argument">;
 
 /** An argument that is a list, before URN Smith checks it */
 export type UncheckedListArgument = {
@@ -1249,7 +1249,7 @@ export const ListArgumentSchema: v.GenericSchema<unknown, ListArgument> = rt.def
  * @see urn:urn-smith:contract-checking:definition:map-argument
  */
 export type MapArgumentFields = {
-  entries: Arguments;
+  readonly entries: Arguments;
 };
 
 /**
@@ -1258,7 +1258,7 @@ export type MapArgumentFields = {
  * @intent Holds an argument for each name
  * @see urn:urn-smith:contract-checking:definition:map-argument
  */
-export type MapArgument = MapArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:map-argument">;
+export type MapArgument = MapArgumentFields & rt.Checked<"urn:urn-smith:contract-checking:definition:map-argument">;
 
 /** An argument that is a map, before URN Smith checks it */
 export type UncheckedMapArgument = {
@@ -1279,7 +1279,7 @@ export const MapArgumentSchema: v.GenericSchema<unknown, MapArgument> = rt.defin
  * @intent Holds one value that a rule use gives
  * @see urn:urn-smith:contract-checking:definition:argument
  */
-export type Argument = (({ kind: "text" } & TextArgument) | ({ kind: "number" } & NumberArgument) | ({ kind: "flag" } & FlagArgument) | ({ kind: "list" } & ListArgument) | ({ kind: "map" } & MapArgument)) & v.Brand<"urn:urn-smith:contract-checking:definition:argument">;
+export type Argument = (({ kind: "text" } & TextArgument) | ({ kind: "number" } & NumberArgument) | ({ kind: "flag" } & FlagArgument) | ({ kind: "list" } & ListArgument) | ({ kind: "map" } & MapArgument)) & rt.Checked<"urn:urn-smith:contract-checking:definition:argument">;
 
 /** An argument: a text, a number, a boolean, a list or a map, before URN Smith checks it */
 export type UncheckedArgument = (({ kind: "text" } & UncheckedTextArgument) | ({ kind: "number" } & UncheckedNumberArgument) | ({ kind: "flag" } & UncheckedFlagArgument) | ({ kind: "list" } & UncheckedListArgument) | ({ kind: "map" } & UncheckedMapArgument));
@@ -1298,7 +1298,7 @@ export const ArgumentSchema: v.GenericSchema<unknown, Argument> = rt.define<Argu
  * @intent Gives a rule the values that its check needs
  * @see urn:urn-smith:contract-checking:definition:arguments
  */
-export type Arguments = { [key: string]: Argument } & v.Brand<"urn:urn-smith:contract-checking:definition:arguments">;
+export type Arguments = { readonly [key: string]: Argument } & rt.Checked<"urn:urn-smith:contract-checking:definition:arguments">;
 
 /** The argument of each parameter, by its name, before URN Smith checks it */
 export type UncheckedArguments = { [key: string]: UncheckedArgument };
@@ -1317,7 +1317,7 @@ export const ArgumentsSchema: v.GenericSchema<unknown, Arguments> = rt.define<Ar
  * @intent Applies a rule with the values that its check needs
  * @see urn:urn-smith:contract-checking:definition:rule-use
  */
-export type RuleUse = { [key: string]: Arguments } & v.Brand<"urn:urn-smith:contract-checking:definition:rule-use">;
+export type RuleUse = { readonly [key: string]: Arguments } & rt.Checked<"urn:urn-smith:contract-checking:definition:rule-use">;
 
 /** One rule, by its URN, with its arguments, before URN Smith checks it */
 export type UncheckedRuleUse = { [key: string]: UncheckedArguments };
@@ -1375,19 +1375,19 @@ export const DeprecatedSchema: v.GenericSchema<unknown, Deprecated> = rt.define<
  * @see urn:urn-smith:contract-checking:definition:definition
  */
 export type DefinitionFields = {
-  description: Text;
-  intent: Text;
-  type: TypeExpression;
-  "type-parameters": TypeParameters;
-  properties?: Properties;
-  items?: TypeExpression;
-  keys?: TypeExpression;
-  values?: TypeExpression;
-  variants?: Variants;
-  identifier?: Name;
-  identifies?: ContractUrn;
-  rules: RuleUses;
-  deprecated?: Deprecated;
+  readonly description: Text;
+  readonly intent: Text;
+  readonly type: TypeExpression;
+  readonly "type-parameters": TypeParameters;
+  readonly properties?: Properties;
+  readonly items?: TypeExpression;
+  readonly keys?: TypeExpression;
+  readonly values?: TypeExpression;
+  readonly variants?: Variants;
+  readonly identifier?: Name;
+  readonly identifies?: ContractUrn;
+  readonly rules: RuleUses;
+  readonly deprecated?: Deprecated;
 };
 
 /**
@@ -1396,7 +1396,7 @@ export type DefinitionFields = {
  * @intent Declares one type of the domain with its rules
  * @see urn:urn-smith:contract-checking:definition:definition
  */
-export type Definition = DefinitionFields & v.Brand<"urn:urn-smith:contract-checking:definition:definition">;
+export type Definition = DefinitionFields & rt.Checked<"urn:urn-smith:contract-checking:definition:definition">;
 
 /** A definition: its kind or the type it narrows, and what that kind needs, before URN Smith checks it */
 export type UncheckedDefinition = {
@@ -1429,7 +1429,7 @@ export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<
  * @intent Holds each type that the contract declares
  * @see urn:urn-smith:contract-checking:definition:definitions
  */
-export type Definitions = { [key: string]: Definition } & v.Brand<"urn:urn-smith:contract-checking:definition:definitions">;
+export type Definitions = { readonly [key: string]: Definition } & rt.Checked<"urn:urn-smith:contract-checking:definition:definitions">;
 
 /** The definitions of a contract by name, before URN Smith checks it */
 export type UncheckedDefinitions = { [key: string]: UncheckedDefinition };
@@ -1525,13 +1525,13 @@ export const SeveritySchema: v.GenericSchema<unknown, Severity> = rt.define<Seve
  * @see urn:urn-smith:contract-checking:definition:rule-declaration
  */
 export type RuleDeclarationFields = {
-  description: Text;
-  intent: Text;
-  "applies-to": Places;
-  check: CheckOrNone;
-  "failure-message": Text;
-  severity: Severity;
-  deprecated?: Deprecated;
+  readonly description: Text;
+  readonly intent: Text;
+  readonly "applies-to": Places;
+  readonly check: CheckOrNone;
+  readonly "failure-message": Text;
+  readonly severity: Severity;
+  readonly deprecated?: Deprecated;
 };
 
 /**
@@ -1540,7 +1540,7 @@ export type RuleDeclarationFields = {
  * @intent Declares one constraint of the domain, with one meaning in every target
  * @see urn:urn-smith:contract-checking:definition:rule-declaration
  */
-export type RuleDeclaration = RuleDeclarationFields & v.Brand<"urn:urn-smith:contract-checking:definition:rule-declaration">;
+export type RuleDeclaration = RuleDeclarationFields & rt.Checked<"urn:urn-smith:contract-checking:definition:rule-declaration">;
 
 /** A rule: where it applies, the operation that checks it, its message and its severity, before URN Smith checks it */
 export type UncheckedRuleDeclaration = {
@@ -1567,7 +1567,7 @@ export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = 
  * @intent Holds each rule that the contract declares
  * @see urn:urn-smith:contract-checking:definition:rule-declarations
  */
-export type RuleDeclarations = { [key: string]: RuleDeclaration } & v.Brand<"urn:urn-smith:contract-checking:definition:rule-declarations">;
+export type RuleDeclarations = { readonly [key: string]: RuleDeclaration } & rt.Checked<"urn:urn-smith:contract-checking:definition:rule-declarations">;
 
 /** The rules of a contract by name, before URN Smith checks it */
 export type UncheckedRuleDeclarations = { [key: string]: UncheckedRuleDeclaration };
@@ -1625,9 +1625,9 @@ export const GuardSchema: v.GenericSchema<unknown, Guard> = rt.define<Guard>("ur
  * @see urn:urn-smith:contract-checking:definition:output
  */
 export type OutputFields = {
-  value: TypeExpression;
-  rules: RuleUses;
-  when: Guard;
+  readonly value: TypeExpression;
+  readonly rules: RuleUses;
+  readonly when: Guard;
 };
 
 /**
@@ -1636,7 +1636,7 @@ export type OutputFields = {
  * @intent Declares one result of an operation
  * @see urn:urn-smith:contract-checking:definition:output
  */
-export type Output = OutputFields & v.Brand<"urn:urn-smith:contract-checking:definition:output">;
+export type Output = OutputFields & rt.Checked<"urn:urn-smith:contract-checking:definition:output">;
 
 /** An output: the type of its value, its rules and the guard that chooses it, before URN Smith checks it */
 export type UncheckedOutput = {
@@ -1659,7 +1659,7 @@ export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>(
  * @intent Names an output of an operation
  * @see urn:urn-smith:contract-checking:definition:output-entry
  */
-export type OutputEntry = { [key: string]: Output } & v.Brand<"urn:urn-smith:contract-checking:definition:output-entry">;
+export type OutputEntry = { readonly [key: string]: Output } & rt.Checked<"urn:urn-smith:contract-checking:definition:output-entry">;
 
 /** One output, by its name, before URN Smith checks it */
 export type UncheckedOutputEntry = { [key: string]: UncheckedOutput };
@@ -1698,13 +1698,13 @@ export const OutputsSchema: v.GenericSchema<unknown, Outputs> = rt.define<Output
  * @see urn:urn-smith:contract-checking:definition:operation
  */
 export type OperationFields = {
-  description: Text;
-  intent: Text;
-  "type-parameters": TypeParameters;
-  input: TypeExpression;
-  outputs: Outputs;
-  rules: RuleUses;
-  deprecated?: Deprecated;
+  readonly description: Text;
+  readonly intent: Text;
+  readonly "type-parameters": TypeParameters;
+  readonly input: TypeExpression;
+  readonly outputs: Outputs;
+  readonly rules: RuleUses;
+  readonly deprecated?: Deprecated;
 };
 
 /**
@@ -1713,7 +1713,7 @@ export type OperationFields = {
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
  */
-export type Operation = OperationFields & v.Brand<"urn:urn-smith:contract-checking:definition:operation">;
+export type Operation = OperationFields & rt.Checked<"urn:urn-smith:contract-checking:definition:operation">;
 
 /** An operation: its input, its outputs and its rules, before URN Smith checks it */
 export type UncheckedOperation = {
@@ -1740,7 +1740,7 @@ export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Op
  * @intent Holds each operation that the contract declares
  * @see urn:urn-smith:contract-checking:definition:operations
  */
-export type Operations = { [key: string]: Operation } & v.Brand<"urn:urn-smith:contract-checking:definition:operations">;
+export type Operations = { readonly [key: string]: Operation } & rt.Checked<"urn:urn-smith:contract-checking:definition:operations">;
 
 /** The operations of a contract by name, before URN Smith checks it */
 export type UncheckedOperations = { [key: string]: UncheckedOperation };
@@ -1798,8 +1798,8 @@ export const FinalStatesSchema: v.GenericSchema<unknown, FinalStates> = rt.defin
  * @see urn:urn-smith:contract-checking:definition:transition
  */
 export type TransitionFields = {
-  from: States;
-  to: States;
+  readonly from: States;
+  readonly to: States;
 };
 
 /**
@@ -1808,7 +1808,7 @@ export type TransitionFields = {
  * @intent Says what an operation may do to the state
  * @see urn:urn-smith:contract-checking:definition:transition
  */
-export type Transition = TransitionFields & v.Brand<"urn:urn-smith:contract-checking:definition:transition">;
+export type Transition = TransitionFields & rt.Checked<"urn:urn-smith:contract-checking:definition:transition">;
 
 /** A transition: the states in which its operation can run, and the states that it can lead to, before URN Smith checks it */
 export type UncheckedTransition = {
@@ -1830,7 +1830,7 @@ export const TransitionSchema: v.GenericSchema<unknown, Transition> = rt.define<
  * @intent Names the operation that makes the transition
  * @see urn:urn-smith:contract-checking:definition:transition-entry
  */
-export type TransitionEntry = { [key: string]: Transition } & v.Brand<"urn:urn-smith:contract-checking:definition:transition-entry">;
+export type TransitionEntry = { readonly [key: string]: Transition } & rt.Checked<"urn:urn-smith:contract-checking:definition:transition-entry">;
 
 /** One transition, by the URN of its operation, before URN Smith checks it */
 export type UncheckedTransitionEntry = { [key: string]: UncheckedTransition };
@@ -1869,13 +1869,13 @@ export const TransitionsSchema: v.GenericSchema<unknown, Transitions> = rt.defin
  * @see urn:urn-smith:contract-checking:definition:lifecycle
  */
 export type LifecycleFields = {
-  description: Text;
-  intent: Text;
-  subject: PartUrn;
-  "state-property": Name;
-  initial: States;
-  final: FinalStates;
-  transitions: Transitions;
+  readonly description: Text;
+  readonly intent: Text;
+  readonly subject: PartUrn;
+  readonly "state-property": Name;
+  readonly initial: States;
+  readonly final: FinalStates;
+  readonly transitions: Transitions;
 };
 
 /**
@@ -1884,7 +1884,7 @@ export type LifecycleFields = {
  * @intent Shows in one place each way that a value of the domain can change
  * @see urn:urn-smith:contract-checking:definition:lifecycle
  */
-export type Lifecycle = LifecycleFields & v.Brand<"urn:urn-smith:contract-checking:definition:lifecycle">;
+export type Lifecycle = LifecycleFields & rt.Checked<"urn:urn-smith:contract-checking:definition:lifecycle">;
 
 /** A lifecycle: the states of a definition, and the operations that lead from one state to another, before URN Smith checks it */
 export type UncheckedLifecycle = {
@@ -1911,7 +1911,7 @@ export const LifecycleSchema: v.GenericSchema<unknown, Lifecycle> = rt.define<Li
  * @intent Holds each lifecycle that the contract declares
  * @see urn:urn-smith:contract-checking:definition:lifecycles
  */
-export type Lifecycles = { [key: string]: Lifecycle } & v.Brand<"urn:urn-smith:contract-checking:definition:lifecycles">;
+export type Lifecycles = { readonly [key: string]: Lifecycle } & rt.Checked<"urn:urn-smith:contract-checking:definition:lifecycles">;
 
 /** The lifecycles of a contract by name, before URN Smith checks it */
 export type UncheckedLifecycles = { [key: string]: UncheckedLifecycle };
@@ -1931,12 +1931,12 @@ export const LifecyclesSchema: v.GenericSchema<unknown, Lifecycles> = rt.define<
  * @see urn:urn-smith:contract-checking:definition:domain-contract
  */
 export type DomainContractFields = {
-  contract: ContractHeader;
-  uses: Uses;
-  definitions: Definitions;
-  rules: RuleDeclarations;
-  operations: Operations;
-  lifecycles?: Lifecycles;
+  readonly contract: ContractHeader;
+  readonly uses: Uses;
+  readonly definitions: Definitions;
+  readonly rules: RuleDeclarations;
+  readonly operations: Operations;
+  readonly lifecycles?: Lifecycles;
 };
 
 /**
@@ -1945,7 +1945,7 @@ export type DomainContractFields = {
  * @intent Gives one file the whole description of one domain
  * @see urn:urn-smith:contract-checking:definition:domain-contract
  */
-export type DomainContract = DomainContractFields & v.Brand<"urn:urn-smith:contract-checking:definition:domain-contract">;
+export type DomainContract = DomainContractFields & rt.Checked<"urn:urn-smith:contract-checking:definition:domain-contract">;
 
 /** A domain contract: its header, the contracts it uses, its definitions, rules and operations, and the lifecycles that it may have, before URN Smith checks it */
 export type UncheckedDomainContract = {
@@ -1971,7 +1971,7 @@ export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt
  * @intent Gives the checks of the whole set every file at once
  * @see urn:urn-smith:contract-checking:definition:contract-set
  */
-export type ContractSet = { [key: string]: string } & v.Brand<"urn:urn-smith:contract-checking:definition:contract-set">;
+export type ContractSet = { readonly [key: string]: string } & rt.Checked<"urn:urn-smith:contract-checking:definition:contract-set">;
 
 /** The text of each contract file of a set, by its file name, before URN Smith checks it */
 export type UncheckedContractSet = { [key: string]: string };
@@ -1991,7 +1991,7 @@ export const ContractSetSchema: v.GenericSchema<unknown, ContractSet> = rt.defin
  * @see urn:urn-smith:contract-checking:definition:name-check-input
  */
 export type NameCheckInputFields = {
-  value: string;
+  readonly value: string;
 };
 
 /**
@@ -2000,7 +2000,7 @@ export type NameCheckInputFields = {
  * @intent Types the input of the check of free-key
  * @see urn:urn-smith:contract-checking:definition:name-check-input
  */
-export type NameCheckInput = NameCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:name-check-input">;
+export type NameCheckInput = NameCheckInputFields & rt.Checked<"urn:urn-smith:contract-checking:definition:name-check-input">;
 
 /** A name or a choice to check, before URN Smith checks it */
 export type UncheckedNameCheckInput = {
@@ -2022,7 +2022,7 @@ export const NameCheckInputSchema: v.GenericSchema<unknown, NameCheckInput> = rt
  * @see urn:urn-smith:contract-checking:definition:part-name-check-input
  */
 export type PartNameCheckInputFields = {
-  value: PartName;
+  readonly value: PartName;
 };
 
 /**
@@ -2031,7 +2031,7 @@ export type PartNameCheckInputFields = {
  * @intent Types the input of the check of not-reserved
  * @see urn:urn-smith:contract-checking:definition:part-name-check-input
  */
-export type PartNameCheckInput = PartNameCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:part-name-check-input">;
+export type PartNameCheckInput = PartNameCheckInputFields & rt.Checked<"urn:urn-smith:contract-checking:definition:part-name-check-input">;
 
 /** A part name to check, before URN Smith checks it */
 export type UncheckedPartNameCheckInput = {
@@ -2053,7 +2053,7 @@ export const PartNameCheckInputSchema: v.GenericSchema<unknown, PartNameCheckInp
  * @see urn:urn-smith:contract-checking:definition:map-check-input
  */
 export type MapCheckInputFields<T> = {
-  value: core.MapOf<T>;
+  readonly value: core.MapOf<T>;
 };
 
 /**
@@ -2062,7 +2062,7 @@ export type MapCheckInputFields<T> = {
  * @intent Types the input of the check of one-entry
  * @see urn:urn-smith:contract-checking:definition:map-check-input
  */
-export interface MapCheckInput<T> extends MapCheckInputFields<T>, v.Brand<"urn:urn-smith:contract-checking:definition:map-check-input"> {}
+export interface MapCheckInput<T> extends MapCheckInputFields<T>, rt.Checked<"urn:urn-smith:contract-checking:definition:map-check-input"> {}
 
 /** A map to check, before URN Smith checks it */
 export interface UncheckedMapCheckInput<T> {
@@ -2085,7 +2085,7 @@ export const mapCheckInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.Generi
  * @see urn:urn-smith:contract-checking:definition:definition-check-input
  */
 export type DefinitionCheckInputFields = {
-  value: Definition;
+  readonly value: Definition;
 };
 
 /**
@@ -2094,7 +2094,7 @@ export type DefinitionCheckInputFields = {
  * @intent Types the input of the checks of the four structure rules
  * @see urn:urn-smith:contract-checking:definition:definition-check-input
  */
-export type DefinitionCheckInput = DefinitionCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:definition-check-input">;
+export type DefinitionCheckInput = DefinitionCheckInputFields & rt.Checked<"urn:urn-smith:contract-checking:definition:definition-check-input">;
 
 /** A definition to check, before URN Smith checks it */
 export type UncheckedDefinitionCheckInput = {
@@ -2116,7 +2116,7 @@ export const DefinitionCheckInputSchema: v.GenericSchema<unknown, DefinitionChec
  * @see urn:urn-smith:contract-checking:definition:outputs-check-input
  */
 export type OutputsCheckInputFields = {
-  value: Outputs;
+  readonly value: Outputs;
 };
 
 /**
@@ -2125,7 +2125,7 @@ export type OutputsCheckInputFields = {
  * @intent Types the input of the check of guards-in-order
  * @see urn:urn-smith:contract-checking:definition:outputs-check-input
  */
-export type OutputsCheckInput = OutputsCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:outputs-check-input">;
+export type OutputsCheckInput = OutputsCheckInputFields & rt.Checked<"urn:urn-smith:contract-checking:definition:outputs-check-input">;
 
 /** The outputs of an operation to check, before URN Smith checks it */
 export type UncheckedOutputsCheckInput = {
@@ -2147,7 +2147,7 @@ export const OutputsCheckInputSchema: v.GenericSchema<unknown, OutputsCheckInput
  * @see urn:urn-smith:contract-checking:definition:rule-uses-check-input
  */
 export type RuleUsesCheckInputFields = {
-  value: RuleUses;
+  readonly value: RuleUses;
 };
 
 /**
@@ -2156,7 +2156,7 @@ export type RuleUsesCheckInputFields = {
  * @intent Types the input of the checks of the two bound rules
  * @see urn:urn-smith:contract-checking:definition:rule-uses-check-input
  */
-export type RuleUsesCheckInput = RuleUsesCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:rule-uses-check-input">;
+export type RuleUsesCheckInput = RuleUsesCheckInputFields & rt.Checked<"urn:urn-smith:contract-checking:definition:rule-uses-check-input">;
 
 /** The rule uses of a place to check, before URN Smith checks it */
 export type UncheckedRuleUsesCheckInput = {
@@ -2178,7 +2178,7 @@ export const RuleUsesCheckInputSchema: v.GenericSchema<unknown, RuleUsesCheckInp
  * @see urn:urn-smith:contract-checking:definition:set-check-input
  */
 export type SetCheckInputFields = {
-  value: ContractSet;
+  readonly value: ContractSet;
 };
 
 /**
@@ -2187,7 +2187,7 @@ export type SetCheckInputFields = {
  * @intent Types the input of the check of each rule that reads the whole set
  * @see urn:urn-smith:contract-checking:definition:set-check-input
  */
-export type SetCheckInput = SetCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:set-check-input">;
+export type SetCheckInput = SetCheckInputFields & rt.Checked<"urn:urn-smith:contract-checking:definition:set-check-input">;
 
 /** A set of contract files to check, before URN Smith checks it */
 export type UncheckedSetCheckInput = {
@@ -2209,15 +2209,15 @@ export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.d
  * @see urn:urn-smith:contract-checking:definition:found-problem
  */
 export type FoundProblemFields = {
-  file: string;
-  path: string;
-  rule: string;
-  message: string;
-  severity: Severity;
-  line: rt.Decimal;
-  found?: string;
-  allowed?: string;
-  nearest?: string;
+  readonly file: string;
+  readonly path: string;
+  readonly rule: string;
+  readonly message: string;
+  readonly severity: Severity;
+  readonly line: rt.Decimal;
+  readonly found?: string;
+  readonly allowed?: string;
+  readonly nearest?: string;
 };
 
 /**
@@ -2226,7 +2226,7 @@ export type FoundProblemFields = {
  * @intent Tells an author what is wrong and where
  * @see urn:urn-smith:contract-checking:definition:found-problem
  */
-export type FoundProblem = FoundProblemFields & v.Brand<"urn:urn-smith:contract-checking:definition:found-problem">;
+export type FoundProblem = FoundProblemFields & rt.Checked<"urn:urn-smith:contract-checking:definition:found-problem">;
 
 /** A problem that check finds, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote, before URN Smith checks it */
 export type UncheckedFoundProblem = {
@@ -2275,8 +2275,8 @@ export const FoundProblemsSchema: v.GenericSchema<unknown, FoundProblems> = rt.d
  * @see urn:urn-smith:contract-checking:definition:read-result
  */
 export type ReadResultFields = {
-  path: string;
-  error: string;
+  readonly path: string;
+  readonly error: string;
 };
 
 /**
@@ -2285,7 +2285,7 @@ export type ReadResultFields = {
  * @intent Types the input of readable-path-check
  * @see urn:urn-smith:contract-checking:definition:read-result
  */
-export type ReadResult = ReadResultFields & v.Brand<"urn:urn-smith:contract-checking:definition:read-result">;
+export type ReadResult = ReadResultFields & rt.Checked<"urn:urn-smith:contract-checking:definition:read-result">;
 
 /** A path that the command reads, and the error of the read, empty when the read worked, before URN Smith checks it */
 export type UncheckedReadResult = {

@@ -145,6 +145,7 @@ const realDate = (text: string): boolean => {
 };
 
 export const implementation: DocsCheckImplementation = {
+  settingsInUse: ({ base, head }) => (head["repo-url"] === undefined ? base : { ...base, "repo-url": head["repo-url"] }),
   parseDoc: ({ text }) => {
     const all = text.replace(/\r\n/g, "\n").split("\n");
     const end = all.indexOf("---", 1);

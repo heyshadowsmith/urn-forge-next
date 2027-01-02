@@ -29,8 +29,8 @@ export const RawMessageSchema: v.GenericSchema<unknown, RawMessage> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:trailer
  */
 export type TrailerFields = {
-  key: string;
-  value: string;
+  readonly key: string;
+  readonly value: string;
 };
 
 /**
@@ -39,7 +39,7 @@ export type TrailerFields = {
  * @intent Holds one key and its value, in the order of the message
  * @see urn:urn-smith-tools:risk-scan:definition:trailer
  */
-export type Trailer = TrailerFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:trailer">;
+export type Trailer = TrailerFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:trailer">;
 
 /** One line of the last paragraph of a message, such as Effect, a colon, a space and modify, before URN Smith checks it */
 export type UncheckedTrailer = {
@@ -81,12 +81,12 @@ export const TrailersSchema: v.GenericSchema<unknown, Trailers> = rt.define<Trai
  * @see urn:urn-smith-tools:risk-scan:definition:message
  */
 export type MessageFields = {
-  header: string;
-  type?: string;
-  scope?: string;
-  breaking: boolean;
-  body: string;
-  trailers: Trailers;
+  readonly header: string;
+  readonly type?: string;
+  readonly scope?: string;
+  readonly breaking: boolean;
+  readonly body: string;
+  readonly trailers: Trailers;
 };
 
 /**
@@ -95,7 +95,7 @@ export type MessageFields = {
  * @intent Gives each check of a commit one reading of its message
  * @see urn:urn-smith-tools:risk-scan:definition:message
  */
-export type Message = MessageFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:message">;
+export type Message = MessageFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:message">;
 
 /** A commit message read into its header, its Conventional Commits type and scope, its body and its trailers, before URN Smith checks it */
 export type UncheckedMessage = {
@@ -179,8 +179,8 @@ export const ProblemNameSchema: v.GenericSchema<unknown, ProblemName> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:problem
  */
 export type ProblemFields = {
-  rule: ProblemName;
-  message: string;
+  readonly rule: ProblemName;
+  readonly message: string;
 };
 
 /**
@@ -189,7 +189,7 @@ export type ProblemFields = {
  * @intent Reports one problem of a commit message under its own rule
  * @see urn:urn-smith-tools:risk-scan:definition:problem
  */
-export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:problem">;
+export type Problem = ProblemFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:problem">;
 
 /** A broken commitlint rule and the message that tells how, before URN Smith checks it */
 export type UncheckedProblem = {
@@ -250,7 +250,7 @@ export const ValuesSchema: v.GenericSchema<unknown, Values> = rt.define<Values>(
  * @see urn:urn-smith-tools:risk-scan:definition:message-text
  */
 export type MessageTextFields = {
-  raw: RawMessage;
+  readonly raw: RawMessage;
 };
 
 /**
@@ -259,7 +259,7 @@ export type MessageTextFields = {
  * @intent Gives each operation that reads a message its one input
  * @see urn:urn-smith-tools:risk-scan:definition:message-text
  */
-export type MessageText = MessageTextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:message-text">;
+export type MessageText = MessageTextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:message-text">;
 
 /** The text of one commit message, before URN Smith checks it */
 export type UncheckedMessageText = {
@@ -281,8 +281,8 @@ export const MessageTextSchema: v.GenericSchema<unknown, MessageText> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:trailer-key
  */
 export type TrailerKeyFields = {
-  message: Message;
-  key: TrailerName;
+  readonly message: Message;
+  readonly key: TrailerName;
 };
 
 /**
@@ -291,7 +291,7 @@ export type TrailerKeyFields = {
  * @intent Gives trailer-values its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:trailer-key
  */
-export type TrailerKey = TrailerKeyFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:trailer-key">;
+export type TrailerKey = TrailerKeyFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:trailer-key">;
 
 /** A read message and the key of the trailers to find, before URN Smith checks it */
 export type UncheckedTrailerKey = {
@@ -314,7 +314,7 @@ export const TrailerKeySchema: v.GenericSchema<unknown, TrailerKey> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:read-message
  */
 export type ReadMessageFields = {
-  message: Message;
+  readonly message: Message;
 };
 
 /**
@@ -323,7 +323,7 @@ export type ReadMessageFields = {
  * @intent Gives declared-effect its one input
  * @see urn:urn-smith-tools:risk-scan:definition:read-message
  */
-export type ReadMessage = ReadMessageFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:read-message">;
+export type ReadMessage = ReadMessageFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:read-message">;
 
 /** A read message, before URN Smith checks it */
 export type UncheckedReadMessage = {
@@ -364,8 +364,8 @@ export const PatternSchema: v.GenericSchema<unknown, Pattern> = rt.define<Patter
  * @see urn:urn-smith-tools:risk-scan:definition:glob-rule
  */
 export type GlobRuleFields = {
-  negated: boolean;
-  glob: string;
+  readonly negated: boolean;
+  readonly glob: string;
 };
 
 /**
@@ -374,7 +374,7 @@ export type GlobRuleFields = {
  * @intent Lets the shell test a path with the glob, and the core decide what the tests mean
  * @see urn:urn-smith-tools:risk-scan:definition:glob-rule
  */
-export type GlobRule = GlobRuleFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:glob-rule">;
+export type GlobRule = GlobRuleFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:glob-rule">;
 
 /** A pattern read into its negation and the glob that a glob matcher tests a path against, before URN Smith checks it */
 export type UncheckedGlobRule = {
@@ -397,7 +397,7 @@ export const GlobRuleSchema: v.GenericSchema<unknown, GlobRule> = rt.define<Glob
  * @see urn:urn-smith-tools:risk-scan:definition:pattern-text
  */
 export type PatternTextFields = {
-  pattern: Pattern;
+  readonly pattern: Pattern;
 };
 
 /**
@@ -406,7 +406,7 @@ export type PatternTextFields = {
  * @intent Gives glob-rule its one input
  * @see urn:urn-smith-tools:risk-scan:definition:pattern-text
  */
-export type PatternText = PatternTextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:pattern-text">;
+export type PatternText = PatternTextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:pattern-text">;
 
 /** One pattern to read, before URN Smith checks it */
 export type UncheckedPatternText = {
@@ -428,8 +428,8 @@ export const PatternTextSchema: v.GenericSchema<unknown, PatternText> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:rule-hit
  */
 export type RuleHitFields = {
-  negated: boolean;
-  hit: boolean;
+  readonly negated: boolean;
+  readonly hit: boolean;
 };
 
 /**
@@ -438,7 +438,7 @@ export type RuleHitFields = {
  * @intent Gives globs-match one fact for each pattern, in the order of the list
  * @see urn:urn-smith-tools:risk-scan:definition:rule-hit
  */
-export type RuleHit = RuleHitFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:rule-hit">;
+export type RuleHit = RuleHitFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:rule-hit">;
 
 /** Whether a path matches the glob of one pattern, and whether the pattern is a negation, before URN Smith checks it */
 export type UncheckedRuleHit = {
@@ -480,7 +480,7 @@ export const RuleHitsSchema: v.GenericSchema<unknown, RuleHits> = rt.define<Rule
  * @see urn:urn-smith-tools:risk-scan:definition:hits-input
  */
 export type HitsInputFields = {
-  hits: RuleHits;
+  readonly hits: RuleHits;
 };
 
 /**
@@ -489,7 +489,7 @@ export type HitsInputFields = {
  * @intent Gives globs-match its one input
  * @see urn:urn-smith-tools:risk-scan:definition:hits-input
  */
-export type HitsInput = HitsInputFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:hits-input">;
+export type HitsInput = HitsInputFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:hits-input">;
 
 /** The facts of each pattern of a list for one path, before URN Smith checks it */
 export type UncheckedHitsInput = {
@@ -530,8 +530,8 @@ export const SurfaceSchema: v.GenericSchema<unknown, Surface> = rt.define<Surfac
  * @see urn:urn-smith-tools:risk-scan:definition:surface-hits
  */
 export type SurfaceHitsFields = {
-  matched: core.MapOf<boolean>;
-  fallback: Surface;
+  readonly matched: core.MapOf<boolean>;
+  readonly fallback: Surface;
 };
 
 /**
@@ -540,7 +540,7 @@ export type SurfaceHitsFields = {
  * @intent Gives pick-surface the facts of one path
  * @see urn:urn-smith-tools:risk-scan:definition:surface-hits
  */
-export type SurfaceHits = SurfaceHitsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:surface-hits">;
+export type SurfaceHits = SurfaceHitsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:surface-hits">;
 
 /** For each Surface, whether its globs match the path, and the Surface of a path that no glob matches, before URN Smith checks it */
 export type UncheckedSurfaceHits = {
@@ -563,8 +563,8 @@ export const SurfaceHitsSchema: v.GenericSchema<unknown, SurfaceHits> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:surface-pick
  */
 export type SurfacePickFields = {
-  surface: Surface;
-  matched: boolean;
+  readonly surface: Surface;
+  readonly matched: boolean;
 };
 
 /**
@@ -573,7 +573,7 @@ export type SurfacePickFields = {
  * @intent Tells a path that the map sorts from a path that falls back to the default
  * @see urn:urn-smith-tools:risk-scan:definition:surface-pick
  */
-export type SurfacePick = SurfacePickFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:surface-pick">;
+export type SurfacePick = SurfacePickFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:surface-pick">;
 
 /** The Surface of a path, and whether a glob of the risk map matched it, before URN Smith checks it */
 export type UncheckedSurfacePick = {
@@ -615,8 +615,8 @@ export const TierSchema: v.GenericSchema<unknown, Tier> = rt.define<Tier>("urn:u
  * @see urn:urn-smith-tools:risk-scan:definition:tier-hit
  */
 export type TierHitFields = {
-  tier: Tier;
-  matched: boolean;
+  readonly tier: Tier;
+  readonly matched: boolean;
 };
 
 /**
@@ -625,7 +625,7 @@ export type TierHitFields = {
  * @intent Gives pick-tier one fact for each tier of the map
  * @see urn:urn-smith-tools:risk-scan:definition:tier-hit
  */
-export type TierHit = TierHitFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:tier-hit">;
+export type TierHit = TierHitFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:tier-hit">;
 
 /** Whether the globs of one tier match a path, before URN Smith checks it */
 export type UncheckedTierHit = {
@@ -667,8 +667,8 @@ export const TierHitsSchema: v.GenericSchema<unknown, TierHits> = rt.define<Tier
  * @see urn:urn-smith-tools:risk-scan:definition:tier-facts
  */
 export type TierFactsFields = {
-  tiers: TierHits;
-  fallback: Tier;
+  readonly tiers: TierHits;
+  readonly fallback: Tier;
 };
 
 /**
@@ -677,7 +677,7 @@ export type TierFactsFields = {
  * @intent Gives pick-tier its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:tier-facts
  */
-export type TierFacts = TierFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:tier-facts">;
+export type TierFacts = TierFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:tier-facts">;
 
 /** The facts of each tier for one path, and the tier of a path that no tier matches, before URN Smith checks it */
 export type UncheckedTierFacts = {
@@ -700,8 +700,8 @@ export const TierFactsSchema: v.GenericSchema<unknown, TierFacts> = rt.define<Ti
  * @see urn:urn-smith-tools:risk-scan:definition:tier-pick
  */
 export type TierPickFields = {
-  tier: Tier;
-  matched: boolean;
+  readonly tier: Tier;
+  readonly matched: boolean;
 };
 
 /**
@@ -710,7 +710,7 @@ export type TierPickFields = {
  * @intent Tells a path that the map sorts from a path that falls back to the default
  * @see urn:urn-smith-tools:risk-scan:definition:tier-pick
  */
-export type TierPick = TierPickFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:tier-pick">;
+export type TierPick = TierPickFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:tier-pick">;
 
 /** The tier of a path, and whether a glob of the risk map matched it, before URN Smith checks it */
 export type UncheckedTierPick = {
@@ -752,8 +752,8 @@ export const PathsSchema: v.GenericSchema<unknown, Paths> = rt.define<Paths>("ur
  * @see urn:urn-smith-tools:risk-scan:definition:file-text
  */
 export type FileTextFields = {
-  path: string;
-  text: string;
+  readonly path: string;
+  readonly text: string;
 };
 
 /**
@@ -762,7 +762,7 @@ export type FileTextFields = {
  * @intent Gives the core the text of a file that the shell read
  * @see urn:urn-smith-tools:risk-scan:definition:file-text
  */
-export type FileText = FileTextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:file-text">;
+export type FileText = FileTextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:file-text">;
 
 /** A path and the text of its file, before URN Smith checks it */
 export type UncheckedFileText = {
@@ -804,9 +804,9 @@ export const FileTextsSchema: v.GenericSchema<unknown, FileTexts> = rt.define<Fi
  * @see urn:urn-smith-tools:risk-scan:definition:import-state
  */
 export type ImportStateFields = {
-  existing: Paths;
-  found: Paths;
-  texts: FileTexts;
+  readonly existing: Paths;
+  readonly found: Paths;
+  readonly texts: FileTexts;
 };
 
 /**
@@ -815,7 +815,7 @@ export type ImportStateFields = {
  * @intent Gives import-step what it needs to find the next files
  * @see urn:urn-smith-tools:risk-scan:definition:import-state
  */
-export type ImportState = ImportStateFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:import-state">;
+export type ImportState = ImportStateFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:import-state">;
 
 /** The files of the head, the files found so far and the text of the files found last, before URN Smith checks it */
 export type UncheckedImportState = {
@@ -839,8 +839,8 @@ export const ImportStateSchema: v.GenericSchema<unknown, ImportState> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:import-next
  */
 export type ImportNextFields = {
-  found: Paths;
-  fresh: Paths;
+  readonly found: Paths;
+  readonly fresh: Paths;
 };
 
 /**
@@ -849,7 +849,7 @@ export type ImportNextFields = {
  * @intent Lets the shell read each file once and stop when a step finds nothing new
  * @see urn:urn-smith-tools:risk-scan:definition:import-next
  */
-export type ImportNext = ImportNextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:import-next">;
+export type ImportNext = ImportNextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:import-next">;
 
 /** Every file found so far, sorted, and the files found in this step, whose text the shell reads next, before URN Smith checks it */
 export type UncheckedImportNext = {
@@ -872,7 +872,7 @@ export const ImportNextSchema: v.GenericSchema<unknown, ImportNext> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:sql-lines
  */
 export type SqlLinesFields = {
-  lines: Values;
+  readonly lines: Values;
 };
 
 /**
@@ -881,7 +881,7 @@ export type SqlLinesFields = {
  * @intent Gives destructive-schema the lines that it reads
  * @see urn:urn-smith-tools:risk-scan:definition:sql-lines
  */
-export type SqlLines = SqlLinesFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:sql-lines">;
+export type SqlLines = SqlLinesFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:sql-lines">;
 
 /** The added lines of a schema file, before URN Smith checks it */
 export type UncheckedSqlLines = {
@@ -903,7 +903,7 @@ export const SqlLinesSchema: v.GenericSchema<unknown, SqlLines> = rt.define<SqlL
  * @see urn:urn-smith-tools:risk-scan:definition:sql-text
  */
 export type SqlTextFields = {
-  text: string;
+  readonly text: string;
 };
 
 /**
@@ -912,7 +912,7 @@ export type SqlTextFields = {
  * @intent Gives additive-schema the text that it reads
  * @see urn:urn-smith-tools:risk-scan:definition:sql-text
  */
-export type SqlText = SqlTextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:sql-text">;
+export type SqlText = SqlTextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:sql-text">;
 
 /** The full text of a schema file at the head, before URN Smith checks it */
 export type UncheckedSqlText = {
@@ -972,8 +972,8 @@ export const LineNumbersSchema: v.GenericSchema<unknown, LineNumbers> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:line
  */
 export type LineFields = {
-  number: LineNumber;
-  text: string;
+  readonly number: LineNumber;
+  readonly text: string;
 };
 
 /**
@@ -982,7 +982,7 @@ export type LineFields = {
  * @intent Holds one line of a diff
  * @see urn:urn-smith-tools:risk-scan:definition:line
  */
-export type Line = LineFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:line">;
+export type Line = LineFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:line">;
 
 /** One added or deleted line and its number in its file, before URN Smith checks it */
 export type UncheckedLine = {
@@ -1024,7 +1024,7 @@ export const LinesSchema: v.GenericSchema<unknown, Lines> = rt.define<Lines>("ur
  * @see urn:urn-smith-tools:risk-scan:definition:patch-text
  */
 export type PatchTextFields = {
-  patch: string;
+  readonly patch: string;
 };
 
 /**
@@ -1033,7 +1033,7 @@ export type PatchTextFields = {
  * @intent Gives parse-hunks the patch that it reads
  * @see urn:urn-smith-tools:risk-scan:definition:patch-text
  */
-export type PatchText = PatchTextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:patch-text">;
+export type PatchText = PatchTextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:patch-text">;
 
 /** The output of git diff -U0 for one file, before URN Smith checks it */
 export type UncheckedPatchText = {
@@ -1055,8 +1055,8 @@ export const PatchTextSchema: v.GenericSchema<unknown, PatchText> = rt.define<Pa
  * @see urn:urn-smith-tools:risk-scan:definition:hunks
  */
 export type HunksFields = {
-  added: Lines;
-  deleted: Lines;
+  readonly added: Lines;
+  readonly deleted: Lines;
 };
 
 /**
@@ -1065,7 +1065,7 @@ export type HunksFields = {
  * @intent Holds what one file of a change adds and deletes
  * @see urn:urn-smith-tools:risk-scan:definition:hunks
  */
-export type Hunks = HunksFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:hunks">;
+export type Hunks = HunksFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:hunks">;
 
 /** The added lines with their numbers at the head, and the deleted lines with their numbers at the base, before URN Smith checks it */
 export type UncheckedHunks = {
@@ -1107,9 +1107,9 @@ export const StatusSchema: v.GenericSchema<unknown, Status> = rt.define<Status>(
  * @see urn:urn-smith-tools:risk-scan:definition:change-entry
  */
 export type ChangeEntryFields = {
-  status: Status;
-  "old-path": string;
-  path: string;
+  readonly status: Status;
+  readonly "old-path": string;
+  readonly path: string;
 };
 
 /**
@@ -1118,7 +1118,7 @@ export type ChangeEntryFields = {
  * @intent Holds one line of git diff --name-status
  * @see urn:urn-smith-tools:risk-scan:definition:change-entry
  */
-export type ChangeEntry = ChangeEntryFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:change-entry">;
+export type ChangeEntry = ChangeEntryFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:change-entry">;
 
 /** A changed file, how it changes, and its path at the base and at the head, before URN Smith checks it */
 export type UncheckedChangeEntry = {
@@ -1161,7 +1161,7 @@ export const ChangeEntriesSchema: v.GenericSchema<unknown, ChangeEntries> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:name-status
  */
 export type NameStatusFields = {
-  fields: Values;
+  readonly fields: Values;
 };
 
 /**
@@ -1170,7 +1170,7 @@ export type NameStatusFields = {
  * @intent Gives parse-name-status the fields that it reads
  * @see urn:urn-smith-tools:risk-scan:definition:name-status
  */
-export type NameStatus = NameStatusFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:name-status">;
+export type NameStatus = NameStatusFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:name-status">;
 
 /** The fields of git diff --name-status -z, split at each NUL byte, before URN Smith checks it */
 export type UncheckedNameStatus = {
@@ -1192,8 +1192,8 @@ export const NameStatusSchema: v.GenericSchema<unknown, NameStatus> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:line-hits
  */
 export type LineHitsFields = {
-  line: LineNumber;
-  hits: rt.Decimal;
+  readonly line: LineNumber;
+  readonly hits: rt.Decimal;
 };
 
 /**
@@ -1202,7 +1202,7 @@ export type LineHitsFields = {
  * @intent Holds one DA line of an LCOV report
  * @see urn:urn-smith-tools:risk-scan:definition:line-hits
  */
-export type LineHits = LineHitsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:line-hits">;
+export type LineHits = LineHitsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:line-hits">;
 
 /** A line of a file and the most times that a test ran it, before URN Smith checks it */
 export type UncheckedLineHits = {
@@ -1244,8 +1244,8 @@ export const LineHitListSchema: v.GenericSchema<unknown, LineHitList> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:file-coverage
  */
 export type FileCoverageFields = {
-  path: string;
-  lines: LineHitList;
+  readonly path: string;
+  readonly lines: LineHitList;
 };
 
 /**
@@ -1254,7 +1254,7 @@ export type FileCoverageFields = {
  * @intent Holds the coverage of one file
  * @see urn:urn-smith-tools:risk-scan:definition:file-coverage
  */
-export type FileCoverage = FileCoverageFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:file-coverage">;
+export type FileCoverage = FileCoverageFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:file-coverage">;
 
 /** A file of an LCOV report, relative to the root, and its lines, before URN Smith checks it */
 export type UncheckedFileCoverage = {
@@ -1296,8 +1296,8 @@ export const CoverageSchema: v.GenericSchema<unknown, Coverage> = rt.define<Cove
  * @see urn:urn-smith-tools:risk-scan:definition:lcov-text
  */
 export type LcovTextFields = {
-  text: string;
-  root: string;
+  readonly text: string;
+  readonly root: string;
 };
 
 /**
@@ -1306,7 +1306,7 @@ export type LcovTextFields = {
  * @intent Gives parse-lcov its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:lcov-text
  */
-export type LcovText = LcovTextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:lcov-text">;
+export type LcovText = LcovTextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:lcov-text">;
 
 /** The text of an LCOV report and the root of the repository, before URN Smith checks it */
 export type UncheckedLcovText = {
@@ -1329,9 +1329,9 @@ export const LcovTextSchema: v.GenericSchema<unknown, LcovText> = rt.define<Lcov
  * @see urn:urn-smith-tools:risk-scan:definition:coverage-query
  */
 export type CoverageQueryFields = {
-  coverage: Coverage;
-  path: string;
-  added: LineNumbers;
+  readonly coverage: Coverage;
+  readonly path: string;
+  readonly added: LineNumbers;
 };
 
 /**
@@ -1340,7 +1340,7 @@ export type CoverageQueryFields = {
  * @intent Gives diff-coverage its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:coverage-query
  */
-export type CoverageQuery = CoverageQueryFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:coverage-query">;
+export type CoverageQuery = CoverageQueryFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:coverage-query">;
 
 /** A coverage report, a file and its added lines, before URN Smith checks it */
 export type UncheckedCoverageQuery = {
@@ -1364,8 +1364,8 @@ export const CoverageQuerySchema: v.GenericSchema<unknown, CoverageQuery> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:coverage-result
  */
 export type CoverageResultFields = {
-  measured: boolean;
-  percent: rt.Decimal;
+  readonly measured: boolean;
+  readonly percent: rt.Decimal;
 };
 
 /**
@@ -1374,7 +1374,7 @@ export type CoverageResultFields = {
  * @intent Tells a file with no coverage data from a file whose added lines no test runs
  * @see urn:urn-smith-tools:risk-scan:definition:coverage-result
  */
-export type CoverageResult = CoverageResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:coverage-result">;
+export type CoverageResult = CoverageResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:coverage-result">;
 
 /** Whether the report has the file, and the share of its executable added lines that tests ran, from 0 to 100, before URN Smith checks it */
 export type UncheckedCoverageResult = {
@@ -1397,7 +1397,7 @@ export const CoverageResultSchema: v.GenericSchema<unknown, CoverageResult> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:path-text
  */
 export type PathTextFields = {
-  path: string;
+  readonly path: string;
 };
 
 /**
@@ -1406,7 +1406,7 @@ export type PathTextFields = {
  * @intent Gives manifest-of its one input
  * @see urn:urn-smith-tools:risk-scan:definition:path-text
  */
-export type PathText = PathTextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:path-text">;
+export type PathText = PathTextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:path-text">;
 
 /** The path of one file, before URN Smith checks it */
 export type UncheckedPathText = {
@@ -1428,8 +1428,8 @@ export const PathTextSchema: v.GenericSchema<unknown, PathText> = rt.define<Path
  * @see urn:urn-smith-tools:risk-scan:definition:manifest-texts
  */
 export type ManifestTextsFields = {
-  base?: string;
-  head?: string;
+  readonly base?: string;
+  readonly head?: string;
 };
 
 /**
@@ -1438,7 +1438,7 @@ export type ManifestTextsFields = {
  * @intent Gives dependency-diff its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:manifest-texts
  */
-export type ManifestTexts = ManifestTextsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:manifest-texts">;
+export type ManifestTexts = ManifestTextsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:manifest-texts">;
 
 /** The text of a manifest at the base and at the head, when the file is there, before URN Smith checks it */
 export type UncheckedManifestTexts = {
@@ -1461,9 +1461,9 @@ export const ManifestTextsSchema: v.GenericSchema<unknown, ManifestTexts> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:bump
  */
 export type BumpFields = {
-  name: string;
-  from: string;
-  to: string;
+  readonly name: string;
+  readonly from: string;
+  readonly to: string;
 };
 
 /**
@@ -1472,7 +1472,7 @@ export type BumpFields = {
  * @intent Lets the shell ask semver whether the change is a major one
  * @see urn:urn-smith-tools:risk-scan:definition:bump
  */
-export type Bump = BumpFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:bump">;
+export type Bump = BumpFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:bump">;
 
 /** A dependency whose range changes, and its range before and after, before URN Smith checks it */
 export type UncheckedBump = {
@@ -1515,9 +1515,9 @@ export const BumpsSchema: v.GenericSchema<unknown, Bumps> = rt.define<Bumps>("ur
  * @see urn:urn-smith-tools:risk-scan:definition:dependency-diff
  */
 export type DependencyDiffFields = {
-  added: Values;
-  removed: Values;
-  bumped: Bumps;
+  readonly added: Values;
+  readonly removed: Values;
+  readonly bumped: Bumps;
 };
 
 /**
@@ -1526,7 +1526,7 @@ export type DependencyDiffFields = {
  * @intent Holds what a change does to a manifest
  * @see urn:urn-smith-tools:risk-scan:definition:dependency-diff
  */
-export type DependencyDiff = DependencyDiffFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:dependency-diff">;
+export type DependencyDiff = DependencyDiffFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:dependency-diff">;
 
 /** The direct dependencies that a change adds, removes and moves to another range, before URN Smith checks it */
 export type UncheckedDependencyDiff = {
@@ -1550,8 +1550,8 @@ export const DependencyDiffSchema: v.GenericSchema<unknown, DependencyDiff> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:graded-bump
  */
 export type GradedBumpFields = {
-  name: string;
-  major: boolean;
+  readonly name: string;
+  readonly major: boolean;
 };
 
 /**
@@ -1560,7 +1560,7 @@ export type GradedBumpFields = {
  * @intent Holds one fact that the shell found with semver
  * @see urn:urn-smith-tools:risk-scan:definition:graded-bump
  */
-export type GradedBump = GradedBumpFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:graded-bump">;
+export type GradedBump = GradedBumpFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:graded-bump">;
 
 /** A dependency whose range changes, and whether its major version changes, before URN Smith checks it */
 export type UncheckedGradedBump = {
@@ -1602,9 +1602,9 @@ export const GradedBumpsSchema: v.GenericSchema<unknown, GradedBumps> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:dependency-changes
  */
 export type DependencyChangesFields = {
-  added: Values;
-  removed: Values;
-  bumped: GradedBumps;
+  readonly added: Values;
+  readonly removed: Values;
+  readonly bumped: GradedBumps;
 };
 
 /**
@@ -1613,7 +1613,7 @@ export type DependencyChangesFields = {
  * @intent Gives dependency-occurrence its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:dependency-changes
  */
-export type DependencyChanges = DependencyChangesFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:dependency-changes">;
+export type DependencyChanges = DependencyChangesFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:dependency-changes">;
 
 /** The dependencies that a change adds and removes, and those whose range changes, before URN Smith checks it */
 export type UncheckedDependencyChanges = {
@@ -1637,8 +1637,8 @@ export const DependencyChangesSchema: v.GenericSchema<unknown, DependencyChanges
  * @see urn:urn-smith-tools:risk-scan:definition:occurrence-result
  */
 export type OccurrenceResultFields = {
-  changed: boolean;
-  occurrence: rt.Decimal;
+  readonly changed: boolean;
+  readonly occurrence: rt.Decimal;
 };
 
 /**
@@ -1647,7 +1647,7 @@ export type OccurrenceResultFields = {
  * @intent Scores how often a dependency change goes wrong
  * @see urn:urn-smith-tools:risk-scan:definition:occurrence-result
  */
-export type OccurrenceResult = OccurrenceResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:occurrence-result">;
+export type OccurrenceResult = OccurrenceResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:occurrence-result">;
 
 /** Whether the change touches a dependency, and the Occurrence that it scores, from 3 to 5, before URN Smith checks it */
 export type UncheckedOccurrenceResult = {
@@ -1670,12 +1670,12 @@ export const OccurrenceResultSchema: v.GenericSchema<unknown, OccurrenceResult> 
  * @see urn:urn-smith-tools:risk-scan:definition:logic-input
  */
 export type LogicInputFields = {
-  path: string;
-  "old-path": string;
-  added: Lines;
-  deleted: Lines;
-  "added-code"?: LineNumbers;
-  "deleted-code"?: LineNumbers;
+  readonly path: string;
+  readonly "old-path": string;
+  readonly added: Lines;
+  readonly deleted: Lines;
+  readonly "added-code"?: LineNumbers;
+  readonly "deleted-code"?: LineNumbers;
 };
 
 /**
@@ -1684,7 +1684,7 @@ export type LogicInputFields = {
  * @intent Gives logic-lines what it needs
  * @see urn:urn-smith-tools:risk-scan:definition:logic-input
  */
-export type LogicInput = LogicInputFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:logic-input">;
+export type LogicInput = LogicInputFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:logic-input">;
 
 /** A changed file, its added and deleted lines, and for a script the lines that hold code at the head and at the base, before URN Smith checks it */
 export type UncheckedLogicInput = {
@@ -1711,9 +1711,9 @@ export const LogicInputSchema: v.GenericSchema<unknown, LogicInput> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:logic-result
  */
 export type LogicResultFields = {
-  added: Lines;
-  deleted: Lines;
-  count: rt.Decimal;
+  readonly added: Lines;
+  readonly deleted: Lines;
+  readonly count: rt.Decimal;
 };
 
 /**
@@ -1722,7 +1722,7 @@ export type LogicResultFields = {
  * @intent Scores a change by the logic that it adds or removes, not its blank lines, comments or formatting
  * @see urn:urn-smith-tools:risk-scan:definition:logic-result
  */
-export type LogicResult = LogicResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:logic-result">;
+export type LogicResult = LogicResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:logic-result">;
 
 /** The added and deleted lines that hold logic, and their count, before URN Smith checks it */
 export type UncheckedLogicResult = {
@@ -1746,8 +1746,8 @@ export const LogicResultSchema: v.GenericSchema<unknown, LogicResult> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:registry-entry
  */
 export type RegistryEntryFields = {
-  key: string;
-  json: string;
+  readonly key: string;
+  readonly json: string;
 };
 
 /**
@@ -1756,7 +1756,7 @@ export type RegistryEntryFields = {
  * @intent Gives read-registry one entry of the YAML that the shell read
  * @see urn:urn-smith-tools:risk-scan:definition:registry-entry
  */
-export type RegistryEntry = RegistryEntryFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:registry-entry">;
+export type RegistryEntry = RegistryEntryFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:registry-entry">;
 
 /** A key of the flag registry and its value as JSON, before URN Smith checks it */
 export type UncheckedRegistryEntry = {
@@ -1798,7 +1798,7 @@ export const RegistryEntriesSchema: v.GenericSchema<unknown, RegistryEntries> = 
  * @see urn:urn-smith-tools:risk-scan:definition:registry-text
  */
 export type RegistryTextFields = {
-  entries: RegistryEntries;
+  readonly entries: RegistryEntries;
 };
 
 /**
@@ -1807,7 +1807,7 @@ export type RegistryTextFields = {
  * @intent Gives read-registry its one input
  * @see urn:urn-smith-tools:risk-scan:definition:registry-text
  */
-export type RegistryText = RegistryTextFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:registry-text">;
+export type RegistryText = RegistryTextFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:registry-text">;
 
 /** The entries of a flag registry, before URN Smith checks it */
 export type UncheckedRegistryText = {
@@ -1829,8 +1829,8 @@ export const RegistryTextSchema: v.GenericSchema<unknown, RegistryText> = rt.def
  * @see urn:urn-smith-tools:risk-scan:definition:flag
  */
 export type FlagFields = {
-  key: string;
-  on: boolean;
+  readonly key: string;
+  readonly on: boolean;
 };
 
 /**
@@ -1839,7 +1839,7 @@ export type FlagFields = {
  * @intent Holds one flag of the registry
  * @see urn:urn-smith-tools:risk-scan:definition:flag
  */
-export type Flag = FlagFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:flag">;
+export type Flag = FlagFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:flag">;
 
 /** A flag of the registry and whether it is on by default, before URN Smith checks it */
 export type UncheckedFlag = {
@@ -1881,8 +1881,8 @@ export const RegistrySchema: v.GenericSchema<unknown, Registry> = rt.define<Regi
  * @see urn:urn-smith-tools:risk-scan:definition:registry-pair
  */
 export type RegistryPairFields = {
-  base: Registry;
-  head: Registry;
+  readonly base: Registry;
+  readonly head: Registry;
 };
 
 /**
@@ -1891,7 +1891,7 @@ export type RegistryPairFields = {
  * @intent Gives flag-flips, removed-flags and only-values-changed their inputs
  * @see urn:urn-smith-tools:risk-scan:definition:registry-pair
  */
-export type RegistryPair = RegistryPairFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:registry-pair">;
+export type RegistryPair = RegistryPairFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:registry-pair">;
 
 /** The flag registry at the base and at the head, before URN Smith checks it */
 export type UncheckedRegistryPair = {
@@ -2047,14 +2047,14 @@ export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("ur
  * @see urn:urn-smith-tools:risk-scan:definition:thresholds
  */
 export type ThresholdsFields = {
-  "logic-o3-max": Count;
-  "logic-o4-max": Count;
-  "complexity-o3-max": rt.Decimal;
-  "complexity-o4-max": rt.Decimal;
-  "hotspot-o4": Count;
-  "hotspot-o5": Count;
-  "d2-min-coverage": rt.Decimal;
-  "d3-min-coverage": rt.Decimal;
+  readonly "logic-o3-max": Count;
+  readonly "logic-o4-max": Count;
+  readonly "complexity-o3-max": rt.Decimal;
+  readonly "complexity-o4-max": rt.Decimal;
+  readonly "hotspot-o4": Count;
+  readonly "hotspot-o5": Count;
+  readonly "d2-min-coverage": rt.Decimal;
+  readonly "d3-min-coverage": rt.Decimal;
 };
 
 /**
@@ -2063,7 +2063,7 @@ export type ThresholdsFields = {
  * @intent Gives unit-score the limits that the map sets
  * @see urn:urn-smith-tools:risk-scan:definition:thresholds
  */
-export type Thresholds = ThresholdsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:thresholds">;
+export type Thresholds = ThresholdsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:thresholds">;
 
 /** The limits of the risk map for Occurrence and Detection, before URN Smith checks it */
 export type UncheckedThresholds = {
@@ -2092,33 +2092,33 @@ export const ThresholdsSchema: v.GenericSchema<unknown, Thresholds> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:unit-facts
  */
 export type UnitFactsFields = {
-  path: string;
-  surface: Surface;
-  tier: Tier;
-  lockfile: boolean;
-  companion: boolean;
-  reversible: boolean;
-  effect: Effect;
-  verification?: Verification;
-  "dependency-occurrence"?: Score;
-  "lockfile-alone": boolean;
-  logic: Count;
-  complexity: rt.Decimal;
-  hotspots: Count;
-  "concurrency-patterns": Values;
-  "added-texts": Values;
-  coverage?: rt.Decimal;
-  "flag-gated": boolean;
-  "risk-map": boolean;
-  "map-valid": boolean;
-  suite: Suite;
-  "registry-values-only": boolean;
-  canary: boolean;
-  "schema-check": SchemaCheck;
-  "runs-on-pull-request": boolean;
-  "loaded-by-tested-code": boolean;
-  script: boolean;
-  thresholds: Thresholds;
+  readonly path: string;
+  readonly surface: Surface;
+  readonly tier: Tier;
+  readonly lockfile: boolean;
+  readonly companion: boolean;
+  readonly reversible: boolean;
+  readonly effect: Effect;
+  readonly verification?: Verification;
+  readonly "dependency-occurrence"?: Score;
+  readonly "lockfile-alone": boolean;
+  readonly logic: Count;
+  readonly complexity: rt.Decimal;
+  readonly hotspots: Count;
+  readonly "concurrency-patterns": Values;
+  readonly "added-texts": Values;
+  readonly coverage?: rt.Decimal;
+  readonly "flag-gated": boolean;
+  readonly "risk-map": boolean;
+  readonly "map-valid": boolean;
+  readonly suite: Suite;
+  readonly "registry-values-only": boolean;
+  readonly canary: boolean;
+  readonly "schema-check": SchemaCheck;
+  readonly "runs-on-pull-request": boolean;
+  readonly "loaded-by-tested-code": boolean;
+  readonly script: boolean;
+  readonly thresholds: Thresholds;
 };
 
 /**
@@ -2127,7 +2127,7 @@ export type UnitFactsFields = {
  * @intent Gives unit-score what it scores
  * @see urn:urn-smith-tools:risk-scan:definition:unit-facts
  */
-export type UnitFacts = UnitFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:unit-facts">;
+export type UnitFacts = UnitFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:unit-facts">;
 
 /** Every fact that the shell found about one changed file, before URN Smith checks it */
 export type UncheckedUnitFacts = {
@@ -2194,11 +2194,11 @@ export const ReasonNameSchema: v.GenericSchema<unknown, ReasonName> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:reason
  */
 export type ReasonFields = {
-  name: ReasonName;
-  surface?: Surface;
-  effect?: Effect;
-  count?: rt.Decimal;
-  pattern?: string;
+  readonly name: ReasonName;
+  readonly surface?: Surface;
+  readonly effect?: Effect;
+  readonly count?: rt.Decimal;
+  readonly pattern?: string;
 };
 
 /**
@@ -2207,7 +2207,7 @@ export type ReasonFields = {
  * @intent Lets a tool act on a reason with no search in its text
  * @see urn:urn-smith-tools:risk-scan:definition:reason
  */
-export type Reason = ReasonFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:reason">;
+export type Reason = ReasonFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:reason">;
 
 /** The name of a reason, with the Surface, the Effect, the count or the pattern that it speaks of, before URN Smith checks it */
 export type UncheckedReason = {
@@ -2233,14 +2233,14 @@ export const ReasonSchema: v.GenericSchema<unknown, Reason> = rt.define<Reason>(
  * @see urn:urn-smith-tools:risk-scan:definition:unit-score
  */
 export type UnitScoreFields = {
-  s: Score;
-  o: Score;
-  d: Score;
-  rpn: Count;
-  rollout: boolean;
-  bug: Reason;
-  miss: Reason;
-  reasons: Values;
+  readonly s: Score;
+  readonly o: Score;
+  readonly d: Score;
+  readonly rpn: Count;
+  readonly rollout: boolean;
+  readonly bug: Reason;
+  readonly miss: Reason;
+  readonly reasons: Values;
 };
 
 /**
@@ -2249,7 +2249,7 @@ export type UnitScoreFields = {
  * @intent Scores one changed file by the FMEA method
  * @see urn:urn-smith-tools:risk-scan:definition:unit-score
  */
-export type UnitScore = UnitScoreFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:unit-score">;
+export type UnitScore = UnitScoreFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:unit-score">;
 
 /** The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, the reason for its Occurrence, the reason for its Detection, and the text of each reason, before URN Smith checks it */
 export type UncheckedUnitScore = {
@@ -2278,10 +2278,10 @@ export const UnitScoreSchema: v.GenericSchema<unknown, UnitScore> = rt.define<Un
  * @see urn:urn-smith-tools:risk-scan:definition:coverage-facts
  */
 export type CoverageFactsFields = {
-  executable: boolean;
-  report: boolean;
-  measured?: rt.Decimal;
-  "type-only": boolean;
+  readonly executable: boolean;
+  readonly report: boolean;
+  readonly measured?: rt.Decimal;
+  readonly "type-only": boolean;
 };
 
 /**
@@ -2290,7 +2290,7 @@ export type CoverageFactsFields = {
  * @intent Gives coverage-value its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:coverage-facts
  */
-export type CoverageFacts = CoverageFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:coverage-facts">;
+export type CoverageFacts = CoverageFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:coverage-facts">;
 
 /** Whether a file is executable, whether a coverage report was given, the coverage that it measured, and whether the file holds only types, before URN Smith checks it */
 export type UncheckedCoverageFacts = {
@@ -2315,8 +2315,8 @@ export const CoverageFactsSchema: v.GenericSchema<unknown, CoverageFacts> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:coverage-value
  */
 export type CoverageValueFields = {
-  known: boolean;
-  value: rt.Decimal;
+  readonly known: boolean;
+  readonly value: rt.Decimal;
 };
 
 /**
@@ -2325,7 +2325,7 @@ export type CoverageValueFields = {
  * @intent Gives unit-score the coverage of a file, or no value when the scan has no signal
  * @see urn:urn-smith-tools:risk-scan:definition:coverage-value
  */
-export type CoverageValue = CoverageValueFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:coverage-value">;
+export type CoverageValue = CoverageValueFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:coverage-value">;
 
 /** Whether a coverage value is known, and the value, before URN Smith checks it */
 export type UncheckedCoverageValue = {
@@ -2386,10 +2386,10 @@ export const RangeSchema: v.GenericSchema<unknown, Range> = rt.define<Range>("ur
  * @see urn:urn-smith-tools:risk-scan:definition:bands
  */
 export type BandsFields = {
-  auto: Range;
-  review: Range;
-  elevated: Range;
-  blocked: Range;
+  readonly auto: Range;
+  readonly review: Range;
+  readonly elevated: Range;
+  readonly blocked: Range;
 };
 
 /**
@@ -2398,7 +2398,7 @@ export type BandsFields = {
  * @intent Maps a risk score to its band
  * @see urn:urn-smith-tools:risk-scan:definition:bands
  */
-export type Bands = BandsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:bands">;
+export type Bands = BandsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:bands">;
 
 /** The range of each band of the risk map, before URN Smith checks it */
 export type UncheckedBands = {
@@ -2423,8 +2423,8 @@ export const BandsSchema: v.GenericSchema<unknown, Bands> = rt.define<Bands>("ur
  * @see urn:urn-smith-tools:risk-scan:definition:band-query
  */
 export type BandQueryFields = {
-  bands: Bands;
-  rpn: Count;
+  readonly bands: Bands;
+  readonly rpn: Count;
 };
 
 /**
@@ -2433,7 +2433,7 @@ export type BandQueryFields = {
  * @intent Gives band-of its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:band-query
  */
-export type BandQuery = BandQueryFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:band-query">;
+export type BandQuery = BandQueryFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:band-query">;
 
 /** The bands of the map and a risk score, before URN Smith checks it */
 export type UncheckedBandQuery = {
@@ -2456,9 +2456,9 @@ export const BandQuerySchema: v.GenericSchema<unknown, BandQuery> = rt.define<Ba
  * @see urn:urn-smith-tools:risk-scan:definition:scored-unit
  */
 export type ScoredUnitFields = {
-  s: Score;
-  d: Score;
-  rpn: Count;
+  readonly s: Score;
+  readonly d: Score;
+  readonly rpn: Count;
 };
 
 /**
@@ -2467,7 +2467,7 @@ export type ScoredUnitFields = {
  * @intent Gives score-group one file
  * @see urn:urn-smith-tools:risk-scan:definition:scored-unit
  */
-export type ScoredUnit = ScoredUnitFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:scored-unit">;
+export type ScoredUnit = ScoredUnitFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:scored-unit">;
 
 /** The Severity, the Detection and the risk score of one changed file, before URN Smith checks it */
 export type UncheckedScoredUnit = {
@@ -2510,8 +2510,8 @@ export const ScoredUnitsSchema: v.GenericSchema<unknown, ScoredUnits> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:group-input
  */
 export type GroupInputFields = {
-  units: ScoredUnits;
-  bands: Bands;
+  readonly units: ScoredUnits;
+  readonly bands: Bands;
 };
 
 /**
@@ -2520,7 +2520,7 @@ export type GroupInputFields = {
  * @intent Gives score-group its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:group-input
  */
-export type GroupInput = GroupInputFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:group-input">;
+export type GroupInput = GroupInputFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:group-input">;
 
 /** The scored files of a group and the bands of the map, before URN Smith checks it */
 export type UncheckedGroupInput = {
@@ -2543,9 +2543,9 @@ export const GroupInputSchema: v.GenericSchema<unknown, GroupInput> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:group-score
  */
 export type GroupScoreFields = {
-  risk: Count;
-  band: Band;
-  overrides: Values;
+  readonly risk: Count;
+  readonly band: Band;
+  readonly overrides: Values;
 };
 
 /**
@@ -2554,7 +2554,7 @@ export type GroupScoreFields = {
  * @intent Scores a whole pull request by its riskiest file, with floors for severe changes
  * @see urn:urn-smith-tools:risk-scan:definition:group-score
  */
-export type GroupScore = GroupScoreFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:group-score">;
+export type GroupScore = GroupScoreFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:group-score">;
 
 /** The highest risk score of a group, its band after the overrides, and the overrides that apply, before URN Smith checks it */
 export type UncheckedGroupScore = {
@@ -2578,10 +2578,10 @@ export const GroupScoreSchema: v.GenericSchema<unknown, GroupScore> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:verdict-input
  */
 export type VerdictInputFields = {
-  invalid: Count;
-  split: boolean;
-  atomicity: boolean;
-  band: Band;
+  readonly invalid: Count;
+  readonly split: boolean;
+  readonly atomicity: boolean;
+  readonly band: Band;
 };
 
 /**
@@ -2590,7 +2590,7 @@ export type VerdictInputFields = {
  * @intent Gives verdict-of its inputs
  * @see urn:urn-smith-tools:risk-scan:definition:verdict-input
  */
-export type VerdictInput = VerdictInputFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:verdict-input">;
+export type VerdictInput = VerdictInputFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:verdict-input">;
 
 /** The number of failed checks, whether the pull request must split, whether an atomicity check failed, and its band, before URN Smith checks it */
 export type UncheckedVerdictInput = {
@@ -2615,8 +2615,8 @@ export const VerdictInputSchema: v.GenericSchema<unknown, VerdictInput> = rt.def
  * @see urn:urn-smith-tools:risk-scan:definition:verdict-result
  */
 export type VerdictResultFields = {
-  verdict: Verdict;
-  "exit-code": rt.Decimal;
+  readonly verdict: Verdict;
+  readonly "exit-code": rt.Decimal;
 };
 
 /**
@@ -2625,7 +2625,7 @@ export type VerdictResultFields = {
  * @intent Gives the shell the verdict and how to exit
  * @see urn:urn-smith-tools:risk-scan:definition:verdict-result
  */
-export type VerdictResult = VerdictResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:verdict-result">;
+export type VerdictResult = VerdictResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:verdict-result">;
 
 /** The verdict and the exit code of the scan, 2 for invalid, 1 for split or blocked and 0 otherwise, before URN Smith checks it */
 export type UncheckedVerdictResult = {
@@ -2686,9 +2686,9 @@ export const SurfacesSchema: v.GenericSchema<unknown, Surfaces> = rt.define<Surf
  * @see urn:urn-smith-tools:risk-scan:definition:effect-facts
  */
 export type EffectFactsFields = {
-  surface: Surface;
-  lockfile: boolean;
-  effects: Effects;
+  readonly surface: Surface;
+  readonly lockfile: boolean;
+  readonly effects: Effects;
 };
 
 /**
@@ -2697,7 +2697,7 @@ export type EffectFactsFields = {
  * @intent Gives unit-effect what it reads
  * @see urn:urn-smith-tools:risk-scan:definition:effect-facts
  */
-export type EffectFacts = EffectFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:effect-facts">;
+export type EffectFacts = EffectFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:effect-facts">;
 
 /** The Surface of a file, whether it is a lockfile that comes with its manifest, and the Effects of its commits, before URN Smith checks it */
 export type UncheckedEffectFacts = {
@@ -2721,9 +2721,9 @@ export const EffectFactsSchema: v.GenericSchema<unknown, EffectFacts> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:unit-effect
  */
 export type UnitEffectFields = {
-  declared: Effect;
-  effect: Effect;
-  companion: boolean;
+  readonly declared: Effect;
+  readonly effect: Effect;
+  readonly companion: boolean;
 };
 
 /**
@@ -2732,7 +2732,7 @@ export type UnitEffectFields = {
  * @intent Holds the Effect of one file before its checks
  * @see urn:urn-smith-tools:risk-scan:definition:unit-effect
  */
-export type UnitEffect = UnitEffectFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:unit-effect">;
+export type UnitEffect = UnitEffectFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:unit-effect">;
 
 /** The strongest Effect that the commits of a file declare, the Effect that the scan checks, and whether the file only comes with a change, before URN Smith checks it */
 export type UncheckedUnitEffect = {
@@ -2794,9 +2794,9 @@ export const FailureNameSchema: v.GenericSchema<unknown, FailureName> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:check-failure
  */
 export type CheckFailureFields = {
-  check: CheckKind;
-  rule: FailureName;
-  message: string;
+  readonly check: CheckKind;
+  readonly rule: FailureName;
+  readonly message: string;
 };
 
 /**
@@ -2805,7 +2805,7 @@ export type CheckFailureFields = {
  * @intent Reports one reason that a pull request is invalid
  * @see urn:urn-smith-tools:risk-scan:definition:check-failure
  */
-export type CheckFailure = CheckFailureFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:check-failure">;
+export type CheckFailure = CheckFailureFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:check-failure">;
 
 /** A failed check, the rule that it breaks and the message that tells how, before URN Smith checks it */
 export type UncheckedCheckFailure = {
@@ -2848,11 +2848,11 @@ export const CheckFailuresSchema: v.GenericSchema<unknown, CheckFailures> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:commit-facts
  */
 export type CommitFactsFields = {
-  type: string;
-  effect?: Effect;
-  surfaces: Surfaces;
-  flags: Values;
-  "off-flags": Values;
+  readonly type: string;
+  readonly effect?: Effect;
+  readonly surfaces: Surfaces;
+  readonly flags: Values;
+  readonly "off-flags": Values;
 };
 
 /**
@@ -2861,7 +2861,7 @@ export type CommitFactsFields = {
  * @intent Gives commit-checks what it checks
  * @see urn:urn-smith-tools:risk-scan:definition:commit-facts
  */
-export type CommitFacts = CommitFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:commit-facts">;
+export type CommitFacts = CommitFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:commit-facts">;
 
 /** The type and Effect of a commit, the Surfaces of the files it changes, its Flag trailers and the flags that the registry turns off, before URN Smith checks it */
 export type UncheckedCommitFacts = {
@@ -2887,18 +2887,18 @@ export const CommitFactsSchema: v.GenericSchema<unknown, CommitFacts> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:additive-facts
  */
 export type AdditiveFactsFields = {
-  "tests-touched": boolean;
-  surface: Surface;
-  status: Status;
-  "schema-additive": boolean;
-  "dependencies-narrowed": boolean;
-  parsed: boolean;
-  "lines-deleted": boolean;
-  head: boolean;
-  script: boolean;
-  offending: LineNumbers;
-  structured: boolean;
-  subset: boolean;
+  readonly "tests-touched": boolean;
+  readonly surface: Surface;
+  readonly status: Status;
+  readonly "schema-additive": boolean;
+  readonly "dependencies-narrowed": boolean;
+  readonly parsed: boolean;
+  readonly "lines-deleted": boolean;
+  readonly head: boolean;
+  readonly script: boolean;
+  readonly offending: LineNumbers;
+  readonly structured: boolean;
+  readonly subset: boolean;
 };
 
 /**
@@ -2907,7 +2907,7 @@ export type AdditiveFactsFields = {
  * @intent Gives additive-problems what it checks
  * @see urn:urn-smith-tools:risk-scan:definition:additive-facts
  */
-export type AdditiveFacts = AdditiveFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:additive-facts">;
+export type AdditiveFacts = AdditiveFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:additive-facts">;
 
 /** Every fact that the shell found about a file whose commits declare Effect additive, before URN Smith checks it */
 export type UncheckedAdditiveFacts = {
@@ -2940,21 +2940,21 @@ export const AdditiveFactsSchema: v.GenericSchema<unknown, AdditiveFacts> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:verify-facts
  */
 export type VerifyFactsFields = {
-  surface: Surface;
-  effect: Effect;
-  companion: boolean;
-  mechanical: boolean;
-  "tests-touched": boolean;
-  suite: Suite;
-  coverage?: rt.Decimal;
-  "d2-min-coverage": rt.Decimal;
-  "additive-problems": Values;
-  deleted: boolean;
-  "exports-unreadable": boolean;
-  "gone-exports": Values;
-  "removed-flags": Values;
-  destructive: Values;
-  "removed-dependencies": Values;
+  readonly surface: Surface;
+  readonly effect: Effect;
+  readonly companion: boolean;
+  readonly mechanical: boolean;
+  readonly "tests-touched": boolean;
+  readonly suite: Suite;
+  readonly coverage?: rt.Decimal;
+  readonly "d2-min-coverage": rt.Decimal;
+  readonly "additive-problems": Values;
+  readonly deleted: boolean;
+  readonly "exports-unreadable": boolean;
+  readonly "gone-exports": Values;
+  readonly "removed-flags": Values;
+  readonly destructive: Values;
+  readonly "removed-dependencies": Values;
 };
 
 /**
@@ -2963,7 +2963,7 @@ export type VerifyFactsFields = {
  * @intent Gives effect-check what it checks
  * @see urn:urn-smith-tools:risk-scan:definition:verify-facts
  */
-export type VerifyFacts = VerifyFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:verify-facts">;
+export type VerifyFacts = VerifyFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:verify-facts">;
 
 /** Every fact that the shell found to check the Effect of one file, before URN Smith checks it */
 export type UncheckedVerifyFacts = {
@@ -2999,10 +2999,10 @@ export const VerifyFactsSchema: v.GenericSchema<unknown, VerifyFacts> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:verify-result
  */
 export type VerifyResultFields = {
-  effect: Effect;
-  verification?: Verification;
-  "additive-checked": boolean;
-  failures: CheckFailures;
+  readonly effect: Effect;
+  readonly verification?: Verification;
+  readonly "additive-checked": boolean;
+  readonly failures: CheckFailures;
 };
 
 /**
@@ -3011,7 +3011,7 @@ export type VerifyResultFields = {
  * @intent Holds what the scan learned about the Effect of one file
  * @see urn:urn-smith-tools:risk-scan:definition:verify-result
  */
-export type VerifyResult = VerifyResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:verify-result">;
+export type VerifyResult = VerifyResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:verify-result">;
 
 /** The Effect of a file after its checks, how the scan proved it, whether the additive checks ran, and the checks that failed, before URN Smith checks it */
 export type UncheckedVerifyResult = {
@@ -3036,14 +3036,14 @@ export const VerifyResultSchema: v.GenericSchema<unknown, VerifyResult> = rt.def
  * @see urn:urn-smith-tools:risk-scan:definition:call-site-facts
  */
 export type CallSiteFactsFields = {
-  path: string;
-  status: Status;
-  companion: boolean;
-  verified: boolean;
-  added: Lines;
-  guarded: LineNumbers;
-  "new-modules": Values;
-  "new-names": Values;
+  readonly path: string;
+  readonly status: Status;
+  readonly companion: boolean;
+  readonly verified: boolean;
+  readonly added: Lines;
+  readonly guarded: LineNumbers;
+  readonly "new-modules": Values;
+  readonly "new-names": Values;
 };
 
 /**
@@ -3052,7 +3052,7 @@ export type CallSiteFactsFields = {
  * @intent Gives call-site what it checks
  * @see urn:urn-smith-tools:risk-scan:definition:call-site-facts
  */
-export type CallSiteFacts = CallSiteFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:call-site-facts">;
+export type CallSiteFacts = CallSiteFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:call-site-facts">;
 
 /** The added lines of a file, the lines behind its flag, and the modules and names that additive changes add, before URN Smith checks it */
 export type UncheckedCallSiteFacts = {
@@ -3081,11 +3081,11 @@ export const CallSiteFactsSchema: v.GenericSchema<unknown, CallSiteFacts> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:reversible-facts
  */
 export type ReversibleFactsFields = {
-  surface: Surface;
-  effect: Effect;
-  destructive: Values;
-  "irreversible-path": boolean;
-  declared: Values;
+  readonly surface: Surface;
+  readonly effect: Effect;
+  readonly destructive: Values;
+  readonly "irreversible-path": boolean;
+  readonly declared: Values;
 };
 
 /**
@@ -3094,7 +3094,7 @@ export type ReversibleFactsFields = {
  * @intent Gives reversible-check what it checks
  * @see urn:urn-smith-tools:risk-scan:definition:reversible-facts
  */
-export type ReversibleFacts = ReversibleFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:reversible-facts">;
+export type ReversibleFacts = ReversibleFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:reversible-facts">;
 
 /** The Surface and Effect of a file, its destructive schema lines, whether the risk map marks its path irreversible, and its Reversible trailers, before URN Smith checks it */
 export type UncheckedReversibleFacts = {
@@ -3120,8 +3120,8 @@ export const ReversibleFactsSchema: v.GenericSchema<unknown, ReversibleFacts> = 
  * @see urn:urn-smith-tools:risk-scan:definition:reversible-result
  */
 export type ReversibleResultFields = {
-  reversible: boolean;
-  failures: CheckFailures;
+  readonly reversible: boolean;
+  readonly failures: CheckFailures;
 };
 
 /**
@@ -3130,7 +3130,7 @@ export type ReversibleResultFields = {
  * @intent Holds the reversibility of one file
  * @see urn:urn-smith-tools:risk-scan:definition:reversible-result
  */
-export type ReversibleResult = ReversibleResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:reversible-result">;
+export type ReversibleResult = ReversibleResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:reversible-result">;
 
 /** Whether a deploy of the file can be undone, and the checks that failed, before URN Smith checks it */
 export type UncheckedReversibleResult = {
@@ -3153,14 +3153,14 @@ export const ReversibleResultSchema: v.GenericSchema<unknown, ReversibleResult> 
  * @see urn:urn-smith-tools:risk-scan:definition:mix-unit
  */
 export type MixUnitFields = {
-  path: string;
-  companion: boolean;
-  effect: Effect;
-  band: Band;
-  surface: Surface;
-  logic: Count;
-  "moved-unchanged": boolean;
-  references: Values;
+  readonly path: string;
+  readonly companion: boolean;
+  readonly effect: Effect;
+  readonly band: Band;
+  readonly surface: Surface;
+  readonly logic: Count;
+  readonly "moved-unchanged": boolean;
+  readonly references: Values;
 };
 
 /**
@@ -3169,7 +3169,7 @@ export type MixUnitFields = {
  * @intent Gives the homogeneity checks the facts of one file
  * @see urn:urn-smith-tools:risk-scan:definition:mix-unit
  */
-export type MixUnit = MixUnitFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:mix-unit">;
+export type MixUnit = MixUnitFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:mix-unit">;
 
 /** One changed file as the homogeneity checks see it, with the contract paths that its head text names, before URN Smith checks it */
 export type UncheckedMixUnit = {
@@ -3217,9 +3217,9 @@ export const MixUnitsSchema: v.GenericSchema<unknown, MixUnits> = rt.define<MixU
  * @see urn:urn-smith-tools:risk-scan:definition:mix-facts
  */
 export type MixFactsFields = {
-  units: MixUnits;
-  "dilution-share": rt.Decimal;
-  "dilution-min-lines": Count;
+  readonly units: MixUnits;
+  readonly "dilution-share": rt.Decimal;
+  readonly "dilution-min-lines": Count;
 };
 
 /**
@@ -3228,7 +3228,7 @@ export type MixFactsFields = {
  * @intent Gives homogeneity what it checks
  * @see urn:urn-smith-tools:risk-scan:definition:mix-facts
  */
-export type MixFacts = MixFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:mix-facts">;
+export type MixFacts = MixFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:mix-facts">;
 
 /** The changed files of a pull request and the dilution limits of the risk map, before URN Smith checks it */
 export type UncheckedMixFacts = {
@@ -3252,9 +3252,9 @@ export const MixFactsSchema: v.GenericSchema<unknown, MixFacts> = rt.define<MixF
  * @see urn:urn-smith-tools:risk-scan:definition:mix-result
  */
 export type MixResultFields = {
-  failed: Values;
-  effects: Effects;
-  "top-band-share"?: rt.Decimal;
+  readonly failed: Values;
+  readonly effects: Effects;
+  readonly "top-band-share"?: rt.Decimal;
 };
 
 /**
@@ -3263,7 +3263,7 @@ export type MixResultFields = {
  * @intent Holds why a pull request must split
  * @see urn:urn-smith-tools:risk-scan:definition:mix-result
  */
-export type MixResult = MixResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:mix-result">;
+export type MixResult = MixResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:mix-result">;
 
 /** The homogeneity rules that a pull request breaks, its Effects from weakest to strongest, and the share of logic lines in its top band, before URN Smith checks it */
 export type UncheckedMixResult = {
@@ -3306,8 +3306,8 @@ export const PrNumbersSchema: v.GenericSchema<unknown, PrNumbers> = rt.define<Pr
  * @see urn:urn-smith-tools:risk-scan:definition:contract-use
  */
 export type ContractUseFields = {
-  effect: Effect;
-  consumed: boolean;
+  readonly effect: Effect;
+  readonly consumed: boolean;
 };
 
 /**
@@ -3316,7 +3316,7 @@ export type ContractUseFields = {
  * @intent Tells whether a removed contract still has consumers
  * @see urn:urn-smith-tools:risk-scan:definition:contract-use
  */
-export type ContractUse = ContractUseFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:contract-use">;
+export type ContractUse = ContractUseFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:contract-use">;
 
 /** The Effect of a contract file and whether code outside it still names one of its exports, before URN Smith checks it */
 export type UncheckedContractUse = {
@@ -3358,8 +3358,8 @@ export const ContractUsesSchema: v.GenericSchema<unknown, ContractUses> = rt.def
  * @see urn:urn-smith-tools:risk-scan:definition:flip-use
  */
 export type FlipUseFields = {
-  "on-main": boolean;
-  "added-here": boolean;
+  readonly "on-main": boolean;
+  readonly "added-here": boolean;
 };
 
 /**
@@ -3368,7 +3368,7 @@ export type FlipUseFields = {
  * @intent Tells whether a flag flip comes after its code
  * @see urn:urn-smith-tools:risk-scan:definition:flip-use
  */
-export type FlipUse = FlipUseFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:flip-use">;
+export type FlipUse = FlipUseFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:flip-use">;
 
 /** Whether a flag that a change turns on is named on main outside the registry, and whether the change itself adds a line that names it, before URN Smith checks it */
 export type UncheckedFlipUse = {
@@ -3410,7 +3410,7 @@ export const FlipUsesSchema: v.GenericSchema<unknown, FlipUses> = rt.define<Flip
  * @see urn:urn-smith-tools:risk-scan:definition:schema-lines
  */
 export type SchemaLinesFields = {
-  lines: Values;
+  readonly lines: Values;
 };
 
 /**
@@ -3419,7 +3419,7 @@ export type SchemaLinesFields = {
  * @intent Gives dropped-names the lines that it reads
  * @see urn:urn-smith-tools:risk-scan:definition:schema-lines
  */
-export type SchemaLines = SchemaLinesFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:schema-lines">;
+export type SchemaLines = SchemaLinesFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:schema-lines">;
 
 /** The added lines of the schema files of a change, before URN Smith checks it */
 export type UncheckedSchemaLines = {
@@ -3441,15 +3441,15 @@ export const SchemaLinesSchema: v.GenericSchema<unknown, SchemaLines> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:atomicity-facts
  */
 export type AtomicityFactsFields = {
-  split: boolean;
-  suite: Suite;
-  body: string;
-  "open-prs"?: PrNumbers;
-  effects: Effects;
-  "schema-lines": Values;
-  "dropped-used": boolean;
-  contracts: ContractUses;
-  flips: FlipUses;
+  readonly split: boolean;
+  readonly suite: Suite;
+  readonly body: string;
+  readonly "open-prs"?: PrNumbers;
+  readonly effects: Effects;
+  readonly "schema-lines": Values;
+  readonly "dropped-used": boolean;
+  readonly contracts: ContractUses;
+  readonly flips: FlipUses;
 };
 
 /**
@@ -3458,7 +3458,7 @@ export type AtomicityFactsFields = {
  * @intent Gives atomicity what it checks
  * @see urn:urn-smith-tools:risk-scan:definition:atomicity-facts
  */
-export type AtomicityFacts = AtomicityFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:atomicity-facts">;
+export type AtomicityFacts = AtomicityFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:atomicity-facts">;
 
 /** Every fact that the atomicity checks read about a pull request that does not split, before URN Smith checks it */
 export type UncheckedAtomicityFacts = {
@@ -3488,15 +3488,15 @@ export const AtomicityFactsSchema: v.GenericSchema<unknown, AtomicityFacts> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:split-unit
  */
 export type SplitUnitFields = {
-  path: string;
-  effect: Effect;
-  surface: Surface;
-  band: Band;
-  companion: boolean;
-  s: Score;
-  d: Score;
-  rpn: Count;
-  text?: string;
+  readonly path: string;
+  readonly effect: Effect;
+  readonly surface: Surface;
+  readonly band: Band;
+  readonly companion: boolean;
+  readonly s: Score;
+  readonly d: Score;
+  readonly rpn: Count;
+  readonly text?: string;
 };
 
 /**
@@ -3505,7 +3505,7 @@ export type SplitUnitFields = {
  * @intent Gives the split plan the facts of one file
  * @see urn:urn-smith-tools:risk-scan:definition:split-unit
  */
-export type SplitUnit = SplitUnitFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:split-unit">;
+export type SplitUnit = SplitUnitFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:split-unit">;
 
 /** One changed file as the split plan sees it, with the head text of a docs file, before URN Smith checks it */
 export type UncheckedSplitUnit = {
@@ -3554,8 +3554,8 @@ export const SplitUnitsSchema: v.GenericSchema<unknown, SplitUnits> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:commit-paths
  */
 export type CommitPathsFields = {
-  sha: string;
-  paths: Values;
+  readonly sha: string;
+  readonly paths: Values;
 };
 
 /**
@@ -3564,7 +3564,7 @@ export type CommitPathsFields = {
  * @intent Tells the split plan which group each commit belongs to
  * @see urn:urn-smith-tools:risk-scan:definition:commit-paths
  */
-export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:commit-paths">;
+export type CommitPaths = CommitPathsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:commit-paths">;
 
 /** A commit and the paths that it changes, before URN Smith checks it */
 export type UncheckedCommitPaths = {
@@ -3606,12 +3606,12 @@ export const CommitPathListSchema: v.GenericSchema<unknown, CommitPathList> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:split-facts
  */
 export type SplitFactsFields = {
-  units: SplitUnits;
-  commits: CommitPathList;
-  "merge-base": string;
-  head: string;
-  flips?: string;
-  bands: Bands;
+  readonly units: SplitUnits;
+  readonly commits: CommitPathList;
+  readonly "merge-base": string;
+  readonly head: string;
+  readonly flips?: string;
+  readonly bands: Bands;
 };
 
 /**
@@ -3620,7 +3620,7 @@ export type SplitFactsFields = {
  * @intent Gives split-plan what it plans
  * @see urn:urn-smith-tools:risk-scan:definition:split-facts
  */
-export type SplitFacts = SplitFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:split-facts">;
+export type SplitFacts = SplitFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:split-facts">;
 
 /** The files and commits of a pull request, its base and head, the flag registry that it flips, and the bands of the risk map, before URN Smith checks it */
 export type UncheckedSplitFacts = {
@@ -3685,12 +3685,12 @@ export const StrategySchema: v.GenericSchema<unknown, Strategy> = rt.define<Stra
  * @see urn:urn-smith-tools:risk-scan:definition:split-group
  */
 export type SplitGroupFields = {
-  step: SplitStep;
-  effect: Effect;
-  risk: Count;
-  band: Band;
-  paths: Values;
-  commits: Values;
+  readonly step: SplitStep;
+  readonly effect: Effect;
+  readonly risk: Count;
+  readonly band: Band;
+  readonly paths: Values;
+  readonly commits: Values;
 };
 
 /**
@@ -3699,7 +3699,7 @@ export type SplitGroupFields = {
  * @intent Holds one part of a split plan
  * @see urn:urn-smith-tools:risk-scan:definition:split-group
  */
-export type SplitGroup = SplitGroupFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:split-group">;
+export type SplitGroup = SplitGroupFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:split-group">;
 
 /** One pull request of a split, with its step, Effect, risk, band, paths and commits, before URN Smith checks it */
 export type UncheckedSplitGroup = {
@@ -3745,10 +3745,10 @@ export const SplitGroupsSchema: v.GenericSchema<unknown, SplitGroups> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:split-plan
  */
 export type SplitPlanFields = {
-  strategy: Strategy;
-  groups: SplitGroups;
-  manual: Values;
-  commands: Values;
+  readonly strategy: Strategy;
+  readonly groups: SplitGroups;
+  readonly manual: Values;
+  readonly commands: Values;
 };
 
 /**
@@ -3757,7 +3757,7 @@ export type SplitPlanFields = {
  * @intent Tells the author how to split a pull request
  * @see urn:urn-smith-tools:risk-scan:definition:split-plan
  */
-export type SplitPlan = SplitPlanFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:split-plan">;
+export type SplitPlan = SplitPlanFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:split-plan">;
 
 /** The strategy, groups, commits that span groups, and git commands of a split, before URN Smith checks it */
 export type UncheckedSplitPlan = {
@@ -3782,10 +3782,10 @@ export const SplitPlanSchema: v.GenericSchema<unknown, SplitPlan> = rt.define<Sp
  * @see urn:urn-smith-tools:risk-scan:definition:report-failure
  */
 export type ReportFailureFields = {
-  rule: string;
-  message: string;
-  commit?: string;
-  path?: string;
+  readonly rule: string;
+  readonly message: string;
+  readonly commit?: string;
+  readonly path?: string;
 };
 
 /**
@@ -3794,7 +3794,7 @@ export type ReportFailureFields = {
  * @intent Gives the comment one line of the failed checks
  * @see urn:urn-smith-tools:risk-scan:definition:report-failure
  */
-export type ReportFailure = ReportFailureFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:report-failure">;
+export type ReportFailure = ReportFailureFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:report-failure">;
 
 /** A failed check as the comment shows it, with its commit and path when it has them, before URN Smith checks it */
 export type UncheckedReportFailure = {
@@ -3838,12 +3838,12 @@ export const ReportFailuresSchema: v.GenericSchema<unknown, ReportFailures> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:report-unit
  */
 export type ReportUnitFields = {
-  path: string;
-  s: Score;
-  o: Score;
-  d: Score;
-  rpn: Count;
-  reasons: Values;
+  readonly path: string;
+  readonly s: Score;
+  readonly o: Score;
+  readonly d: Score;
+  readonly rpn: Count;
+  readonly reasons: Values;
 };
 
 /**
@@ -3852,7 +3852,7 @@ export type ReportUnitFields = {
  * @intent Gives the comment one row of its table
  * @see urn:urn-smith-tools:risk-scan:definition:report-unit
  */
-export type ReportUnit = ReportUnitFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:report-unit">;
+export type ReportUnit = ReportUnitFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:report-unit">;
 
 /** One scored file as the comment shows it, before URN Smith checks it */
 export type UncheckedReportUnit = {
@@ -3898,8 +3898,8 @@ export const ReportUnitsSchema: v.GenericSchema<unknown, ReportUnits> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:report-split
  */
 export type ReportSplitFields = {
-  failed: Values;
-  plan: SplitPlan;
+  readonly failed: Values;
+  readonly plan: SplitPlan;
 };
 
 /**
@@ -3908,7 +3908,7 @@ export type ReportSplitFields = {
  * @intent Gives the comment its split section
  * @see urn:urn-smith-tools:risk-scan:definition:report-split
  */
-export type ReportSplit = ReportSplitFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:report-split">;
+export type ReportSplit = ReportSplitFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:report-split">;
 
 /** The homogeneity rules that a pull request breaks and the plan that splits it, before URN Smith checks it */
 export type UncheckedReportSplit = {
@@ -3931,16 +3931,16 @@ export const ReportSplitSchema: v.GenericSchema<unknown, ReportSplit> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:comment-facts
  */
 export type CommentFactsFields = {
-  verdict: Verdict;
-  risk: Count;
-  band: Band;
-  overrides: Values;
-  shadow: boolean;
-  failures: ReportFailures;
-  split?: ReportSplit;
-  atomicity: Values;
-  unmatched: Values;
-  units: ReportUnits;
+  readonly verdict: Verdict;
+  readonly risk: Count;
+  readonly band: Band;
+  readonly overrides: Values;
+  readonly shadow: boolean;
+  readonly failures: ReportFailures;
+  readonly split?: ReportSplit;
+  readonly atomicity: Values;
+  readonly unmatched: Values;
+  readonly units: ReportUnits;
 };
 
 /**
@@ -3949,7 +3949,7 @@ export type CommentFactsFields = {
  * @intent Gives risk-comment what it writes
  * @see urn:urn-smith-tools:risk-scan:definition:comment-facts
  */
-export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:comment-facts">;
+export type CommentFacts = CommentFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:comment-facts">;
 
 /** The verdict, risk, band and overrides of a pull request, its failed checks, its split, its atomicity, its scored files, and whether the scan runs in shadow mode, before URN Smith checks it */
 export type UncheckedCommentFacts = {
@@ -3980,9 +3980,9 @@ export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.def
  * @see urn:urn-smith-tools:risk-scan:definition:squash-facts
  */
 export type SquashFactsFields = {
-  effects: Effects;
-  risk: Count;
-  band: Band;
+  readonly effects: Effects;
+  readonly risk: Count;
+  readonly band: Band;
 };
 
 /**
@@ -3991,7 +3991,7 @@ export type SquashFactsFields = {
  * @intent Gives squash-trailers what it writes
  * @see urn:urn-smith-tools:risk-scan:definition:squash-facts
  */
-export type SquashFacts = SquashFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:squash-facts">;
+export type SquashFacts = SquashFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:squash-facts">;
 
 /** The Effects, risk and band of a pull request, before URN Smith checks it */
 export type UncheckedSquashFacts = {
@@ -4015,9 +4015,9 @@ export const SquashFactsSchema: v.GenericSchema<unknown, SquashFacts> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:hotspot-facts
  */
 export type HotspotFactsFields = {
-  log: string;
-  until: Count;
-  "lookback-days": Count;
+  readonly log: string;
+  readonly until: Count;
+  readonly "lookback-days": Count;
 };
 
 /**
@@ -4026,7 +4026,7 @@ export type HotspotFactsFields = {
  * @intent Gives hotspot-count what it counts
  * @see urn:urn-smith-tools:risk-scan:definition:hotspot-facts
  */
-export type HotspotFacts = HotspotFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:hotspot-facts">;
+export type HotspotFacts = HotspotFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:hotspot-facts">;
 
 /** The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts, before URN Smith checks it */
 export type UncheckedHotspotFacts = {
@@ -4050,9 +4050,9 @@ export const HotspotFactsSchema: v.GenericSchema<unknown, HotspotFacts> = rt.def
  * @see urn:urn-smith-tools:risk-scan:definition:reference-facts
  */
 export type ReferenceFactsFields = {
-  text?: string;
-  from: string;
-  targets: Values;
+  readonly text?: string;
+  readonly from: string;
+  readonly targets: Values;
 };
 
 /**
@@ -4061,7 +4061,7 @@ export type ReferenceFactsFields = {
  * @intent Gives contract-references what it reads
  * @see urn:urn-smith-tools:risk-scan:definition:reference-facts
  */
-export type ReferenceFacts = ReferenceFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:reference-facts">;
+export type ReferenceFacts = ReferenceFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:reference-facts">;
 
 /** The text of a file, its path, and the contract files that it can import, before URN Smith checks it */
 export type UncheckedReferenceFacts = {
@@ -4085,9 +4085,9 @@ export const ReferenceFactsSchema: v.GenericSchema<unknown, ReferenceFacts> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:structure-facts
  */
 export type StructureFactsFields = {
-  path: string;
-  base?: string;
-  head?: string;
+  readonly path: string;
+  readonly base?: string;
+  readonly head?: string;
 };
 
 /**
@@ -4096,7 +4096,7 @@ export type StructureFactsFields = {
  * @intent Gives structure-compare what it compares
  * @see urn:urn-smith-tools:risk-scan:definition:structure-facts
  */
-export type StructureFacts = StructureFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:structure-facts">;
+export type StructureFacts = StructureFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:structure-facts">;
 
 /** The path of a file, and the JSON of its base and head when the shell could read them as JSON or YAML, before URN Smith checks it */
 export type UncheckedStructureFacts = {
@@ -4120,9 +4120,9 @@ export const StructureFactsSchema: v.GenericSchema<unknown, StructureFacts> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:structure-result
  */
 export type StructureResultFields = {
-  structured: boolean;
-  equal: boolean;
-  subset: boolean;
+  readonly structured: boolean;
+  readonly equal: boolean;
+  readonly subset: boolean;
 };
 
 /**
@@ -4131,7 +4131,7 @@ export type StructureResultFields = {
  * @intent Tells the Effect checks how the data of a file changed
  * @see urn:urn-smith-tools:risk-scan:definition:structure-result
  */
-export type StructureResult = StructureResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:structure-result">;
+export type StructureResult = StructureResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:structure-result">;
 
 /** Whether a file holds JSON or YAML, whether its base and head hold the same data, and whether its head keeps every value of its base, before URN Smith checks it */
 export type UncheckedStructureResult = {
@@ -4174,10 +4174,10 @@ export const RolloutSchema: v.GenericSchema<unknown, Rollout> = rt.define<Rollou
  * @see urn:urn-smith-tools:risk-scan:definition:status-facts
  */
 export type StatusFactsFields = {
-  verdict: Verdict;
-  risk: Count;
-  rollout: Rollout;
-  labels: Values;
+  readonly verdict: Verdict;
+  readonly risk: Count;
+  readonly rollout: Rollout;
+  readonly labels: Values;
 };
 
 /**
@@ -4186,7 +4186,7 @@ export type StatusFactsFields = {
  * @intent Gives pr-status what it decides
  * @see urn:urn-smith-tools:risk-scan:definition:status-facts
  */
-export type StatusFacts = StatusFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:status-facts">;
+export type StatusFacts = StatusFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:status-facts">;
 
 /** The verdict, risk and rollout of a scan, and the labels of its pull request, before URN Smith checks it */
 export type UncheckedStatusFacts = {
@@ -4230,13 +4230,13 @@ export const StatusStateSchema: v.GenericSchema<unknown, StatusState> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:pr-status
  */
 export type PrStatusFields = {
-  label: string;
-  stale: Values;
-  state: StatusState;
-  description: string;
-  previous?: Verdict;
-  dismiss: boolean;
-  automerge: boolean;
+  readonly label: string;
+  readonly stale: Values;
+  readonly state: StatusState;
+  readonly description: string;
+  readonly previous?: Verdict;
+  readonly dismiss: boolean;
+  readonly automerge: boolean;
 };
 
 /**
@@ -4245,7 +4245,7 @@ export type PrStatusFields = {
  * @intent Tells the shell what to change on the pull request
  * @see urn:urn-smith-tools:risk-scan:definition:pr-status
  */
-export type PrStatus = PrStatusFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:pr-status">;
+export type PrStatus = PrStatusFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:pr-status">;
 
 /** The risk label of a pull request, its stale risk labels, the state and description of its commit status, the verdict before this scan, and whether to clear approvals and merge on its own, before URN Smith checks it */
 export type UncheckedPrStatus = {
@@ -4273,7 +4273,7 @@ export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrSt
  * @see urn:urn-smith-tools:risk-scan:definition:reason-query
  */
 export type ReasonQueryFields = {
-  reason: Reason;
+  readonly reason: Reason;
 };
 
 /**
@@ -4282,7 +4282,7 @@ export type ReasonQueryFields = {
  * @intent Gives reason-words its one input
  * @see urn:urn-smith-tools:risk-scan:definition:reason-query
  */
-export type ReasonQuery = ReasonQueryFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:reason-query">;
+export type ReasonQuery = ReasonQueryFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:reason-query">;
 
 /** One reason of a risk score, before URN Smith checks it */
 export type UncheckedReasonQuery = {
@@ -4304,8 +4304,8 @@ export const ReasonQuerySchema: v.GenericSchema<unknown, ReasonQuery> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:commit-kind
  */
 export type CommitKindFields = {
-  type?: string;
-  breaking: boolean;
+  readonly type?: string;
+  readonly breaking: boolean;
 };
 
 /**
@@ -4314,7 +4314,7 @@ export type CommitKindFields = {
  * @intent Gives allowed-effects what decides
  * @see urn:urn-smith-tools:risk-scan:definition:commit-kind
  */
-export type CommitKind = CommitKindFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:commit-kind">;
+export type CommitKind = CommitKindFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:commit-kind">;
 
 /** The type of a commit, when its header has one, and whether it is a breaking change, before URN Smith checks it */
 export type UncheckedCommitKind = {
@@ -4375,9 +4375,9 @@ export const DecisionNumbersSchema: v.GenericSchema<unknown, DecisionNumbers> = 
  * @see urn:urn-smith-tools:risk-scan:definition:decision-facts
  */
 export type DecisionFactsFields = {
-  raw: RawMessage;
-  folder?: string;
-  records: DecisionNumbers;
+  readonly raw: RawMessage;
+  readonly folder?: string;
+  readonly records: DecisionNumbers;
 };
 
 /**
@@ -4386,7 +4386,7 @@ export type DecisionFactsFields = {
  * @intent Gives decision-problems what it checks
  * @see urn:urn-smith-tools:risk-scan:definition:decision-facts
  */
-export type DecisionFacts = DecisionFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:decision-facts">;
+export type DecisionFacts = DecisionFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:decision-facts">;
 
 /** The text of a commit message, the folder of the decision records, when docs-map.yml names one, and the numbers of the records in it, before URN Smith checks it */
 export type UncheckedDecisionFacts = {
@@ -4410,8 +4410,8 @@ export const DecisionFactsSchema: v.GenericSchema<unknown, DecisionFacts> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:settings-copies
  */
 export type SettingsCopiesFields = {
-  "on-base": boolean;
-  "on-head": boolean;
+  readonly "on-base": boolean;
+  readonly "on-head": boolean;
 };
 
 /**
@@ -4420,7 +4420,7 @@ export type SettingsCopiesFields = {
  * @intent Gives settings-source what decides
  * @see urn:urn-smith-tools:risk-scan:definition:settings-copies
  */
-export type SettingsCopies = SettingsCopiesFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:settings-copies">;
+export type SettingsCopies = SettingsCopiesFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:settings-copies">;
 
 /** Whether the base and the head of a pull request each have the file of the settings, before URN Smith checks it */
 export type UncheckedSettingsCopies = {
@@ -4462,8 +4462,8 @@ export const SettingsSourceSchema: v.GenericSchema<unknown, SettingsSource> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:rename
  */
 export type RenameFields = {
-  from: string;
-  to: string;
+  readonly from: string;
+  readonly to: string;
 };
 
 /**
@@ -4472,7 +4472,7 @@ export type RenameFields = {
  * @intent Holds one name that changed
  * @see urn:urn-smith-tools:risk-scan:definition:rename
  */
-export type Rename = RenameFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:rename">;
+export type Rename = RenameFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:rename">;
 
 /** The old and the new name of an identifier in a file whose structure is the same, before URN Smith checks it */
 export type UncheckedRename = {
@@ -4514,7 +4514,7 @@ export const RenamesSchema: v.GenericSchema<unknown, Renames> = rt.define<Rename
  * @see urn:urn-smith-tools:risk-scan:definition:rename-list
  */
 export type RenameListFields = {
-  renames: Renames;
+  readonly renames: Renames;
 };
 
 /**
@@ -4523,7 +4523,7 @@ export type RenameListFields = {
  * @intent Gives rename-conflicts its one input
  * @see urn:urn-smith-tools:risk-scan:definition:rename-list
  */
-export type RenameList = RenameListFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:rename-list">;
+export type RenameList = RenameListFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:rename-list">;
 
 /** The names that changed in all files of a pull request, before URN Smith checks it */
 export type UncheckedRenameList = {
@@ -4545,13 +4545,13 @@ export const RenameListSchema: v.GenericSchema<unknown, RenameList> = rt.define<
  * @see urn:urn-smith-tools:risk-scan:definition:mechanical-facts
  */
 export type MechanicalFactsFields = {
-  status: Status;
-  "both-texts": boolean;
-  "same-text": boolean;
-  script: boolean;
-  "same-structure": boolean;
-  renames: Renames;
-  conflicts: Values;
+  readonly status: Status;
+  readonly "both-texts": boolean;
+  readonly "same-text": boolean;
+  readonly script: boolean;
+  readonly "same-structure": boolean;
+  readonly renames: Renames;
+  readonly conflicts: Values;
 };
 
 /**
@@ -4560,7 +4560,7 @@ export type MechanicalFactsFields = {
  * @intent Gives mechanical-change what decides
  * @see urn:urn-smith-tools:risk-scan:definition:mechanical-facts
  */
-export type MechanicalFacts = MechanicalFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:mechanical-facts">;
+export type MechanicalFacts = MechanicalFactsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:mechanical-facts">;
 
 /** The status of a file, whether both of its versions have a text, whether the texts are the same, whether it is a script, whether its structure is the same, the names that changed in it, and the names whose new name differs between files, before URN Smith checks it */
 export type UncheckedMechanicalFacts = {
@@ -4663,7 +4663,7 @@ export const TierNameSchema: v.GenericSchema<unknown, TierName> = rt.define<Tier
  * @intent Sorts each path into its Surface
  * @see urn:urn-smith-tools:risk-scan:definition:surface-patterns
  */
-export type SurfacePatterns = { [key: string]: MapPatterns } & v.Brand<"urn:urn-smith-tools:risk-scan:definition:surface-patterns">;
+export type SurfacePatterns = { readonly [key: string]: MapPatterns } & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:surface-patterns">;
 
 /** The patterns of each Surface, before URN Smith checks it */
 export type UncheckedSurfacePatterns = { [key: string]: UncheckedMapPatterns };
@@ -4682,7 +4682,7 @@ export const SurfacePatternsSchema: v.GenericSchema<unknown, SurfacePatterns> = 
  * @intent Gives each path its tier
  * @see urn:urn-smith-tools:risk-scan:definition:tier-patterns
  */
-export type TierPatterns = { [key: string]: MapPatterns } & v.Brand<"urn:urn-smith-tools:risk-scan:definition:tier-patterns">;
+export type TierPatterns = { readonly [key: string]: MapPatterns } & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:tier-patterns">;
 
 /** The patterns of each tier, before URN Smith checks it */
 export type UncheckedTierPatterns = { [key: string]: UncheckedMapPatterns };
@@ -4778,8 +4778,8 @@ export const ShareSchema: v.GenericSchema<unknown, Share> = rt.define<Share>("ur
  * @see urn:urn-smith-tools:risk-scan:definition:map-defaults
  */
 export type MapDefaultsFields = {
-  surface: Surface;
-  tier: Tier;
+  readonly surface: Surface;
+  readonly tier: Tier;
 };
 
 /**
@@ -4788,7 +4788,7 @@ export type MapDefaultsFields = {
  * @intent Gives each path a Surface and a tier
  * @see urn:urn-smith-tools:risk-scan:definition:map-defaults
  */
-export type MapDefaults = MapDefaultsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:map-defaults">;
+export type MapDefaults = MapDefaultsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:map-defaults">;
 
 /** The Surface and the tier of a path that no pattern matches, before URN Smith checks it */
 export type UncheckedMapDefaults = {
@@ -4811,8 +4811,8 @@ export const MapDefaultsSchema: v.GenericSchema<unknown, MapDefaults> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:logic-limits
  */
 export type LogicLimitsFields = {
-  "o3-max": Count;
-  "o4-max": Count;
+  readonly "o3-max": Count;
+  readonly "o4-max": Count;
 };
 
 /**
@@ -4821,7 +4821,7 @@ export type LogicLimitsFields = {
  * @intent Scales the Occurrence by the size of a change
  * @see urn:urn-smith-tools:risk-scan:definition:logic-limits
  */
-export type LogicLimits = LogicLimitsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:logic-limits">;
+export type LogicLimits = LogicLimitsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:logic-limits">;
 
 /** The most logic lines of a change with an Occurrence of 3, and with an Occurrence of 4, before URN Smith checks it */
 export type UncheckedLogicLimits = {
@@ -4844,8 +4844,8 @@ export const LogicLimitsSchema: v.GenericSchema<unknown, LogicLimits> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:complexity-limits
  */
 export type ComplexityLimitsFields = {
-  "o3-max": WholeNumber;
-  "o4-max": WholeNumber;
+  readonly "o3-max": WholeNumber;
+  readonly "o4-max": WholeNumber;
 };
 
 /**
@@ -4854,7 +4854,7 @@ export type ComplexityLimitsFields = {
  * @intent Scales the Occurrence by the branches that a change adds
  * @see urn:urn-smith-tools:risk-scan:definition:complexity-limits
  */
-export type ComplexityLimits = ComplexityLimitsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:complexity-limits">;
+export type ComplexityLimits = ComplexityLimitsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:complexity-limits">;
 
 /** The most added complexity that does not raise the Occurrence, and the most that raises it to 4, before URN Smith checks it */
 export type UncheckedComplexityLimits = {
@@ -4877,9 +4877,9 @@ export const ComplexityLimitsSchema: v.GenericSchema<unknown, ComplexityLimits> 
  * @see urn:urn-smith-tools:risk-scan:definition:hotspot-limits
  */
 export type HotspotLimitsFields = {
-  "lookback-days": Count;
-  "o4-incidents": IncidentCount;
-  "o5-incidents": IncidentCount;
+  readonly "lookback-days": Count;
+  readonly "o4-incidents": IncidentCount;
+  readonly "o5-incidents": IncidentCount;
 };
 
 /**
@@ -4888,7 +4888,7 @@ export type HotspotLimitsFields = {
  * @intent Scales the Occurrence by the past of a file
  * @see urn:urn-smith-tools:risk-scan:definition:hotspot-limits
  */
-export type HotspotLimits = HotspotLimitsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:hotspot-limits">;
+export type HotspotLimits = HotspotLimitsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:hotspot-limits">;
 
 /** The days that the scan looks back for fixes, and the incidents that raise the Occurrence to 4 and to 5, before URN Smith checks it */
 export type UncheckedHotspotLimits = {
@@ -4912,10 +4912,10 @@ export const HotspotLimitsSchema: v.GenericSchema<unknown, HotspotLimits> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:occurrence-settings
  */
 export type OccurrenceSettingsFields = {
-  "logic-lines": LogicLimits;
-  "complexity-delta": ComplexityLimits;
-  hotspot: HotspotLimits;
-  "concurrency-patterns": Values;
+  readonly "logic-lines": LogicLimits;
+  readonly "complexity-delta": ComplexityLimits;
+  readonly hotspot: HotspotLimits;
+  readonly "concurrency-patterns": Values;
 };
 
 /**
@@ -4924,7 +4924,7 @@ export type OccurrenceSettingsFields = {
  * @intent Sets how likely a bug is
  * @see urn:urn-smith-tools:risk-scan:definition:occurrence-settings
  */
-export type OccurrenceSettings = OccurrenceSettingsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:occurrence-settings">;
+export type OccurrenceSettings = OccurrenceSettingsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:occurrence-settings">;
 
 /** The limits of the logic lines, the complexity and the incidents of a file, and the patterns of concurrent code, before URN Smith checks it */
 export type UncheckedOccurrenceSettings = {
@@ -4949,7 +4949,7 @@ export const OccurrenceSettingsSchema: v.GenericSchema<unknown, OccurrenceSettin
  * @see urn:urn-smith-tools:risk-scan:definition:flag-settings
  */
 export type FlagSettingsFields = {
-  registry: string;
+  readonly registry: string;
 };
 
 /**
@@ -4958,7 +4958,7 @@ export type FlagSettingsFields = {
  * @intent Tells the scan where to read which flags are off
  * @see urn:urn-smith-tools:risk-scan:definition:flag-settings
  */
-export type FlagSettings = FlagSettingsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:flag-settings">;
+export type FlagSettings = FlagSettingsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:flag-settings">;
 
 /** The path of the registry of feature flags, before URN Smith checks it */
 export type UncheckedFlagSettings = {
@@ -4980,11 +4980,11 @@ export const FlagSettingsSchema: v.GenericSchema<unknown, FlagSettings> = rt.def
  * @see urn:urn-smith-tools:risk-scan:definition:detection-settings
  */
 export type DetectionSettingsFields = {
-  "coverage-report": string;
-  "d2-min-coverage": Percent;
-  "d3-min-coverage": Percent;
-  flags?: FlagSettings;
-  "canary-services"?: MapPatterns;
+  readonly "coverage-report": string;
+  readonly "d2-min-coverage": Percent;
+  readonly "d3-min-coverage": Percent;
+  readonly flags?: FlagSettings;
+  readonly "canary-services"?: MapPatterns;
 };
 
 /**
@@ -4993,7 +4993,7 @@ export type DetectionSettingsFields = {
  * @intent Sets how likely a check finds a bug
  * @see urn:urn-smith-tools:risk-scan:definition:detection-settings
  */
-export type DetectionSettings = DetectionSettingsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:detection-settings">;
+export type DetectionSettings = DetectionSettingsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:detection-settings">;
 
 /** The path of the coverage report, the coverage that a Detection of 2 and of 3 needs, the registry of the flags, and the patterns of the services with a canary, before URN Smith checks it */
 export type UncheckedDetectionSettings = {
@@ -5019,8 +5019,8 @@ export const DetectionSettingsSchema: v.GenericSchema<unknown, DetectionSettings
  * @see urn:urn-smith-tools:risk-scan:definition:split-settings
  */
 export type SplitSettingsFields = {
-  "dilution-share": Share;
-  "dilution-min-lines": Count;
+  readonly "dilution-share": Share;
+  readonly "dilution-min-lines": Count;
 };
 
 /**
@@ -5029,7 +5029,7 @@ export type SplitSettingsFields = {
  * @intent Sets when a pull request hides its riskiest part
  * @see urn:urn-smith-tools:risk-scan:definition:split-settings
  */
-export type SplitSettings = SplitSettingsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:split-settings">;
+export type SplitSettings = SplitSettingsFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:split-settings">;
 
 /** The share of the riskiest band under which it counts as buried, and the lines of other changes that it takes, before URN Smith checks it */
 export type UncheckedSplitSettings = {
@@ -5052,17 +5052,17 @@ export const SplitSettingsSchema: v.GenericSchema<unknown, SplitSettings> = rt.d
  * @see urn:urn-smith-tools:risk-scan:definition:risk-map
  */
 export type RiskMapFields = {
-  version: FormatVersion;
-  rollout?: Rollout;
-  defaults: MapDefaults;
-  surfaces: SurfacePatterns;
-  "instruction-imports"?: boolean;
-  tiers: TierPatterns;
-  "irreversible-paths"?: MapPatterns;
-  occurrence: OccurrenceSettings;
-  detection: DetectionSettings;
-  bands: Bands;
-  split: SplitSettings;
+  readonly version: FormatVersion;
+  readonly rollout?: Rollout;
+  readonly defaults: MapDefaults;
+  readonly surfaces: SurfacePatterns;
+  readonly "instruction-imports"?: boolean;
+  readonly tiers: TierPatterns;
+  readonly "irreversible-paths"?: MapPatterns;
+  readonly occurrence: OccurrenceSettings;
+  readonly detection: DetectionSettings;
+  readonly bands: Bands;
+  readonly split: SplitSettings;
 };
 
 /**
@@ -5071,7 +5071,7 @@ export type RiskMapFields = {
  * @intent Refuses a file that the scan cannot read, and names each problem in it
  * @see urn:urn-smith-tools:risk-scan:definition:risk-map
  */
-export type RiskMap = RiskMapFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:risk-map">;
+export type RiskMap = RiskMapFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:risk-map">;
 
 /** The settings of risk-map.yml, with a hyphen for each underscore in a name. A file with no rollout is in shadow mode, before URN Smith checks it */
 export type UncheckedRiskMap = {
@@ -5103,7 +5103,7 @@ export const RiskMapSchema: v.GenericSchema<unknown, RiskMap> = rt.define<RiskMa
  * @see urn:urn-smith-tools:risk-scan:definition:pattern-list
  */
 export type PatternListFields = {
-  patterns: Values;
+  readonly patterns: Values;
 };
 
 /**
@@ -5112,7 +5112,7 @@ export type PatternListFields = {
  * @intent Gives unreadable-patterns its one input
  * @see urn:urn-smith-tools:risk-scan:definition:pattern-list
  */
-export type PatternList = PatternListFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:pattern-list">;
+export type PatternList = PatternListFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:pattern-list">;
 
 /** The patterns of concurrent code of risk-map.yml, before URN Smith checks it */
 export type UncheckedPatternList = {
@@ -5134,30 +5134,30 @@ export const PatternListSchema: v.GenericSchema<unknown, PatternList> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:scored-file
  */
 export type ScoredFileFields = {
-  path: string;
-  "old-path"?: string;
-  status: Status;
-  surface: Surface;
-  tier: Tier;
-  effect: Effect;
-  reversible: boolean;
-  companion: boolean;
-  lockfile: boolean;
-  "logic-lines": Count;
-  "complexity-delta": WholeNumber;
-  "hotspot-incidents": Count;
-  "diff-coverage"?: Percent;
-  "rollout-control": boolean;
-  verification?: Verification;
-  s: Score;
-  o: Score;
-  d: Score;
-  rpn: RiskBound;
-  band: Band;
-  "chance-of-a-bug": string;
-  "chance-we-miss-it": string;
-  reasons: Values;
-  commits: Values;
+  readonly path: string;
+  readonly "old-path"?: string;
+  readonly status: Status;
+  readonly surface: Surface;
+  readonly tier: Tier;
+  readonly effect: Effect;
+  readonly reversible: boolean;
+  readonly companion: boolean;
+  readonly lockfile: boolean;
+  readonly "logic-lines": Count;
+  readonly "complexity-delta": WholeNumber;
+  readonly "hotspot-incidents": Count;
+  readonly "diff-coverage"?: Percent;
+  readonly "rollout-control": boolean;
+  readonly verification?: Verification;
+  readonly s: Score;
+  readonly o: Score;
+  readonly d: Score;
+  readonly rpn: RiskBound;
+  readonly band: Band;
+  readonly "chance-of-a-bug": string;
+  readonly "chance-we-miss-it": string;
+  readonly reasons: Values;
+  readonly commits: Values;
 };
 
 /**
@@ -5166,7 +5166,7 @@ export type ScoredFileFields = {
  * @intent Tells the next step all that the scan knows about a file
  * @see urn:urn-smith-tools:risk-scan:definition:scored-file
  */
-export type ScoredFile = ScoredFileFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:scored-file">;
+export type ScoredFile = ScoredFileFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:scored-file">;
 
 /** One changed file of the report, with its old path, its status, its Surface, tier and Effect, what the scan measured, its scores and band, the reasons for them, and the commits that change it, before URN Smith checks it */
 export type UncheckedScoredFile = {
@@ -5230,11 +5230,11 @@ export const ScoredFilesSchema: v.GenericSchema<unknown, ScoredFiles> = rt.defin
  * @see urn:urn-smith-tools:risk-scan:definition:report-problem
  */
 export type ReportProblemFields = {
-  check: CheckKind;
-  rule: string;
-  message: string;
-  path?: string;
-  commit?: string;
+  readonly check: CheckKind;
+  readonly rule: string;
+  readonly message: string;
+  readonly path?: string;
+  readonly commit?: string;
 };
 
 /**
@@ -5243,7 +5243,7 @@ export type ReportProblemFields = {
  * @intent Tells the author what to fix and where
  * @see urn:urn-smith-tools:risk-scan:definition:report-problem
  */
-export type ReportProblem = ReportProblemFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:report-problem">;
+export type ReportProblem = ReportProblemFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:report-problem">;
 
 /** A failed check of the report, its rule, its message, and the path or the commit that it is about, before URN Smith checks it */
 export type UncheckedReportProblem = {
@@ -5288,7 +5288,7 @@ export const ReportProblemsSchema: v.GenericSchema<unknown, ReportProblems> = rt
  * @see urn:urn-smith-tools:risk-scan:definition:atomicity-result
  */
 export type AtomicityResultFields = {
-  failed: Values;
+  readonly failed: Values;
 };
 
 /**
@@ -5297,7 +5297,7 @@ export type AtomicityResultFields = {
  * @intent Holds the checks that failed
  * @see urn:urn-smith-tools:risk-scan:definition:atomicity-result
  */
-export type AtomicityResult = AtomicityResultFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:atomicity-result">;
+export type AtomicityResult = AtomicityResultFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:atomicity-result">;
 
 /** The checks that say the pull request is not safe to merge alone, before URN Smith checks it */
 export type UncheckedAtomicityResult = {
@@ -5319,20 +5319,20 @@ export const AtomicityResultSchema: v.GenericSchema<unknown, AtomicityResult> = 
  * @see urn:urn-smith-tools:risk-scan:definition:report
  */
 export type ReportFields = {
-  "schema-version": FormatVersion;
-  rollout: Rollout;
-  base: string;
-  head: string;
-  verdict: Verdict;
-  risk: Count;
-  band: Band;
-  overrides: Values;
-  units: ScoredFiles;
-  unmatched: Paths;
-  invalid: ReportProblems;
-  homogeneity: MixResult;
-  atomicity: AtomicityResult;
-  "split-plan"?: SplitPlan;
+  readonly "schema-version": FormatVersion;
+  readonly rollout: Rollout;
+  readonly base: string;
+  readonly head: string;
+  readonly verdict: Verdict;
+  readonly risk: Count;
+  readonly band: Band;
+  readonly overrides: Values;
+  readonly units: ScoredFiles;
+  readonly unmatched: Paths;
+  readonly invalid: ReportProblems;
+  readonly homogeneity: MixResult;
+  readonly atomicity: AtomicityResult;
+  readonly "split-plan"?: SplitPlan;
 };
 
 /**
@@ -5341,7 +5341,7 @@ export type ReportFields = {
  * @intent Lets the next step read only a report that the scan wrote
  * @see urn:urn-smith-tools:risk-scan:definition:report
  */
-export type Report = ReportFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:report">;
+export type Report = ReportFields & rt.Checked<"urn:urn-smith-tools:risk-scan:definition:report">;
 
 /** The file that the scan writes for the next step, with a hyphen for each underscore in a name and with no empty value, before URN Smith checks it */
 export type UncheckedReport = {

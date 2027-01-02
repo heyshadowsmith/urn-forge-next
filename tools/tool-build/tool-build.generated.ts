@@ -29,8 +29,8 @@ export const ValuesSchema: v.GenericSchema<unknown, Values> = rt.define<Values>(
  * @see urn:urn-smith-tools:tool-build:definition:folder-files
  */
 export type FolderFilesFields = {
-  path: string;
-  files: Values;
+  readonly path: string;
+  readonly files: Values;
 };
 
 /**
@@ -39,7 +39,7 @@ export type FolderFilesFields = {
  * @intent Gives the tool build the files of one folder
  * @see urn:urn-smith-tools:tool-build:definition:folder-files
  */
-export type FolderFiles = FolderFilesFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-files">;
+export type FolderFiles = FolderFilesFields & rt.Checked<"urn:urn-smith-tools:tool-build:definition:folder-files">;
 
 /** A folder and the names of the files in it, before URN Smith checks it */
 export type UncheckedFolderFiles = {
@@ -81,7 +81,7 @@ export const FolderListSchema: v.GenericSchema<unknown, FolderList> = rt.define<
  * @see urn:urn-smith-tools:tool-build:definition:tool-candidates
  */
 export type ToolCandidatesFields = {
-  folders: FolderList;
+  readonly folders: FolderList;
 };
 
 /**
@@ -90,7 +90,7 @@ export type ToolCandidatesFields = {
  * @intent Gives tool-folders the folders it picks from
  * @see urn:urn-smith-tools:tool-build:definition:tool-candidates
  */
-export type ToolCandidates = ToolCandidatesFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:tool-candidates">;
+export type ToolCandidates = ToolCandidatesFields & rt.Checked<"urn:urn-smith-tools:tool-build:definition:tool-candidates">;
 
 /** The folders right under the tools folder, with the names of their files, before URN Smith checks it */
 export type UncheckedToolCandidates = {
@@ -112,9 +112,9 @@ export const ToolCandidatesSchema: v.GenericSchema<unknown, ToolCandidates> = rt
  * @see urn:urn-smith-tools:tool-build:definition:build-output
  */
 export type BuildOutputFields = {
-  folder: string;
-  stdout: string;
-  stderr: string;
+  readonly folder: string;
+  readonly stdout: string;
+  readonly stderr: string;
 };
 
 /**
@@ -123,7 +123,7 @@ export type BuildOutputFields = {
  * @intent Gives build-failure the output it reports
  * @see urn:urn-smith-tools:tool-build:definition:build-output
  */
-export type BuildOutput = BuildOutputFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:build-output">;
+export type BuildOutput = BuildOutputFields & rt.Checked<"urn:urn-smith-tools:tool-build:definition:build-output">;
 
 /** A tool folder and what URN Smith printed to stdout and stderr when it failed, before URN Smith checks it */
 export type UncheckedBuildOutput = {
@@ -147,9 +147,9 @@ export const BuildOutputSchema: v.GenericSchema<unknown, BuildOutput> = rt.defin
  * @see urn:urn-smith-tools:tool-build:definition:written-file
  */
 export type WrittenFileFields = {
-  file: string;
-  present: boolean;
-  same: boolean;
+  readonly file: string;
+  readonly present: boolean;
+  readonly same: boolean;
 };
 
 /**
@@ -158,7 +158,7 @@ export type WrittenFileFields = {
  * @intent Gives build-differences the facts about one written file
  * @see urn:urn-smith-tools:tool-build:definition:written-file
  */
-export type WrittenFile = WrittenFileFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-file">;
+export type WrittenFile = WrittenFileFields & rt.Checked<"urn:urn-smith-tools:tool-build:definition:written-file">;
 
 /** A file that URN Smith writes, whether the tool folder has it, and whether its copy there is the same as what URN Smith writes, before URN Smith checks it */
 export type UncheckedWrittenFile = {
@@ -201,9 +201,9 @@ export const WrittenFilesSchema: v.GenericSchema<unknown, WrittenFiles> = rt.def
  * @see urn:urn-smith-tools:tool-build:definition:difference-facts
  */
 export type DifferenceFactsFields = {
-  folder: string;
-  written: WrittenFiles;
-  files: Values;
+  readonly folder: string;
+  readonly written: WrittenFiles;
+  readonly files: Values;
 };
 
 /**
@@ -212,7 +212,7 @@ export type DifferenceFactsFields = {
  * @intent Gives build-differences what it compares
  * @see urn:urn-smith-tools:tool-build:definition:difference-facts
  */
-export type DifferenceFacts = DifferenceFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:difference-facts">;
+export type DifferenceFacts = DifferenceFactsFields & rt.Checked<"urn:urn-smith-tools:tool-build:definition:difference-facts">;
 
 /** A tool folder, the files that URN Smith writes into it, and the names of the files it holds, before URN Smith checks it */
 export type UncheckedDifferenceFacts = {
@@ -236,9 +236,9 @@ export const DifferenceFactsSchema: v.GenericSchema<unknown, DifferenceFacts> = 
  * @see urn:urn-smith-tools:tool-build:definition:type-error-facts
  */
 export type TypeErrorFactsFields = {
-  folder: string;
-  copy: string;
-  errors: Values;
+  readonly folder: string;
+  readonly copy: string;
+  readonly errors: Values;
 };
 
 /**
@@ -247,7 +247,7 @@ export type TypeErrorFactsFields = {
  * @intent Gives rebase-errors the errors whose paths it moves
  * @see urn:urn-smith-tools:tool-build:definition:type-error-facts
  */
-export type TypeErrorFacts = TypeErrorFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:type-error-facts">;
+export type TypeErrorFacts = TypeErrorFactsFields & rt.Checked<"urn:urn-smith-tools:tool-build:definition:type-error-facts">;
 
 /** A tool folder, the scratch copy that the type check ran in, and the type errors it found, before URN Smith checks it */
 export type UncheckedTypeErrorFacts = {

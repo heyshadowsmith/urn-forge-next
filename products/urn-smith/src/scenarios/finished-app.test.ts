@@ -46,7 +46,7 @@ const scenariosWith = async (...changes: Change[]): Promise<string[]> => (await 
 
 const inputsWith = async (...changes: Change[]): Promise<string[]> => (await propertyLines(runWith(changes), invoices, () => () => false)).lines;
 
-const RULES = ": keepOrFail(value as T, operation, refusalsIn(schema, value, true))";
+const RULES = ': keepOrFail(value as T, operation, typeof value === "object" && value !== null ? refusedBy(GROUPS.get(schema) ?? [], value) : NONE)';
 const CODE = "invoice-management.implementation.ts";
 
 test("the code of the finished app gives the answers that the commands grade", async () => {

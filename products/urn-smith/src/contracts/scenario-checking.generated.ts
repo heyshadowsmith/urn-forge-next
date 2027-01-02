@@ -482,9 +482,9 @@ export const DocStringSchema: v.GenericSchema<unknown, DocString> = rt.define<Do
  * @see urn:urn-smith:scenario-checking:definition:run-step
  */
 export type RunStepFields = {
-  line: LineNumber;
-  operation: PartUrn;
-  input?: DocString;
+  readonly line: LineNumber;
+  readonly operation: PartUrn;
+  readonly input?: DocString;
 };
 
 /**
@@ -493,7 +493,7 @@ export type RunStepFields = {
  * @intent Gives an operation one input to run on
  * @see urn:urn-smith:scenario-checking:definition:run-step
  */
-export type RunStep = RunStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:run-step">;
+export type RunStep = RunStepFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:run-step">;
 
 /** A When step that runs an operation: its line, the operation and the input, before URN Smith checks it */
 export type UncheckedRunStep = {
@@ -517,9 +517,9 @@ export const RunStepSchema: v.GenericSchema<unknown, RunStep> = rt.define<RunSte
  * @see urn:urn-smith:scenario-checking:definition:check-step
  */
 export type CheckStepFields = {
-  line: LineNumber;
-  definition: PartUrn;
-  value?: DocString;
+  readonly line: LineNumber;
+  readonly definition: PartUrn;
+  readonly value?: DocString;
 };
 
 /**
@@ -528,7 +528,7 @@ export type CheckStepFields = {
  * @intent Gives a definition one value to check
  * @see urn:urn-smith:scenario-checking:definition:check-step
  */
-export type CheckStep = CheckStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:check-step">;
+export type CheckStep = CheckStepFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:check-step">;
 
 /** A When step that checks a value: its line, the definition and the value, before URN Smith checks it */
 export type UncheckedCheckStep = {
@@ -551,7 +551,7 @@ export const CheckStepSchema: v.GenericSchema<unknown, CheckStep> = rt.define<Ch
  * @intent Says what a scenario does
  * @see urn:urn-smith:scenario-checking:definition:when-step
  */
-export type WhenStep = (({ kind: "run" } & RunStep) | ({ kind: "check" } & CheckStep)) & v.Brand<"urn:urn-smith:scenario-checking:definition:when-step">;
+export type WhenStep = (({ kind: "run" } & RunStep) | ({ kind: "check" } & CheckStep)) & rt.Checked<"urn:urn-smith:scenario-checking:definition:when-step">;
 
 /** The When step of a scenario, which runs an operation or checks a value, before URN Smith checks it */
 export type UncheckedWhenStep = (({ kind: "run" } & UncheckedRunStep) | ({ kind: "check" } & UncheckedCheckStep));
@@ -571,9 +571,9 @@ export const WhenStepSchema: v.GenericSchema<unknown, WhenStep> = rt.define<When
  * @see urn:urn-smith:scenario-checking:definition:output-step
  */
 export type OutputStepFields = {
-  line: LineNumber;
-  output: Text;
-  expected?: DocString;
+  readonly line: LineNumber;
+  readonly output: Text;
+  readonly expected?: DocString;
 };
 
 /**
@@ -582,7 +582,7 @@ export type OutputStepFields = {
  * @intent Says which output an operation gives, and its value
  * @see urn:urn-smith:scenario-checking:definition:output-step
  */
-export type OutputStep = OutputStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:output-step">;
+export type OutputStep = OutputStepFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:output-step">;
 
 /** A Then step that expects an output with a value: its line, the name of the output and its value, before URN Smith checks it */
 export type UncheckedOutputStep = {
@@ -606,8 +606,8 @@ export const OutputStepSchema: v.GenericSchema<unknown, OutputStep> = rt.define<
  * @see urn:urn-smith:scenario-checking:definition:no-value-step
  */
 export type NoValueStepFields = {
-  line: LineNumber;
-  output: Text;
+  readonly line: LineNumber;
+  readonly output: Text;
 };
 
 /**
@@ -616,7 +616,7 @@ export type NoValueStepFields = {
  * @intent Says which output an operation gives when the output holds no value
  * @see urn:urn-smith:scenario-checking:definition:no-value-step
  */
-export type NoValueStep = NoValueStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:no-value-step">;
+export type NoValueStep = NoValueStepFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:no-value-step">;
 
 /** A Then step that expects an output with no value: its line and the name of the output, before URN Smith checks it */
 export type UncheckedNoValueStep = {
@@ -639,8 +639,8 @@ export const NoValueStepSchema: v.GenericSchema<unknown, NoValueStep> = rt.defin
  * @see urn:urn-smith:scenario-checking:definition:refused-step
  */
 export type RefusedStepFields = {
-  line: LineNumber;
-  rule: PartUrn;
+  readonly line: LineNumber;
+  readonly rule: PartUrn;
 };
 
 /**
@@ -649,7 +649,7 @@ export type RefusedStepFields = {
  * @intent Says which rule refuses the input or the value
  * @see urn:urn-smith:scenario-checking:definition:refused-step
  */
-export type RefusedStep = RefusedStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:refused-step">;
+export type RefusedStep = RefusedStepFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:refused-step">;
 
 /** A Then step that expects a refusal: its line and the rule that refuses, before URN Smith checks it */
 export type UncheckedRefusedStep = {
@@ -672,8 +672,8 @@ export const RefusedStepSchema: v.GenericSchema<unknown, RefusedStep> = rt.defin
  * @see urn:urn-smith:scenario-checking:definition:fails-step
  */
 export type FailsStepFields = {
-  line: LineNumber;
-  reason?: Text;
+  readonly line: LineNumber;
+  readonly reason?: Text;
 };
 
 /**
@@ -682,7 +682,7 @@ export type FailsStepFields = {
  * @intent Says that the operation fails for the input, as its description says it does
  * @see urn:urn-smith:scenario-checking:definition:fails-step
  */
-export type FailsStep = FailsStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:fails-step">;
+export type FailsStep = FailsStepFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:fails-step">;
 
 /** A Then step that expects the run to fail: its line, and the reason when the step names one, before URN Smith checks it */
 export type UncheckedFailsStep = {
@@ -704,7 +704,7 @@ export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<Fa
  * @intent Says what a scenario expects
  * @see urn:urn-smith:scenario-checking:definition:then-step
  */
-export type ThenStep = (({ kind: "output" } & OutputStep) | ({ kind: "no-value-output" } & NoValueStep) | ({ kind: "input-refused" } & RefusedStep) | ({ kind: "value-refused" } & RefusedStep) | ({ kind: "fails" } & FailsStep)) & v.Brand<"urn:urn-smith:scenario-checking:definition:then-step">;
+export type ThenStep = (({ kind: "output" } & OutputStep) | ({ kind: "no-value-output" } & NoValueStep) | ({ kind: "input-refused" } & RefusedStep) | ({ kind: "value-refused" } & RefusedStep) | ({ kind: "fails" } & FailsStep)) & rt.Checked<"urn:urn-smith:scenario-checking:definition:then-step">;
 
 /** The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run, before URN Smith checks it */
 export type UncheckedThenStep = (({ kind: "output" } & UncheckedOutputStep) | ({ kind: "no-value-output" } & UncheckedNoValueStep) | ({ kind: "input-refused" } & UncheckedRefusedStep) | ({ kind: "value-refused" } & UncheckedRefusedStep) | ({ kind: "fails" } & UncheckedFailsStep));
@@ -724,10 +724,10 @@ export const ThenStepSchema: v.GenericSchema<unknown, ThenStep> = rt.define<Then
  * @see urn:urn-smith:scenario-checking:definition:scenario
  */
 export type ScenarioFields = {
-  title: Text;
-  line: LineNumber;
-  when: WhenStep;
-  then: ThenStep;
+  readonly title: Text;
+  readonly line: LineNumber;
+  readonly when: WhenStep;
+  readonly then: ThenStep;
 };
 
 /**
@@ -736,7 +736,7 @@ export type ScenarioFields = {
  * @intent Gives an operation or a definition one case that can fail on a wrong implementation
  * @see urn:urn-smith:scenario-checking:definition:scenario
  */
-export type Scenario = ScenarioFields & v.Brand<"urn:urn-smith:scenario-checking:definition:scenario">;
+export type Scenario = ScenarioFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:scenario">;
 
 /** A scenario: its title, its line, its When step and its Then step, before URN Smith checks it */
 export type UncheckedScenario = {
@@ -780,8 +780,8 @@ export const ScenariosSchema: v.GenericSchema<unknown, Scenarios> = rt.define<Sc
  * @see urn:urn-smith:scenario-checking:definition:feature
  */
 export type FeatureFields = {
-  name: Text;
-  scenarios: Scenarios;
+  readonly name: Text;
+  readonly scenarios: Scenarios;
 };
 
 /**
@@ -790,7 +790,7 @@ export type FeatureFields = {
  * @intent Holds the cases of one operation in one file
  * @see urn:urn-smith:scenario-checking:definition:feature
  */
-export type Feature = FeatureFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature">;
+export type Feature = FeatureFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:feature">;
 
 /** A feature file: the name of its operation and its scenarios, before URN Smith checks it */
 export type UncheckedFeature = {
@@ -813,7 +813,7 @@ export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Featur
  * @see urn:urn-smith:scenario-checking:definition:scenario-check-input
  */
 export type ScenarioCheckInputFields = {
-  value: Scenario;
+  readonly value: Scenario;
 };
 
 /**
@@ -822,7 +822,7 @@ export type ScenarioCheckInputFields = {
  * @intent Types the input of the checks of the rules that a scenario shows
  * @see urn:urn-smith:scenario-checking:definition:scenario-check-input
  */
-export type ScenarioCheckInput = ScenarioCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:scenario-check-input">;
+export type ScenarioCheckInput = ScenarioCheckInputFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:scenario-check-input">;
 
 /** A scenario to check, before URN Smith checks it */
 export type UncheckedScenarioCheckInput = {
@@ -863,8 +863,8 @@ export const TextsSchema: v.GenericSchema<unknown, Texts> = rt.define<Texts>("ur
  * @see urn:urn-smith:scenario-checking:definition:output-fact
  */
 export type OutputFactFields = {
-  name: string;
-  valued: boolean;
+  readonly name: string;
+  readonly valued: boolean;
 };
 
 /**
@@ -873,7 +873,7 @@ export type OutputFactFields = {
  * @intent Tells the checks of a Then step which form the step must have
  * @see urn:urn-smith:scenario-checking:definition:output-fact
  */
-export type OutputFact = OutputFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:output-fact">;
+export type OutputFact = OutputFactFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:output-fact">;
 
 /** The name of an output, and whether the output has a value, before URN Smith checks it */
 export type UncheckedOutputFact = {
@@ -915,8 +915,8 @@ export const OutputFactsSchema: v.GenericSchema<unknown, OutputFacts> = rt.defin
  * @see urn:urn-smith:scenario-checking:definition:transition-fact
  */
 export type TransitionFactFields = {
-  from: Texts;
-  to: Texts;
+  readonly from: Texts;
+  readonly to: Texts;
 };
 
 /**
@@ -925,7 +925,7 @@ export type TransitionFactFields = {
  * @intent Tells which changes of state a scenario can expect
  * @see urn:urn-smith:scenario-checking:definition:transition-fact
  */
-export type TransitionFact = TransitionFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:transition-fact">;
+export type TransitionFact = TransitionFactFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:transition-fact">;
 
 /** One entry of an operation in the transitions of a lifecycle, which has the states that it can start from and the states that it can lead to, before URN Smith checks it */
 export type UncheckedTransitionFact = {
@@ -967,14 +967,14 @@ export const TransitionFactsSchema: v.GenericSchema<unknown, TransitionFacts> = 
  * @see urn:urn-smith:scenario-checking:definition:state-fact
  */
 export type StateFactFields = {
-  lifecycle: string;
-  output: string;
-  property: string;
-  states: Texts;
-  holder?: string;
-  initial?: Texts;
-  elsewhere?: boolean;
-  transitions: TransitionFacts;
+  readonly lifecycle: string;
+  readonly output: string;
+  readonly property: string;
+  readonly states: Texts;
+  readonly holder?: string;
+  readonly initial?: Texts;
+  readonly elsewhere?: boolean;
+  readonly transitions: TransitionFacts;
 };
 
 /**
@@ -983,7 +983,7 @@ export type StateFactFields = {
  * @intent Tells the checks which state a scenario starts from, and which state it can expect
  * @see urn:urn-smith:scenario-checking:definition:state-fact
  */
-export type StateFact = StateFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:state-fact">;
+export type StateFact = StateFactFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:state-fact">;
 
 /** An output that gives the subject of a lifecycle. It has the URN of the lifecycle, the name of the output, the state property and its states, and the transitions of the operation. It has the property of the input that holds the subject when the input is not the subject, and the initial states when the operation makes a new value. For such an operation, it also tells when the value can start in another operation that takes many of them, before URN Smith checks it */
 export type UncheckedStateFact = {
@@ -1031,10 +1031,10 @@ export const StateFactsSchema: v.GenericSchema<unknown, StateFacts> = rt.define<
  * @see urn:urn-smith:scenario-checking:definition:operation-fact
  */
 export type OperationFactFields = {
-  urn: string;
-  input: Texts;
-  outputs: OutputFacts;
-  states?: StateFacts;
+  readonly urn: string;
+  readonly input: Texts;
+  readonly outputs: OutputFacts;
+  readonly states?: StateFacts;
 };
 
 /**
@@ -1043,7 +1043,7 @@ export type OperationFactFields = {
  * @intent Tells the checks what a step can name and what an example shows
  * @see urn:urn-smith:scenario-checking:definition:operation-fact
  */
-export type OperationFact = OperationFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:operation-fact">;
+export type OperationFact = OperationFactFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:operation-fact">;
 
 /** The URN of an operation, the lines of an example of its input, its outputs, and the states that it can change when it has any, before URN Smith checks it */
 export type UncheckedOperationFact = {
@@ -1087,9 +1087,9 @@ export const OperationFactsSchema: v.GenericSchema<unknown, OperationFacts> = rt
  * @see urn:urn-smith:scenario-checking:definition:rule-fact
  */
 export type RuleFactFields = {
-  urn: string;
-  check: string;
-  definition?: string;
+  readonly urn: string;
+  readonly check: string;
+  readonly definition?: string;
 };
 
 /**
@@ -1098,7 +1098,7 @@ export type RuleFactFields = {
  * @intent Tells which rules need a scenario, and which value to check in the example
  * @see urn:urn-smith:scenario-checking:definition:rule-fact
  */
-export type RuleFact = RuleFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:rule-fact">;
+export type RuleFact = RuleFactFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:rule-fact">;
 
 /** The URN of a rule, the URN of its check or none, and the first definition that uses the rule, before URN Smith checks it */
 export type UncheckedRuleFact = {
@@ -1141,8 +1141,8 @@ export const RuleFactsSchema: v.GenericSchema<unknown, RuleFacts> = rt.define<Ru
  * @see urn:urn-smith:scenario-checking:definition:bound-place
  */
 export type BoundPlaceFields = {
-  operation: string;
-  path: Texts;
+  readonly operation: string;
+  readonly path: Texts;
 };
 
 /**
@@ -1151,7 +1151,7 @@ export type BoundPlaceFields = {
  * @intent Tells where a scenario can have the number
  * @see urn:urn-smith:scenario-checking:definition:bound-place
  */
-export type BoundPlace = BoundPlaceFields & v.Brand<"urn:urn-smith:scenario-checking:definition:bound-place">;
+export type BoundPlace = BoundPlaceFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:bound-place">;
 
 /** The URN of an operation, and the path in its input to a number, in which an asterisk stands for each item of a list or each value of a map, before URN Smith checks it */
 export type UncheckedBoundPlace = {
@@ -1193,10 +1193,10 @@ export const BoundPlacesSchema: v.GenericSchema<unknown, BoundPlaces> = rt.defin
  * @see urn:urn-smith:scenario-checking:definition:bound-fact
  */
 export type BoundFactFields = {
-  definition: string;
-  rule: string;
-  bound: string;
-  places: BoundPlaces;
+  readonly definition: string;
+  readonly rule: string;
+  readonly bound: string;
+  readonly places: BoundPlaces;
 };
 
 /**
@@ -1205,7 +1205,7 @@ export type BoundFactFields = {
  * @intent Tells which limits of the contract need a scenario
  * @see urn:urn-smith:scenario-checking:definition:bound-fact
  */
-export type BoundFact = BoundFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:bound-fact">;
+export type BoundFact = BoundFactFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:bound-fact">;
 
 /** The URN of a definition, the URN of its rule at-least-bound or at-most-bound, the bound as text, and the places of the inputs that can have the number, before URN Smith checks it */
 export type UncheckedBoundFact = {
@@ -1249,15 +1249,15 @@ export const BoundFactsSchema: v.GenericSchema<unknown, BoundFacts> = rt.define<
  * @see urn:urn-smith:scenario-checking:definition:domain-facts
  */
 export type DomainFactsFields = {
-  contract: string;
-  operations: OperationFacts;
-  used: OperationFacts;
-  definitions: Texts;
-  rules: RuleFacts;
-  refusals: Texts;
-  conditions: Texts;
-  checks: Texts;
-  bounds?: BoundFacts;
+  readonly contract: string;
+  readonly operations: OperationFacts;
+  readonly used: OperationFacts;
+  readonly definitions: Texts;
+  readonly rules: RuleFacts;
+  readonly refusals: Texts;
+  readonly conditions: Texts;
+  readonly checks: Texts;
+  readonly bounds?: BoundFacts;
 };
 
 /**
@@ -1266,7 +1266,7 @@ export type DomainFactsFields = {
  * @intent Lets the checks run without a read of the contract
  * @see urn:urn-smith:scenario-checking:definition:domain-facts
  */
-export type DomainFacts = DomainFactsFields & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-facts">;
+export type DomainFacts = DomainFactsFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:domain-facts">;
 
 /** What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names. It has the number limits of its definitions when an input can have one, before URN Smith checks it */
 export type UncheckedDomainFacts = {
@@ -1295,7 +1295,7 @@ export const DomainFactsSchema: v.GenericSchema<unknown, DomainFacts> = rt.defin
  * @intent Holds the scenarios as the author writes them
  * @see urn:urn-smith:scenario-checking:definition:feature-texts
  */
-export type FeatureTexts = { [key: string]: Texts } & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-texts">;
+export type FeatureTexts = { readonly [key: string]: Texts } & rt.Checked<"urn:urn-smith:scenario-checking:definition:feature-texts">;
 
 /** The lines of each feature file of a domain, by its path, before URN Smith checks it */
 export type UncheckedFeatureTexts = { [key: string]: UncheckedTexts };
@@ -1315,8 +1315,8 @@ export const FeatureTextsSchema: v.GenericSchema<unknown, FeatureTexts> = rt.def
  * @see urn:urn-smith:scenario-checking:definition:domain-features
  */
 export type DomainFeaturesFields = {
-  facts: DomainFacts;
-  texts: FeatureTexts;
+  readonly facts: DomainFacts;
+  readonly texts: FeatureTexts;
 };
 
 /**
@@ -1325,7 +1325,7 @@ export type DomainFeaturesFields = {
  * @intent Gives the checks of the features all that they read
  * @see urn:urn-smith:scenario-checking:definition:domain-features
  */
-export type DomainFeatures = DomainFeaturesFields & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-features">;
+export type DomainFeatures = DomainFeaturesFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:domain-features">;
 
 /** The facts of a domain and its feature files, before URN Smith checks it */
 export type UncheckedDomainFeatures = {
@@ -1348,12 +1348,12 @@ export const DomainFeaturesSchema: v.GenericSchema<unknown, DomainFeatures> = rt
  * @see urn:urn-smith:scenario-checking:definition:found-problem
  */
 export type FoundProblemFields = {
-  place: string;
-  rule: string;
-  message: string;
-  found?: string;
-  allowed?: string;
-  nearest?: string;
+  readonly place: string;
+  readonly rule: string;
+  readonly message: string;
+  readonly found?: string;
+  readonly allowed?: string;
+  readonly nearest?: string;
 };
 
 /**
@@ -1362,7 +1362,7 @@ export type FoundProblemFields = {
  * @intent Tells an author what is wrong and where
  * @see urn:urn-smith:scenario-checking:definition:found-problem
  */
-export type FoundProblem = FoundProblemFields & v.Brand<"urn:urn-smith:scenario-checking:definition:found-problem">;
+export type FoundProblem = FoundProblemFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:found-problem">;
 
 /** A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks and its message. It may also have what the author wrote, what the place allows and the name that is nearest to what the author wrote, before URN Smith checks it */
 export type UncheckedFoundProblem = {
@@ -1408,8 +1408,8 @@ export const FoundProblemsSchema: v.GenericSchema<unknown, FoundProblems> = rt.d
  * @see urn:urn-smith:scenario-checking:definition:feature-text-input
  */
 export type FeatureTextInputFields = {
-  facts: DomainFacts;
-  lines: Texts;
+  readonly facts: DomainFacts;
+  readonly lines: Texts;
 };
 
 /**
@@ -1418,7 +1418,7 @@ export type FeatureTextInputFields = {
  * @intent Types the input of feature-in-text
  * @see urn:urn-smith:scenario-checking:definition:feature-text-input
  */
-export type FeatureTextInput = FeatureTextInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-text-input">;
+export type FeatureTextInput = FeatureTextInputFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:feature-text-input">;
 
 /** The facts of a domain and the lines of one feature file, before URN Smith checks it */
 export type UncheckedFeatureTextInput = {
@@ -1441,7 +1441,7 @@ export const FeatureTextInputSchema: v.GenericSchema<unknown, FeatureTextInput> 
  * @see urn:urn-smith:scenario-checking:definition:feature-read
  */
 export type FeatureReadFields = {
-  feature?: Feature;
+  readonly feature?: Feature;
 };
 
 /**
@@ -1450,7 +1450,7 @@ export type FeatureReadFields = {
  * @intent Types the output of feature-in-text
  * @see urn:urn-smith:scenario-checking:definition:feature-read
  */
-export type FeatureRead = FeatureReadFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-read">;
+export type FeatureRead = FeatureReadFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:feature-read">;
 
 /** The feature that a file holds, with only the scenarios that have the correct form. It has no feature when no scenario has the correct form, before URN Smith checks it */
 export type UncheckedFeatureRead = {
@@ -1472,13 +1472,13 @@ export const FeatureReadSchema: v.GenericSchema<unknown, FeatureRead> = rt.defin
  * @see urn:urn-smith:scenario-checking:definition:waiver
  */
 export type WaiverFields = {
-  line: LineNumber;
-  function: string;
-  file?: string;
-  from: string;
-  to: string;
-  occurrence: LineNumber;
-  reason: string;
+  readonly line: LineNumber;
+  readonly function: string;
+  readonly file?: string;
+  readonly from: string;
+  readonly to: string;
+  readonly occurrence: LineNumber;
+  readonly reason: string;
 };
 
 /**
@@ -1487,7 +1487,7 @@ export type WaiverFields = {
  * @intent Tells the mutation gate which change can stay, and why
  * @see urn:urn-smith:scenario-checking:definition:waiver
  */
-export type Waiver = WaiverFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waiver">;
+export type Waiver = WaiverFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:waiver">;
 
 /** One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason, before URN Smith checks it */
 export type UncheckedWaiver = {
@@ -1553,8 +1553,8 @@ export const LineNumbersSchema: v.GenericSchema<unknown, LineNumbers> = rt.defin
  * @see urn:urn-smith:scenario-checking:definition:waivers-read
  */
 export type WaiversReadFields = {
-  waivers: Waivers;
-  malformed: LineNumbers;
+  readonly waivers: Waivers;
+  readonly malformed: LineNumbers;
 };
 
 /**
@@ -1563,7 +1563,7 @@ export type WaiversReadFields = {
  * @intent Types the output of waivers-in-file
  * @see urn:urn-smith:scenario-checking:definition:waivers-read
  */
-export type WaiversRead = WaiversReadFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waivers-read">;
+export type WaiversRead = WaiversReadFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:waivers-read">;
 
 /** What a waivers file holds, which is its waivers and the lines of the malformed entries, before URN Smith checks it */
 export type UncheckedWaiversRead = {
@@ -1586,7 +1586,7 @@ export const WaiversReadSchema: v.GenericSchema<unknown, WaiversRead> = rt.defin
  * @see urn:urn-smith:scenario-checking:definition:feature-check-input
  */
 export type FeatureCheckInputFields = {
-  value: DomainFeatures;
+  readonly value: DomainFeatures;
 };
 
 /**
@@ -1595,7 +1595,7 @@ export type FeatureCheckInputFields = {
  * @intent Types the input of the check of each rule that the feature files alone can break
  * @see urn:urn-smith:scenario-checking:definition:feature-check-input
  */
-export type FeatureCheckInput = FeatureCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-check-input">;
+export type FeatureCheckInput = FeatureCheckInputFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:feature-check-input">;
 
 /** The features of a domain to check, before URN Smith checks it */
 export type UncheckedFeatureCheckInput = {
@@ -1617,7 +1617,7 @@ export const FeatureCheckInputSchema: v.GenericSchema<unknown, FeatureCheckInput
  * @see urn:urn-smith:scenario-checking:definition:waivers-check-input
  */
 export type WaiversCheckInputFields = {
-  value: string;
+  readonly value: string;
 };
 
 /**
@@ -1626,7 +1626,7 @@ export type WaiversCheckInputFields = {
  * @intent Types the input of the check of a waivers file
  * @see urn:urn-smith:scenario-checking:definition:waivers-check-input
  */
-export type WaiversCheckInput = WaiversCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waivers-check-input">;
+export type WaiversCheckInput = WaiversCheckInputFields & rt.Checked<"urn:urn-smith:scenario-checking:definition:waivers-check-input">;
 
 /** The text of a waivers file to check, before URN Smith checks it */
 export type UncheckedWaiversCheckInput = {

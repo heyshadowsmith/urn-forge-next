@@ -4,6 +4,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 
 ## Contents
 
+- [`settings-in-use.feature`](settings-in-use.feature) runs `settings-in-use` on a head with another address and with none, and on a head that changes a different setting.
 - [`parse-doc.feature`](parse-doc.feature) runs `parse-doc` on frontmatter, fences, links, images and code spans, and on Windows line ends.
 - [`doc-blocks.feature`](doc-blocks.feature) runs `doc-blocks` on headings, paragraphs, lists, tables and other blocks, and on where each block ends.
 - [`plain-text.feature`](plain-text.feature) runs `plain-text` on links, code, emphasis, list and heading marks, punctuation and other writing systems.
