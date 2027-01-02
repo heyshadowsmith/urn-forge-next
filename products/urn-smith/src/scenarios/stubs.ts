@@ -7,7 +7,7 @@ import type * as Runtime from "../contracts/runtime.ts";
 import { type Checker, edgesOf, filledType, inputsOf, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type RuleModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
-import { definitionOf, type Models } from "../model/find.ts";
+import { byUrnOf, definitionOf, type Models } from "../model/find.ts";
 import { partName } from "../model/parts.ts";
 import { pinnedModels, stateChangesOf, transitionsIn } from "../model/state-changes.ts";
 import { tick, type TimeLimit, within } from "../value-generator/budget.ts";
@@ -351,7 +351,7 @@ export const missingStubs = (models: Record<string, DomainModel>, out: string, p
 const outOfTime = (place: string, slowest: string | undefined): string[] => ruleLines(place, inputsInTimeRule, { ...slowTold(slowest), severity: "warning" });
 
 export const stubFiles = ({ set, operations, rules }: MissingStubs, built: BuiltModules | undefined, startLimit: () => TimeLimit): { files: StubFile[]; lines: string[] } => {
-  const loaded = built === undefined ? undefined : { ...built, models: new Map(set.map((model) => [model.contract.urn, model])) };
+  const loaded = built === undefined ? undefined : { ...built, models: byUrnOf(set) };
   const files = new Map<string, StubFile>();
   const lines: string[] = [];
   for (const { file, model, name, operation, condition, folder, path } of operations) {

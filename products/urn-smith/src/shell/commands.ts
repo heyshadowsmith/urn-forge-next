@@ -6,7 +6,7 @@ import { checkContractFiles, type ContractFile, type Problem } from "../contract
 import { contractStubText } from "../contract/contract-stub.ts";
 import { blocksIn, problemLines, problemPlace, ruleLines } from "../contract/problem-lines.ts";
 import { earlierCommandPassesRule, generatedFilesCurrentRule, generatedFilesPresentRule, implementationPresentRule, implementationReturnsRule, scenariosPresentRule } from "../contracts/scenario-checking.generated.ts";
-import { camel, partName } from "../emit/typescript/names.ts";
+import { camel, implementationFileName, partName } from "../emit/typescript/names.ts";
 import { type JobCommand, nextCommandOf, type ProjectFact } from "../next-command.ts";
 import { operationGaps } from "../scenarios/coverage.ts";
 import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines, waiverProblemLines } from "../scenarios/domains.ts";
@@ -149,7 +149,7 @@ const unloaded = (domain: ContractWithFeatures): string[] => {
 };
 
 const unwrittenLines = (domain: ContractWithFeatures, { unwritten }: Run): string[] => {
-  const pathOf = (urn: string): string => join(folderOf(domain), `${partName(urn).domain}.implementation.ts`);
+  const pathOf = (urn: string): string => join(folderOf(domain), implementationFileName(partName(urn).domain));
   return [...new Set([...unwritten].map(pathOf))].flatMap((path) => {
     const urns = [...unwritten].filter((urn) => pathOf(urn) === path);
     return ruleLines(path, implementationPresentRule, { found: `not written: ${urns.join(", ")}`, fix: `Write ${urns.map((urn) => camel(partName(urn).name)).join(", ")} in the implementation` });

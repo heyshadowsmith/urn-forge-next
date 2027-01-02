@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import vm from "node:vm";
+import { implementationFileName } from "../emit/typescript/names.ts";
 import type { Engine, GeneratedModule } from "../scenarios/judge.ts";
 import { PURE_GLOBALS, SHIPPED } from "../scenarios/purity.ts";
 import { EXPORT, HARDEN, IMPORT, sandboxScript, STAR } from "../scenarios/sandbox-script.ts";
@@ -344,7 +345,7 @@ export const sandboxFor = (folder: string, overrides: Map<string, string> = new 
   sandboxIn(realmOf(), { folder: resolve(folder), overrides: new Map([...overrides].map(([path, text]) => [resolve(path), text])), shared: new Map(), loading: [], depth: 0 });
 
 export const domainIn = (sandbox: Sandbox, folder: string, domain: string): GeneratedModule => {
-  const implementation = join(folder, `${domain}.implementation.ts`);
+  const implementation = join(folder, implementationFileName(domain));
   if (existsSync(implementation)) sandbox.load(implementation);
   return sandbox.load(join(folder, `${domain}.generated.ts`));
 };

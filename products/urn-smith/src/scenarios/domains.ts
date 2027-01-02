@@ -3,7 +3,7 @@ import { problemLines, ruleLines } from "../contract/problem-lines.ts";
 import { wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
-import type { Models } from "../model/find.ts";
+import { byUrnOf, type Models } from "../model/find.ts";
 import { nameOf } from "../model/parts.ts";
 import { stateChangesOf, transitionsIn } from "../model/state-changes.ts";
 import { boundFacts } from "./bounds.ts";
@@ -84,7 +84,7 @@ export interface FeatureText {
 export const readFeatures = (texts: FeatureText[], facts: DomainFacts): FeatureFile[] => texts.map(({ path, text }) => ({ path, read: readFeature(text, facts) }));
 
 export const domainsOf = (files: ContractFile[], models: Record<string, DomainModel>, features: ReadonlyMap<string, FeatureText[]>): ContractWithFeatures[] => {
-  const byUrn = new Map([coreModel(), ...Object.values(models)].map((model) => [model.contract.urn, model]));
+  const byUrn = byUrnOf([coreModel(), ...Object.values(models)]);
   return files.flatMap(({ name }) => {
     const model = models[name];
     const texts = features.get(name);

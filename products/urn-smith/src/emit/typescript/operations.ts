@@ -1,21 +1,20 @@
-import { type OperationModel, type OutputModel, type RuleUseModel, type TypeModel } from "../../model/model.ts";
+import type { OperationModel, OutputModel, RuleUseModel, TypeModel } from "../../model/model.ts";
 import { stateChangesOf, transitionsIn } from "../../model/state-changes.ts";
 import { stateTags } from "./state-tags.ts";
-import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
+import { angled, type Context, doc, fieldsText, hasParsedForm, jsonText, pairs, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText, uncheckedText } from "./context.ts";
 import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
 
-const valued = (operation: OperationModel): OutputModel[] => operation.outputs.filter((output) => output.value !== undefined);
+export const valuedOutputs = ({ outputs }: OperationModel): { name: string; value: TypeModel }[] => outputs.flatMap(({ name, value }) => (value === undefined ? [] : [{ name, value }]));
 
-const resultType = (name: string, operation: OperationModel): string => {
-  const parameters = Object.keys(operation.typeParameters);
-  return `${resultName(name)}${parameters.length === 0 ? "" : `<${parameters.map(pascal).join(", ")}>`}`;
-};
+const onlyOutput = ({ outputs }: OperationModel): OutputModel | undefined => (outputs.length === 1 ? outputs[0] : undefined);
 
 const outputType = (context: Context, name: string, operation: OperationModel): string => {
-  const [only] = operation.outputs;
-  if (operation.outputs.length === 1 && only !== undefined) return only.value === undefined ? "void" : typeText(context, only.value);
-  return resultType(name, operation);
+  const only = onlyOutput(operation);
+  if (only === undefined) return `${resultName(name)}${angled(Object.keys(operation.typeParameters).map(pascal))}`;
+  return only.value === undefined ? "void" : typeText(context, only.value);
 };
+
+const guardOf = (context: Context, { when }: OutputModel): string => (typeof when === "object" ? `if (${parsedName(context, when.operation)}(input)) ` : "");
 
 interface Edge {
   schema: string;
@@ -36,10 +35,10 @@ const literal = (value: string | string[] | { from: string[]; to: string[] }[]):
   return `[${value.map((item) => (typeof item === "string" ? quote(item) : `{ from: ${literal(item.from)}, to: ${literal(item.to)} }`)).join(", ")}]`;
 };
 
-const stateText = (context: Context, name: string, operation: OperationModel, output: OutputModel, given: string): string =>
+const stateText = (context: Context, operation: OperationModel, output: OutputModel, given: string): string =>
   stateChangesOf(context.byUrn, context.model, operation, output.value).reduce((value, { lifecycle, before }) => {
     const rule = { operation: operation.urn, lifecycle: lifecycle.urn, property: lifecycle.stateProperty };
-    const text = (fields: Record<string, Parameters<typeof literal>[0]>): string => `{ ${Object.entries(fields).map(([field, item]) => `${field}: ${literal(item)}`).join(", ")} }`;
+    const text = (fields: Record<string, Parameters<typeof literal>[0]>): string => `{ ${pairs(fields, literal)} }`;
     if (before.from === "nothing") return `rt.firstStateOrFail(${value}, ${text({ ...rule, initial: lifecycle.initial })})`;
     const transitions = transitionsIn(lifecycle, operation.urn);
     if (before.from === "among") return `rt.someStateOrFail(${value}, input, ${text({ ...rule, initial: lifecycle.initial, transitions })})`;
@@ -64,20 +63,19 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     const edge = edgeOf(context, operation, value, `${call}$output$${camel(output.name)}`, typeText(context, value));
     schemas.push(...edge.lines);
     const given = `rt.returned(${[edge.schema, code, quote(operation.urn), ...(output.rules.length === 0 ? [] : [`() => ${checksText(context, output.rules, "output")}`])].join(", ")})${edge.cast}`;
-    return stateText(context, name, operation, output, given);
+    return stateText(context, operation, output, given);
   };
   const lines: string[] = [];
   const results: string[] = [];
-  const [first] = operation.outputs;
-  if (operation.outputs.length === 1 && first !== undefined) {
-    if (first.value !== undefined) lines.push(`  return ${finished(first, first.value, `implementation.${call}(input)`)};`);
+  const only = onlyOutput(operation);
+  if (only !== undefined) {
+    if (only.value !== undefined) lines.push(`  return ${finished(only, only.value, `implementation.${call}(input)`)};`);
   } else {
     const members = operation.outputs.map((output) => (output.value === undefined ? `{ output: ${quote(output.name)} }` : `{ output: ${quote(output.name)}; value: ${typeText(context, output.value)} }`));
     results.push(...doc(operation), `export type ${resultName(name)}${declared} = ${members.join(" | ")};`, "");
     for (const output of operation.outputs) {
       const value = output.value === undefined ? "" : `, value: ${finished(output, output.value, `implementation.${call}.${escaped(camel(output.name))}(input)`)}`;
-      const answer = `return { output: ${quote(output.name)}${value} };`;
-      lines.push(typeof output.when === "object" ? `  if (${parsedName(context, output.when.operation)}(input)) ${answer}` : `  ${answer}`);
+      lines.push(`  ${guardOf(context, output)}return { output: ${quote(output.name)}${value} };`);
     }
   }
   const checks = operation.rules.length === 0 ? [] : [`  rt.checkOrFail(input, ${quote(operation.urn)}, ...${checksName});`];
@@ -93,25 +91,17 @@ export const emitOperation = (context: Context, name: string, operation: Operati
 const picker = (context: Context, name: string, operation: OperationModel, { parsed, checks, inputType }: { parsed: string; checks: string[]; inputType: string }): string[] => {
   if (operation.outputs.length < 2 && checks.length === 0) return [];
   const names = operation.outputs.map((output) => quote(output.name));
-  const guarded = operation.outputs.some((output) => typeof output.when === "object");
   const header = `export function ${outputNameFunction(name)}${typeParameters(operation.typeParameters)}(input: ${inputType}): ${names.join(" | ")} {`;
-  const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${parsedName(context, output.when.operation)}(input)) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
-  const first = guarded || checks.length > 0 ? `  input = ${parsed};` : `  ${parsed};`;
+  const lines = operation.outputs.map((output) => `  ${guardOf(context, output)}return ${quote(output.name)};`);
+  const first = operation.outputs.some(({ when }) => typeof when === "object") || checks.length > 0 ? `  input = ${parsed};` : `  ${parsed};`;
   return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, first, ...checks, ...lines, "}"];
 };
 
 export const implementationMembers = (context: Context, operations: [string, OperationModel][]): string[] =>
   operations.flatMap(([name, operation]) => {
-    const declared = typeParameters(operation.typeParameters);
-    const input = fieldsText(context, operation.input);
-    const outputs = valued(operation);
-    const [only] = operation.outputs;
-    if (operation.outputs.length === 1 && only?.value !== undefined) return [...operationDoc(context, operation, "  "), `  ${functionName(name)}${declared}(input: ${input}): ${uncheckedText(context, only.value)};`];
+    const outputs = valuedOutputs(operation);
     if (outputs.length === 0) return [];
-    return [
-      ...operationDoc(context, operation, "  "),
-      `  ${functionName(name)}: {`,
-      ...outputs.map((output) => `    ${escaped(camel(output.name))}${declared}(input: ${input}): ${output.value === undefined ? "void" : uncheckedText(context, output.value)};`),
-      "  };",
-    ];
+    const signature = (value: TypeModel): string => `${typeParameters(operation.typeParameters)}(input: ${fieldsText(context, operation.input)}): ${uncheckedText(context, value)};`;
+    const members = operation.outputs.length === 1 ? outputs.map(({ value }) => `  ${functionName(name)}${signature(value)}`) : [`  ${functionName(name)}: {`, ...outputs.map((output) => `    ${escaped(camel(output.name))}${signature(output.value)}`), "  };"];
+    return [...operationDoc(context, operation, "  "), ...members];
   });

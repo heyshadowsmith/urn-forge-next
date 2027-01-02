@@ -2,7 +2,8 @@ import type { ContractFile } from "../../contract/check-set.ts";
 import { problemLines, problemPlace } from "../../contract/problem-lines.ts";
 import type { DomainModel } from "../../model/model.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
-import { emitContract, fileName, implementationFileName, implementationStubText } from "./emit.ts";
+import { emitContract, fileName, implementationStubText } from "./emit.ts";
+import { implementationFileName } from "./names.ts";
 
 export interface PlannedFile {
   file: string;

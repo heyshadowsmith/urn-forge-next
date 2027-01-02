@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type * as Runtime from "../contracts/runtime.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
+import { byUrnOf } from "../model/find.ts";
 import type { DomainModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 import type { GeneratedModule } from "../scenarios/judge.ts";
@@ -54,7 +55,7 @@ export const modelsOf = (out: string): { byUrn: Map<string, DomainModel>; models
   const files = contractsIn(out).map((name) => ({ name, text: readFileSync(name, "utf8") }));
   const { models } = buildModels(files);
   const own = Object.values(models ?? {});
-  return { byUrn: new Map([coreModel(), ...own].map((model) => [model.contract.urn, model])), models: own };
+  return { byUrn: byUrnOf([coreModel(), ...own]), models: own };
 };
 
 const plain = (value: unknown, rt: typeof Runtime): unknown => {

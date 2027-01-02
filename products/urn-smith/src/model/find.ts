@@ -4,6 +4,8 @@ import { partName } from "./parts.ts";
 
 export type Models = ReadonlyMap<string, DomainModel>;
 
+export const byUrnOf = (models: readonly DomainModel[]): Map<string, DomainModel> => new Map(models.map((model) => [model.contract.urn, model]));
+
 export const definitionAt = (models: Models, urn: string): DefinitionModel | undefined => {
   const { contract, name } = partName(urn);
   return valueOf(models.get(contract)?.definitions, name) as DefinitionModel | undefined;
