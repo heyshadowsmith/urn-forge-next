@@ -50,7 +50,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
         const wanted = parameters.get(name);
         if (wanted === undefined) return [refused(`${at}/${name}`, `Must not give ${name}, because the rule takes ${takes}`)];
         const wrong = mismatches(wanted, value, `${at}/${name}`, bound);
-        if (wrong.length > 0) return wrong.map(({ at: path, message }) => refused(path, `${message} for the parameter ${name}`));
+        if (wrong.length > 0) return wrong.map(({ path, message }) => refused(path, `${message} for the parameter ${name}`));
         return brokenRules(find, closed(valueOf(valueOf(shape.part, "properties"), name), shape.scope), value, `${at}/${name}`).map(({ path, message }) => refused(path, message));
       }),
       ...entries(given).flatMap(([name, value]) => (valueOf(declaredTypes, name) === REGEX && !isAllowedPattern(String(value)) ? [problem(`${at}/${name}`, "i-regexp-pattern", "Must be an I-Regexp (RFC 9485) with at most 2000 steps")] : [])),

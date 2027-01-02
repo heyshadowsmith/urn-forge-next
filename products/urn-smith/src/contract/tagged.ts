@@ -1,10 +1,8 @@
 import { Decimal } from "../contracts/runtime.ts";
 import { KINDS } from "../model/model.ts";
-import { isRecord, NONE } from "./problem.ts";
+import { isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
 
-export interface Told {
-  message: string;
-}
+export type Told = Pick<ProblemWithoutSeverity, "message">;
 
 export interface TaggedContract {
   value: unknown;

@@ -1,25 +1,11 @@
+import type { UncheckedCommand, UncheckedRunResult } from "./contracts/command-line.generated.ts";
 import { wrongUsage } from "./wrong-usage.ts";
 
 type StrictKind = "check-contract" | "test-inputs";
 type OutKind = "generate-code" | "generate-implementation-stub" | "generate-scenario-stubs";
 type PathsKind = "check-scenarios" | "check-coverage" | "check-types" | "check-purity" | "check-waivers" | "test-scenarios";
 
-export type StrictCommand = { kind: StrictKind; strict: boolean; paths: string[] };
-export type OutCommand = { kind: OutKind; out: string; paths: string[] };
-export type PathsCommand = { kind: PathsKind; paths: string[] };
-export type BaseCommand = { kind: "challenge-scenarios"; base: string; paths: string[] };
-export type VerifyCommand = { kind: "verify"; strict: boolean; base: string; paths: string[] };
-
-export type StubCommand = { kind: "generate-contract-stub"; out: string; namespace: string; domain: string };
-
-export type Command = StubCommand | StrictCommand | OutCommand | PathsCommand | BaseCommand | VerifyCommand;
-
-export interface RunResult {
-  understood: boolean;
-  strict: boolean;
-  errors: boolean;
-  warnings: boolean;
-}
+export type Command = UncheckedCommand;
 
 interface Given {
   strict: boolean;
@@ -127,7 +113,7 @@ export const commandOf = (words: readonly string[]): Command | undefined => {
   return given === undefined ? undefined : form?.read(given);
 };
 
-export const exitCodeOf = ({ understood, strict, errors, warnings }: RunResult): 0 | 1 | 2 => {
+export const exitCodeOf = ({ understood, strict, errors, warnings }: UncheckedRunResult): 0 | 1 | 2 => {
   if (!understood) return 2;
   return errors || (strict && warnings) ? 1 : 0;
 };

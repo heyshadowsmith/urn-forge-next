@@ -4,14 +4,10 @@ import type { DomainFacts } from "./facts.ts";
 import { unlistedTransitions } from "./states.ts";
 import { partTold, stepTold, type Told } from "./told.ts";
 
-export interface FeatureProblem {
+export interface FeatureProblem extends Told {
   line: number;
   rule: string;
   message: string;
-  found?: string;
-  allowed?: string;
-  nearest?: string;
-  fix?: string;
 }
 
 export interface ReadFeature {

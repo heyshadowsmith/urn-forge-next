@@ -1,6 +1,6 @@
 import { CONTRACT_CHECKING_URN, problem, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
-import { readYaml as readTree, type YamlFault, YamlNumber } from "../contracts/yaml.ts";
+import { readYaml as readTree, type YamlFault, YamlNumber, type YamlRead } from "../contracts/yaml.ts";
 import { FITS_TYPE } from "../model/parts.ts";
 
 const PLAIN = /^-?(0|[1-9][0-9]*)(\.[0-9]*[1-9])?$/u;
@@ -54,11 +54,9 @@ const faultProblem = (fault: YamlFault, text: string): ProblemWithoutSeverity & 
   return { path: "", rule: `${CONTRACT_CHECKING_URN}:rule:valid-yaml`, line: fault.line, ...faultTold(fault, String(all[fault.line - 1]), all.slice(0, fault.line - 1)) };
 };
 
-export interface ContractYaml {
-  value: unknown;
+export interface ContractYaml extends Pick<YamlRead, "value" | "lineOf"> {
   problems: (ProblemWithoutSeverity & { line?: number })[];
   readable: boolean;
-  lineOf: (path: readonly string[]) => number | undefined;
 }
 
 export const readYaml = (text: string): ContractYaml => {

@@ -11,7 +11,7 @@ import { type JobCommand, nextCommandOf, type ProjectFact } from "../next-comman
 import { operationGaps } from "../scenarios/coverage.ts";
 import { type ContractWithFeatures, coverageLines, factsOf, featureProblemLines, waiverProblemLines } from "../scenarios/domains.ts";
 import { callsIn, helpersFirst } from "../scenarios/blame.ts";
-import { type Engine, type Outcome, propertyLines, type Run, runOf, scenarioOutcome } from "../scenarios/judge.ts";
+import { type Outcome, propertyLines, type Run, runOf, scenarioOutcome } from "../scenarios/judge.ts";
 import { missingStubs } from "../scenarios/stubs.ts";
 import type { Told } from "../scenarios/told.ts";
 import { generateCode, generateImplementationStubs } from "./build.ts";
@@ -156,15 +156,7 @@ const unwrittenLines = (domain: ContractWithFeatures, { unwritten }: Run): strin
   });
 };
 
-interface Judging {
-  valid: (domain: ContractWithFeatures) => Promise<Outcome>;
-  engine: (domain: ContractWithFeatures) => Engine;
-  ran: (domain: ContractWithFeatures) => Promise<Outcome & { run: Run }>;
-  implementation: (domain: ContractWithFeatures) => ImplementationRead;
-  unloaded: (domain: ContractWithFeatures) => string[];
-}
-
-const judgingOf = (): Judging => {
+const judgingOf = () => {
   const valid = kept((domain: ContractWithFeatures) => scenarioOutcome(runOf(standInEngine(folderOf(domain), usedBy(domain)), domain), domain, { callImplementation: false }));
   const engine = kept((domain: ContractWithFeatures) => engineFor(folderOf(domain)));
   const ran = kept(async (domain: ContractWithFeatures) => {
@@ -174,6 +166,8 @@ const judgingOf = (): Judging => {
   });
   return { valid, engine, ran, implementation: kept(implementationRead), unloaded: kept(unloaded) };
 };
+
+type Judging = ReturnType<typeof judgingOf>;
 
 const fileOf = (place: string): string => basename(place.replace(/:\d+$/u, ""));
 

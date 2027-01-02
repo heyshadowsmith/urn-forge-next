@@ -726,13 +726,10 @@ const holdsRules = (schema: v.GenericSchema, seen = new Map<unknown, Structure>(
   return keysOf(structure) !== undefined || partsOf(structure).some((part) => holdsRules(part, seen));
 };
 
-interface Kept {
+interface Kept extends Pick<Structure, "keys" | "items" | "pick"> {
   groups: readonly Rules[];
   ownGroups: readonly Rules[];
-  keys: v.GenericSchema | undefined;
-  items: v.GenericSchema | undefined;
   properties: readonly (readonly [string, v.GenericSchema])[];
-  pick: Structure["pick"];
 }
 
 const KEPT = new WeakMap<object, Kept>();

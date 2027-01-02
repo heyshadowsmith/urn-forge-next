@@ -29,9 +29,7 @@ export interface FoundMutants {
   waived: Map<Mutant, Waiver>;
 }
 
-export interface MutantTask {
-  file: GradedFile;
-  mutant: Mutant;
+export interface MutantTask extends FoundMutant {
   turns: string[][];
   scope: string[];
   key: string;

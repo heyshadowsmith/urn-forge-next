@@ -13,13 +13,10 @@ import { pinnedModels, stateChangesOf, transitionsIn } from "../model/state-chan
 import { tick, type TimeLimit, within } from "../value-generator/budget.ts";
 import { written } from "./difference.ts";
 import { answerOf, type Call, refusalsOf } from "./finished-app.ts";
-import { type GeneratedModule, plainValue, schemaIn } from "./judge.ts";
+import { plainValue, type Run, schemaIn } from "./judge.ts";
 import { slowTold } from "./slow.ts";
 
-export interface BuiltModules {
-  rt: typeof Runtime;
-  modules: Map<string, GeneratedModule>;
-}
+export type BuiltModules = Pick<Run, "rt" | "modules">;
 
 interface LoadedModules extends BuiltModules {
   models: Models;
@@ -255,21 +252,18 @@ const ruleStubOf = (loaded: LoadedModules | undefined, model: DomainModel, opera
 const ruleStubText = (name: string, ruleName: string, rule: RuleModel, stub: RuleStub): string =>
   [`Feature: ${name}`, `  ${rule.description}`, `  ${rule.intent}`, ...(stub.why === undefined ? [] : [stub.why]), "", `  Scenario: ${ruleName} refuses a value`, `    When I ${stub.when} with:`, ...docString(yamlText(stub.input)), ...stub.then, ""].join("\n");
 
-export interface StubPlace {
+export interface StubPlace extends Omit<StubFile, "text"> {
+  file: string;
   model: DomainModel;
   name: string;
   operation: OperationModel;
-  folder: string;
-  path: string;
 }
 
 interface OperationPlace extends StubPlace {
-  file: string;
   condition: boolean;
 }
 
 interface RulePlace extends StubPlace {
-  file: string;
   ruleName: string;
   rule: RuleModel;
 }

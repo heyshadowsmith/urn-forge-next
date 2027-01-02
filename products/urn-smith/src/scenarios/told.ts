@@ -1,11 +1,8 @@
 import { closest, nearestTold } from "../contract/closest.ts";
+import type { ProblemWithoutSeverity } from "../contract/problem.ts";
 import { CORE, nameOf } from "../model/parts.ts";
 
-export interface Told {
-  message?: string;
-  found?: string;
-  allowed?: string;
-  nearest?: string;
+export interface Told extends Partial<Omit<ProblemWithoutSeverity, "path" | "rule">> {
   fix?: string;
 }
 

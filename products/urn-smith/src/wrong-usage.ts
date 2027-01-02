@@ -1,11 +1,5 @@
 import { closest } from "./contract/closest.ts";
 
-export interface FormOf {
-  words: readonly string[];
-  options: string;
-  target: string;
-}
-
 const HELP = "help: urn-smith --help";
 const VALUED = ["--out", "--base"];
 const told = (words: readonly string[], message: string, ...facts: string[]): string => [["urn-smith", ...words].join(" "), ...[message, ...facts].map((line) => `  ${line}`), ""].join("\n");
@@ -15,7 +9,7 @@ const nearestTo = (given: string, names: string[]): string[] => {
 };
 const orList = (names: readonly string[]): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)!}`);
 
-export const wrongUsage = (words: readonly string[], forms: readonly FormOf[]): string => {
+export const wrongUsage = (words: readonly string[], forms: readonly { words: readonly string[]; options: string; target: string }[]): string => {
   const [first = "", second = ""] = words;
   const start = `Must start with ${orList([...new Set(forms.map((form) => form.words.slice(0, 1).join("")))])}`;
   if (words.length === 0) return told(words, start, HELP);

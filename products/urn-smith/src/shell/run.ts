@@ -162,14 +162,7 @@ const survivalOf = async (tasks: MutantTask[], setup: MutantSetup, waived: Reado
   return { survived, probed };
 };
 
-export interface Challenge {
-  errors: string[];
-  notes: string[];
-  changed: boolean;
-  tried: number;
-}
-
-export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipped }: { leftOut: Set<string>; skipped: string[] }, implementation: ImplementationRead, waivers: Waiver[], base: string): Promise<Challenge> => {
+export const challengeOf = async (domain: ContractWithFeatures, { leftOut, skipped }: { leftOut: Set<string>; skipped: string[] }, implementation: ImplementationRead, waivers: Waiver[], base: string) => {
   const { model } = domain;
   const { path, sources, gate } = implementation;
   const start = resolve(path);

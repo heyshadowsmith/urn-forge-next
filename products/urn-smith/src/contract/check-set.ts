@@ -7,7 +7,7 @@ import { withFacts, type Known, type Section, withoutFollowOns } from "./facts.t
 import { explained } from "./explain.ts";
 import { checkGeneratedNames } from "./generated-names.ts";
 import { checkingRule, isRecord, problem, type ProblemWithoutSeverity } from "./problem.ts";
-import { readYaml } from "./read.ts";
+import { type ContractYaml, readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
 import { taggedContract } from "./tagged.ts";
 import { at, entries, keys, list } from "./types.ts";
@@ -33,10 +33,7 @@ const CORE_FILE = "core.contract.yaml";
 
 type LinedProblem = ProblemWithoutSeverity & { line?: number };
 
-interface ContractRead {
-  problems: LinedProblem[];
-  value?: unknown;
-  lineOf?: (path: readonly string[]) => number | undefined;
+interface ContractRead extends Pick<ContractYaml, "problems">, Partial<Pick<ContractYaml, "value" | "lineOf">> {
   unread?: string;
   contract?: Record<string, unknown>;
   urn?: string | undefined;

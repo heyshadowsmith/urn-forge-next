@@ -1,7 +1,7 @@
 import { NONE, isRecord } from "../contract/problem.ts";
 import { entries, list } from "../contract/types.ts";
 import { Decimal } from "../contracts/runtime.ts";
-import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
+import { type CheckedSet, type ContractFile, checkContractSet } from "../contract/check-set.ts";
 import { type DefinitionModel, type DomainModel, KINDS, type LifecycleModel, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel } from "./model.ts";
 import { filled } from "./find.ts";
 import { CORE, PART_URN, partName } from "./parts.ts";
@@ -201,11 +201,6 @@ const modelOf = (contract: Part, find: FindPart): DomainModel => {
   };
 };
 
-export interface Built {
-  problems: Record<string, Problem[]>;
-  models?: Record<string, DomainModel>;
-}
-
 const findIn =
   (contracts: CheckedSet["contracts"]): FindPart =>
   (urn) => {
@@ -221,7 +216,7 @@ export const coreModel = (): DomainModel => {
   return modelOf(core, findIn(contracts));
 };
 
-export const buildModels = (files: ContractFile[]): Built => {
+export const buildModels = (files: ContractFile[]) => {
   const { problems, contracts } = checkContractSet(files);
   if (Object.values(problems).some((found) => found.some((problem) => problem.severity === "error"))) return { problems };
   const find = findIn(contracts);

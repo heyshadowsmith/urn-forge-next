@@ -7,10 +7,7 @@ import type { BoundFact, BoundPlace } from "./facts.ts";
 const DEEPEST = 8;
 const EACH = "*";
 
-interface Place {
-  operation: string;
-  path: string[];
-}
+type Place = BoundPlace & { type: TypeModel };
 
 interface Chained {
   definition: string;
@@ -39,13 +36,13 @@ const tightest = (chain: readonly Chained[], rule: "at-least-bound" | "at-most-b
   return first === undefined || !fits(chain, first.bound) ? [] : [{ definition: first.definition, bound: first.bound.toString() }];
 };
 
-const placesIn = (byUrn: Models, operation: string, input: TypeModel): (Place & { type: TypeModel })[] => {
-  const visit = (type: TypeModel, path: string[], within: readonly string[]): (Place & { type: TypeModel })[] => {
+const placesIn = (byUrn: Models, operation: string, input: TypeModel): Place[] => {
+  const visit = (type: TypeModel, path: string[], within: readonly string[]): Place[] => {
     if (!("ref" in type) || path.length > DEEPEST || within.includes(type.ref)) return [];
     const definition = definitionAt(byUrn, type.ref);
     if (definition === undefined) return [];
     const inner = [...within, type.ref];
-    const next = (each: TypeModel | undefined, ...keys: string[]): (Place & { type: TypeModel })[] => (each === undefined ? [] : visit(filled(each, type.arguments), [...path, ...keys], inner));
+    const next = (each: TypeModel | undefined, ...keys: string[]): Place[] => (each === undefined ? [] : visit(filled(each, type.arguments), [...path, ...keys], inner));
     return [
       { operation, path, type },
       ...next(definition.narrows).filter((each) => each.path.length > path.length),

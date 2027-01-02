@@ -4,7 +4,6 @@ export const TAG = "kind";
 
 export const KINDS: TypeKind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 
-
 export type TypeModel =
   | { kind: "boolean" | "decimal" | "string" }
   | { ref: string; arguments: Record<string, TypeModel> }
@@ -22,14 +21,13 @@ export interface PropertyModel {
   required: boolean;
 }
 
-export interface VariantModel {
-  type: TypeModel;
-}
-
-export interface DefinitionModel {
+export interface DescribedModel {
   urn: string;
   description: string;
   intent: string;
+}
+
+export interface DefinitionModel extends DescribedModel {
   kind: TypeKind;
   narrows?: TypeModel;
   typeParameters: Record<string, TypeKind[] | "any">;
@@ -37,7 +35,7 @@ export interface DefinitionModel {
   items?: TypeModel;
   keys?: TypeModel;
   values?: TypeModel;
-  variants?: Record<string, VariantModel>;
+  variants?: Record<string, { type: TypeModel }>;
   tag?: string;
   identifier?: string;
   identifies?: string;
@@ -47,10 +45,7 @@ export interface DefinitionModel {
 
 export type MessageModel = (string | { parameter: string })[];
 
-export interface RuleModel {
-  urn: string;
-  description: string;
-  intent: string;
+export interface RuleModel extends DescribedModel {
   appliesTo: string[];
   check: string;
   parameters: Record<string, PropertyModel>;
@@ -68,10 +63,7 @@ export interface OutputModel {
 
 export const conditionsOf = (operation: OperationModel): string[] => operation.outputs.flatMap(({ when }) => (typeof when === "object" ? [when.operation] : []));
 
-export interface OperationModel {
-  urn: string;
-  description: string;
-  intent: string;
+export interface OperationModel extends DescribedModel {
   typeParameters: Record<string, TypeKind[] | "any">;
   input: TypeModel;
   outputs: OutputModel[];
@@ -85,10 +77,7 @@ export interface TransitionModel {
   to: string[];
 }
 
-export interface LifecycleModel {
-  urn: string;
-  description: string;
-  intent: string;
+export interface LifecycleModel extends DescribedModel {
   subject: string;
   stateProperty: string;
   states: string[];
@@ -97,13 +86,10 @@ export interface LifecycleModel {
   transitions: TransitionModel[];
 }
 
-export interface ContractModel {
-  urn: string;
+export interface ContractModel extends DescribedModel {
   namespace: string;
   domain: string;
   version: string;
-  description: string;
-  intent: string;
 }
 
 export interface DomainModel {
