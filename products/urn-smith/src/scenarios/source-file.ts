@@ -11,6 +11,8 @@ export const nodesIn = (node: ts.Node, nodes: ts.Node[] = []): ts.Node[] => {
   return nodes;
 };
 
+export const modifiersOf = (node: ts.Node): ts.SyntaxKind[] => (ts.canHaveModifiers(node) ? (ts.getModifiers(node) ?? []).map(({ kind }) => kind) : []);
+
 export const implementationsIn = (file: ts.SourceFile): ts.VariableDeclaration[] =>
   file.statements.flatMap((statement) => (ts.isVariableStatement(statement) ? statement.declarationList.declarations.filter(({ name }) => ts.isIdentifier(name) && name.text === "implementation") : []));
 

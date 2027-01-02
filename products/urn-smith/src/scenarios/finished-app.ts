@@ -6,6 +6,8 @@ import { messageOf } from "./cause.ts";
 import { differenceAt, gaveLines, shown } from "./difference.ts";
 import type { Told } from "./told.ts";
 
+export type Call = (input: unknown) => unknown;
+
 export type Answer = { value: unknown } | { error: unknown };
 
 export interface Difference {
@@ -108,7 +110,7 @@ const answerLines = (finished: Finished, expected: Answer, gave: Answer): string
   return difference === undefined ? [] : gaveLines(found, wanted, difference);
 };
 
-export const finishedDifference = (finished: Finished, operation: OperationModel, input: TypeModel, call: (input: unknown) => unknown, given: unknown, expected: Answer): Difference | undefined => {
+export const finishedDifference = (finished: Finished, operation: OperationModel, input: TypeModel, call: Call, given: unknown, expected: Answer): Difference | undefined => {
   if ("error" in expected && !refusesInput(finished, operation, expected.error) && (finished.accepts(given) || !refusedByOwnRules(finished, input, refusalsOf(finished, expected.error)))) return undefined;
   const { rt, enter } = finished;
   const plain = copied(finished, given);

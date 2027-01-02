@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import vm from "node:vm";
+import { cachedIn } from "../cached.ts";
 import { implementationFileName } from "../emit/typescript/names.ts";
 import type { Engine, GeneratedModule } from "../scenarios/judge.ts";
-import { PURE_GLOBALS, SHIPPED } from "../scenarios/purity.ts";
+import { isShipped, PURE_GLOBALS, trusted } from "../scenarios/purity.ts";
 import { EXPORT, HARDEN, IMPORT, sandboxScript, STAR } from "../scenarios/sandbox-script.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 
@@ -48,7 +49,7 @@ const LOCALE: [string, string[]][] = [
 
 const SETUP = `(() => {
   "use strict";
-  const keep = new Set(${JSON.stringify([...PURE_GLOBALS, "undefined", "NaN", "Infinity"])});
+  const keep = new Set(${JSON.stringify([...PURE_GLOBALS, ...VALUES])});
   const global = globalThis;
   const { ownKeys, apply } = Reflect;
   const { Proxy } = global;
@@ -168,8 +169,8 @@ const SETUP = `(() => {
 interface Realm {
   context: vm.Context;
   helpers: Helpers;
-  trusted: string[];
-  pure: string[];
+  trusted: [string, unknown][];
+  pure: [string, unknown][];
   packages: Map<string, GeneratedModule>;
   scripts: Map<string, vm.Script>;
 }
@@ -180,18 +181,17 @@ const realmOf = (): Realm => {
   if (realm !== undefined) return realm;
   const context = vm.createContext(Object.create(null), { codeGeneration: { strings: false, wasm: false } });
   const helpers = vm.runInContext(SETUP, context) as Helpers;
-  realm = { context, helpers, trusted: Object.keys(helpers.kept).filter((name) => name !== "eval"), pure: Object.keys(helpers.pure).filter((name) => !VALUES.includes(name)), packages: new Map(), scripts: new Map() };
+  realm = { context, helpers, trusted: Object.entries(helpers.kept).filter(([name]) => name !== "eval"), pure: Object.entries(helpers.pure).filter(([name]) => !VALUES.includes(name)), packages: new Map(), scripts: new Map() };
   return realm;
 };
 
 const OWN = createRequire(import.meta.url);
-const PACKAGE_ROOTS = PACKAGES.map((name) => {
-  const entry = OWN.resolve(name);
+const PACKAGE_ENTRIES = new Map(PACKAGES.map((name) => [name, OWN.resolve(name)]));
+
+const PACKAGE_ROOTS = [...PACKAGE_ENTRIES].map(([name, entry]) => {
   const marker = `${sep}node_modules${sep}${name}${sep}`;
   return entry.slice(0, entry.lastIndexOf(marker) + marker.length);
 });
-
-const PACKAGE_ENTRIES = new Map(PACKAGES.map((name) => [name, OWN.resolve(name)]));
 
 const inPackage = (path: string): boolean => PACKAGE_ROOTS.some((root) => path.startsWith(root));
 
@@ -207,22 +207,17 @@ const stripped = (text: string): string => {
 
 const SCRIPTS = new Map<string, string>();
 
-const scriptOf = (path: string, text: string): string => {
-  const key = `${path}\n${text}`;
-  const known = SCRIPTS.get(key);
-  if (known !== undefined) return known;
-  const script = sandboxScript(path, stripped(text));
-  SCRIPTS.set(key, script);
-  return script;
-};
+const scriptOf = (path: string, text: string): string => cachedIn(SCRIPTS, `${path}\n${text}`, () => sandboxScript(path, stripped(text)));
 
-const trustedIn = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => resolve(folder, name) === path);
+const sharedIn = (folder: string, path: string): boolean => isShipped(folder, path) || join(folder, "core.generated.ts") === path;
 
-const sharedIn = (folder: string, path: string): boolean => SHIPPED.some((name) => resolve(folder, name) === path) || resolve(folder, "core.generated.ts") === path;
-
-const messageOf = (error: unknown): GeneratedModule | string => {
-  if (error instanceof Error) return error.message;
-  throw error;
+const withMessage = (lookup: Lookup): Lookup => (specifier) => {
+  try {
+    return lookup(specifier);
+  } catch (error) {
+    if (error instanceof Error) return error.message;
+    throw error;
+  }
 };
 
 const refusals = new WeakMap<object, Set<string>>();
@@ -245,13 +240,13 @@ interface Layer {
   depth: number;
 }
 
-const compiled = (state: Realm, path: string, wrapper: string, changed: boolean): vm.Script => {
+const runWith = (state: Realm, path: string, given: [string, unknown][], body: string, changed = false): void => {
+  const wrapper = `(function (${given.map(([name]) => name).join(", ")}) {${body}\n})`;
   const key = `${path}\n${wrapper}`;
-  const known = state.scripts.get(key);
-  if (known !== undefined) return known;
-  const script = new vm.Script(wrapper, { filename: changed ? `${path} (changed)` : path });
+  const script = state.scripts.get(key) ?? new vm.Script(wrapper, { filename: changed ? `${path} (changed)` : path });
   if (!changed) state.scripts.set(key, script);
-  return script;
+  const run = script.runInContext(state.context) as (...values: unknown[]) => void;
+  run(...given.map(([, value]) => value));
 };
 
 const loadPackage = (state: Realm, path: string): GeneratedModule => {
@@ -260,19 +255,14 @@ const loadPackage = (state: Realm, path: string): GeneratedModule => {
   const { helpers } = state;
   const module = helpers.module(helpers.exports());
   state.packages.set(path, module.exports);
-  const require = helpers.importer((specifier) => {
-    try {
-      if (specifier === "process") return helpers.process();
-      if (specifier === "buffer") return helpers.empty();
-      const target = createRequire(path).resolve(specifier);
-      return inPackage(target) ? loadPackage(state, target) : `${path} cannot import ${specifier}`;
-    } catch (error) {
-      return messageOf(error);
-    }
+  const lookup = withMessage((specifier) => {
+    if (specifier === "process") return helpers.process();
+    if (specifier === "buffer") return helpers.empty();
+    const target = createRequire(path).resolve(specifier);
+    return inPackage(target) ? loadPackage(state, target) : `${path} cannot import ${specifier}`;
   });
-  const wrapper = `(function (exports, require, module, __filename, __dirname, ${state.trusted.join(", ")}) {${readFileSync(path, "utf8")}\n})`;
-  const run = compiled(state, path, wrapper, false).runInContext(state.context) as (...values: unknown[]) => void;
-  run(module.exports, require, module, path, dirname(path), ...state.trusted.map((name) => state.helpers.kept[name]));
+  const given: [string, unknown][] = [["exports", module.exports], ["require", helpers.importer(lookup)], ["module", module], ["__filename", path], ["__dirname", dirname(path)], ...state.trusted];
+  runWith(state, path, given, readFileSync(path, "utf8"));
   state.packages.set(path, module.exports);
   helpers.harden(module.exports);
   return module.exports;
@@ -289,28 +279,19 @@ const loadFile = (state: Realm, layer: Layer, cache: Map<string, GeneratedModule
   if (shared) layer.loading.push(path);
   layer.depth += 1;
   try {
-    const trusted = trustedIn(layer.folder, path);
+    const isTrusted = trusted(layer.folder, path);
     const override = layer.overrides.get(path);
-    const text = override ?? readFileSync(path, "utf8");
-    const lookup: Lookup = (specifier) => {
-      try {
-        if (/^\.{1,2}\//u.test(specifier)) return loadFile(state, layer, cache, resolve(dirname(path), specifier));
-        const entry = trusted ? PACKAGE_ENTRIES.get(specifier) : undefined;
-        if (entry !== undefined) return loadPackage(state, entry);
-        return `${path} cannot import ${specifier}`;
-      } catch (error) {
-        return messageOf(error);
-      }
-    };
+    const lookup = withMessage((specifier) => {
+      if (/^\.{1,2}\//u.test(specifier)) return loadFile(state, layer, cache, resolve(dirname(path), specifier));
+      const entry = isTrusted ? PACKAGE_ENTRIES.get(specifier) : undefined;
+      return entry === undefined ? `${path} cannot import ${specifier}` : loadPackage(state, entry);
+    });
     const settle: Helpers["hardenAll"] = (values) => {
       if (path.endsWith(IMPLEMENTATION)) helpers.watch(exports["implementation"], noteIn(path));
       helpers.hardenAll(values);
     };
-    const globals = [...state.pure, ...(trusted ? state.trusted : [])];
-    const names = [EXPORT, IMPORT, STAR, HARDEN, ...globals];
-    const wrapper = `(function (${names.join(", ")}) {"use strict";${scriptOf(path, text)}\n})`;
-    const run = compiled(state, path, wrapper, override !== undefined).runInContext(state.context) as (...values: unknown[]) => void;
-    run(helpers.exporter(exports), helpers.importer(lookup), helpers.star(exports), trusted ? helpers.hardenNone : settle, ...state.pure.map((name) => helpers.pure[name]), ...(trusted ? state.trusted.map((name) => helpers.kept[name]) : []));
+    const own: [string, unknown][] = [[EXPORT, helpers.exporter(exports)], [IMPORT, helpers.importer(lookup)], [STAR, helpers.star(exports)], [HARDEN, isTrusted ? helpers.hardenNone : settle]];
+    runWith(state, path, [...own, ...state.pure, ...(isTrusted ? state.trusted : [])], `"use strict";${scriptOf(path, override ?? readFileSync(path, "utf8"))}`, override !== undefined);
     return exports;
   } catch (error) {
     home.delete(path);

@@ -1,5 +1,5 @@
-import { conditionsOf, type DomainModel, type TypeKind, type RuleModel, type RuleUseModel, type TypeModel, type ValueModel } from "../../model/model.ts";
-import { definitionAt, definitionOf } from "../../model/find.ts";
+import { conditionsOf, type DomainModel, type TypeKind, type RuleUseModel, type TypeModel, type ValueModel } from "../../model/model.ts";
+import { definitionAt, definitionOf, ruleAt } from "../../model/find.ts";
 import { partName } from "../../model/parts.ts";
 import { camel, fieldsName, functionName, pascal, ruleName, schemaName, uncheckedName } from "./names.ts";
 
@@ -33,11 +33,6 @@ const prefix = (context: Context, urn: string): string => {
   if (contract === context.model.contract.urn) return "";
   context.used.add(contract);
   return `${context.aliases.get(contract) ?? camel(domain)}.`;
-};
-
-const ruleOf = (context: Context, urn: string): RuleModel | undefined => {
-  const { contract, name } = partName(urn);
-  return context.byUrn.get(contract)?.rules[name];
 };
 
 const ordered = (context: Context, urn: string, values: Record<string, TypeModel>): TypeModel[] =>
@@ -109,7 +104,7 @@ export const hasParsedForm = (context: Context, urn: string): boolean => {
 export const parsedName = (context: Context, urn: string): string => `${operationName(context, urn)}${hasParsedForm(context, urn) ? "$" : ""}`;
 
 export const ruleCheckText = (context: Context, use: RuleUseModel, place: "value" | "input" | "output" = "value"): string => {
-  const rule = ruleOf(context, use.rule);
+  const rule = ruleAt(context.byUrn, use.rule);
   const check = rule === undefined ? "undefined" : parsedName(context, rule.check);
   const values = [pairs(use.arguments, valueText), place === "output" ? "input" : ""].filter((text) => text !== "");
   const name = `${prefix(context, use.rule)}${ruleName(partName(use.rule).name)}`;

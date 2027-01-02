@@ -1,5 +1,5 @@
 import { Failure } from "../contracts/runtime.ts";
-import { definitionOf, type Models } from "../model/find.ts";
+import { definitionOf, type Models, ruleAt } from "../model/find.ts";
 import { CORE, CORE_RULE, FITS_TYPE, partName, REQUIRED } from "../model/parts.ts";
 import type { OperationModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 import { regexOf } from "./second-pattern.ts";
@@ -207,8 +207,7 @@ const answerOf = ({ ask }: Evaluator, urn: string, input: Record<string, Val>): 
 };
 
 const ruleHolds = (evaluator: Evaluator, use: RuleUseModel, values: Record<string, Val>): { rule: string; warning: boolean; holds: boolean } => {
-  const { contract, name } = partName(use.rule);
-  const rule = evaluator.models.get(contract)?.rules[name];
+  const rule = ruleAt(evaluator.models, use.rule);
   if (rule === undefined) throw new NotEvaluable(use.rule);
   const holds = (): boolean => {
     try {

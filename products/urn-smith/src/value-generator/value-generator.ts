@@ -10,7 +10,7 @@ import { changedText, randomFree, randomMatch } from "./random-text.ts";
 import { hasFormat } from "./second-formats.ts";
 import { regexOf } from "./second-pattern.ts";
 import { readPattern } from "../contracts/i-regexp.ts";
-import type { DefinitionModel, RuleUseModel, TypeKind, TypeModel, ValueModel } from "../model/model.ts";
+import type { DefinitionModel, OperationModel, RuleUseModel, TypeKind, TypeModel, ValueModel } from "../model/model.ts";
 
 export interface Edge {
   rule: string;
@@ -826,6 +826,8 @@ const SAMPLED: Partial<Record<TypeKind, TypeModel>> = {
   array: { ref: `${CORE}:definition:list-of`, arguments: { t: { kind: "decimal" } } },
   map: { ref: `${CORE}:definition:map-of`, arguments: { t: { kind: "decimal" } } },
 };
+
+export const inputTypeOf = ({ input, typeParameters }: OperationModel): TypeModel => filledType(input, typeParameters);
 
 export const filledType = (type: TypeModel, parameters: Record<string, TypeKind[] | "any">): TypeModel => {
   const given = Object.entries(parameters).flatMap(([name, kinds]): [string, Typed][] => {
